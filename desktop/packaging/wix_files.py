@@ -24,6 +24,9 @@ for path in sorted(payload.rglob("*")):
     ET.SubElement(component, "File", Id="F" + key, Source=str(path))
     ET.SubElement(component, "RegistryValue", Root="HKCU", Key=r"Software\RPA Sandbox\Desktop\Files",
                   Name=key, Type="integer", Value="1", KeyPath="yes")
-    ET.SubElement(component, "RemoveFolder", Id="R" + key, Directory=parent_id, On="uninstall")
     ET.SubElement(group, "ComponentRef", Id="C" + key)
+    if path.name == "RPA-Sandbox.exe":
+        launcher = component
+for identifier, _ in directories.values():
+    ET.SubElement(launcher, "RemoveFolder", Id="Remove" + identifier, Directory=identifier, On="uninstall")
 ET.ElementTree(wix).write(output, encoding="utf-8", xml_declaration=True)

@@ -11,6 +11,7 @@
     <DirectoryRef Id="ProgramMenuFolder">
       <Component Id="StartMenu" Guid="CCEEB2FC-F12E-440B-B0F3-C0BAAD719BB5">
         <Shortcut Id="WelcomeShortcut" Name="RPA Sandbox" Target="[INSTALLDIR]RPA-Sandbox.exe" WorkingDirectory="INSTALLDIR"/>
+        <RemoveFolder Id="RemoveProgramsIfEmpty" Directory="ProgramsFolder" On="uninstall"/>
         <RegistryValue Root="HKCU" Key="Software\RPA Sandbox\Desktop" Name="Installed" Type="integer" Value="1" KeyPath="yes"/>
       </Component>
     </DirectoryRef>
