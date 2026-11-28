@@ -1,0 +1,6 @@
+{
+  "title": "AltoroJ | Read balances",
+  "description": "Read both account IDs and verify their available balances with OCR.",
+  "target_app": "AltoroJ",
+  "credentials": []
+}

@@ -1,0 +1,25 @@
+{
+  "id": "dea00000000000000000000000000001",
+  "name": "AltoroJ | Prepare for review",
+  "stages": [
+    {
+      "number": 1,
+      "workflow": "2026-11-28-18-55-01",
+      "name": "Sign in",
+      "comment": "Start a dedicated browser session and sign in as the demo customer."
+    },
+    {
+      "number": 2,
+      "workflow": "2026-11-28-18-55-02",
+      "name": "Read balances",
+      "comment": "Read both account IDs and verify their available balances with OCR."
+    },
+    {
+      "number": 3,
+      "workflow": "2026-11-28-18-55-03",
+      "name": "Prepare transfer",
+      "comment": "Fill the form and produce a review token. Stop before submitting."
+    }
+  ],
+  "robot_path": "pipelines/dea00000000000000000000000000001/workflow.robot"
+}

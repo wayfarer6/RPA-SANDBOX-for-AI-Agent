@@ -1,0 +1,13 @@
+{
+  "title": "AltoroJ | Sign in",
+  "description": "Start a dedicated browser session and sign in as the demo customer.",
+  "target_app": "AltoroJ",
+  "credentials": [
+    {
+      "var": "ALTORO_PASSWORD",
+      "env": "RPA_VAR_ALTORO_PASSWORD",
+      "type": "pw",
+      "label": "Demo customer password"
+    }
+  ]
+}

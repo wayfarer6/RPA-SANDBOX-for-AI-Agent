@@ -1,0 +1,25 @@
+{
+  "title": "AltoroJ | Prepare transfer",
+  "description": "Fill the form and produce a review token. Stop before submitting.",
+  "target_app": "AltoroJ",
+  "credentials": [
+    {
+      "var": "ALTORO_FROM",
+      "env": "RPA_VAR_ALTORO_FROM",
+      "type": "id",
+      "label": "Source account type"
+    },
+    {
+      "var": "ALTORO_TO",
+      "env": "RPA_VAR_ALTORO_TO",
+      "type": "id",
+      "label": "Destination account type"
+    },
+    {
+      "var": "ALTORO_AMOUNT",
+      "env": "RPA_VAR_ALTORO_AMOUNT",
+      "type": "id",
+      "label": "Amount in demo dollars"
+    }
+  ]
+}

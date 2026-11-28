@@ -1,0 +1,13 @@
+{
+  "title": "AltoroJ | Create demo customer",
+  "description": "Create a sandbox user and missing Checking and Savings accounts through Edit Users.",
+  "target_app": "AltoroJ",
+  "credentials": [
+    {
+      "var": "ALTORO_PASSWORD",
+      "env": "RPA_VAR_ALTORO_PASSWORD",
+      "type": "pw",
+      "label": "Demo customer password"
+    }
+  ]
+}

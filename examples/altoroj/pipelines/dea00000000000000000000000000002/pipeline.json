@@ -1,0 +1,13 @@
+{
+  "id": "dea00000000000000000000000000002",
+  "name": "AltoroJ | Approved transfer",
+  "stages": [
+    {
+      "number": 1,
+      "workflow": "2026-11-28-18-55-04",
+      "name": "Submit and reconcile",
+      "comment": "Require the review token, submit once, OCR the receipt and reconcile both ledger entries."
+    }
+  ],
+  "robot_path": "pipelines/dea00000000000000000000000000002/workflow.robot"
+}
