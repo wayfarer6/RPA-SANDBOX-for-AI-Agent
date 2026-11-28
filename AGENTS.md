@@ -224,9 +224,9 @@ A human can watch every replay there — the replay itself does not require it.
   `ocr_regions[].retries` → `3`.
 - A masked check (`masked: true` / `var`) compares OCR text against a value resolved from
   `--var` / environment; the value is never written to the script.
-- Engine: `paddleocr` (with `paddlepaddle`); RapidOCR CoreML on Apple Silicon. Readiness:
+- Engine: `paddleocr` with `paddlepaddle`. Apple Silicon uses the CPU backend. Readiness:
   `python3 sample-rpa/gui_recorder-v7.py --ocr-host-info` (JSON with
-  `has_paddleocr`, `has_rapidocr`, `recommended_device`, model names).
+  `has_paddleocr`, `has_paddle`, `recommended_device`, model names).
   Warm-up / models: `--ocr-warmup [--languages ko,en] [--device auto|cpu|gpu[:i]|npu[:i]]`.
   Single image: `--ocr <image.png> [--languages ko,en] [--output out.json]`.
 

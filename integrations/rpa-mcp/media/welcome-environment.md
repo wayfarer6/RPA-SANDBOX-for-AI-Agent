@@ -7,3 +7,5 @@
 **Required display setup.** Set the VNC guest to Full HD (1920 × 1080) with 100% display scaling. Set **RPA Sandbox Display Scale** to **1.0** before recording or replaying.
 
 The web recorder and the included MCP server use the selected Python. Continue with **Install required Python packages** before recording.
+
+On macOS 11+ with Apple Silicon, choose native ARM64 CPython 3.10–3.13 for PaddleOCR CPU.

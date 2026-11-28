@@ -815,14 +815,9 @@ def apple_host() -> bool:
     return sys.platform == "darwin" and platform.machine().lower() in ("arm64", "aarch64")
 
 
-def _has_rapidocr() -> bool:
-    return find_spec("rapidocr") is not None or find_spec("rapidocr_onnxruntime") is not None
-
-
 def inspect_ocr_host() -> dict:
     """호스트의 NPU / GPU / CPU 가속기 및 OCR 백엔드 설치 상태를 점검한다."""
     is_apple = apple_host()
-    rapid = _has_rapidocr()
     has_paddle = find_spec("paddle") is not None
     has_paddleocr = find_spec("paddleocr") is not None
     npus: list[int] = []
@@ -849,7 +844,6 @@ def inspect_ocr_host() -> dict:
         "machine": platform.machine(),
         "python": platform.python_version(),
         "apple_silicon": is_apple,
-        "has_rapidocr": rapid,
         "has_paddle": has_paddle,
         "has_paddleocr": has_paddleocr,
         "npus": [f"npu:{i}" for i in npus],
@@ -866,12 +860,8 @@ def choose_ocr_device(requested: str = "auto") -> str:
     req = str(requested).lower().strip()
     if req == "auto" and os.environ.get("RPA_OCR_DEVICE", "").strip().lower() == "cpu":
         return "cpu"
-    if req == "apple-npu" or (req == "auto" and apple_host() and _has_rapidocr()):
-        if not apple_host():
-            raise RuntimeError("Apple Neural Engine requires native arm64 macOS")
-        return "apple-npu"
-    if req in ("gpu-first", "apple-gpu") and apple_host() and _has_rapidocr():
-        return "apple-gpu"
+    if sys.platform == "darwin" and req in ("auto", "gpu-first"):
+        return "cpu"
     if req == "cpu":
         return "cpu"
 
@@ -914,35 +904,6 @@ def choose_ocr_device(requested: str = "auto") -> str:
     return req
 
 
-class _PaddleCoreMLAdapter:
-    """Apple Silicon (apple-npu / apple-gpu) 환경에서 RapidOCR CoreML 백엔드를 PaddleOCR 호환 API로 감싼다."""
-
-    def __init__(self, model_name: str, device: str):
-        self.model_name = model_name
-        self.device = device
-        try:
-            from rapidocr import RapidOCR  # type: ignore
-
-            self._engine = RapidOCR()
-        except ImportError:
-            from rapidocr_onnxruntime import RapidOCR  # type: ignore
-
-            self._engine = RapidOCR()
-
-    def predict(self, image):
-        res = self._engine(image)
-        items = res[0] if isinstance(res, tuple) else getattr(res, "boxes", res)
-        rec_texts, rec_scores, rec_polys = [], [], []
-        if items:
-            for item in items:
-                if isinstance(item, (list, tuple)) and len(item) >= 3:
-                    poly, text, score = item[0], item[1], item[2]
-                    rec_polys.append(poly)
-                    rec_texts.append(str(text))
-                    rec_scores.append(float(score))
-        return [{"rec_texts": rec_texts, "rec_scores": rec_scores, "rec_polys": rec_polys}]
-
-
 def get_pipeline(language: str, device: str = "auto"):
     if language not in MODELS:
         raise ValueError(f"Unsupported OCR language '{language}'. Supported: {list(MODELS)}")
@@ -950,9 +911,6 @@ def get_pipeline(language: str, device: str = "auto"):
     name = MODELS[language]
     key = (name, dev)
     if key in _PIPELINES:
-        return _PIPELINES[key]
-    if dev in ("apple-npu", "apple-gpu"):
-        _PIPELINES[key] = _PaddleCoreMLAdapter(name, dev)
         return _PIPELINES[key]
     try:
         from paddleocr import PaddleOCR  # type: ignore
@@ -993,8 +951,6 @@ def _get_rec_pipeline(language: str, device: str = "auto"):
     if language not in MODELS:
         return None
     dev = choose_ocr_device(device) if device in ("auto", "gpu-first", "npu", "gpu", "cuda", "ascend", "ascend-npu") else device
-    if dev in ("apple-npu", "apple-gpu"):
-        return None
     name = MODELS[language]
     key = (name, dev)
     if key in _REC_PIPELINES:

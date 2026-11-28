@@ -23,6 +23,8 @@ The [Juice Shop demo](media/juice-shop-demo.mp4) uses Firefox in a **Debian 13 g
 
 ![RPA Sandbox Setup, Collections, and AI Agent views in VS Code](media/vscode-sidebar.png)
 
+On **macOS 11+ with Apple Silicon**, select native ARM64 CPython **3.10–3.13** before installing OCR. PaddleOCR uses the CPU backend on macOS.
+
 ## 3. Capture a workflow
 
 1. In the sidebar, choose **Create Recording**. Enter a descriptive title, purpose, target app and prerequisites. Select a collection if you want to group it with other workflows. Create a new group from **Collections → Create Collection**.

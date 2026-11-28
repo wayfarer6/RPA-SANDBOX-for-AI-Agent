@@ -46,6 +46,8 @@ VS Code 확장의 MCP 공급자나 MCPB 설치를 지원하는 별도 클라이�
 
 [Juice Shop 예제](examples/juice-shop/README.md)에는 로컬 테스트용 단계별 로그인 파이프라인과 다른 녹화가 있습니다. 녹화 폴더에서 `examples/juice-shop`을 선택하세요. 도구 사용법은 [통합 안내](integrations/rpa-mcp/README.md)와 [번들 에이전트 스킬](integrations/rpa-mcp/skills/rpa-sandbox/SKILL.md)을 참고하세요.
 
+**macOS 11 이상 Apple Silicon**에서는 네이티브 ARM64 CPython **3.10–3.13**을 선택하세요. macOS의 PaddleOCR는 CPU 백엔드를 사용하며, 현재 설치기는 Apple Silicon을 대상으로 합니다.
+
 ## 터미널에서 실행
 
 Python 3.10 이상 가상 환경을 만든 뒤 기본 CPU 의존성을 설치합니다. 데스크톱 GUI에는 Tk가 필요합니다.

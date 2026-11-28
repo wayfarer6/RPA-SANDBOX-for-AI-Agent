@@ -23,6 +23,8 @@ VNC 대상을 준비하고 VS Code 확장이나 **Recorder GUI**로 녹화한 �
 
 ![VS Code의 RPA Sandbox Setup, Collections, AI Agent 화면](media/vscode-sidebar.png)
 
+**macOS 11 이상 Apple Silicon**에서는 OCR 설치 전에 네이티브 ARM64 CPython **3.10–3.13**을 선택하세요. macOS의 PaddleOCR는 CPU 백엔드를 사용합니다.
+
 ## 3. 워크플로 녹화
 
 1. 사이드바에서 **Create Recording**을 선택합니다. 제목, 목적, 대상 앱, 실행 전 조건을 작성하고 사용할 컬렉션을 선택합니다. 새 그룹은 **Collections → Create Collection**에서 만듭니다.

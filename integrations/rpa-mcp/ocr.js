@@ -15,6 +15,13 @@ async function detectOcrBackend(interpreter) {
         "import json, platform, sys; print(json.dumps([sys.platform, platform.machine().lower(), sys.implementation.name, sys.version_info.minor]))",
     ], { timeout: 15000, windowsHide: true });
     const [platform, machine, implementation, pythonMinor] = JSON.parse(stdout);
+    if (platform === "darwin") {
+        if (implementation !== "cpython" || !["arm64", "aarch64"].includes(machine)
+            || pythonMinor < 10 || pythonMinor > 13) {
+            throw new Error("PaddleOCR on macOS requires native ARM64 CPython 3.10–3.13 on Apple Silicon. Select an interpreter outside Rosetta.");
+        }
+        return { ...cpu, label: "CPU (Apple Silicon)" };
+    }
     const visible = process.env.CUDA_VISIBLE_DEVICES?.trim();
     if (!["linux", "win32"].includes(platform) || !["x86_64", "amd64"].includes(machine)
         || implementation !== "cpython" || pythonMinor > 13 || visible === "" || visible === "-1") {

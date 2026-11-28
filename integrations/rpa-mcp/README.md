@@ -29,6 +29,8 @@ The workflow runs in Firefox on a **Debian 13 guest using VirtualBox VNC**. The 
 - **MCPB**. Install `dist/rpa-sandbox.mcpb` in an MCPB-compatible desktop client. Select the repository's `sample-rpa` directory in the bundle settings and enter the existing VNC server's host and port.
 - **VS Code 1.102+**. Run `code --install-extension dist/rpa-sandbox.vsix` or use **Extensions → Install from VSIX…**. Open a trusted workspace and click the **RPA Sandbox** monitor icon in the Activity Bar. **How to Use** reopens the Welcome walkthrough.
 
+**macOS support.** Use macOS 11+ on Apple Silicon with native ARM64 CPython **3.10–3.13**. PaddleOCR uses the CPU backend on macOS.
+
 ## Required display setup
 
 Set the **VNC guest** to **1920 × 1080 (Full HD)** with **100% display scaling**. Set the recorder’s **Display Scale** to **1.0** before recording or replaying, and keep the application layout consistent.

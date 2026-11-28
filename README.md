@@ -47,6 +47,8 @@ Use the VS Code extension's MCP provider or install the MCPB in a compatible cli
 
 The [Juice Shop example](examples/juice-shop/README.md) includes a staged login pipeline and other recordings for a local lab. Choose `examples/juice-shop` as the recordings folder to use that collection. See the [integration guide](integrations/rpa-mcp/README.md) and [bundled agent skill](integrations/rpa-mcp/skills/rpa-sandbox/SKILL.md) for tool details.
 
+On **macOS 11+ with Apple Silicon**, select native ARM64 CPython **3.10–3.13**. PaddleOCR uses the CPU backend on macOS. The pinned installer targets Apple Silicon.
+
 ## Run from a terminal
 
 Create a Python 3.10+ virtual environment and install the default CPU dependencies. The desktop GUI also requires Tk.
