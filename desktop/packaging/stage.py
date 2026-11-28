@@ -1,0 +1,16 @@
+"""Stage the same desktop resources for every installer."""
+from pathlib import Path
+from shutil import copy2, copytree
+import sys
+
+root = Path(__file__).resolve().parents[2]
+target = Path(sys.argv[1])
+server = target / "server"
+server.mkdir(parents=True)
+for source in [*(root / "desktop").glob("*.py"), *(root / name for name in
+               ("requirements.txt", "LICENSE", "THIRD_PARTY_NOTICES.md"))]:
+    copy2(source, target)
+for source in [*(root / "integrations/rpa-mcp").glob("*.py"),
+               *(root / "sample-rpa" / name for name in ("gui_recorder-v7.py", "apple_vision.py", "apple_vision.swift"))]:
+    copy2(source, server)
+copytree(root / "integrations/rpa-mcp/skills", target / "skills")

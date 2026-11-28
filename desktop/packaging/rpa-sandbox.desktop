@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=RPA Sandbox
+Comment=Record and replay VNC workflows
+Exec=AppRun
+Icon=rpa-sandbox
+Categories=Utility;
+Terminal=false

@@ -36,7 +36,7 @@ def _helper():
                 break
     arch = "arm64" if native_arm else "x86_64"
     key = sha256(SOURCE.read_bytes() + arch.encode()).hexdigest()[:16]
-    cache = Path.home() / "Library" / "Caches" / "RPA Sandbox" / "Vision"
+    cache = Path(os.environ.get("RPA_VISION_CACHE") or (Path.home() / "Library" / "Caches" / "RPA Sandbox" / "Vision"))
     cache.mkdir(parents=True, exist_ok=True)
     binary = cache / f"vision-{arch}-{key}"
     if not binary.is_file():

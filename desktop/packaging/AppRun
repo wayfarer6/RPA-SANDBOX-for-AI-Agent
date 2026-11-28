@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+base=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+export RPA_DESKTOP_LAUNCHER="${APPIMAGE:-$base/AppRun}"
+export PYTHONDONTWRITEBYTECODE=1
+exec "${RPA_DESKTOP_PYTHON:-python3}" "$base/usr/share/rpa-sandbox/welcome.py" "$@"

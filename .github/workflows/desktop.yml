@@ -1,0 +1,65 @@
+name: Desktop packages
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['desktop/**', 'sample-rpa/**', 'integrations/rpa-mcp/**', 'requirements.txt', '.github/workflows/desktop.yml']
+  push:
+    branches: [main]
+    paths: ['desktop/**', 'sample-rpa/**', 'integrations/rpa-mcp/**', 'requirements.txt', '.github/workflows/desktop.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./desktop/build-windows.ps1
+          $msi = (Resolve-Path dist/desktop/*.msi).Path
+          $install = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn /norestart /l*v `"$env:RUNNER_TEMP/install.log`"" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP/install.log" -Tail 100; throw "MSI install failed: $($install.ExitCode)" }
+          $base = "$env:LOCALAPPDATA/Programs/RPA Sandbox"
+          if (!(Test-Path "$base/RPA-Sandbox.exe")) { throw "Missing installed launcher" }
+          python -m pip install -r "$base/resources/requirements.txt"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python desktop/packaging/check.py "$base/resources"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $remove = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart" -Wait -PassThru
+          if ($remove.ExitCode -ne 0 -or (Test-Path "$base/RPA-Sandbox.exe")) { throw "MSI removal failed" }
+      - if: runner.os == 'Linux'
+        run: |
+          bash desktop/build-linux.sh
+          image="$PWD/dist/desktop/RPA-Sandbox-linux-x86_64.AppImage"
+          (cd "$RUNNER_TEMP"; "$image" --appimage-extract >/dev/null)
+          resources="$RUNNER_TEMP/squashfs-root/usr/share/rpa-sandbox"
+          python -m pip install -r "$resources/requirements.txt"
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a python desktop/packaging/check.py "$resources" "$image"
+      - if: runner.os == 'macOS'
+        run: |
+          bash desktop/build-macos.sh
+          mkdir "$RUNNER_TEMP/dmg"
+          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/dmg" dist/desktop/*.dmg
+          app="$RUNNER_TEMP/dmg/RPA Sandbox.app/Contents"
+          python -m pip install -r "$app/Resources/requirements.txt"
+          RPA_DESKTOP_PYTHON="$(command -v python)" python desktop/packaging/check.py "$app/Resources" "$app/MacOS/rpa-sandbox"
+          hdiutil detach "$RUNNER_TEMP/dmg"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-${{ runner.os }}
+          path: |
+            dist/desktop/*.msi
+            dist/desktop/*.AppImage
+            dist/desktop/*.dmg
+          if-no-files-found: error
