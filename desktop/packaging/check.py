@@ -64,14 +64,15 @@ if os.environ.get("RPA_CHECK_UBUNTU"):
     import importlib
     with tempfile.TemporaryDirectory(prefix="Sandbox QA ") as temp:
         workspace = Path(temp)
-        host, port, password = compose(workspace)
+        engine = os.environ["RPA_CHECK_UBUNTU"]
+        host, port, password = compose(workspace, engine=engine)
         try:
             info = {}
             importlib.import_module("gui_recorder-v7").capture_vnc_framebuffer(
                 host, port, password, bbox=(0, 0, 4, 4), info_out=info,
                 output_png=str(workspace / "probe.png"))
             assert info["fb_resolution"] == [1920, 1080]
-            assert (workspace / "sandbox/volumes/docker/cpu/home/.config").is_dir()
+            assert (workspace / "sandbox/volumes" / engine / "cpu/home/.config").is_dir()
             print("Verified the Ubuntu XFCE framebuffer and workspace home bind mount.")
         finally:
-            compose(workspace, stop=True)
+            compose(workspace, stop=True, engine=engine)
