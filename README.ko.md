@@ -49,4 +49,7 @@ python3 -m venv .venv
 
 Node.js와 npm을 설치한 환경에서 `bash integrations/rpa-mcp/build.sh`를 실행하면 `dist/`에 VSIX와 MCPB가 생성됩니다. VSIX만 빌드하려면 `--vsix-only`를 붙이세요.
 
-의존성과 라이선스 출처는 [서드파티 고지](THIRD_PARTY_NOTICES.md)를 참고하세요.
+## 라이선스
+
+RPA Sandbox 자체 코드는 [MIT 라이선스](LICENSE)를 따릅니다. OCR 엔진과 모델, x11vnc,
+noVNC에는 각각의 원래 라이선스가 적용됩니다. 출처는 [서드파티 고지](THIRD_PARTY_NOTICES.md)를 참고하세요.

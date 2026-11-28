@@ -12,16 +12,16 @@ cp "$source_dir/server.py" "$source_dir/shared_worker.py" "$source_dir/authoring
 cp "$source_dir/package.json" "$source_dir/extension.js" "$source_dir/setup.js" "$source_dir/ocr.js" "$source_dir/recording.js" "$source_dir/README.md" "$stage/extension/"
 cp -R "$source_dir/media" "$source_dir/skills" "$stage/extension/"
 
-cp "$root/THIRD_PARTY_NOTICES.md" "$stage/extension/"
+cp "$root/LICENSE" "$root/THIRD_PARTY_NOTICES.md" "$stage/extension/"
 
 if [[ "${1:-}" != "--vsix-only" ]]; then
     cp -R "$source_dir/skills" "$stage/bundle/"
-    cp "$root/THIRD_PARTY_NOTICES.md" "$stage/bundle/"
+    cp "$root/LICENSE" "$root/THIRD_PARTY_NOTICES.md" "$stage/bundle/"
     npx --yes @anthropic-ai/mcpb@2.1.2 validate "$stage/bundle/manifest.json"
     npx --yes @anthropic-ai/mcpb@2.1.2 pack "$stage/bundle" "$root/dist/rpa-sandbox.mcpb"
 fi
 (
     cd "$stage/extension"
-    npx --yes @vscode/vsce@4.1.1 package --no-dependencies --skip-license \
+    npx --yes @vscode/vsce@4.1.1 package --no-dependencies \
         --out "$root/dist/rpa-sandbox.vsix"
 )

@@ -96,8 +96,24 @@ Replay runs the selected local Python script with your account permissions. Use 
 
 Run `./integrations/rpa-mcp/build.sh` from the repository. The build uses Node.js and npm to package the same headless server and recorder into both formats. Pass `--vsix-only` to rebuild just the VS Code extension.
 
-The installed package includes `THIRD_PARTY_NOTICES.md` with runtime dependency attribution.
+The original RPA Sandbox code is MIT licensed. The installed package includes `LICENSE` and
+`THIRD_PARTY_NOTICES.md`. OCR engines and model weights, x11vnc, and noVNC retain their
+respective upstream licenses.
 
 ## Illustrated guides and demo
 
 The repository includes [an English guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.en.md) and [a Korean guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.ko.md) with Recorder GUI screenshots. The [project README](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent#demo-on-debian-13-and-virtualbox-vnc) shows the Debian 13 and VirtualBox VNC demo.
+
+
+## Release automation
+
+GitHub Actions runs packaging checks and Robot dry-runs for pull requests and pushes to
+`main`. A `v*` tag must match the VSIX version in `package.json`. The release job builds
+both packages, publishes GitHub release assets, and publishes the MCPB checksum and metadata
+to the official MCP Registry using GitHub OIDC.
+
+For Open VSX, configure the repository secret `OPEN_VSX_TOKEN`, or configure Open VSX trusted
+publishing and set the repository variable `OPEN_VSX_TRUSTED_PUBLISHING` to `true`. A configured
+token takes precedence over trusted publishing. Future releases are tagged after the VSIX
+version and the MCPB version are bumped. Registry metadata is generated from the exact
+GitHub release asset.

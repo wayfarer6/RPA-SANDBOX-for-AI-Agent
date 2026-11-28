@@ -49,4 +49,7 @@ Run recordings through `gui_recorder-v7.py --exec-replay path/to/workflow.py`. A
 
 Run `bash integrations/rpa-mcp/build.sh` with Node.js and npm available. The script writes the VSIX and MCPB to `dist/`. Use `--vsix-only` to rebuild only the VS Code extension.
 
-See [Third-party notices](THIRD_PARTY_NOTICES.md) for dependency attribution and licensing.
+## License
+
+The original RPA Sandbox code is [MIT licensed](LICENSE). OCR engines and model weights,
+x11vnc, and noVNC retain their upstream licenses. See [Third-party notices](THIRD_PARTY_NOTICES.md).
