@@ -1,6 +1,6 @@
 *** Settings ***
 Documentation    Execute 2026-11-28-13-06-43.py via the RPA Sandbox recorder.
-...              Resolution: 1920x1080 | Credentials: 3 | Virtual keyboards: 0 | OCR checks: 3
+...              Resolution: 1920x1080 | Credentials: 4 | Virtual keyboards: 0 | OCR checks: 3
 Metadata         Title    Juice Shop | Register a user
 Metadata         Description    Register a Juice Shop user using email, password and first security-question answer.
 Metadata         Target App    OWASP Juice Shop
@@ -21,6 +21,7 @@ ${RECORDER_FILE}    ${CURDIR}${/}..${/}..${/}..${/}sample-rpa${/}gui_recorder-v7
 ${JUICE_SIGNUP_EMAIL}    ${EMPTY}
 ${JUICE_SIGNUP_PASSWORD}    ${EMPTY}
 ${JUICE_SIGNUP_ANSWER}    ${EMPTY}
+${JUICE_SHOP_URL}    ${EMPTY}
 
 *** Test Cases ***
 Replay 2026-11-28-13-06-43
@@ -62,12 +63,22 @@ Run Recorded Python Script
     IF    $val_JUICE_SIGNUP_ANSWER == ''
         Fail    Missing required credential variable: JUICE_SIGNUP_ANSWER (pass -v JUICE_SIGNUP_ANSWER:... or env RPA_VAR_JUICE_SIGNUP_ANSWER)
     END
+    ${val_JUICE_SHOP_URL}=    Set Variable    ${JUICE_SHOP_URL}
+    IF    $val_JUICE_SHOP_URL == ''
+        ${val_JUICE_SHOP_URL}=    Get Environment Variable    JUICE_SHOP_URL    default=${EMPTY}
+    END
+    IF    $val_JUICE_SHOP_URL == ''
+        ${val_JUICE_SHOP_URL}=    Get Environment Variable    RPA_VAR_JUICE_SHOP_URL    default=${EMPTY}
+    END
+    IF    $val_JUICE_SHOP_URL == ''
+        Fail    Missing Juice Shop base URL. Set RPA_VAR_JUICE_SHOP_URL or pass -v JUICE_SHOP_URL:<url>.
+    END
     IF    $VNC_PASSWORD != ''
         ${final_pw}=    Set Variable    ${VNC_PASSWORD}
     ELSE
         ${final_pw}=    Get Environment Variable    VNC_PASSWORD    default=${EMPTY}
     END
-    ${result}=    Run Process    @{cmd}    cwd=${CURDIR}    env:VNC_PASSWORD=${final_pw}    env:JUICE_SIGNUP_EMAIL=${val_JUICE_SIGNUP_EMAIL}    env:RPA_VAR_JUICE_SIGNUP_EMAIL=${val_JUICE_SIGNUP_EMAIL}    env:JUICE_SIGNUP_PASSWORD=${val_JUICE_SIGNUP_PASSWORD}    env:RPA_VAR_JUICE_SIGNUP_PASSWORD=${val_JUICE_SIGNUP_PASSWORD}    env:JUICE_SIGNUP_ANSWER=${val_JUICE_SIGNUP_ANSWER}    env:RPA_VAR_JUICE_SIGNUP_ANSWER=${val_JUICE_SIGNUP_ANSWER}
+    ${result}=    Run Process    @{cmd}    cwd=${CURDIR}    env:VNC_PASSWORD=${final_pw}    env:JUICE_SHOP_URL=${val_JUICE_SHOP_URL}    env:RPA_VAR_JUICE_SHOP_URL=${val_JUICE_SHOP_URL}    env:JUICE_SIGNUP_EMAIL=${val_JUICE_SIGNUP_EMAIL}    env:RPA_VAR_JUICE_SIGNUP_EMAIL=${val_JUICE_SIGNUP_EMAIL}    env:JUICE_SIGNUP_PASSWORD=${val_JUICE_SIGNUP_PASSWORD}    env:RPA_VAR_JUICE_SIGNUP_PASSWORD=${val_JUICE_SIGNUP_PASSWORD}    env:JUICE_SIGNUP_ANSWER=${val_JUICE_SIGNUP_ANSWER}    env:RPA_VAR_JUICE_SIGNUP_ANSWER=${val_JUICE_SIGNUP_ANSWER}
     Log    ${result.stdout}
     IF    $result.stderr != ''
         Log    ${result.stderr}    level=WARN

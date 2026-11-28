@@ -16,13 +16,21 @@
   "resolution_detected": true,
   "scale": "100%",
   "display_scale": 1.0,
-  "events": 89,
+  "events": 52,
   "dropped": 0,
   "clamped": 0,
   "oob": 0,
-  "duration": 7.534,
+  "duration": 12.334,
   "released_stuck_buttons": false,
-  "credentials": [],
+  "credentials": [
+    {
+      "var": "JUICE_SHOP_URL",
+      "type": "url",
+      "label": "Juice Shop base URL reachable from the VNC guest (include http:// or https://)",
+      "env": "RPA_VAR_JUICE_SHOP_URL",
+      "used_vkbd": false
+    }
+  ],
   "virtual_keyboards": [],
   "ocr_regions": [
     {
@@ -132,7 +140,15 @@
       1920,
       1080
     ],
-    "credentials": [],
+    "credentials": [
+      {
+        "var": "JUICE_SHOP_URL",
+        "type": "url",
+        "label": "Juice Shop base URL reachable from the VNC guest (include http:// or https://)",
+        "env": "RPA_VAR_JUICE_SHOP_URL",
+        "used_vkbd": false
+      }
+    ],
     "virtual_keyboards": [],
     "ocr_regions": [
       {
@@ -229,7 +245,14 @@
     },
     "key_actions": [
       {
-        "t": 7.5339,
+        "t": 5.7086,
+        "action": "credential_input",
+        "cred_type": "url",
+        "var": "JUICE_SHOP_URL",
+        "used_vkbd": false
+      },
+      {
+        "t": 12.3339,
         "action": "ocr_assert",
         "region": "login_email_field",
         "min_confidence": 0.9,
@@ -238,7 +261,7 @@
         "on_fail": "handover_to_cua"
       },
       {
-        "t": 7.534,
+        "t": 12.334,
         "action": "ocr_assert",
         "region": "login_password_field",
         "min_confidence": 0.9,
@@ -247,7 +270,7 @@
         "on_fail": "handover_to_cua"
       },
       {
-        "t": 7.534,
+        "t": 12.334,
         "action": "ocr_assert",
         "region": "login_submit_button",
         "min_confidence": 0.9,

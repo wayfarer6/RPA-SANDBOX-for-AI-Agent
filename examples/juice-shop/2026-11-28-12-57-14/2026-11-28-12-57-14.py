@@ -1,4 +1,4 @@
-# 2026-11-28-12-57-14.py - gui_recorder.py 생성 (이벤트 89개)
+# 2026-11-28-12-57-14.py - gui_recorder.py 생성 (이벤트 52개)
 # 녹화 해상도: 1920x1080 (다른 해상도 재생 시 자동 정규화 매핑)
 # AI/CUA 대체 실행 가능: replay(speed=1.0, vars={...})
 # Title: Juice Shop | Open login
@@ -32,7 +32,11 @@ except ImportError:
         sys.modules['gui_recorder'] = vnc
         _spec.loader.exec_module(vnc)
 
-CREDENTIALS_SCHEMA = []
+CREDENTIALS_SCHEMA = [{'var': 'JUICE_SHOP_URL',
+  'type': 'url',
+  'label': 'Juice Shop base URL reachable from the VNC guest (include http:// or https://)',
+  'env': 'RPA_VAR_JUICE_SHOP_URL',
+  'used_vkbd': False}]
 
 VIRTUAL_KEYBOARDS = {}
 
@@ -83,7 +87,12 @@ AI_CUA_MANIFEST = {'schema': 'rpa.cua_replacement.v1',
                                 'VNC guest 1920 × 1080 at 100% with replay scale 1.0.'],
               'title_source': 'user'},
  'resolution': [1920, 1080],
- 'credentials': [],
+ 'credentials': [{'var': 'JUICE_SHOP_URL',
+                  'type': 'url',
+                  'label': 'Juice Shop base URL reachable from the VNC guest (include http:// or '
+                           'https://)',
+                  'env': 'RPA_VAR_JUICE_SHOP_URL',
+                  'used_vkbd': False}],
  'virtual_keyboards': [],
  'ocr_regions': [{'name': 'login_email_field',
                   'bbox': [770, 362, 350, 66],
@@ -123,21 +132,26 @@ AI_CUA_MANIFEST = {'schema': 'rpa.cua_replacement.v1',
                            'exit_code': 3,
                            'stderr_prefix': '[CUA_HANDOVER] ',
                            'schema': 'rpa.cua_handover.v1'},
- 'key_actions': [{'t': 7.5339,
+ 'key_actions': [{'t': 5.7086,
+                  'action': 'credential_input',
+                  'cred_type': 'url',
+                  'var': 'JUICE_SHOP_URL',
+                  'used_vkbd': False},
+                 {'t': 12.3339,
                   'action': 'ocr_assert',
                   'region': 'login_email_field',
                   'min_confidence': 0.9,
                   'retries': 3,
                   'masked': False,
                   'on_fail': 'handover_to_cua'},
-                 {'t': 7.534,
+                 {'t': 12.334,
                   'action': 'ocr_assert',
                   'region': 'login_password_field',
                   'min_confidence': 0.9,
                   'retries': 3,
                   'masked': False,
                   'on_fail': 'handover_to_cua'},
-                 {'t': 7.534,
+                 {'t': 12.334,
                   'action': 'ocr_assert',
                   'region': 'login_submit_button',
                   'min_confidence': 0.9,
@@ -162,7 +176,19 @@ def replay(speed=1.0, vars=None, ocr_retries=None):
     vnc.key_press(0xffbf)
     vnc.key_up(0xffe9)
     wait(0.67)
-    vnc.type_text('firefox http://10.0.2.2:8084/#/login')
+    vnc.type_text('firefox ')
+    wait(0.03)
+    vnc.key_press(0xff0d)  # Return
+    wait(4.51)
+    # 수정키 조합
+    vnc.key_down(0xffe3)
+    vnc.key_press(0x6c)
+    vnc.key_up(0xffe3)
+    wait(0.29)
+    # [CREDENTIAL] type=url var=JUICE_SHOP_URL (Juice Shop base URL reachable from the VNC guest (include http:// or https://))
+    vnc.type_credential('JUICE_SHOP_URL', cred_type='url', vars=vars)
+    wait(0.65)
+    vnc.type_text('/#/login')
     wait(0.03)
     vnc.key_press(0xff0d)  # Return
     wait(4.02)

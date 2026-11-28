@@ -40,7 +40,7 @@ Use the MCPB if your host supports it. Otherwise extract the bundle and register
 server/server.py as a local stdio MCP server using a Python virtual environment with
 the project’s OCR dependencies and Robot Framework. Follow the repository setup guide
 for the platform. Reuse my existing recordings folder and VNC target if configured.
-Otherwise use examples/juice-shop for discovery and ask me which VNC target to use.
+Otherwise use examples/juice-shop for discovery and ask me which VNC target and Juice Shop base URL to use.
 Keep the VNC password in the host's protected settings.
 
 After connecting, call rpa_list_pipelines to verify MCP access and tell me what

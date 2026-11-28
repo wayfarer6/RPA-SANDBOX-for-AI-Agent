@@ -39,7 +39,7 @@ https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest
 플랫폼에 맞는 OCR 의존성과 Robot Framework가 설치된 Python 가상환경으로
 server/server.py를 로컬 stdio MCP 서버로 연결해줘. 플랫폼별 설치는 레포 가이드를 따라줘.
 녹화 폴더와 VNC 대상이 이미 설정돼 있으면 재사용하고, 설정이 없으면
-examples/juice-shop을 조회용으로 선택한 뒤 사용할 VNC 대상을 물어봐줘.
+examples/juice-shop을 조회용으로 선택한 뒤 사용할 VNC 대상과 게스트에서 접속할 Juice Shop 기본 URL을 물어봐줘.
 VNC 비밀번호는 호스트의 보호 설정에 저장해줘.
 
 연결 후 rpa_list_pipelines로 MCP가 응답하는지 확인하고, 찾은 워크플로를

@@ -1,8 +1,10 @@
 # Juice Shop RPA collection
 
-This collection was recorded over VNC in the local lab at `http://10.0.2.2:8084`. Select this directory as the recordings folder in VS Code or set it as `RPA_RECORDINGS_DIR` for the MCP server. The collection is named **Juice Shop** and its ID is `juice-shop`.
+Select this directory as the recordings folder in VS Code or set it as `RPA_RECORDINGS_DIR` for the MCP server. The collection is named **Juice Shop** and its ID is `juice-shop`.
 
 **Required display setup:** Set the VNC guest to **1920 × 1080 (Full HD)** and **100% display scaling**. Set the recorder’s **Display Scale** to **1.0** for recording and replay.
+
+Navigation requires `JUICE_SHOP_URL`, the base URL as seen from the VNC guest, including `http://` or `https://`. If it is missing, the agent should ask you for it before running a workflow. For MCP, supply it as `runtime_values.JUICE_SHOP_URL`. For Robot or CLI use `RPA_VAR_JUICE_SHOP_URL`. In the Replay UI enter it in the workflow input field. Include a port or deployment path if needed. The recording appends its own route.
 
 The login pipeline starts Firefox from GNOME. The other workflows expect Firefox to be open and focused in the VNC guest. Dismiss the welcome dialog first if it is visible. The recorded dismiss click uses the 1920 × 1080 guest layout and the original Firefox window position. The other recordings navigate through Firefox's address bar and verify content with OCR.
 
@@ -27,10 +29,11 @@ form position. After a failed submit or verification, inspect the open browser b
 
 ### Register a user
 
-In **Open Web Console / Replay**, select **Juice Shop | Register a user** and fill the three fields. When using MCP instead, supply them in the MCP server process environment.
+In **Open Web Console / Replay**, select **Juice Shop | Register a user** and fill in the base URL and account fields. When using MCP instead, supply them as workflow inputs.
 
 | Input | Environment variable |
 |---|---|
+| Juice Shop base URL | `RPA_VAR_JUICE_SHOP_URL` |
 | A new account email address | `RPA_VAR_JUICE_SIGNUP_EMAIL` |
 | The account password, used again for confirmation | `RPA_VAR_JUICE_SIGNUP_PASSWORD` |
 | Answer to “Your eldest siblings middle name?” | `RPA_VAR_JUICE_SIGNUP_ANSWER` |
@@ -49,11 +52,12 @@ For a price comparison, replay **Search Apple**, call `rpa_read_screen` with `{"
 From the repository root, use the Python environment that has Robot Framework and OCR installed.
 
 ```sh
-RPA_PYTHON="$PWD/.venv/bin/python" .venv/bin/python -m robot \
+RPA_VAR_JUICE_SHOP_URL="https://juice-shop.example" \
+  RPA_PYTHON="$PWD/.venv/bin/python" .venv/bin/python -m robot \
   examples/juice-shop/2026-11-28-12-57-25/2026-11-28-12-57-25.robot
 ```
 
-The Robot suite locates the recorder relative to the checkout. Override `RECORDER_FILE` with
+Replace the example URL with the address reachable from your VNC guest. The Robot suite locates the recorder relative to the checkout. Override `RECORDER_FILE` with
 `--variable RECORDER_FILE:/path/to/gui_recorder-v7.py` if the examples were copied elsewhere.
 The VSIX reads these examples from the selected recordings folder. Point it at this checkout's
 `examples/juice-shop` directory to see the updated files.

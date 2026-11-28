@@ -18,13 +18,20 @@
   "resolution_detected": true,
   "scale": "100%",
   "display_scale": 1.0,
-  "events": 101,
+  "events": 58,
   "dropped": 0,
   "clamped": 0,
   "oob": 0,
   "duration": 9.3361,
   "released_stuck_buttons": false,
   "credentials": [
+    {
+      "var": "JUICE_SHOP_URL",
+      "type": "url",
+      "label": "Juice Shop base URL reachable from the VNC guest (include http:// or https://)",
+      "env": "RPA_VAR_JUICE_SHOP_URL",
+      "used_vkbd": false
+    },
     {
       "var": "JUICE_SIGNUP_EMAIL",
       "type": "email",
@@ -162,6 +169,13 @@
     ],
     "credentials": [
       {
+        "var": "JUICE_SHOP_URL",
+        "type": "url",
+        "label": "Juice Shop base URL reachable from the VNC guest (include http:// or https://)",
+        "env": "RPA_VAR_JUICE_SHOP_URL",
+        "used_vkbd": false
+      },
+      {
         "var": "JUICE_SIGNUP_EMAIL",
         "type": "email",
         "label": "",
@@ -280,6 +294,13 @@
       "schema": "rpa.cua_handover.v1"
     },
     "key_actions": [
+      {
+        "t": 0.0255,
+        "action": "credential_input",
+        "cred_type": "url",
+        "var": "JUICE_SHOP_URL",
+        "used_vkbd": false
+      },
       {
         "t": 4.8706,
         "action": "ocr_assert",

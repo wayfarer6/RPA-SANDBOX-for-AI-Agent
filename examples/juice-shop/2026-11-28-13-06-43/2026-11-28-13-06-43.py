@@ -1,4 +1,4 @@
-# 2026-11-28-13-06-43.py - gui_recorder.py 생성 (이벤트 101개)
+# 2026-11-28-13-06-43.py - gui_recorder.py 생성 (이벤트 58개)
 # 녹화 해상도: 1920x1080 (다른 해상도 재생 시 자동 정규화 매핑)
 # AI/CUA 대체 실행 가능: replay(speed=1.0, vars={...})
 # Title: Juice Shop | Register a user
@@ -32,7 +32,12 @@ except ImportError:
         sys.modules['gui_recorder'] = vnc
         _spec.loader.exec_module(vnc)
 
-CREDENTIALS_SCHEMA = [{'var': 'JUICE_SIGNUP_EMAIL',
+CREDENTIALS_SCHEMA = [{'var': 'JUICE_SHOP_URL',
+  'type': 'url',
+  'label': 'Juice Shop base URL reachable from the VNC guest (include http:// or https://)',
+  'env': 'RPA_VAR_JUICE_SHOP_URL',
+  'used_vkbd': False},
+ {'var': 'JUICE_SIGNUP_EMAIL',
   'type': 'email',
   'label': '',
   'env': 'RPA_VAR_JUICE_SIGNUP_EMAIL',
@@ -98,7 +103,13 @@ AI_CUA_MANIFEST = {'schema': 'rpa.cua_replacement.v1',
                                 'VNC guest 1920 × 1080 at 100% with replay scale 1.0.'],
               'title_source': 'user'},
  'resolution': [1920, 1080],
- 'credentials': [{'var': 'JUICE_SIGNUP_EMAIL',
+ 'credentials': [{'var': 'JUICE_SHOP_URL',
+                  'type': 'url',
+                  'label': 'Juice Shop base URL reachable from the VNC guest (include http:// or '
+                           'https://)',
+                  'env': 'RPA_VAR_JUICE_SHOP_URL',
+                  'used_vkbd': False},
+                 {'var': 'JUICE_SIGNUP_EMAIL',
                   'type': 'email',
                   'label': '',
                   'env': 'RPA_VAR_JUICE_SIGNUP_EMAIL',
@@ -152,7 +163,12 @@ AI_CUA_MANIFEST = {'schema': 'rpa.cua_replacement.v1',
                            'exit_code': 3,
                            'stderr_prefix': '[CUA_HANDOVER] ',
                            'schema': 'rpa.cua_handover.v1'},
- 'key_actions': [{'t': 4.8706,
+ 'key_actions': [{'t': 0.0255,
+                  'action': 'credential_input',
+                  'cred_type': 'url',
+                  'var': 'JUICE_SHOP_URL',
+                  'used_vkbd': False},
+                 {'t': 4.8706,
                   'action': 'ocr_assert',
                   'region': 'registration_form',
                   'min_confidence': 0.9,
@@ -247,7 +263,10 @@ def replay(speed=1.0, vars=None, ocr_retries=None):
     vnc.key_press(0x6c)
     vnc.key_up(0xffe3)
     wait(0.03)
-    vnc.type_text('http://10.0.2.2:8084/#/register')
+    # [CREDENTIAL] type=url var=JUICE_SHOP_URL (Juice Shop base URL reachable from the VNC guest (include http:// or https://))
+    vnc.type_credential('JUICE_SHOP_URL', cred_type='url', vars=vars)
+    wait(0.65)
+    vnc.type_text('/#/register')
     wait(0.03)
     vnc.key_press(0xff0d)  # Return
     wait(0.43)

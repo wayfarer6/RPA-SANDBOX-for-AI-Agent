@@ -18,75 +18,38 @@
 {"t": 0.8631, "type": "key", "down": 0, "keysym": 120}
 {"t": 0.8783, "type": "key", "down": 1, "keysym": 32}
 {"t": 0.8934, "type": "key", "down": 0, "keysym": 32}
-{"t": 0.9086, "type": "key", "down": 1, "keysym": 104}
-{"t": 0.9239, "type": "key", "down": 0, "keysym": 104}
-{"t": 0.939, "type": "key", "down": 1, "keysym": 116}
-{"t": 0.9542, "type": "key", "down": 0, "keysym": 116}
-{"t": 0.9693, "type": "key", "down": 1, "keysym": 116}
-{"t": 0.9845, "type": "key", "down": 0, "keysym": 116}
-{"t": 0.9997, "type": "key", "down": 1, "keysym": 112}
-{"t": 1.0149, "type": "key", "down": 0, "keysym": 112}
-{"t": 1.0301, "type": "key", "down": 1, "keysym": 65505}
-{"t": 1.0402, "type": "key", "down": 1, "keysym": 58}
-{"t": 1.0554, "type": "key", "down": 0, "keysym": 58}
-{"t": 1.0705, "type": "key", "down": 0, "keysym": 65505}
-{"t": 1.0807, "type": "key", "down": 1, "keysym": 47}
-{"t": 1.0959, "type": "key", "down": 0, "keysym": 47}
-{"t": 1.1111, "type": "key", "down": 1, "keysym": 47}
-{"t": 1.1263, "type": "key", "down": 0, "keysym": 47}
-{"t": 1.1414, "type": "key", "down": 1, "keysym": 49}
-{"t": 1.1566, "type": "key", "down": 0, "keysym": 49}
-{"t": 1.1717, "type": "key", "down": 1, "keysym": 48}
-{"t": 1.1869, "type": "key", "down": 0, "keysym": 48}
-{"t": 1.2021, "type": "key", "down": 1, "keysym": 46}
-{"t": 1.2174, "type": "key", "down": 0, "keysym": 46}
-{"t": 1.2325, "type": "key", "down": 1, "keysym": 48}
-{"t": 1.2477, "type": "key", "down": 0, "keysym": 48}
-{"t": 1.2629, "type": "key", "down": 1, "keysym": 46}
-{"t": 1.2781, "type": "key", "down": 0, "keysym": 46}
-{"t": 1.2933, "type": "key", "down": 1, "keysym": 50}
-{"t": 1.3085, "type": "key", "down": 0, "keysym": 50}
-{"t": 1.3237, "type": "key", "down": 1, "keysym": 46}
-{"t": 1.3389, "type": "key", "down": 0, "keysym": 46}
-{"t": 1.3541, "type": "key", "down": 1, "keysym": 50}
-{"t": 1.3693, "type": "key", "down": 0, "keysym": 50}
-{"t": 1.3845, "type": "key", "down": 1, "keysym": 65505}
-{"t": 1.3946, "type": "key", "down": 1, "keysym": 58}
-{"t": 1.4098, "type": "key", "down": 0, "keysym": 58}
-{"t": 1.425, "type": "key", "down": 0, "keysym": 65505}
-{"t": 1.4351, "type": "key", "down": 1, "keysym": 56}
-{"t": 1.4503, "type": "key", "down": 0, "keysym": 56}
-{"t": 1.4654, "type": "key", "down": 1, "keysym": 48}
-{"t": 1.4806, "type": "key", "down": 0, "keysym": 48}
-{"t": 1.4958, "type": "key", "down": 1, "keysym": 56}
-{"t": 1.5111, "type": "key", "down": 0, "keysym": 56}
-{"t": 1.5264, "type": "key", "down": 1, "keysym": 52}
-{"t": 1.5416, "type": "key", "down": 0, "keysym": 52}
-{"t": 1.5567, "type": "key", "down": 1, "keysym": 47}
-{"t": 1.5719, "type": "key", "down": 0, "keysym": 47}
-{"t": 1.587, "type": "key", "down": 1, "keysym": 65505}
-{"t": 1.5972, "type": "key", "down": 1, "keysym": 35}
-{"t": 1.6124, "type": "key", "down": 0, "keysym": 35}
-{"t": 1.6276, "type": "key", "down": 0, "keysym": 65505}
-{"t": 1.6378, "type": "key", "down": 1, "keysym": 47}
-{"t": 1.6529, "type": "key", "down": 0, "keysym": 47}
-{"t": 1.668, "type": "key", "down": 1, "keysym": 108}
-{"t": 1.6832, "type": "key", "down": 0, "keysym": 108}
-{"t": 1.6984, "type": "key", "down": 1, "keysym": 111}
-{"t": 1.7136, "type": "key", "down": 0, "keysym": 111}
-{"t": 1.7288, "type": "key", "down": 1, "keysym": 103}
-{"t": 1.744, "type": "key", "down": 0, "keysym": 103}
-{"t": 1.7591, "type": "key", "down": 1, "keysym": 105}
-{"t": 1.7742, "type": "key", "down": 0, "keysym": 105}
-{"t": 1.7894, "type": "key", "down": 1, "keysym": 110}
-{"t": 1.8046, "type": "key", "down": 0, "keysym": 110}
-{"t": 1.8198, "type": "key", "down": 1, "keysym": 65293}
-{"t": 1.835, "type": "key", "down": 0, "keysym": 65293}
-{"t": 5.8353, "type": "key", "down": 1, "keysym": 65307}
-{"t": 5.8505, "type": "key", "down": 0, "keysym": 65307}
-{"t": 7.5339, "type": "ocr_region", "name": "login_email_field", "bbox": [770, 362, 350, 66], "norm_bbox": [0.401251, 0.335496, 0.182292, 0.061111], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Email"}
-{"t": 7.5339, "type": "ocr_assert", "region_name": "login_email_field", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Email"}
-{"t": 7.534, "type": "ocr_region", "name": "login_password_field", "bbox": [770, 455, 350, 66], "norm_bbox": [0.401251, 0.421687, 0.182292, 0.061111], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Password"}
-{"t": 7.534, "type": "ocr_assert", "region_name": "login_password_field", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Password"}
-{"t": 7.534, "type": "ocr_region", "name": "login_submit_button", "bbox": [847, 589, 230, 66], "norm_bbox": [0.441376, 0.545876, 0.119792, 0.061111], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Log in"}
-{"t": 7.534, "type": "ocr_assert", "region_name": "login_submit_button", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Log in"}
+{"t": 0.9086, "type": "key", "down": 1, "keysym": 65293}
+{"t": 0.9286, "type": "key", "down": 0, "keysym": 65293}
+{"t": 5.4086, "type": "key", "down": 1, "keysym": 65507}
+{"t": 5.4186, "type": "key", "down": 1, "keysym": 108}
+{"t": 5.4386, "type": "key", "down": 0, "keysym": 108}
+{"t": 5.4486, "type": "key", "down": 0, "keysym": 65507}
+{"t": 5.7086, "t_end": 5.7086, "type": "credential", "cred_type": "url", "var_name": "JUICE_SHOP_URL", "label": "Juice Shop base URL reachable from the VNC guest (include http:// or https://)", "key_count": 0, "used_vkbd": false, "vkbd_taps": []}
+{"t": 6.3567, "type": "key", "down": 1, "keysym": 47}
+{"t": 6.3719, "type": "key", "down": 0, "keysym": 47}
+{"t": 6.387, "type": "key", "down": 1, "keysym": 65505}
+{"t": 6.3972, "type": "key", "down": 1, "keysym": 35}
+{"t": 6.4124, "type": "key", "down": 0, "keysym": 35}
+{"t": 6.4276, "type": "key", "down": 0, "keysym": 65505}
+{"t": 6.4378, "type": "key", "down": 1, "keysym": 47}
+{"t": 6.4529, "type": "key", "down": 0, "keysym": 47}
+{"t": 6.468, "type": "key", "down": 1, "keysym": 108}
+{"t": 6.4832, "type": "key", "down": 0, "keysym": 108}
+{"t": 6.4984, "type": "key", "down": 1, "keysym": 111}
+{"t": 6.5136, "type": "key", "down": 0, "keysym": 111}
+{"t": 6.5288, "type": "key", "down": 1, "keysym": 103}
+{"t": 6.544, "type": "key", "down": 0, "keysym": 103}
+{"t": 6.5591, "type": "key", "down": 1, "keysym": 105}
+{"t": 6.5742, "type": "key", "down": 0, "keysym": 105}
+{"t": 6.5894, "type": "key", "down": 1, "keysym": 110}
+{"t": 6.6046, "type": "key", "down": 0, "keysym": 110}
+{"t": 6.6198, "type": "key", "down": 1, "keysym": 65293}
+{"t": 6.635, "type": "key", "down": 0, "keysym": 65293}
+{"t": 10.6353, "type": "key", "down": 1, "keysym": 65307}
+{"t": 10.6505, "type": "key", "down": 0, "keysym": 65307}
+{"t": 12.3339, "type": "ocr_region", "name": "login_email_field", "bbox": [770, 362, 350, 66], "norm_bbox": [0.401251, 0.335496, 0.182292, 0.061111], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Email"}
+{"t": 12.3339, "type": "ocr_assert", "region_name": "login_email_field", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Email"}
+{"t": 12.334, "type": "ocr_region", "name": "login_password_field", "bbox": [770, 455, 350, 66], "norm_bbox": [0.401251, 0.421687, 0.182292, 0.061111], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Password"}
+{"t": 12.334, "type": "ocr_assert", "region_name": "login_password_field", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Password"}
+{"t": 12.334, "type": "ocr_region", "name": "login_submit_button", "bbox": [847, 589, 230, 66], "norm_bbox": [0.441376, 0.545876, 0.119792, 0.061111], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Log in"}
+{"t": 12.334, "type": "ocr_assert", "region_name": "login_submit_button", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Log in"}

@@ -50,7 +50,7 @@ import sys
 import tempfile
 import threading
 import time
-from urllib.parse import parse_qs, urlencode, urlparse
+from urllib.parse import parse_qs, urlencode, urlparse, urlsplit
 import urllib.request
 import webbrowser
 import zlib
@@ -643,6 +643,25 @@ def resolve_credential(
     )
 
 
+def normalize_workflow_url(value: str) -> str:
+    """Validate a base URL before typing it into the browser."""
+    value = value.strip()
+    message = "Enter the application's base URL, including http:// or https://."
+    if any(char.isspace() or ord(char) < 32 or char in '\\"<>'
+           for char in value):
+        raise ValueError(message)
+    try:
+        parts = urlsplit(value)
+        valid = (parts.scheme in {"http", "https"} and bool(parts.hostname)
+                 and parts.username is None and parts.password is None
+                 and "?" not in value and "#" not in value and parts.port != 0)
+    except ValueError as exc:
+        raise ValueError(message) from exc
+    if not valid:
+        raise ValueError(message)
+    return value.rstrip("/")
+
+
 def type_credential(
     var_name: str,
     cred_type: str = "secret",
@@ -652,6 +671,8 @@ def type_credential(
 ) -> None:
     """민감 정보(ID/PW/Token)를 평문 노출 없이 변수에서 읽어 입력한다."""
     val = resolve_credential(var_name, cred_type=cred_type, vars=vars, default=default)
+    if cred_type == "url":
+        val = normalize_workflow_url(val)
     print(f"[vnc] 크레덴셜 입력: {var_name} (type={cred_type}, len={len(val)})")
     type_text(val, delay=delay)
 
@@ -3737,7 +3758,7 @@ def write_robot_script(
         if vname and vname not in seen_names:
             seen_names.add(vname)
             seen_vars.append(c)
-            pad = " " * max(1, 14 - len(vname))
+            pad = " " * max(4, 14 - len(vname))
             lines.append(f"${{{vname}}}{pad}${{EMPTY}}")
 
     lines.extend([

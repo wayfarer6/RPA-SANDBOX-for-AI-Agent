@@ -9,3 +9,17 @@
 The web recorder and the included MCP server use the selected Python. Continue with **Install required Python packages** before recording.
 
 On macOS 13+, install Xcode Command Line Tools for the native Apple Vision OCR helper. On Apple Silicon, the helper runs as ARM64.
+
+
+## macOS Recorder GUI
+
+Install the Homebrew Tkinter add-on for the Python version selected in RPA Sandbox. For Homebrew Python 3.12, run:
+
+```sh
+brew install python-tk@3.12
+"$(brew --prefix python@3.12)/bin/python3.12" -m tkinter
+```
+
+Replace `3.12` with your interpreter’s major and minor version. The second command should open a Tk test window. In VS Code, use **Select Python Interpreter** to choose that Homebrew Python. If you use a workspace `.venv`, verify that `.venv/bin/python -m tkinter` also opens the test window. Then choose **Open Recorder GUI**.
+
+If your Python comes from another distributor, use its documented Tkinter setup. Tkinter is required for the desktop Recorder GUI. Web recording and headless MCP replay can run without it.

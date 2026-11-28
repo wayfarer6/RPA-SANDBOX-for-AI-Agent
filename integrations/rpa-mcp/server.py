@@ -11,7 +11,7 @@ import sqlite3
 import sys
 
 PACKAGED_AS_MCPB = (Path(__file__).parent.parent / "manifest.json").is_file()
-VERSION = "0.1.23" if PACKAGED_AS_MCPB else "0.5.19"
+VERSION = "0.1.24" if PACKAGED_AS_MCPB else "0.5.21"
 
 if __name__ == "__main__":
     from shared_worker import bridge
@@ -233,10 +233,16 @@ def validate_run_inputs(inputs, values, allow_secret_arguments):
     ) or sum(map(len, values.values())) > 12000:
         raise ValueError("One-run values must be nonempty strings for declared workflow variables.")
     if allow_secret_arguments is not True and any(
-        item["variable"] in values and item["type"] not in {"email", "id", "user", "username"}
+        item["variable"] in values and item["type"] not in {"email", "id", "user", "username", "url"}
         for item in inputs
     ):
         raise ValueError("Get explicit permission before sending a secret as an MCP argument. The host may record tool arguments.")
+    for item in inputs:
+        if item["type"] == "url":
+            variable = item["variable"]
+            value = values.get(variable, os.environ.get(variable, os.environ.get(item["env"])))
+            if value:
+                load_recorder().normalize_workflow_url(value)
     return [item for item in inputs if not item["available"] and item["variable"] not in values]
 
 
