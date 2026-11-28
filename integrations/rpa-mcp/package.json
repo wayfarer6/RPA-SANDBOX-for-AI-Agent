@@ -2,7 +2,7 @@
   "name": "rpa-sandbox",
   "displayName": "RPA Sandbox",
   "description": "Record and replay VNC workflows with AI agents via MCP, Robot Framework stages, and local PaddleOCR or Apple Vision OCR.",
-  "version": "0.5.21",
+  "version": "0.5.22",
   "repository": {
     "type": "git",
     "url": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent.git"

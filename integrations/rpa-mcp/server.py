@@ -11,7 +11,7 @@ import sqlite3
 import sys
 
 PACKAGED_AS_MCPB = (Path(__file__).parent.parent / "manifest.json").is_file()
-VERSION = "0.1.24" if PACKAGED_AS_MCPB else "0.5.21"
+VERSION = "0.1.25" if PACKAGED_AS_MCPB else "0.5.22"
 
 if __name__ == "__main__":
     from shared_worker import bridge
