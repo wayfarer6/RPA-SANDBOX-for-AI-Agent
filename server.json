@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.wayfarer6/rpa-sandbox",
+  "title": "RPA Sandbox for AI Agent",
+  "description": "Record and replay VNC workflows with OCR checkpoints and staged Robot Framework automation.",
+  "repository": {
+    "url": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent",
+    "source": "github"
+  },
+  "version": "0.1.15",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.11/rpa-sandbox.mcpb",
+      "fileSha256": "bd5d3f26ddd55f83eb5faa9b5f42c8cc68cd29a819210766c44775d75fc53499",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
