@@ -1,3 +1,5 @@
+x-podman:
+  in_pod: false
 x-desktop: &desktop
   build:
     context: ./recipe
