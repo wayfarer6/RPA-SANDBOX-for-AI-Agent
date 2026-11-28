@@ -9,7 +9,11 @@ cp "$root/desktop/packaging/"{AppRun,rpa-sandbox.desktop} "$app/"
 cp "$root/integrations/rpa-mcp/media/icon.png" "$app/rpa-sandbox.png"
 cd "$stage"
 fetch() {
-    curl -fsSL --retry 3 -H 'Accept: application/octet-stream' "$1" -o "$2"
+    local auth=()
+    if [[ -n "${GH_TOKEN:-}" ]]; then
+        auth=(-H "Authorization: Bearer $GH_TOKEN")
+    fi
+    curl -fsSL --retry 3 "${auth[@]}" -H 'Accept: application/octet-stream' "$1" -o "$2"
     echo "$3  $2" | sha256sum -c -
 }
 fetch https://api.github.com/repos/AppImage/appimagetool/releases/assets/715388534 appimagetool e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03

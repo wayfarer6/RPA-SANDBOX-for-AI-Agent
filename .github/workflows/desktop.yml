@@ -39,8 +39,11 @@ jobs:
           $remove = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart" -Wait -PassThru
           if ($remove.ExitCode -ne 0 -or (Test-Path "$base/RPA-Sandbox.exe")) { throw "MSI removal failed" }
       - if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           bash desktop/build-linux.sh
+          unset GH_TOKEN
           image="$PWD/dist/desktop/RPA-Sandbox-linux-x86_64.AppImage"
           (cd "$RUNNER_TEMP"; "$image" --appimage-extract >/dev/null)
           resources="$RUNNER_TEMP/squashfs-root/usr/share/rpa-sandbox"
