@@ -23,10 +23,27 @@ Each recording session writes one folder `sample-rpa/<timestamp>/`:
 ## Entry points
 
 - **Active and packaged:** `sample-rpa/gui_recorder-v7.py` — single file: recorder GUI, RFB
-  proxy, noVNC sidebar, headless replay CLI, OCR engine wrapper. Replay/OCR paths are standard
-  library only; `tkinter` is needed for the GUI alone (`python3-tk`).
+  proxy, noVNC sidebar, headless replay CLI, and OCR wrapper. Basic VNC replay uses the
+  Python standard library. OCR checks and MCP startup require PaddleOCR and a compatible
+  PaddlePaddle backend. The desktop GUI requires Tkinter (`python3-tk` on Debian).
 - **Legacy recordings:** Scripts from older releases can still use the active recorder. Pre-v6 scripts do not support `--ocr-retries`.
 - `test_environment/` contains optional sandbox templates.
+
+## First-time setup
+
+Use the [English guide](docs/guide.en.md) or [Korean guide](docs/guide.ko.md) for screenshots and
+VNC configuration. In VS Code, open **RPA Sandbox → Setup**. Create the Python environment,
+install the required packages, choose the recordings folder, then configure and check the VNC
+target. For the default CPU setup from the repository root:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python sample-rpa/gui_recorder-v7.py --ocr-host-info
+```
+
+Use the bundled MCP skill for tool calls. It checks saved pipelines first for complete tasks
+and uses a single recording for individual steps.
 
 ## Robot workflow metadata and collections
 

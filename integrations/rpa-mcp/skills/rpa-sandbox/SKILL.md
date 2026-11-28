@@ -5,11 +5,14 @@ description: Find, inspect, and replay a saved RPA Sandbox workflow on the confi
 
 # Run a saved RPA workflow
 
-**Required display setup for recording and replay:** Use a **1920 × 1080 (Full HD)** VNC guest at **100% display scaling** with the recorder’s **Display Scale set to 1.0**. Check the remote framebuffer dimensions. If scaling cannot be verified, ask the user to confirm it. Resolve a mismatch before sending input or replaying a workflow.
+**Choose the workflow by the outcome the user requested.**
 
-1. Call `rpa_list_workflows` to find recording IDs and their Robot titles and descriptions. If the user describes the task by title or application, call `rpa_inspect_workflow` on likely candidates and match their metadata. If several recordings still match, ask which one to run.
-2. Check the selected recording's preconditions and credential variable names. Replay uses the MCP server process environment, for example `RPA_VAR_USER_ID` and `RPA_VAR_USER_PW`. Resolve missing inputs using the runtime-input guidance below. If a virtual keyboard requires manual input, use the recorder's replay controls with a human or an available computer-use agent.
-3. Run the selected ID with `rpa_replay_workflow`. Pass speed, scale, and OCR retry overrides only when requested or required by the recording. A replay drives the configured VNC target and may change application state. Use the user's request to determine which actions are authorized.
+- **Complete an end-to-end task.** Call `rpa_list_pipelines` first. Match the labels against the requested outcome. Use the returned `id` as `pipeline_id` in `rpa_run_pipeline`. If no pipeline matches, check `rpa_list_workflows` for a single recording that covers the whole outcome.
+- **Run one named step.** Call `rpa_list_workflows`, inspect the candidate with `rpa_inspect_workflow`, and call `rpa_replay_workflow` with its recording ID. If multiple candidates still match the request, ask which one to run.
+
+**Example.** For “Log into Juice Shop,” select **Juice Shop | Login** from `rpa_list_pipelines` and call `rpa_run_pipeline({"pipeline_id":"f8c878f29866414ab2f18241094566a8"})` if the list returns that ID. The example is available when the recordings directory is `examples/juice-shop`. The pipeline opens Firefox, submits the login form, and verifies **Account → Logout**. For “Open the Juice Shop login page,” run only the **Open login** recording. If the server returns `input_required`, resolve the returned fields before calling it again. A successful page-open step does not establish a signed-in session.
+
+**Before replay or capture.** Use a **1920 × 1080** VNC guest at **100% display scaling** and recorder **Display Scale 1.0**. Check the framebuffer dimensions and confirm scaling when it cannot be verified. Check recording preconditions and pause for any required manual virtual-keyboard step. Use the default speed and OCR retries unless the user's workflow calls for an override.
 
 ## Handle the result
 
