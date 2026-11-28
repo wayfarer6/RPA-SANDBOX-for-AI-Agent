@@ -2,6 +2,28 @@
 
 Let AI agents reuse recorded desktop workflows through MCP, including workflows in apps without an API. Deterministic VNC replay handles routine screen actions, while a failed OCR checkpoint returns a handover for an agent with computer-use access to inspect the live screen. Python 3.10 or newer runs the bundled recorder's headless replay entry point. Start the target VNC server separately before replay. The recorder's **Auto-start local x11vnc** option is off by default.
 
+## Screenshots and demo
+
+### VS Code sidebar
+
+Setup, recording collections, and recent agent runs are available from the RPA Sandbox view.
+
+![RPA Sandbox sidebar in VS Code with Setup, Collections and AI Agent views](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/vscode-sidebar.png)
+
+### Recorder GUI
+
+Configure your VNC target, select a recording, review its metadata, and supply runtime inputs before replaying.
+
+![Recorder GUI with VNC settings, the Juice Shop workflow and empty runtime input fields](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/recorder-gui.png)
+
+### Juice Shop demo
+
+The workflow runs in Firefox on a **Debian 13 guest using VirtualBox VNC**. The demo shows the login form replay and the signed-in **Account → Logout** check.
+
+[![Juice Shop in a Debian 13 VirtualBox guest, with the signed-in Account menu open](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/juice-shop-demo.jpg)](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.12/juice-shop-demo.mp4)
+
+[Watch the MP4 demo](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.12/juice-shop-demo.mp4) · [English guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.en.md) · [한국어 가이드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.ko.md)
+
 ## Install
 
 - **MCPB**. Install `dist/rpa-sandbox.mcpb` in an MCPB-compatible desktop client. Select the repository's `sample-rpa` directory in the bundle settings and enter the existing VNC server's host and port.
