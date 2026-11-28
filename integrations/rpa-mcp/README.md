@@ -97,3 +97,7 @@ Replay runs the selected local Python script with your account permissions. Use 
 Run `./integrations/rpa-mcp/build.sh` from the repository. The build uses Node.js and npm to package the same headless server and recorder into both formats. Pass `--vsix-only` to rebuild just the VS Code extension.
 
 The installed package includes `THIRD_PARTY_NOTICES.md` with runtime dependency attribution.
+
+## Illustrated guides and demo
+
+The repository includes [an English guide](https://github.com/wayfarer6/RPA-Sandbox-GUI-Recorder-And-RPA-For-Agent/blob/main/docs/guide.en.md) and [a Korean guide](https://github.com/wayfarer6/RPA-Sandbox-GUI-Recorder-And-RPA-For-Agent/blob/main/docs/guide.ko.md) with Recorder GUI screenshots. The [project README](https://github.com/wayfarer6/RPA-Sandbox-GUI-Recorder-And-RPA-For-Agent#demo-on-debian-13-and-virtualbox-vnc) shows the Debian 13 and VirtualBox VNC demo.

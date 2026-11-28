@@ -28,10 +28,11 @@ Use `rpa_list_collections` to locate a site’s collection and read its workflow
 
 ## Resolve runtime inputs
 
-Use `rpa_inspect_workflow` and read `runtime_inputs` to see which inputs are available. When replay returns `input_required`, use its `missing_inputs` labels. Search authorized saved credentials or a configured vault before asking the user. Ask for each remaining input by what it means, for example “Which Juice Shop email should I use?” or “Which vault entry contains the Juice Shop password?” Use a protected input prompt for passwords when the host provides one. Ordinary values may be supplied in chat.
+Use `rpa_inspect_workflow` and read `runtime_inputs` to see which inputs are available. When replay returns `input_required`, match its `missing_inputs` labels to values the user already provided for this account. A username, email, or password explicitly given in this conversation for the requested login is usable. Reuse it without quoting it back or asking for it again. Keep credentials for the VNC connection separate from credentials for the app.
 
-Apply values using the host's protected launch configuration. In VS Code, use **Set Workflow Input** for the selected recordings folder and restart the MCP connection. If the agent cannot set a secret, explain the protected input step and ask the user for the missing field or vault reference. Use raw environment variable names as setup details. Keep secret values out of chat, tool arguments, command lines, recordings, and logs. An agent shell export affects only its child processes.
+Prefer the host's protected input or authorized vault when available. Otherwise use the replay tool's `runtime_values` map, keyed by the declared variable names. For a password or other secret, explain that ordinary MCP arguments may be recorded by the host and obtain explicit permission before calling the tool with `allow_secret_arguments: true`. If already authorized for this execution, reuse the value the user gave without asking for it again. One-run inputs do not require a server restart. Never repeat a password in the response or write it to files. Use **Set Workflow Input** for credentials the user wants to reuse across runs.
 
+For inputs the user has not provided, check authorized saved credentials or an allowed vault. Ask only for unresolved fields by label, such as “Which Juice Shop email should I use?” Use protected input for new secrets when available.
 
 ## Ask before closing windows
 

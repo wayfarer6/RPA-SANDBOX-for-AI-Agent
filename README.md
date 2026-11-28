@@ -4,9 +4,17 @@
 
 RPA Sandbox records desktop workflows over VNC and replays them through Python and Robot Framework. The MCP server lets an AI agent find recordings, inspect inputs, run ordered stages, and review OCR failures. Agents can reuse verified steps and inspect the live screen when a checkpoint fails.
 
+## Demo on Debian 13 and VirtualBox VNC
+
+[![Watch the Juice Shop login demo in a Debian 13 VirtualBox guest](docs/media/juice-shop-demo.jpg)](docs/media/juice-shop-demo.mp4)
+
+[Watch the demo (MP4, 2:38)](docs/media/juice-shop-demo.mp4) · [Detailed English guide](docs/guide.en.md) · [한국어 상세 가이드](docs/guide.ko.md)
+
+The demo uses VS Code and MCP to replay a saved Juice Shop workflow against Firefox in a **Debian 13 VirtualBox guest**, connected through **VirtualBox VNC**. Around **0:40**, replay fills the form but leaves it open, demonstrating the original submit issue. Around **2:00**, replay starts from the guest desktop and opens Firefox. Around **2:21**, the updated flow submits from the password field, and around **2:30** the **Account → Logout** menu confirms sign-in. The published clip masks account fields and omits the chat panel and audio.
+
 ## Set up VS Code
 
-1. Install the VSIX from the project distribution, or [build it locally](#build-the-packages). Open a trusted workspace in VS Code 1.102 or later.
+1. Install the VSIX from [GitHub Releases](https://github.com/wayfarer6/RPA-Sandbox-GUI-Recorder-And-RPA-For-Agent/releases/latest), or [build it locally](#build-the-packages). Open a trusted workspace in VS Code 1.102 or later.
 2. In **RPA Sandbox → Setup**, use **Create Python Environment** to create a workspace `.venv` with OCR, or select an existing Python 3.10+ interpreter. Use **Install Required Python Packages** to install the viewer and Robot Framework. Use **Install OCR Packages** to select or repair the CPU/CUDA backend.
 3. Use **Choose Recordings Folder** and **Configure VNC Target**. Leave the VNC password blank if the server does not require one.
 4. Set the VNC guest to **1920 × 1080**, **100% display scaling**, and recorder **Display Scale 1.0**. Start the VNC server separately. The recorder's local x11vnc auto-start is off by default.

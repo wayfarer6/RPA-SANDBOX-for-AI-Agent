@@ -14,7 +14,7 @@ Run RPA pipeline
         Run recorded stage    1
     END
     # Stage 02 [2026-11-28-13-59-06] Enter credentials and submit
-    # Use runtime account variables, check the form and submit once.
+    # Use runtime account variables, check the form and press Enter once from the password field.
     IF    int($START_STAGE) <= 2
         Run recorded stage    2
     END

@@ -10,7 +10,7 @@ The login pipeline starts Firefox from GNOME. The other workflows expect Firefox
 |---|---|---|
 | Dismiss welcome | `2026-11-28-12-57-13` | Close the first-run dialog when it is visible. |
 | Open login | `2026-11-28-12-57-14` | Start Firefox and verify the email, password, and Log in controls. |
-| Submit login form | `2026-11-28-13-59-06` | Fill credentials supplied at runtime and submit once. |
+| Submit login form | `2026-11-28-13-59-06` | Fill credentials supplied at runtime and press Enter once from the password field. |
 | Verify signed-in account | `2026-11-28-13-59-07` | Open Account and look for Logout. |
 | Open registration | `2026-11-28-12-57-20` | Open and verify the registration form. |
 | Register a user | `2026-11-28-13-06-43` | Fill the registration form from user-provided values, submit once, and verify the success message with OCR. |

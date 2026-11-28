@@ -56,11 +56,11 @@ runtime variables and keep values out of artifacts. Document stage boundaries an
 in Robot comments. If the browser or form is absent, restore or confirm the prerequisite before
 recording coordinates.
 
-Inspect a workflow's runtime labels and availability before asking for inputs. Look up an authorized saved entry first, then ask for missing fields by their user-facing labels. Ordinary values
-can be collected in chat. Retrieve secrets through an authorized vault reference or protected
-input and inject them into the MCP launcher's process environment. Keep secret values out of
-arguments, artifacts, and logs. Restart an existing MCP server after its launch configuration
-changes.
+Inspect runtime input labels and availability. Reuse the username, email, and password the user
+already provided in the conversation for the requested login. Prefer the MCP host's
+protected input channel. For a one-run MCP argument containing a secret, tell the user the host
+may log arguments and obtain explicit permission before setting `allow_secret_arguments: true`.
+Ask only for missing fields and keep values out of responses and artifacts.
 
 After an RPA run finishes, report the result and ask whether to close the windows and tabs
 opened by that run. Leave them open until the user confirms, unless their original request

@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 
-def replay(recorder, path, arguments):
+def replay(recorder, path, arguments, *, runtime_values=None):
     command = [
         sys.executable, str(recorder), "--exec-replay", str(path),
         "--host", os.environ.get("RPA_VNC_HOST", "127.0.0.1"),
@@ -28,6 +28,9 @@ def replay(recorder, path, arguments):
     if timeout <= 0:
         raise ValueError("RPA_REPLAY_TIMEOUT must be a positive number of seconds.")
     env = dict(os.environ, RPA_RECORDER_FILE=str(recorder), PYTHONIOENCODING="utf-8")
+    if runtime_values:
+        env["RPA_REPLAY_VARS_JSON"] = json.dumps(runtime_values)
+    has_run_values = bool(env.get("RPA_REPLAY_VARS_JSON"))
     try:
         completed = subprocess.run(
             command, cwd=path.parent, env=env, stdin=subprocess.DEVNULL,
@@ -39,15 +42,21 @@ def replay(recorder, path, arguments):
     result = {
         "workflow": path.stem,
         "exit_code": completed.returncode,
-        "stdout": completed.stdout[-4000:],
-        "stderr": completed.stderr[-4000:],
+        "stdout": "" if has_run_values else completed.stdout[-4000:],
+        "stderr": "" if has_run_values else completed.stderr[-4000:],
     }
     if completed.returncode == 3:
         prefix = "[CUA_HANDOVER] "
         for line in completed.stderr.splitlines():
             if line.startswith(prefix):
                 try:
-                    result["handover"] = json.loads(line[len(prefix):])
+                    handover = json.loads(line[len(prefix):])
+                    if has_run_values:
+                        handover = {key: handover[key] for key in (
+                            "schema", "reason", "region_name", "bbox", "norm_bbox", "attempts",
+                            "retries", "confidence", "min_confidence", "masked", "target",
+                        ) if key in handover}
+                    result["handover"] = handover
                 except ValueError:
                     continue
                 break

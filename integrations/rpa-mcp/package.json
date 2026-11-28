@@ -2,7 +2,7 @@
   "name": "rpa-sandbox",
   "displayName": "RPA Sandbox",
   "description": "Connect RPA Sandbox to your AI agent via MCP to record VNC workflows, run staged Robot pipelines, and review and repair failures.",
-  "version": "0.5.8",
+  "version": "0.5.11",
   "repository": "https://github.com/wayfarer6/RPA-Sandbox-GUI-Recorder-And-RPA-For-Agent",
   "publisher": "wayfarer6",
   "engines": {

@@ -1595,6 +1595,9 @@ def build_cua_handover(
 def emit_cua_handover(handover: dict) -> dict:
     """OCR 실패 시 CUA 에이전트로 제어권을 인계하기 위한 구조화 신호를 출력/저장/전달한다."""
     payload = {k: v for k, v in dict(handover or {}).items() if not str(k).startswith("_")}
+    if _browser_replay_vars:
+        for key in ("detected_text", "expected_text", "prompt", "detail"):
+            payload.pop(key, None)
     encoded = json.dumps(payload, ensure_ascii=False)
     print(f"[CUA_HANDOVER] {encoded}", file=sys.stderr, flush=True)
     out_file = os.environ.get("RPA_CUA_HANDOVER_FILE", "").strip()

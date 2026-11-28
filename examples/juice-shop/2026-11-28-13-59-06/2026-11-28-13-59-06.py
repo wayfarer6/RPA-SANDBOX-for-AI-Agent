@@ -2,11 +2,11 @@
 # 녹화 해상도: 1920x1080 (다른 해상도 재생 시 자동 정규화 매핑)
 # AI/CUA 대체 실행 가능: replay(speed=1.0, vars={...})
 # Title: Juice Shop | Submit login form
-# Description: Check the login controls, fill email and password from runtime variables, and submit once.
+# Description: Check the login controls, fill email and password from runtime variables, and press Enter once from the password field.
 # Target App: OWASP Juice Shop
 # Tags: juice-shop, login
 # Preconditions: Run Open login first. Keep the same Firefox window and English form layout., Supply JUICE_LOGIN_EMAIL and JUICE_LOGIN_PASSWORD at runtime.
-"Check the login controls, fill email and password from runtime variables, and submit once."
+"Check the login controls, fill email and password from runtime variables, and press Enter once from the password field."
 import argparse
 import importlib.util
 import os
@@ -84,7 +84,7 @@ AI_CUA_MANIFEST = {'schema': 'rpa.cua_replacement.v1',
  'entrypoint': 'replay(speed=1.0, vars=dict, ocr_retries=None)',
  'metadata': {'title': 'Juice Shop | Submit login form',
               'description': 'Check the login controls, fill email and password from runtime '
-                             'variables, and submit once.',
+                             'variables, and press Enter once from the password field.',
               'target_app': 'OWASP Juice Shop',
               'tags': ['juice-shop', 'login'],
               'preconditions': ['Run Open login first. Keep the same Firefox window and English '
@@ -183,13 +183,7 @@ AI_CUA_MANIFEST = {'schema': 'rpa.cua_replacement.v1',
                   'action': 'credential_input',
                   'cred_type': 'pw',
                   'var': 'JUICE_LOGIN_PASSWORD',
-                  'used_vkbd': False},
-                 {'t': 0.3412,
-                  'action': 'pointer_down',
-                  'x': 961,
-                  'y': 622,
-                  'nx': 0.500782,
-                  'ny': 0.57646}]}
+                  'used_vkbd': False}]}
 
 
 def replay(speed=1.0, vars=None, ocr_retries=None):
@@ -223,10 +217,8 @@ def replay(speed=1.0, vars=None, ocr_retries=None):
     wait(0.12)
     # [CREDENTIAL] type=pw var=JUICE_LOGIN_PASSWORD (Juice Shop account password)
     vnc.type_credential('JUICE_LOGIN_PASSWORD', cred_type='pw', vars=vars)
-    vnc.mouse_move(961, 622)
-    vnc.mouse_down(961, 622, 1)
-    wait(0.05)
-    vnc.mouse_up(961, 622, 1)
+    wait(0.20)
+    vnc.key_press(0xff0d)  # Return
 
 def _parse_vars(items):
     out = {}

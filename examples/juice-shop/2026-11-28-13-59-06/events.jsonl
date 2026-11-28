@@ -10,5 +10,5 @@
 {"t": 0.1708, "type": "pointer", "mask": 1, "x": 913, "y": 488, "nx": 0.475769, "ny": 0.452271}
 {"t": 0.2209, "type": "pointer", "mask": 0, "x": 913, "y": 488, "nx": 0.475769, "ny": 0.452271}
 {"t": 0.3411, "t_end": 0.3411, "type": "credential", "cred_type": "pw", "var_name": "JUICE_LOGIN_PASSWORD", "label": "Juice Shop account password", "key_count": 0, "used_vkbd": false, "vkbd_taps": []}
-{"t": 0.3412, "type": "pointer", "mask": 1, "x": 961, "y": 622, "nx": 0.500782, "ny": 0.57646}
-{"t": 0.3913, "type": "pointer", "mask": 0, "x": 961, "y": 622, "nx": 0.500782, "ny": 0.57646}
+{"t": 0.5411, "type": "key", "down": 1, "keysym": 65293}
+{"t": 0.5911, "type": "key", "down": 0, "keysym": 65293}

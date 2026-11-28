@@ -245,16 +245,14 @@ def run_stage(plan_path, number):
     return 0 if not result["exit_code"] else 1
 
 
-def run_pipeline(root, pipeline_id, start_stage=1, *, check_inputs=None):
+def run_pipeline(root, pipeline_id, start_stage=1, *, check_inputs=None, runtime_values=None):
     path = pipeline_path(root, pipeline_id)
     plan = _load(path)
     if type(start_stage) is not int or not 1 <= start_stage <= len(plan["stages"]):
         raise ValueError("start_stage must be a valid stage number.")
     if check_inputs is not None:
-        missing = {}
-        for stage in plan["stages"][start_stage - 1:]:
-            for item in check_inputs(workflow_path(root, stage["workflow"])):
-                missing.setdefault(item["env"], item)
+        paths = [workflow_path(root, stage["workflow"]) for stage in plan["stages"][start_stage - 1:]]
+        missing = {item["variable"]: item for item in check_inputs(paths)}
         if missing:
             return {"pipeline": pipeline_id, "missing_inputs": list(missing.values())}
     if importlib.util.find_spec("robot") is None:
@@ -265,6 +263,8 @@ def run_pipeline(root, pipeline_id, start_stage=1, *, check_inputs=None):
     env = dict(os.environ, RPA_PYTHON=sys.executable, RPA_START_STAGE=str(start_stage),
                RPA_STAGE_RUNNER=str(Path(__file__).resolve()), RPA_RECORDER_FILE=str(RECORDER.resolve()),
                PYTHONIOENCODING="utf-8")
+    if runtime_values:
+        env["RPA_REPLAY_VARS_JSON"] = json.dumps(runtime_values)
     completed = subprocess.run(
         [sys.executable, "-m", "robot", "--output", "NONE", "--log", "NONE", "--report", "NONE", str(suite)],
         cwd=suite.parent, capture_output=True, encoding="utf-8", errors="replace", env=env,
@@ -293,7 +293,8 @@ def run_pipeline(root, pipeline_id, start_stage=1, *, check_inputs=None):
     elif completed.returncode or len(results) != len(plan["stages"]) - start_stage + 1:
         response["exit_code"] = completed.returncode or 1
         response["error"] = "Robot Framework stopped without a stage result."
-        response["details"] = (completed.stderr or completed.stdout)[-2000:]
+        if not runtime_values:
+            response["details"] = (completed.stderr or completed.stdout)[-2000:]
     return attach_run(root, plan["name"], response, plan["stages"])
 
 

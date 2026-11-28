@@ -11,7 +11,7 @@ import sqlite3
 import sys
 
 PACKAGED_AS_MCPB = (Path(__file__).parent.parent / "manifest.json").is_file()
-VERSION = "0.1.12" if PACKAGED_AS_MCPB else "0.5.8"
+VERSION = "0.1.15" if PACKAGED_AS_MCPB else "0.5.11"
 
 if __name__ == "__main__":
     from shared_worker import bridge
@@ -87,6 +87,12 @@ def tool(name, description, properties=None, required=(), read_only=True):
 
 
 WORKFLOW = {"type": "string", "description": "Workflow ID returned by rpa_list_workflows."}
+RUN_INPUTS = {
+    "runtime_values": {"type": "object", "additionalProperties": {"type": "string"},
+                       "description": "One-run values keyed by declared variable name. The host may record MCP arguments."},
+    "allow_secret_arguments": {"type": "boolean",
+                               "description": "Set true only when the user expressly authorizes sending secrets in this MCP call."},
+}
 TOOLS = [
     tool(PROMPT_NAME, "Read the RPA Sandbox skill for choosing recordings, credential setup, "
          "replay, and OCR handover."),
@@ -95,9 +101,10 @@ TOOLS = [
     tool("rpa_inspect_workflow", "Read the workflow metadata, including credential variable names.",
          {"workflow": WORKFLOW}, ("workflow",)),
     tool("rpa_replay_workflow", "Run a local recording against the configured VNC target. "
-         "Credential values come from the server environment. Exit code 3 indicates OCR handover.",
+         "Uses configured inputs or authorized one-run values. Exit code 3 indicates OCR handover.",
          {
              "workflow": WORKFLOW,
+             **RUN_INPUTS,
              "speed": {"type": "number", "exclusiveMinimum": 0},
              "scale": {"type": "number", "exclusiveMinimum": 0},
              "ocr_retries": {"type": "integer", "minimum": 0},
@@ -151,7 +158,7 @@ PIPELINE_TOOLS = [
              "required": ["name", "workflow", "comment"], "additionalProperties": False,
          }}}, ("name", "stages"), read_only=False),
     tool("rpa_run_pipeline", "Run an ordered Robot Framework pipeline, stop on failure, and report the failed stage and review ID.",
-         {"pipeline_id": STRING, "start_stage": INTEGER}, ("pipeline_id",), read_only=False),
+         {"pipeline_id": STRING, "start_stage": INTEGER, **RUN_INPUTS}, ("pipeline_id",), read_only=False),
     tool("rpa_list_runs", "List recent RPA executions and each stage's passed, failed or skipped status."),
     tool("rpa_list_failures", "List recent failure records with their identities and summaries."),
     tool("rpa_repair_workflow", "Review a failure, propose a newly recorded replacement, or apply a reviewed replacement after explicit user confirmation.",
@@ -217,8 +224,19 @@ def runtime_inputs(info):
     return inputs
 
 
-def missing_inputs(info):
-    return [item for item in runtime_inputs(info) if not item["available"]]
+def validate_run_inputs(inputs, values, allow_secret_arguments):
+    declared = {item["variable"] for item in inputs}
+    if not isinstance(values, dict) or any(
+        key not in declared or not isinstance(value, str) or not value or "\0" in value or len(value) > 4096
+        for key, value in values.items()
+    ) or sum(map(len, values.values())) > 12000:
+        raise ValueError("One-run values must be nonempty strings for declared workflow variables.")
+    if allow_secret_arguments is not True and any(
+        item["variable"] in values and item["type"] not in {"email", "id", "user", "username"}
+        for item in inputs
+    ):
+        raise ValueError("Get explicit permission before sending a secret as an MCP argument. The host may record tool arguments.")
+    return [item for item in inputs if not item["available"] and item["variable"] not in values]
 
 
 def input_required(missing):
@@ -265,7 +283,12 @@ def call_tool(params):
             if authoring.session:
                 raise ValueError("Stop the active recording before running a pipeline.")
             root = recordings()
-            result = run_pipeline(root, **arguments, check_inputs=lambda path: missing_inputs(inspect(root, path)))
+            options = dict(arguments)
+            values = options.pop("runtime_values", {})
+            consent = options.pop("allow_secret_arguments", False)
+            result = run_pipeline(root, **options, runtime_values=values, check_inputs=lambda paths:
+                validate_run_inputs([item for path in paths for item in runtime_inputs(inspect(root, path))],
+                                    values, consent))
             if "missing_inputs" in result:
                 result.update(input_required(result["missing_inputs"]))
         elif name == "rpa_repair_workflow":
@@ -298,19 +321,23 @@ def call_tool(params):
             if name == "rpa_replay_workflow" and authoring.session:
                 raise ValueError("Stop the active recording before running a replay.")
             info = inspect(root, path)
-            missing = missing_inputs(info)
+            inputs = runtime_inputs(info)
             if name == "rpa_inspect_workflow":
-                result = {**info, "runtime_inputs": runtime_inputs(info)}
-            elif missing:
-                result = {"workflow": path.stem, **input_required(missing)}
+                result = {**info, "runtime_inputs": inputs}
             else:
-                result = replay(RECORDER, path, arguments)
-                if result["exit_code"]:
+                values = arguments.get("runtime_values", {})
+                missing = validate_run_inputs(inputs, values, arguments.get("allow_secret_arguments"))
+                if missing:
+                    result = {"workflow": path.stem, **input_required(missing)}
+                else:
+                    result = replay(RECORDER, path, arguments, runtime_values=values)
+                if result.get("exit_code"):
                     try:
                         result["failure"] = save_failure(root, result)
                     except (ValueError, OSError) as exc:
                         result["failure_error"] = str(exc)
-                attach_run(root, info.get("title") or path.stem, result)
+                if "exit_code" in result:
+                    attach_run(root, info.get("title") or path.stem, result)
         failed = result.get("exit_code", 0) != 0
     except subprocess.TimeoutExpired as exc:
         result = {"error": f"Replay exceeded {exc.timeout} seconds and was stopped."}

@@ -1,7 +1,7 @@
 {
   "name": "2026-11-28-13-59-06",
   "title": "Juice Shop | Submit login form",
-  "description": "Check the login controls, fill email and password from runtime variables, and submit once.",
+  "description": "Check the login controls, fill email and password from runtime variables, and press Enter once from the password field.",
   "target_app": "OWASP Juice Shop",
   "tags": [
     "juice-shop",
@@ -20,7 +20,7 @@
   "dropped": 0,
   "clamped": 0,
   "oob": 0,
-  "duration": 0.3913,
+  "duration": 0.5911,
   "released_stuck_buttons": false,
   "credentials": [
     {
@@ -131,7 +131,7 @@
     "entrypoint": "replay(speed=1.0, vars=dict, ocr_retries=None)",
     "metadata": {
       "title": "Juice Shop | Submit login form",
-      "description": "Check the login controls, fill email and password from runtime variables, and submit once.",
+      "description": "Check the login controls, fill email and password from runtime variables, and press Enter once from the password field.",
       "target_app": "OWASP Juice Shop",
       "tags": [
         "juice-shop",
@@ -314,14 +314,6 @@
         "cred_type": "pw",
         "var": "JUICE_LOGIN_PASSWORD",
         "used_vkbd": false
-      },
-      {
-        "t": 0.3412,
-        "action": "pointer_down",
-        "x": 961,
-        "y": 622,
-        "nx": 0.500782,
-        "ny": 0.57646
       }
     ]
   },
