@@ -125,11 +125,15 @@ class Welcome:
         self.engine = tk.StringVar(value=self.config.get("sandbox_engine", "Docker Desktop"))
         self.graphics = tk.StringVar(value=self.config.get("sandbox_graphics", "CPU"))
         ttk.Label(e, text="Ubuntu 24.04 · XFCE desktop · Firefox · 1920 × 1080").pack(anchor="w", pady=(0, 10))
+        ttk.Label(e, text="Install and start Docker Desktop or Podman Desktop before setting up the sandbox.",
+                  wraplength=660).pack(anchor="w", pady=(0, 4))
+        ttk.Label(e, text="Windows GPU workloads require the WSL 2 backend, Linux containers, and a compatible GPU driver.",
+                  wraplength=660).pack(anchor="w", pady=(0, 10))
         for label, var, choices in (("Container engine", self.engine, ("Docker Desktop", "Podman Desktop")),
                                     ("Graphics", self.graphics, ("CPU", "Mesa GPU", "NVIDIA GPU"))):
             ttk.Label(e, text=label).pack(anchor="w")
             ttk.Combobox(e, state="readonly", textvariable=var, values=choices).pack(anchor="w", pady=(0, 7))
-        ttk.Label(e, text="Open your desktop engine first. Ubuntu home files are saved under sandbox/volumes in the workspace.").pack(anchor="w", pady=6)
+        ttk.Label(e, text="Ubuntu home files are saved under sandbox/volumes in your workspace.").pack(anchor="w", pady=6)
         self.button(e, "Set Up & Open Ubuntu Desktop", self.open_sandbox)
         self.button(e, "Stop Ubuntu Desktop", lambda: self.open_sandbox(stop=True))
         ttk.Label(shell, textvariable=self.status, wraplength=760).pack(anchor="w", pady=(10, 0))

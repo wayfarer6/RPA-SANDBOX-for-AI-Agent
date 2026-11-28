@@ -49,6 +49,8 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker"):
         env["RPA_UID"] = str(os.getuid())
     if not docker and sys.platform.startswith("linux"):
         env["RPA_VOLUME_MODE"] = "rw,Z"
+    if os.name == "nt":
+        env["RPA_NVIDIA_CDI"] = "nvidia.com/gpu=all"
     if docker and os.name == "nt":
         contexts = subprocess.run([exe, "context", "ls", "--format", "{{.Name}}"], env=env,
                                   capture_output=True, text=True, timeout=15, check=True)
