@@ -43,6 +43,9 @@ def select(workspace):
     workspace.mkdir(parents=True, exist_ok=True)
     profile = read(PROFILE, {})
     profile.update(workspace=str(workspace))
+    registered = profile.setdefault("workspaces", [])
+    if str(workspace) not in registered:
+        registered.append(str(workspace))
     profile.setdefault("token", secrets.token_hex(32))
     write(PROFILE, profile)
     return profile
@@ -61,7 +64,8 @@ def environment(workspace, config):
                RPA_WORKSPACE=str(workspace), RPA_RECORDINGS_DIR=config["recordings"], RPA_VNC_HOST=config["host"],
                RPA_VNC_PORT=str(config["vnc_port"]))
     venv = workspace / ".venv"
-    env.update(VIRTUAL_ENV=str(venv), PATH=str(python(workspace).parent) + os.pathsep + env.get("PATH", ""))
+    env.update(VIRTUAL_ENV=str(venv), PATH=str(python(workspace).parent) + os.pathsep + env.get("PATH", ""),
+               RPA_SHARED_OCR="1", RPA_OCR_PYTHON=str(python(workspace)))
     return env
 
 
@@ -81,3 +85,18 @@ def prepare_windows_venv(workspace, report):
         sys.path.insert(0, str(SERVER))
     from python_environment import prepare_windows_venv as prepare
     return prepare(workspace, report)
+
+
+def workspace_catalog(profile=None):
+    profile = profile or read(PROFILE, {})
+    paths = profile.get("workspaces") or ([profile["workspace"]] if profile.get("workspace") else [])
+    entries = []
+    for raw in paths:
+        workspace = Path(raw).resolve()
+        config = settings(workspace)
+        values = {"RPA_VNC_HOST": config["host"], "RPA_VNC_PORT": str(config["vnc_port"])}
+        if str(workspace) == os.environ.get("RPA_WORKSPACE") and os.environ.get("RPA_SESSION_VNC_PASSWORD"):
+            values["RPA_SESSION_VNC_PASSWORD"] = os.environ["RPA_SESSION_VNC_PASSWORD"]
+        entries.append({"path": str(workspace), "recordings": config["recordings"],
+                        "python": str(python(workspace)), "env": values})
+    return entries

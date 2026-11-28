@@ -5,6 +5,7 @@ from pathlib import Path
 import socket
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import tkinter as tk
 
@@ -23,6 +24,12 @@ with tempfile.TemporaryDirectory() as temp:
         assert prepare_windows_venv(workspace, print) == interpreter
         subprocess.run([str(interpreter), "-c", "import sys; assert sys.version_info[:2] == (3, 13); assert sys.prefix != sys.base_prefix"], check=True)
         check_windows_runtime()
+    if os.name != "nt":
+        subprocess.run([sys.executable, "-m", "venv", "--system-site-packages", str(workspace / ".venv")], check=True)
+        interpreter = workspace / ".venv/bin/python"
+    site = subprocess.check_output([str(interpreter), "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True).strip()
+    # Reuse dependencies already installed by the packaging job in its test interpreter.
+    Path(site, "packaging-check.pth").write_text(sysconfig.get_path("purelib") + "\n")
     root = tk.Tk()
     window = Welcome(root)
     root.update()

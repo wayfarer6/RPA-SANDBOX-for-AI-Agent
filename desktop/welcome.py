@@ -8,7 +8,7 @@ import sys
 import threading
 import webbrowser
 
-from runtime import HERE, PROFILE, SERVER, environment, launcher_command, python, read, select, settings, write, prepare_windows_venv
+from runtime import HERE, PROFILE, SERVER, environment, launcher_command, python, read, select, settings, write, prepare_windows_venv, workspace_catalog
 
 if __name__ == "__main__" and sys.argv[1:] == ["--mcp"]:
     from gateway import stdio
@@ -95,6 +95,10 @@ class Welcome:
             notebook.add(page, text=title)
             self.pages.append(page)
         a, b, c, d, e = self.pages
+        ttk.Label(a, text="Registered workspaces · one MCP server · shared OCR").pack(anchor="w")
+        self.workspace_picker = ttk.Combobox(a, state="readonly", width=80)
+        self.workspace_picker.pack(fill="x", pady=(2, 5))
+        self.workspace_picker.bind("<<ComboboxSelected>>", lambda event: self.select_workspace(self.workspace_picker.get()))
         self.field(a, "Workspace folder", self.path, self.choose_workspace)
         ttk.Label(a, text="Packages are installed in .venv. OCR assets are stored in .venv/models.").pack(anchor="w", pady=7)
         if os.name == "nt":
@@ -128,11 +132,13 @@ class Welcome:
         for title, action in (("New Collection", self.new_collection), ("Add Recording", self.add_member),
                               ("Export ZIP", self.export), ("Import ZIP", self.load_zip), ("Refresh", self.refresh)):
             ttk.Button(actions, text=title, command=action).pack(side="left", padx=(0, 4))
-        self.field(d, "Local MCP port", self.port)
+        self.field(d, "Shared local MCP port", self.port)
+        self.workspace_summary = ttk.Label(d, wraplength=680)
+        self.workspace_summary.pack(anchor="w", pady=5)
         ttk.Label(d, textvariable=self.mcp_status).pack(anchor="w", pady=5)
         self.button(d, "Start Server", self.start)
         self.button(d, "Stop Server", self.stop)
-        ttk.Label(d, text="Add the copied configuration to your MCP client, then connect while the server is on.",
+        ttk.Label(d, text="One server serves every registered workspace. Agents select workspace_id. Reconnect clients after adding workspaces.",
                   wraplength=680).pack(anchor="w", pady=(12, 2))
         self.button(d, "Copy Codex Configuration", self.copy_config)
         self.button(d, "Copy MCP Client JSON", lambda: self.copy_config(False))
@@ -166,12 +172,16 @@ class Welcome:
         ttk.Button(parent, text=title, command=action).pack(anchor="w", pady=3)
 
     def populate(self):
+        profile = read(PROFILE, {})
+        self.workspace_picker["values"] = profile.get("workspaces") or [str(self.workspace)]
+        self.workspace_picker.set(str(self.workspace))
+        self.workspace_summary.configure(text=f"{len(self.workspace_picker['values'])} registered workspace(s). Independent workers and containers; one shared OCR service.")
         self.path.set(str(self.workspace))
         self.engine.set(self.config.get("sandbox_engine", "Docker Desktop"))
         self.graphics.set(self.config.get("sandbox_graphics", "CPU"))
         for variable, key in ((self.host, "host"), (self.vnc_port, "vnc_port"),
                               (self.port, "port"), (self.recordings, "recordings")):
-            variable.set(self.config[key])
+            variable.set(profile.get("mcp_port", self.config[key]) if key == "port" else self.config[key])
         self.refresh()
         self.env_status.configure(text="Ready" if self.ready() else "Setup required")
 
@@ -183,17 +193,23 @@ class Welcome:
             raise ValueError("Complete setup in the Environment tab first.")
 
     def editable(self):
-        if self.busy or self.gateway or (self.recorder and self.recorder.poll() is None):
-            raise ValueError("Finish setup, stop the MCP server, and close the recorder before changing settings.")
+        if self.busy or (self.recorder and self.recorder.poll() is None):
+            raise ValueError("Finish setup and close the current recorder before changing workspace settings.")
 
     def choose_workspace(self):
         self.editable()
         path = filedialog.askdirectory(title="Choose a workspace folder", initialdir=self.workspace.parent)
         if path:
-            self.workspace = Path(path).resolve()
-            self.config = settings(self.workspace)
-            self.populate()
-            self.save()
+            self.select_workspace(path)
+
+    def select_workspace(self, path):
+        self.editable()
+        self.workspace = Path(path).resolve()
+        select(self.workspace)
+        self.config = settings(self.workspace)
+        self.populate()
+        self.save()
+        self.status.set("Workspace selected. Existing agent sessions keep their own workspace; reconnect to see newly registered folders.")
 
     def choose_recordings(self):
         self.editable()
@@ -208,13 +224,18 @@ class Welcome:
         ports = (int(self.port.get()), int(self.vnc_port.get()))
         if not host or any(p < 1 or p > 65535 for p in ports):
             raise ValueError("Enter a VNC host and port numbers from 1 to 65535.")
+        profile = read(PROFILE, {})
+        if self.gateway and ports[0] != profile.get("mcp_port", self.config["port"]):
+            raise ValueError("Stop the server before changing the shared MCP port.")
         new = dict(recordings=self.recordings.get(), port=ports[0], host=host, vnc_port=ports[1],
                    sandbox_engine=self.engine.get(), sandbox_graphics=self.graphics.get())
         if self.config != new:
             self.editable()
         Path(new["recordings"]).mkdir(parents=True, exist_ok=True)
         write(self.workspace / "config/desktop.json", new)
-        select(self.workspace)
+        profile = select(self.workspace)
+        profile["mcp_port"] = ports[0]
+        write(PROFILE, profile)
         self.config = new
         self.status.set("Settings saved.")
 
@@ -353,11 +374,12 @@ class Welcome:
         command, *args = [*launcher_command(), "--mcp"]
         if codex:
             text = "[mcp_servers.rpa_sandbox]\ncommand = " + json.dumps(command, ensure_ascii=False) + "\nargs = " + json.dumps(args, ensure_ascii=False)
+            text += "\n[mcp_servers.rpa_sandbox.env]\nRPA_DESKTOP_PROFILE = " + json.dumps(str(PROFILE))
         else:
-            text = json.dumps({"mcpServers": {"rpa-sandbox": {"command": command, "args": args}}}, indent=2, ensure_ascii=False)
+            text = json.dumps({"mcpServers": {"rpa-sandbox": {"command": command, "args": args, "env": {"RPA_DESKTOP_PROFILE": str(PROFILE)}}}}, indent=2, ensure_ascii=False)
         self.root.clipboard_clear()
         self.root.clipboard_append(text)
-        self.status.set("MCP client configuration copied to the clipboard.")
+        self.status.set("Shared MCP configuration copied. Agents can list, attach, or explicitly target registered workspaces.")
 
     def poll(self):
         while not self.events.empty():

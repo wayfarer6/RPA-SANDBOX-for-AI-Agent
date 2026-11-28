@@ -2,7 +2,7 @@
   "name": "rpa-sandbox",
   "displayName": "RPA Sandbox",
   "description": "Record and replay VNC workflows with AI agents via MCP, Robot Framework stages, and local PaddleOCR or Apple Vision OCR.",
-  "version": "0.5.24",
+  "version": "0.5.25",
   "repository": {
     "type": "git",
     "url": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent.git"
@@ -32,7 +32,8 @@
     "server/apple_vision.swift",
     "skills/rpa-sandbox/SKILL.md",
     "sandbox.js",
-    "server/sandbox/*"
+    "server/sandbox/*",
+    "workspaces.js"
   ],
   "main": "./extension.js",
   "activationEvents": [],
@@ -142,10 +143,29 @@
         {
           "command": "rpaSandbox.collectionsAction",
           "when": "false"
+        },
+        {
+          "command": "rpaSandbox.workspaceAction",
+          "when": "false"
         }
       ]
     },
     "commands": [
+      {
+        "command": "rpaSandbox.workspaceConnections",
+        "title": "Workspace Connections",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.addWorkspace",
+        "title": "Add Workspace Folder",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.workspaceAction",
+        "title": "Select Workspace Action",
+        "category": "RPA Sandbox"
+      },
       {
         "command": "rpaSandbox.collectionsAction",
         "title": "Manage Collection",
@@ -279,6 +299,18 @@
         "title": "Welcome to RPA Sandbox",
         "description": "Connect RPA Sandbox to an AI agent via MCP to record VNC workflows, run them in Robot stages, and repair failed steps.",
         "steps": [
+          {
+            "id": "workspaces",
+            "title": "Add and select workspaces",
+            "description": "[Add Workspace Folder](command:rpaSandbox.addWorkspace)\n[Workspace Connections](command:rpaSandbox.workspaceConnections)",
+            "media": {
+              "markdown": "media/welcome-sandbox.md"
+            },
+            "completionEvents": [
+              "onCommand:rpaSandbox.addWorkspace",
+              "onCommand:rpaSandbox.workspaceConnections"
+            ]
+          },
           {
             "id": "environment",
             "title": "Set up Python",

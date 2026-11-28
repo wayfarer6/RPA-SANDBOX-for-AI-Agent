@@ -9,7 +9,10 @@ const { cpu, detectOcrBackend, installOcrBackend } = require("./ocr");
 
 const execute = promisify(execFile);
 const passwordKey = "vncPassword";
+let preferredWorkspacePath;
 const commands = {
+    workspaceConnections: ["Workspace Connections", "folder-library"],
+    addWorkspace: ["Add Workspace Folder", "new-folder"],
     sandboxStart: ["Start Workspace Container", "vm"],
     sandboxStop: ["Stop Workspace Container", "debug-stop"],
     sandboxStatus: ["Workspace Container Status", "pulse"],
@@ -34,10 +37,20 @@ const commands = {
 };
 
 function settings(resource) {
-    return vscode.workspace.getConfiguration("rpaSandbox", resource);
+    const selected = (vscode.workspace.workspaceFolders ?? []).find(folder => folder.uri.fsPath === preferredWorkspacePath);
+    return vscode.workspace.getConfiguration("rpaSandbox", resource || selected?.uri);
 }
 
-function activeWorkspace(resource = vscode.window.activeTextEditor?.document.uri) {
+function selectWorkspace(resource) {
+    const folder = (vscode.workspace.workspaceFolders ?? []).find(item => path.resolve(item.uri.fsPath) === path.resolve(resource.fsPath));
+    if (!folder) throw new Error("Select a folder that is open in this VS Code workspace.");
+    preferredWorkspacePath = folder.uri.fsPath;
+    return folder;
+}
+
+function activeWorkspace(resource) {
+    const selected = (vscode.workspace.workspaceFolders ?? []).find(folder => folder.uri.fsPath === preferredWorkspacePath);
+    resource ||= selected?.uri || vscode.window.activeTextEditor?.document.uri;
     return (resource && vscode.workspace.getWorkspaceFolder(resource))
         || (vscode.workspace.workspaceFolders ?? []).find(folder => resource?.fsPath &&
             settings(folder.uri).get("recordingsDirectory") === resource.fsPath)
@@ -89,6 +102,12 @@ function profileArgs(context, action, config) {
         config.get("vncHost"), String(config.get("vncPort"))];
 }
 
+function workspacePasswordKey(config, resource) {
+    const folder = activeWorkspace(resource);
+    const target = `${folder?.uri.fsPath || ""}|${config.get("vncHost")}:${config.get("vncPort")}`;
+    return passwordKey + "." + createHash("sha256").update(target).digest("hex");
+}
+
 async function vncPassword(context, python, config, resource) {
     if (process.platform !== "win32") {
         const { stdout } = await execute(python, profileArgs(context, "read", config), {
@@ -106,13 +125,18 @@ async function vncPassword(context, python, config, resource) {
             if (target.host === config.get("vncHost") && target.port === config.get("vncPort")) return target.password;
         } catch { /* An external VNC target uses the saved host credential. */ }
     }
-    return context.secrets.get(passwordKey);
+    const saved = await context.secrets.get(workspacePasswordKey(config, resource));
+    if (saved !== undefined) return saved;
+    // Legacy unscoped secrets are only safe when a single workspace is open.
+    return (vscode.workspace.workspaceFolders?.length || 0) <= 1
+        ? context.secrets.get(passwordKey) : undefined;
 }
 
-async function saveVncPassword(context, config, password) {
+async function saveVncPassword(context, config, password, resource) {
     if (process.platform !== "win32") {
         await new Promise((resolve, reject) => {
-            const child = spawn(pythonCommand(), profileArgs(context, "save", config), {
+            const child = spawn(pythonCommand(resource), profileArgs(context, "save", config), {
+                env: { ...process.env, RPA_WORKSPACE: activeWorkspace(resource)?.uri.fsPath || "" },
                 stdio: ["pipe", "ignore", "ignore"], windowsHide: true,
             });
             child.once("error", reject);
@@ -121,7 +145,7 @@ async function saveVncPassword(context, config, password) {
             child.stdin.end(JSON.stringify(password));
         });
     }
-    await context.secrets.store(passwordKey, password);
+    await context.secrets.store(workspacePasswordKey(config, resource), password);
 }
 
 const workflowInputPrefix = "workflowInputs.";
@@ -204,7 +228,8 @@ function registerSetup(context, recordingDirectories) {
     const checkOcr = async python => {
         const { stdout } = await execute(python, [
             context.asAbsolutePath("server/ocr_runtime.py"),
-        ], { timeout: 90000, windowsHide: true });
+        ], { timeout: 90000, windowsHide: true,
+            env: { ...process.env, RPA_SHARED_OCR: "1", RPA_OCR_PYTHON: python } });
         return stdout.trim();
     };
 
@@ -359,6 +384,8 @@ function registerSetup(context, recordingDirectories) {
 
         async selectPython() {
             if (process.platform === "win32") return actions.createEnvironment();
+            const folder = await chooseWorkspace();
+            if (!folder) return;
             const options = await vscode.window.showOpenDialog({
                 title: process.platform === "win32" ? "Select Python 3.13 (64-bit): Python313/python.exe" : "Select a Python 3.10+ executable",
                 defaultUri: path.isAbsolute(pythonCommand()) ? vscode.Uri.file(pythonCommand()) : undefined,
@@ -369,12 +396,7 @@ function registerSetup(context, recordingDirectories) {
             if (options?.length) {
                 const interpreter = options[0].fsPath;
                 await verifyPython(interpreter);
-                const folder = activeWorkspace();
-                if (folder) {
-                    await useWorkspacePython(folder, interpreter);
-                } else {
-                    await update("python", interpreter);
-                }
+                await useWorkspacePython(folder, interpreter);
             }
         },
 
@@ -391,6 +413,8 @@ function registerSetup(context, recordingDirectories) {
         },
 
         async selectRecordings() {
+            const workspace = await chooseWorkspace();
+            if (!workspace) return;
             const folders = await vscode.window.showOpenDialog({
                 title: "Choose the directory containing RPA recordings",
                 defaultUri: (await recordingDirectories())[0],
@@ -399,14 +423,17 @@ function registerSetup(context, recordingDirectories) {
                 openLabel: "Use Recordings Folder",
             });
             if (folders?.length) {
-                await update("recordingsDirectory", folders[0].fsPath);
+                await settings(workspace.uri).update("recordingsDirectory", folders[0].fsPath, vscode.ConfigurationTarget.WorkspaceFolder);
             }
         },
 
         async configureVnc() {
+            const folder = await chooseWorkspace();
+            if (!folder) return;
+            const current = settings(folder.uri);
             const host = await vscode.window.showInputBox({
                 title: "VNC Target Host",
-                value: settings().get("vncHost"),
+                value: current.get("vncHost"),
                 validateInput: value => !value.trim() || /\s/.test(value.trim()) ? "Enter a hostname or IP address." : undefined,
             });
             if (host === undefined) {
@@ -414,7 +441,7 @@ function registerSetup(context, recordingDirectories) {
             }
             const port = await vscode.window.showInputBox({
                 title: "VNC Target Port",
-                value: String(settings().get("vncPort")),
+                value: String(current.get("vncPort")),
                 validateInput: value => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 65535
                     ? undefined : "Enter a port from 1 to 65535.",
             });
@@ -431,9 +458,9 @@ function registerSetup(context, recordingDirectories) {
                 return;
             }
             const target = { get: key => key === "vncHost" ? host.trim() : Number(port) };
-            await saveVncPassword(context, target, password);
-            await update("vncHost", host.trim());
-            await update("vncPort", Number(port));
+            await saveVncPassword(context, target, password, folder.uri);
+            await current.update("vncHost", host.trim(), vscode.ConfigurationTarget.WorkspaceFolder);
+            await current.update("vncPort", Number(port), vscode.ConfigurationTarget.WorkspaceFolder);
             vscode.window.showInformationMessage("VNC target saved. Restart active MCP or recorder sessions to use the new settings.");
 
         },
@@ -521,6 +548,9 @@ function registerSetup(context, recordingDirectories) {
         },
 
         async setPassword() {
+            const folder = await chooseWorkspace();
+            if (!folder) return;
+            const config = await workspaceVncConfig(folder.uri);
             const value = await vscode.window.showInputBox({
                 title: "VNC Password",
                 prompt: "Leave blank to clear the saved password.",
@@ -528,7 +558,7 @@ function registerSetup(context, recordingDirectories) {
                 ignoreFocusOut: true,
             });
             if (value !== undefined) {
-                await saveVncPassword(context, settings(), value);
+                await saveVncPassword(context, config, value, folder.uri);
             }
         },
 
@@ -604,4 +634,4 @@ function registerSetup(context, recordingDirectories) {
     return ensureOcr;
 }
 
-module.exports = { workspaceVncConfig, chooseWorkspace, passwordKey, pythonCommand, registerSetup, vncPassword, workflowInputs, workflowInputPrefix };
+module.exports = { selectWorkspace, workspaceVncConfig, chooseWorkspace, passwordKey, pythonCommand, registerSetup, vncPassword, workflowInputs, workflowInputPrefix };

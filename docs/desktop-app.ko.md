@@ -12,7 +12,7 @@ Windows 환경 설정은 **Python 3.13 (64비트)**을 자동 검색하고 작�
 
 ## 설치와 첫 실행
 
-[데스크톱 앱 릴리스](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.4)에서 운영체제에 맞는 MSI, AppImage, DMG를 받습니다. Linux에서는 Tkinter와 venv를 사용할 수 있는 Python을 설치한 뒤 AppImage를 실행합니다.
+[데스크톱 앱 릴리스](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.5)에서 운영체제에 맞는 MSI, AppImage, DMG를 받습니다. Linux에서는 Tkinter와 venv를 사용할 수 있는 Python을 설치한 뒤 AppImage를 실행합니다.
 
 ```sh
 chmod +x RPA-Sandbox-linux-x86_64.AppImage

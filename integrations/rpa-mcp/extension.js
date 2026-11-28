@@ -1,9 +1,9 @@
-const { createHash } = require("node:crypto");
 const vscode = require("vscode");
-const { passwordKey, pythonCommand, registerSetup, workflowInputs, workflowInputPrefix } = require("./setup");
+const { passwordKey, registerSetup, workflowInputs, workflowInputPrefix, vncPassword, workspaceVncConfig } = require("./setup");
 const { registerRecording } = require("./recording");
 
 const { registerSandbox } = require("./sandbox");
+const { workspaceCatalog, registerWorkspaces } = require("./workspaces");
 let stopRecording;
 
 async function recordingDirectories() {
@@ -30,43 +30,52 @@ async function recordingDirectories() {
 function activate(context) {
     const changes = new vscode.EventEmitter();
     registerSandbox(context);
+    registerWorkspaces(context);
     const ensureOcr = registerSetup(context, recordingDirectories);
     stopRecording = registerRecording(context, recordingDirectories, ensureOcr);
 
     const provider = {
         onDidChangeMcpServerDefinitions: changes.event,
         async provideMcpServerDefinitions() {
-            const directories = await recordingDirectories();
-            return directories.map(directory => new vscode.McpStdioServerDefinition(
-                directories.length === 1
-                    ? "rpa-sandbox"
-                    : `rpa-sandbox-${createHash("sha256").update(directory.fsPath).digest("hex").slice(0, 12)}`,
-                pythonCommand(directory),
-                [context.asAbsolutePath("server/server.py")],
+            const catalog = await workspaceCatalog();
+            if (!catalog.length) return [];
+            const first = catalog[0];
+            return [new vscode.McpStdioServerDefinition(
+                "rpa-sandbox", first.python, [context.asAbsolutePath("server/server.py")],
                 {
-                    RPA_RECORDINGS_DIR: directory.fsPath,
-                    RPA_WORKSPACE: vscode.workspace.getWorkspaceFolder(directory)?.uri.fsPath || (vscode.workspace.workspaceFolders ?? []).find(folder => vscode.workspace.getConfiguration("rpaSandbox", folder.uri).get("recordingsDirectory") === directory.fsPath)?.uri.fsPath || "",
-                    RPA_VNC_HOST: vscode.workspace.getConfiguration("rpaSandbox", directory).get("vncHost"),
-                    RPA_VNC_PORT: String(vscode.workspace.getConfiguration("rpaSandbox", directory).get("vncPort")),
-                },
-                context.extension.packageJSON.version
-            ));
+                    RPA_RECORDINGS_DIR: first.recordings,
+                    RPA_WORKSPACE: first.path,
+                    RPA_WORKSPACES: JSON.stringify(catalog),
+                    RPA_SHARED_OCR: "1",
+                }, context.extension.packageJSON.version
+            )];
         },
         async resolveMcpServerDefinition(definition) {
-            const directory = vscode.Uri.file(definition.env.RPA_RECORDINGS_DIR);
-            definition.command = await ensureOcr(definition.command, directory);
-            Object.assign(definition.env, await workflowInputs(context, directory));
-            const password = await context.secrets.get(passwordKey);
-            if (password !== undefined) {
-                definition.env.RPA_VNC_PASSWORD_FALLBACK = password;
+            const catalog = JSON.parse(definition.env.RPA_WORKSPACES);
+            for (const item of catalog) {
+                const folder = vscode.Uri.file(item.path);
+                const directory = vscode.Uri.file(item.recordings);
+                item.python = await ensureOcr(item.python, folder);
+                const config = await workspaceVncConfig(folder);
+                item.env = {
+                    ...item.env,
+                    RPA_VNC_HOST: config.get("vncHost"),
+                    RPA_VNC_PORT: String(config.get("vncPort")),
+                    ...await workflowInputs(context, directory),
+                };
+                const password = await vncPassword(context, item.python, config, folder);
+                if (password !== undefined) item.env.RPA_VNC_PASSWORD_FALLBACK = password;
             }
+            definition.command = catalog[0].python;
+            definition.env.RPA_OCR_PYTHON = catalog[0].python;
+            definition.env.RPA_WORKSPACES = JSON.stringify(catalog);
             return definition;
         },
     };
     context.subscriptions.push(
         changes,
         context.secrets.onDidChange(event => {
-            if (event.key === passwordKey || event.key.startsWith(workflowInputPrefix)) changes.fire();
+            if (event.key === passwordKey || event.key.startsWith(passwordKey + ".") || event.key.startsWith(workflowInputPrefix)) changes.fire();
         }),
         vscode.commands.registerCommand("rpaSandbox.howToUse", () =>
             vscode.commands.executeCommand("workbench.action.openWalkthrough",

@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "rpa-sandbox",
   "display_name": "RPA Sandbox",
-  "version": "0.1.27",
+  "version": "0.1.28",
   "license": "MIT",
   "description": "Inspect and replay recorded RPA workflows through an existing VNC server.",
   "author": {
@@ -133,6 +133,26 @@
     {
       "name": "rpa_sandbox_status",
       "description": "Status the workspace Docker/Podman sandbox."
+    },
+    {
+      "name": "rpa_workspace_list",
+      "description": "List workspaces available to this connection."
+    },
+    {
+      "name": "rpa_workspace_create",
+      "description": "Create a child workspace under the configured root."
+    },
+    {
+      "name": "rpa_workspace_attach",
+      "description": "Attach this connection to its default workspace."
+    },
+    {
+      "name": "rpa_workspace_detach",
+      "description": "Clear the default workspace without stopping other agents."
+    },
+    {
+      "name": "rpa_workspace_status",
+      "description": "Inspect the workspace worker and shared OCR process."
     }
   ],
   "user_config": {
@@ -174,7 +194,7 @@
     "workspace": {
       "type": "directory",
       "title": "Workspace",
-      "description": "Absolute workspace folder. Required on Windows for the Python 3.13 .venv; also used for Docker/Podman sandbox control.",
+      "description": "Default absolute workspace. Agents can create child workspaces and route requests by workspace_id.",
       "required": false
     }
   },

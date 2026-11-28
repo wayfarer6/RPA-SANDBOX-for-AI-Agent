@@ -8,6 +8,9 @@ import sys
 
 @lru_cache(maxsize=1)
 def require_ocr():
+    from ocr_service import enabled, request
+    if enabled():
+        return request("check")
     if sys.platform == "darwin":
         from apple_vision import vision_info
 

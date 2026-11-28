@@ -7,7 +7,7 @@ import socketserver
 import sys
 import threading
 
-from runtime import PROFILE, SERVER, read, settings
+from runtime import PROFILE, SERVER, read, settings, workspace_catalog
 from pathlib import Path
 
 
@@ -34,8 +34,12 @@ class Client(socketserver.StreamRequestHandler):
         self.connection.settimeout(None)
         from shared_worker import endpoint, start_or_connect
         import server
-        with start_or_connect(endpoint()) as worker:
-            worker.sendall(json.dumps({"version": server.VERSION, "env": dict(os.environ)}).encode() + b"\n")
+        profile = read(PROFILE, {})
+        env = dict(os.environ, RPA_WORKSPACES=json.dumps(workspace_catalog(profile)),
+                   RPA_WORKSPACE=profile["workspace"], RPA_CLIENT_PYTHON=sys.executable,
+                   RPA_SHARED_OCR="1", RPA_OCR_PYTHON=sys.executable)
+        with start_or_connect(endpoint(scope="broker"), entrypoint=SERVER / "broker.py") as worker:
+            worker.sendall(json.dumps({"version": server.VERSION, "env": env}).encode() + b"\n")
             if worker.recv(1) != b"R":
                 return
             self.connection.sendall(b"R")
@@ -49,11 +53,9 @@ class Listener(socketserver.ThreadingTCPServer):
 
 
 def serve():
-    from ocr_runtime import require_ocr
-    require_ocr()
     profile = read(PROFILE, {})
     config = settings(Path(profile["workspace"]))
-    with Listener(("127.0.0.1", config["port"]), Client) as listener:
+    with Listener(("127.0.0.1", profile.get("mcp_port", config["port"])), Client) as listener:
         listener.key = (profile["token"] + "\n").encode()
         print("READY", flush=True)
         # Closing the Welcome window or losing its process also closes the listener.
@@ -65,7 +67,7 @@ def stdio():
     profile = read(PROFILE, {})
     if not profile:
         raise ValueError("Choose a workspace and start the MCP server in Welcome.")
-    port = settings(Path(profile["workspace"]))["port"]
+    port = profile.get("mcp_port", settings(Path(profile["workspace"]))["port"])
     with socket.create_connection(("127.0.0.1", port), timeout=15) as client:
         client.sendall((profile["token"] + "\n").encode())
         if client.recv(1) != b"R":

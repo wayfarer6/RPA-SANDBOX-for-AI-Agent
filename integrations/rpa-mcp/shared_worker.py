@@ -23,16 +23,19 @@ NATIVE_ENV = {"ld_library_path", "dyld_library_path", "cuda_visible_devices"}
 STARTUP_ENV = NATIVE_ENV | {"path", "home", "userprofile", "systemroot", "windir", "tmp", "temp", "tmpdir"}
 
 
-def endpoint():
+def endpoint(scope="worker", workspace=None):
     # Match equivalent installed bundles without depending on their installation paths.
     build = sha256()
     for name in ("shared_worker.py", "server.py", "authoring.py", "collection_store.py",
                  "gui_recorder-v7.py", "apple_vision.py", "apple_vision.swift", "ocr_runtime.py", "pipelines.py", "record.py",
-                 "replay_runtime.py", "vnc_profile.py", "sandbox_runtime.py", "python_environment.py"):
+                 "replay_runtime.py", "vnc_profile.py", "sandbox_runtime.py", "python_environment.py", "broker.py", "ocr_service.py"):
         build.update(Path(__file__).with_name(name).read_bytes())
     for name in ("Containerfile", "Containerfile.macos", "compose.yml", "start-desktop.sh"):
         build.update((Path(__file__).parent / "sandbox" / name).read_bytes())
-    build.update(os.fsencode(sys.prefix))
+    build.update(scope.encode())
+    if scope == "worker":
+        build.update(os.fsencode(sys.prefix))
+        build.update(os.fsencode(workspace or os.environ.get("RPA_WORKSPACE", "")))
     build.update(json.dumps({name: value for name, value in os.environ.items()
                              if name.lower() in NATIVE_ENV}, sort_keys=True).encode())
     home_key = sha256(os.fsencode(Path.home())).hexdigest()[:10]
@@ -95,7 +98,7 @@ def connect(path):
         return None
 
 
-def start_or_connect(path):
+def start_or_connect(path, *, interpreter=None, environment=None, entrypoint=None):
     with locked(path.with_suffix(".start")):
         client = connect(path)
         if client is not None:
@@ -108,8 +111,10 @@ def start_or_connect(path):
         # The worker receives request settings from the adapter that owns each session.
         env = {key: value for key, value in os.environ.items()
                if key.lower() in STARTUP_ENV}
+        if environment:
+            env.update(environment)
         process = subprocess.Popen(
-            [sys.executable, str(Path(__file__).resolve()), "--worker", str(path)],
+            [interpreter or sys.executable, str(entrypoint or Path(__file__).resolve()), "--worker", str(path)],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             env=env, **flags,
         )
@@ -125,6 +130,11 @@ def start_or_connect(path):
 
 
 def bridge(version):
+    from broker import broker_bridge
+    return broker_bridge(version)
+
+
+def legacy_bridge(version):
     path = endpoint()
     header = json.dumps({"version": version, "env": dict(os.environ)}, ensure_ascii=True).encode() + b"\n"
     for attempt in range(2):
@@ -280,6 +290,12 @@ class Session(socketserver.StreamRequestHandler):
                     self.server.owner = None
 
     def dispatch(self, api, request, authoring, version):
+        if request.get("method") == "rpa/internal/status":
+            from ocr_service import request as ocr_request
+            return {"result": {"pid": os.getpid(), "python": sys.executable,
+                               "workspace": os.environ.get("RPA_WORKSPACE"),
+                               "recording": self.server.owner is not None,
+                               "ocr": ocr_request("status")}}
         if self.server.owner is not None and self.server.owner.session is None:
             self.server.owner = None
         previous_authoring, previous_info = api.authoring, api.SERVER_INFO

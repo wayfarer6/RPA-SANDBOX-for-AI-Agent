@@ -60,10 +60,7 @@ def check_windows_runtime():
                            + VC_REDIST_URL + " (missing: " + ", ".join(missing) + ")")
 
 
-def bootstrap_mcp(script):
-    if os.name != "nt":
-        return None
-    raw = os.environ.get("RPA_WORKSPACE", "")
+def prepare_mcp_workspace(raw):
     if not raw or not Path(raw).is_absolute():
         raise RuntimeError("Windows MCP requires RPA_WORKSPACE: choose an absolute workspace folder in the bundle settings.")
     workspace = Path(raw)
@@ -94,6 +91,14 @@ def bootstrap_mcp(script):
             if result.returncode:
                 raise RuntimeError(f"Workspace package installation failed. See {log}")
             marker.write_text(digest)
+    return interpreter
+
+
+def bootstrap_mcp(script):
+    if os.name != "nt":
+        return None
+    workspace = Path(os.environ.get("RPA_WORKSPACE", ""))
+    interpreter = prepare_mcp_workspace(os.environ.get("RPA_WORKSPACE", ""))
     if Path(sys.executable).resolve() == interpreter.resolve():
         return None
     env = dict(os.environ, VIRTUAL_ENV=str(workspace / ".venv"))
@@ -104,7 +109,10 @@ def bootstrap_mcp(script):
 
 if __name__ == "__main__":
     try:
-        check_windows_runtime()
+        if len(sys.argv) == 3 and sys.argv[1] == "--prepare":
+            print(prepare_mcp_workspace(sys.argv[2]))
+        else:
+            check_windows_runtime()
     except RuntimeError as exc:
         print(str(exc), file=sys.stderr)
         sys.exit(1)

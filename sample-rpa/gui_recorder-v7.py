@@ -850,8 +850,25 @@ _PIPELINES: dict[tuple[str, str], object] = {}
 _REC_PIPELINES: dict[tuple[str, str], object] = {}
 
 
+def _shared_ocr_client():
+    if os.environ.get("RPA_SHARED_OCR") != "1" or os.environ.get("RPA_OCR_SERVICE_PROCESS") == "1":
+        return None
+    try:
+        import ocr_service
+    except ImportError:
+        source = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "integrations", "rpa-mcp")
+        if not os.path.isfile(os.path.join(source, "ocr_service.py")):
+            raise RuntimeError("Shared OCR support is missing from this recorder package")
+        sys.path.insert(0, source)
+        import ocr_service
+    return ocr_service
+
+
 def inspect_ocr_host() -> dict:
     """호스트의 NPU / GPU / CPU 가속기 및 OCR 백엔드 설치 상태를 점검한다."""
+    shared = _shared_ocr_client()
+    if shared:
+        return shared.request("inspect")
     is_apple = sys.platform == "darwin"
     vision = {}
     if is_apple:
@@ -903,6 +920,9 @@ def inspect_ocr_host() -> dict:
 
 def choose_ocr_device(requested: str = "auto") -> str:
     """호스트 환경에 따라 NPU -> GPU -> CPU 순으로 최적 OCR 장치를 선택한다."""
+    shared = _shared_ocr_client()
+    if shared:
+        return shared.request("choose_device", requested=requested)
     req = str(requested).lower().strip()
     if sys.platform == "darwin":
         return "apple-vision"
@@ -1136,6 +1156,9 @@ def _with_ocr_device(requested, execute):
 
 def warmup(languages=("ko", "en", "ja", "zh"), *, device: str = "auto", run_predict: bool = True) -> dict:
     """선택된 장치(NPU > GPU > CPU)에 맞춰 OCR 모델을 다운로드·초기화하고 웜업을 수행한다."""
+    shared = _shared_ocr_client()
+    if shared:
+        return shared.request("warmup", languages=list(languages), device=device, run_predict=run_predict)
     if sys.platform == "darwin":
         from apple_vision import vision_info
 
@@ -1180,6 +1203,10 @@ def recognize(
     allow_rec_fallback: bool = False,
 ) -> list[dict]:
     """이미지 파일(또는 ndarray)에서 텍스트를 인식한다. device='auto' 시 NPU > GPU > CPU 순 선택."""
+    shared = _shared_ocr_client()
+    if shared:
+        return shared.recognize(image, languages=list(languages), device=device,
+                                min_confidence=min_confidence, allow_rec_fallback=allow_rec_fallback)
     if sys.platform == "darwin":
         from apple_vision import recognize_vision
 

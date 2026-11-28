@@ -57,6 +57,7 @@ jobs:
           python -m pip install -r "$resources/requirements.txt"
           docker context create desktop-linux --docker host=unix:///var/run/docker.sock
           RPA_CHECK_UBUNTU=docker APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a python desktop/packaging/check.py "$resources" "$image"
+          python tests/test_multiworkspace_broker.py --package-dir "$resources"
           python -m pip install podman-compose
           PODMAN_COMPOSE_PROVIDER="$(command -v podman-compose)" RPA_CHECK_UBUNTU=podman xvfb-run -a python desktop/packaging/check.py "$resources"
       - if: runner.os == 'macOS'

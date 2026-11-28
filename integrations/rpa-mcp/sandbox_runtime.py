@@ -148,6 +148,16 @@ def write_json(path, data):
 
 
 def manage(workspace, action, engine="docker", mode="cpu", *, connection=False):
+    if action == "status":
+        return _manage(workspace, action, engine, mode, connection=connection)
+    from shared_worker import locked
+    config = Path(workspace).resolve() / "config"
+    config.mkdir(parents=True, exist_ok=True)
+    with locked(config / "sandbox-operation.lock"):
+        return _manage(workspace, action, engine, mode, connection=connection)
+
+
+def _manage(workspace, action, engine="docker", mode="cpu", *, connection=False):
     if action not in ("start", "stop", "status"):
         raise ValueError("Choose start, stop, or status.")
     workspace = Path(workspace).resolve()

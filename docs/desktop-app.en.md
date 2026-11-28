@@ -12,7 +12,7 @@ The desktop app configures a workspace, recording collections, a VNC target, and
 
 ## Install and start
 
-Download the MSI, AppImage, or DMG for your platform from the [desktop app release](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.4). On Linux, install Python with Tkinter and venv, then start the AppImage:
+Download the MSI, AppImage, or DMG for your platform from the [desktop app release](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.5). On Linux, install Python with Tkinter and venv, then start the AppImage:
 
 ```sh
 chmod +x RPA-Sandbox-linux-x86_64.AppImage
