@@ -31,7 +31,7 @@ Use `rpa_list_collections` to locate a site’s collection and read its workflow
 
 ## Choose OCR languages
 
-PaddleOCR supports 80+ recognition languages through PP-OCRv5. Explicitly pass the target UI language in screen reads and OCR checkpoints, such as `languages: ["es"]`, `["ar"]` or `["hi"]`. Use the recorder’s `--ocr-host-info` output for the supported codes when needed. Verify the chosen region before saving a checkpoint.
+PP-OCRv5 has models for 80+ recognition languages. Apple Silicon uses RapidOCR with automatic Core ML; other platforms use PaddleOCR. Explicitly pass the target UI language in screen reads and OCR checkpoints, such as `languages: ["es"]`, `["ar"]` or `["hi"]`. Use the recorder’s `--ocr-host-info` output for the supported codes when needed. Verify the chosen region before saving a checkpoint.
 
 ## Resolve runtime inputs
 

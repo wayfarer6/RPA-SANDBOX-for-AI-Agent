@@ -4,7 +4,7 @@
 
 RPA Sandbox records desktop workflows over VNC and replays them through Python and Robot Framework. The MCP server lets an AI agent find recordings, inspect inputs, run ordered stages, and review OCR failures. Agents can reuse verified steps and inspect the live screen when a checkpoint fails.
 
-Local PaddleOCR uses PP-OCRv5 models with **80+ recognition languages**, letting you verify desktop workflows across many locales. Choose the target’s language codes for OCR, such as `en`, `ko`, `ja`, `zh`, `es`, `ar`, `hi` or `ru`. Recognition quality depends on the selected model and screen layout. [PP-OCRv5 recognition models](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
+Local OCR uses PP-OCRv5 models with **80+ recognition languages**, letting you verify desktop workflows across many locales. Choose the target’s language codes for OCR, such as `en`, `ko`, `ja`, `zh`, `es`, `ar`, `hi` or `ru`. Recognition quality depends on the selected model and screen layout. [PP-OCRv5 recognition models](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
 
 ## Demo on Debian 13 and VirtualBox VNC
 
@@ -38,8 +38,8 @@ https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest
 
 Use the MCPB if your host supports it. Otherwise extract the bundle and register
 server/server.py as a local stdio MCP server using a Python virtual environment with
-PaddleOCR, PaddlePaddle, and Robot Framework. Follow the repository setup guide for
-the platform. Reuse my existing recordings folder and VNC target if configured.
+the project’s OCR dependencies and Robot Framework. Follow the repository setup guide
+for the platform. Reuse my existing recordings folder and VNC target if configured.
 Otherwise use examples/juice-shop for discovery and ask me which VNC target to use.
 Keep the VNC password in the host's protected settings.
 
@@ -68,11 +68,11 @@ Use the VS Code extension's MCP provider or install the MCPB in a compatible cli
 
 The [Juice Shop example](examples/juice-shop/README.md) includes a staged login pipeline and other recordings for a local lab. Choose `examples/juice-shop` as the recordings folder to use that collection. See the [integration guide](integrations/rpa-mcp/README.md) and [bundled agent skill](integrations/rpa-mcp/skills/rpa-sandbox/SKILL.md) for tool details.
 
-On **macOS 11+ with Apple Silicon**, select native ARM64 CPython **3.10–3.13**. PaddleOCR uses the CPU backend on macOS. Apple Neural Engine acceleration is not available in the bundled PaddlePaddle runtime.
+On **macOS 13+ with Apple Silicon**, select native ARM64 CPython **3.10–3.13**. The MCP server checks RapidOCR and automatically selects Core ML when the ONNX Runtime provider is available. Core ML can use the GPU or Neural Engine for supported operations, with CPU fallback. Other platforms use PaddleOCR.
 
 ## Run from a terminal
 
-Create a Python 3.10+ virtual environment and install the default CPU dependencies. The desktop GUI also requires Tk.
+Create a Python 3.10+ virtual environment and install the platform-specific dependencies. The desktop GUI also requires Tk.
 
 ```sh
 python3 -m venv .venv

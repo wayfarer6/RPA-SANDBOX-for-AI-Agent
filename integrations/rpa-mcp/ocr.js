@@ -18,9 +18,9 @@ async function detectOcrBackend(interpreter) {
     if (platform === "darwin") {
         if (implementation !== "cpython" || !["arm64", "aarch64"].includes(machine)
             || pythonMinor < 10 || pythonMinor > 13) {
-            throw new Error("PaddleOCR on macOS requires native ARM64 CPython 3.10–3.13 on Apple Silicon. Select an interpreter outside Rosetta.");
+            throw new Error("RapidOCR on macOS requires native ARM64 CPython 3.10–3.13 on Apple Silicon. Select an interpreter outside Rosetta.");
         }
-        return { ...cpu, label: "CPU (Apple Silicon)" };
+        return { label: "RapidOCR / Core ML (Apple Silicon)", package: "rapidocr" };
     }
     const visible = process.env.CUDA_VISIBLE_DEVICES?.trim();
     if (!["linux", "win32"].includes(platform) || !["x86_64", "amd64"].includes(machine)
@@ -54,6 +54,10 @@ async function installOcrBackend(interpreter, backend, log) {
         const { stdout, stderr } = await execute(interpreter, ["-m", "pip", "--disable-pip-version-check", ...args],
             { timeout: 900000, maxBuffer: 4 * 1024 * 1024, windowsHide: true });
         log(stdout + stderr);
+    }
+    if (backend.package === "rapidocr") {
+        await pip("install", "rapidocr==3.10.0", "onnxruntime==1.23.2");
+        return;
     }
     const { stdout } = await execute(interpreter, ["-c", [
         "import json",

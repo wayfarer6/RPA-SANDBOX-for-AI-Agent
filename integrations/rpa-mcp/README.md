@@ -2,7 +2,7 @@
 
 Let AI agents reuse recorded desktop workflows through MCP, including workflows in apps without an API. Deterministic VNC replay handles routine screen actions, while a failed OCR checkpoint returns a handover for an agent with computer-use access to inspect the live screen. Python 3.10 or newer runs the bundled recorder's headless replay entry point. Start the target VNC server separately before replay. The recorder's **Auto-start local x11vnc** option is off by default.
 
-**80+ OCR languages.** Local PaddleOCR uses PP-OCRv5 recognition models for desktop workflows across many locales. Choose language codes in the recorder or use `languages` in MCP OCR calls. [PaddleOCR model documentation](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
+**80+ OCR languages.** Local OCR uses PP-OCRv5 recognition models for desktop workflows across many locales. Choose language codes in the recorder or use `languages` in MCP OCR calls. [PaddleOCR model documentation](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
 
 ## Screenshots and demo
 
@@ -31,7 +31,7 @@ The workflow runs in Firefox on a **Debian 13 guest using VirtualBox VNC**. The 
 - **MCPB**. Install `dist/rpa-sandbox.mcpb` in an MCPB-compatible desktop client. Select the repository's `sample-rpa` directory in the bundle settings and enter the existing VNC server's host and port.
 - **VS Code 1.102+**. Run `code --install-extension dist/rpa-sandbox.vsix` or use **Extensions → Install from VSIX…**. Open a trusted workspace and click the **RPA Sandbox** monitor icon in the Activity Bar. **How to Use** reopens the Welcome walkthrough.
 
-**macOS support.** Use macOS 11+ on Apple Silicon with native ARM64 CPython **3.10–3.13**. PaddleOCR uses the CPU backend on macOS. Apple Neural Engine acceleration is not available in the bundled PaddlePaddle runtime.
+**macOS support.** Use macOS 13+ on Apple Silicon with native ARM64 CPython **3.10–3.13**. MCP startup checks RapidOCR and automatically selects Core ML when its ONNX Runtime provider is available. Use **gpu** or **npu** to prefer a specific accelerator, or **cpu** for CPU-only OCR. Core ML may use the CPU for unsupported operations.
 
 ## Required display setup
 
@@ -39,14 +39,14 @@ Set the **VNC guest** to **1920 × 1080 (Full HD)** with **100% display scaling*
 
 ## Set up from the VS Code sidebar
 
-1. Choose **Create Python Environment** to create or reuse and select `.venv` in the open workspace folder and install or verify PaddleOCR. This uses Python 3.10 or newer. **Select Python Interpreter** selects an existing interpreter.
+1. Choose **Create Python Environment** to create or reuse and select `.venv` in the open workspace folder and install or verify OCR. This uses Python 3.10 or newer. **Select Python Interpreter** selects an existing interpreter.
 2. Choose **Install Required Python Packages** to prepare noVNC, its WebSocket dependencies, and Robot Framework.
-3. Use **Install OCR Packages** to repair an existing environment or change its OCR backend. PaddleOCR is required for recording and MCP startup. On supported Linux or Windows x64 hosts the installer checks the NVIDIA driver and GPU, selects a compatible CUDA build, and verifies it with a Paddle tensor operation. It can use the CPU build instead. The first OCR run may download models.
+3. Use **Install OCR Packages** to repair an existing environment or change its OCR backend. A working OCR backend is required for recording and MCP startup. On supported Linux or Windows x64 hosts the installer checks the NVIDIA driver and GPU, selects a compatible CUDA build, and verifies it with a Paddle tensor operation. It can use the CPU build instead. The first OCR run may download models.
 4. Choose **Choose Recordings Folder** if the workspace does not already contain `sample-rpa`.
 5. Choose **Configure VNC Target** and enter the host, port, and password of the existing VNC server. Press Enter with a blank password for a server without one. Restart existing web or MCP sessions to apply connection changes.
 6. Choose **Check Environment and VNC** to see the Python interpreter, recordings folder, OCR package detection, and VNC protocol connectivity in the **RPA Sandbox** output channel.
 
-For workflow credentials, provide the variable names returned by the inspect tool in the MCP process environment. For VNC authentication, the VS Code extension can use its saved password or inherit `VNC_PASSWORD`. MCPB clients can use the bundle’s VNC password field. Point the bundle at a Python environment with PaddleOCR and PaddlePaddle already installed. From VS Code, starting the recorder or MCP server checks OCR and asks before installing or repairing packages.
+For workflow credentials, provide the variable names returned by the inspect tool in the MCP process environment. For VNC authentication, the VS Code extension can use its saved password or inherit `VNC_PASSWORD`. MCPB clients can use the bundle’s VNC password field. Point the bundle at a Python environment with the OCR dependencies for its platform installed. From VS Code, starting the recorder or MCP server checks OCR and asks before installing or repairing packages.
 
 
 On Linux and macOS, **Configure VNC Target** and the MCPB client's VNC password field save a

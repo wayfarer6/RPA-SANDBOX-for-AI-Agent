@@ -1,13 +1,28 @@
-"""Validate the PaddleOCR runtime without reserving accelerator memory."""
+"""Validate the OCR backend selected for this platform."""
 
 from contextlib import redirect_stdout
 from functools import lru_cache
 import os
+import platform
 import sys
 
 
 @lru_cache(maxsize=1)
 def require_ocr():
+    if sys.platform == "darwin" and platform.machine().lower() in ("arm64", "aarch64"):
+        try:
+            with redirect_stdout(sys.stderr):
+                from onnxruntime import get_available_providers
+                from rapidocr import RapidOCR
+                providers = get_available_providers()
+        except Exception as exc:
+            raise RuntimeError(
+                f"RapidOCR could not start: {exc}. Run Install OCR Packages or install RapidOCR and ONNX Runtime."
+            ) from exc
+        device = "coreml" if "CoreMLExecutionProvider" in providers else "cpu"
+        if os.environ.get("RPA_OCR_DEVICE", "").strip().lower() == "cpu":
+            device = "cpu"
+        return device
     os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     try:

@@ -8,6 +8,6 @@ For a workflow with an OCR checkpoint, replay checks the expected text and retri
 
 For example, record how to open a daily report in a legacy desktop app. An agent can run that routine as part of a larger reporting task and inspect the screen only if a prompt or unexpected layout blocks the workflow.
 
-Open **MCP: List Servers** and start **rpa-sandbox**. The VSIX starts and checks PaddleOCR before publishing its tools. If PaddleOCR is missing, VS Code asks before installing it. For compatible clients outside VS Code, use the MCPB bundle with a Python environment that already has working PaddleOCR.
+Open **MCP: List Servers** and start **rpa-sandbox**. The VSIX starts and checks OCR before publishing its tools. If the OCR backend is missing, VS Code asks before installing it. For compatible clients outside VS Code, use the MCPB bundle with a Python environment that already has the platform’s OCR dependencies.
 
 The bundle also includes the **rpa-sandbox** skill, which describes how to find and replay a recording and handle OCR handover. In VS Code Copilot Chat with extension skill support, use `/rpa-sandbox`. In any client exposing the server’s tools, call `rpa_workflow_guide` to read the same instructions.

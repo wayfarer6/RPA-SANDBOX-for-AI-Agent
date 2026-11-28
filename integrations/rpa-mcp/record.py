@@ -249,8 +249,8 @@ class RecordingSession:
 
 
 def record(config):
-    require_ocr()
-    print("PaddleOCR runtime ready (CPU probe).", file=sys.stderr)
+    device = require_ocr()
+    print(f"OCR runtime ready ({device}).", file=sys.stderr)
     session = RecordingSession(config)
     try:
         send(event="started", port=session.port, url=session.url)

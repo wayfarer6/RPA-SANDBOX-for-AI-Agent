@@ -4,7 +4,7 @@
 
 RPA Sandbox는 VNC로 데스크톱 작업을 녹화하고 Python과 Robot Framework로 재생합니다. AI 에이전트는 MCP를 통해 녹화를 찾고, 실행에 필요한 입력을 확인하고, 단계별 자동화를 실행할 수 있습니다. OCR 확인에 실패하면 현재 화면과 실패 단계를 확인해 이어서 처리할 수 있습니다.
 
-로컬 PaddleOCR의 PP-OCRv5 모델은 **80개 이상의 인식 언어**를 지원해 다양한 언어권의 화면을 검증할 수 있습니다. 대상 화면에 맞춰 `ko`, `en`, `ja`, `zh`, `es`, `ar`, `hi`, `ru` 같은 OCR 언어 코드를 지정하세요. 인식 품질은 선택한 모델과 화면 배치에 따라 달라집니다. [PP-OCRv5 인식 모델](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
+로컬 OCR의 PP-OCRv5 모델은 **80개 이상의 인식 언어**를 지원해 다양한 언어권의 화면을 검증할 수 있습니다. 대상 화면에 맞춰 `ko`, `en`, `ja`, `zh`, `es`, `ar`, `hi`, `ru` 같은 OCR 언어 코드를 지정하세요. 인식 품질은 선택한 모델과 화면 배치에 따라 달라집니다. [PP-OCRv5 인식 모델](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
 
 ## Debian 13과 VirtualBox VNC 데모
 
@@ -36,7 +36,7 @@ OpenCode 화면에서 RPA 테스트 에이전트 3개의 집계 비용은 **US$0
 https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest
 
 호스트가 MCPB를 지원하면 번들을 설치해줘. 직접 등록해야 하면 번들을 풀고
-PaddleOCR, PaddlePaddle, Robot Framework가 설치된 Python 가상환경으로
+플랫폼에 맞는 OCR 의존성과 Robot Framework가 설치된 Python 가상환경으로
 server/server.py를 로컬 stdio MCP 서버로 연결해줘. 플랫폼별 설치는 레포 가이드를 따라줘.
 녹화 폴더와 VNC 대상이 이미 설정돼 있으면 재사용하고, 설정이 없으면
 examples/juice-shop을 조회용으로 선택한 뒤 사용할 VNC 대상을 물어봐줘.
@@ -67,11 +67,11 @@ VS Code 확장의 MCP 공급자나 MCPB 설치를 지원하는 별도 클라이�
 
 [Juice Shop 예제](examples/juice-shop/README.md)에는 로컬 테스트용 단계별 로그인 파이프라인과 다른 녹화가 있습니다. 녹화 폴더에서 `examples/juice-shop`을 선택하세요. 도구 사용법은 [통합 안내](integrations/rpa-mcp/README.md)와 [번들 에이전트 스킬](integrations/rpa-mcp/skills/rpa-sandbox/SKILL.md)을 참고하세요.
 
-**macOS 11 이상 Apple Silicon**에서는 네이티브 ARM64 CPython **3.10–3.13**을 선택하세요. macOS의 PaddleOCR는 CPU 백엔드를 사용합니다. 번들에서 사용하는 PaddlePaddle 런타임은 Apple Neural Engine 가속을 지원하지 않습니다.
+**macOS 13 이상 Apple Silicon**에서는 네이티브 ARM64 CPython **3.10–3.13**을 선택하세요. MCP 서버는 시작할 때 RapidOCR를 확인하고, ONNX Runtime에서 Core ML을 사용할 수 있으면 자동으로 선택합니다. Core ML은 가능한 연산을 GPU 또는 Neural Engine에 배치하고 나머지는 CPU로 실행할 수 있습니다. 다른 플랫폼에서는 PaddleOCR를 사용합니다.
 
 ## 터미널에서 실행
 
-Python 3.10 이상 가상 환경을 만든 뒤 기본 CPU 의존성을 설치합니다. 데스크톱 GUI에는 Tk가 필요합니다.
+Python 3.10 이상 가상 환경을 만든 뒤 플랫폼에 맞는 의존성을 설치합니다. 데스크톱 GUI에는 Tk가 필요합니다.
 
 ```sh
 python3 -m venv .venv

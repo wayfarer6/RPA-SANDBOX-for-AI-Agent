@@ -230,11 +230,11 @@ function registerSetup(context, recordingDirectories) {
                 output.appendLine(error.stderr || error.message);
             }
             const choice = await vscode.window.showInformationMessage(
-                "RPA Sandbox requires a working PaddleOCR environment. Set up OCR now?",
+                "RPA Sandbox requires a working OCR environment. Set up OCR now?",
                 { modal: true }, "Set Up OCR"
             );
             if (choice !== "Set Up OCR") {
-                throw new Error("PaddleOCR is required. Run Install OCR Packages to complete setup.");
+                throw new Error("OCR is required. Run Install OCR Packages to complete setup.");
             }
             return vscode.window.withProgress({
                 location: vscode.ProgressLocation.Notification, title: "RPA Sandbox: Preparing required OCR",
@@ -242,9 +242,9 @@ function registerSetup(context, recordingDirectories) {
                 const interpreter = await environmentInterpreter(python, resource);
                 const device = interpreter && await prepareOcr(interpreter, progress);
                 if (!device) {
-                    throw new Error("PaddleOCR setup was canceled.");
+                    throw new Error("OCR setup was canceled.");
                 }
-                void vscode.window.showInformationMessage(`PaddleOCR is ready on ${device}.`);
+                void vscode.window.showInformationMessage(`OCR is ready on ${device}.`);
                 return interpreter;
             });
         };
@@ -276,15 +276,15 @@ function registerSetup(context, recordingDirectories) {
 
     const actions = {
         async createEnvironment() {
-            await environmentTask("RPA Sandbox: Setting up Python and PaddleOCR", async progress => {
+            await environmentTask("RPA Sandbox: Setting up Python and OCR", async progress => {
                 const folder = await chooseWorkspace();
                 if (!folder) {
                     return;
                 }
                 const interpreter = await createWorkspaceEnvironment(folder);
-                progress.report({ message: "Checking PaddleOCR" });
+                progress.report({ message: "Checking OCR" });
                 const device = await checkOcr(interpreter).catch(() => prepareOcr(interpreter, progress));
-                void vscode.window.showInformationMessage(`Workspace .venv is ready with PaddleOCR on ${device}.`);
+                void vscode.window.showInformationMessage(`Workspace .venv is ready with OCR on ${device}.`);
             });
         },
 
@@ -314,7 +314,7 @@ function registerSetup(context, recordingDirectories) {
                 if (interpreter) {
                     const device = await prepareOcr(interpreter, progress, true);
                     if (device) {
-                        void vscode.window.showInformationMessage(`PaddleOCR is ready on ${device}.`);
+                        void vscode.window.showInformationMessage(`OCR is ready on ${device}.`);
                     }
                 }
             });
