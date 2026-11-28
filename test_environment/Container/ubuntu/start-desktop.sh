@@ -17,5 +17,25 @@ Xvfb "$DISPLAY" -screen 0 1920x1080x24 -dpi 96 -extension RANDR -nolisten tcp &
 xpid=$!
 until xdpyinfo >/dev/null 2>&1; do kill -0 "$xpid"; sleep 0.1; done
 printf 'Xft.dpi: 96\n' | xrdb -merge
-dbus-run-session -- startxfce4 >&2 &
+export GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx XMODIFIERS=@im=fcitx
+profile_dir="${XDG_CONFIG_HOME:-$HOME/.config}/fcitx5"
+mkdir -p "$profile_dir"
+if [ ! -e "$profile_dir/profile" ]; then
+    cat > "$profile_dir/profile" <<'PROFILE'
+[Groups/0]
+Name=Default
+Default Layout=us
+DefaultIM=hangul
+
+[Groups/0/Items/0]
+Name=keyboard-us
+
+[Groups/0/Items/1]
+Name=hangul
+
+[GroupOrder]
+0=Default
+PROFILE
+fi
+dbus-run-session -- sh -c 'fcitx5 -d && exec startxfce4' >&2 &
 exec x11vnc -display "$DISPLAY" -rfbport 5900 -forever -shared -noxdamage -passwdfile "$XDG_RUNTIME_DIR/vnc-password"

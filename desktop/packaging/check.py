@@ -65,7 +65,13 @@ if os.environ.get("RPA_CHECK_UBUNTU"):
     with tempfile.TemporaryDirectory(prefix="Sandbox QA ") as temp:
         workspace = Path(temp)
         engine = os.environ["RPA_CHECK_UBUNTU"]
-        host, port, password = compose(workspace, engine=engine)
+        try:
+            host, port, password = compose(workspace, engine=engine)
+        except Exception:
+            log = workspace / "sandbox" / f"{engine}-cpu.log"
+            if log.exists():
+                print(log.read_text(errors="replace")[-8000:], file=sys.stderr)
+            raise
         try:
             info = {}
             importlib.import_module("gui_recorder-v7").capture_vnc_framebuffer(

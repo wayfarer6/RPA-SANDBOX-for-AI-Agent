@@ -11,6 +11,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && printf 'Package: firefox\nPin: origin packages.mozilla.org\nPin-Priority: 1001\n' > /etc/apt/preferences.d/firefox \
     && apt-get update && apt-get install -y --no-install-recommends firefox \
     && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    fcitx5 fcitx5-hangul fcitx5-frontend-gtk3 fcitx5-frontend-qt5 fonts-nanum \
+    && rm -rf /var/lib/apt/lists/*
 COPY start-desktop.sh /usr/local/bin/start-desktop
 RUN chmod 755 /usr/local/bin/start-desktop
 LABEL org.opencontainers.image.title="RPA Ubuntu Desktop for Mac"

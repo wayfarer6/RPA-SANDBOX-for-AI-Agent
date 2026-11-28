@@ -94,8 +94,6 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker"):
                         return host, port, ready.stdout.strip()
             except OSError:
                 pass
-        if not run(["ps", "-q", "--status", "running", service], output=True).stdout.strip():
-            break
         time.sleep(.5)
     run(["logs", "--tail", "30", service], check=False)
     raise RuntimeError(f"Ubuntu XFCE did not become ready. See {logpath}")
