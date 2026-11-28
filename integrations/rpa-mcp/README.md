@@ -2,6 +2,8 @@
 
 Let AI agents reuse recorded desktop workflows through MCP, including workflows in apps without an API. Deterministic VNC replay handles routine screen actions, while a failed OCR checkpoint returns a handover for an agent with computer-use access to inspect the live screen. Python 3.10 or newer runs the bundled recorder's headless replay entry point. Start the target VNC server separately before replay. The recorder's **Auto-start local x11vnc** option is off by default.
 
+**80+ OCR languages.** Local PaddleOCR uses PP-OCRv5 recognition models for desktop workflows across many locales. Choose language codes in the recorder or use `languages` in MCP OCR calls. [PaddleOCR model documentation](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
+
 ## Screenshots and demo
 
 ### VS Code sidebar
@@ -29,7 +31,7 @@ The workflow runs in Firefox on a **Debian 13 guest using VirtualBox VNC**. The 
 - **MCPB**. Install `dist/rpa-sandbox.mcpb` in an MCPB-compatible desktop client. Select the repository's `sample-rpa` directory in the bundle settings and enter the existing VNC server's host and port.
 - **VS Code 1.102+**. Run `code --install-extension dist/rpa-sandbox.vsix` or use **Extensions → Install from VSIX…**. Open a trusted workspace and click the **RPA Sandbox** monitor icon in the Activity Bar. **How to Use** reopens the Welcome walkthrough.
 
-**macOS support.** Use macOS 11+ on Apple Silicon with native ARM64 CPython **3.10–3.13**. PaddleOCR uses the CPU backend on macOS.
+**macOS support.** Use macOS 11+ on Apple Silicon with native ARM64 CPython **3.10–3.13**. PaddleOCR uses the CPU backend on macOS. Apple Neural Engine acceleration is not available in the bundled PaddlePaddle runtime.
 
 ## Required display setup
 

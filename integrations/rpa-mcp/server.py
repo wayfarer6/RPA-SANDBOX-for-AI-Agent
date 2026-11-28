@@ -11,7 +11,7 @@ import sqlite3
 import sys
 
 PACKAGED_AS_MCPB = (Path(__file__).parent.parent / "manifest.json").is_file()
-VERSION = "0.1.20" if PACKAGED_AS_MCPB else "0.5.16"
+VERSION = "0.1.21" if PACKAGED_AS_MCPB else "0.5.17"
 
 if __name__ == "__main__":
     from shared_worker import bridge
@@ -137,7 +137,8 @@ AUTHORING_TOOLS = [
     tool("rpa_record_preview_region", "Read OCR or preview a crop from the current frame without adding a checkpoint.",
          {**SCREEN, **FRAME}, ("session_id", "frame_id", "bbox")),
     tool("rpa_record_save_region", "Save an OCR checkpoint (expected_text or variable) or a virtual_keyboard region on the current frame.",
-         {**FRAME, "kind": STRING, "name": STRING, "expected_text": STRING, "variable": STRING, "pause": BOOLEAN},
+         {**FRAME, "kind": STRING, "name": STRING, "expected_text": STRING, "variable": STRING, "pause": BOOLEAN,
+          "languages": SCREEN["languages"]},
          ("session_id", "frame_id", "bbox", "kind"), read_only=False),
     tool("rpa_record_stop", "Stop and save the recording using the existing recorder's Python, Robot and metadata exports.",
          SESSION, ("session_id",), read_only=False),

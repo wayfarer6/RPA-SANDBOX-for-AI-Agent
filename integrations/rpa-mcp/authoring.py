@@ -48,6 +48,15 @@ def box(value, width, height):
     return value
 
 
+def ocr_languages(args):
+    languages = args.get("languages", ["ko", "en"])
+    if not isinstance(languages, list) or not languages or any(
+        not isinstance(lang, str) or lang not in engine.MODELS for lang in languages
+    ):
+        raise ValueError("Choose supported OCR language codes (for example ko, en, es or ar).")
+    return tuple(languages)
+
+
 def screen_result(frame, args):
     from PIL import Image
 
@@ -64,14 +73,12 @@ def screen_result(frame, args):
             image.crop((x, y, x + w, y + h)).save(output, format="PNG")
             png = output.getvalue()
     if use_ocr:
-        languages = args.get("languages", ["ko", "en"])
-        if not isinstance(languages, list) or not languages or any(lang not in engine.MODELS for lang in languages):
-            raise ValueError("Choose supported OCR languages (for example ko or en).")
+        languages = ocr_languages(args)
         with TemporaryDirectory() as tmp:
             path = Path(tmp) / "region.png"
             path.write_bytes(png)
             raw_lines = engine._dedupe_ocr_lines(
-                engine.recognize(str(path), languages=tuple(languages), allow_rec_fallback=True)
+                engine.recognize(str(path), languages=languages, allow_rec_fallback=True)
             )
             result["lines"] = [
                 {"text": str(line.get("text", "")), "confidence": float(line.get("confidence", 0)),
@@ -167,7 +174,7 @@ class Authoring:
             if not isinstance(name, str) or not isinstance(expected, str):
                 raise ValueError("name and expected_text must be strings.")
             saved = recorder.add_ocr_region(name, *bbox, expected_text=expected, var_name=variable,
-                                            mask_secret=bool(variable), languages=("ko", "en"))
+                                            mask_secret=bool(variable), languages=ocr_languages(args))
         elif args["kind"] == "virtual_keyboard":
             name = args.get("name", "virtual_keyboard")
             if not isinstance(name, str):

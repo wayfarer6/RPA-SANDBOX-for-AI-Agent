@@ -4,6 +4,8 @@
 
 RPA Sandbox records desktop workflows over VNC and replays them through Python and Robot Framework. The MCP server lets an AI agent find recordings, inspect inputs, run ordered stages, and review OCR failures. Agents can reuse verified steps and inspect the live screen when a checkpoint fails.
 
+Local PaddleOCR uses PP-OCRv5 models with **80+ recognition languages**, letting you verify desktop workflows across many locales. Choose the target’s language codes for OCR, such as `en`, `ko`, `ja`, `zh`, `es`, `ar`, `hi` or `ru`. Recognition quality depends on the selected model and screen layout. [PP-OCRv5 recognition models](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
+
 ## Demo on Debian 13 and VirtualBox VNC
 
 [![Watch the Juice Shop login demo in a Debian 13 VirtualBox guest](docs/media/juice-shop-demo.jpg)](docs/media/juice-shop-demo.mp4)
@@ -26,6 +28,25 @@ The OpenCode screenshot reports **US$0.00** across three RPA test agents. It sho
 **964,800 tokens excluding cache reads** and **4.68 million including them**. The totals include
 multiple sessions and do not measure per-run token savings against direct computer use.
 
+## Quickstart prompt for Codex or Claude
+
+Paste this into Codex or Claude to connect the local MCP server:
+
+```text
+Install RPA Sandbox MCP for this project using the latest published release:
+https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest
+
+Use the MCPB if your host supports it. Otherwise extract the bundle and register
+server/server.py as a local stdio MCP server using a Python virtual environment with
+PaddleOCR, PaddlePaddle, and Robot Framework. Follow the repository setup guide for
+the platform. Reuse my existing recordings folder and VNC target if configured.
+Otherwise use examples/juice-shop for discovery and ask me which VNC target to use.
+Keep the VNC password in the host's protected settings.
+
+After connecting, call rpa_list_pipelines to verify MCP access and tell me what
+workflows are available. Wait for my request before replaying anything.
+```
+
 ## Set up VS Code
 
 1. Install the VSIX from [GitHub Releases](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest), or [build it locally](#build-the-packages). Open a trusted workspace in VS Code 1.102 or later.
@@ -47,7 +68,7 @@ Use the VS Code extension's MCP provider or install the MCPB in a compatible cli
 
 The [Juice Shop example](examples/juice-shop/README.md) includes a staged login pipeline and other recordings for a local lab. Choose `examples/juice-shop` as the recordings folder to use that collection. See the [integration guide](integrations/rpa-mcp/README.md) and [bundled agent skill](integrations/rpa-mcp/skills/rpa-sandbox/SKILL.md) for tool details.
 
-On **macOS 11+ with Apple Silicon**, select native ARM64 CPython **3.10–3.13**. PaddleOCR uses the CPU backend on macOS. The pinned installer targets Apple Silicon.
+On **macOS 11+ with Apple Silicon**, select native ARM64 CPython **3.10–3.13**. PaddleOCR uses the CPU backend on macOS. Apple Neural Engine acceleration is not available in the bundled PaddlePaddle runtime.
 
 ## Run from a terminal
 

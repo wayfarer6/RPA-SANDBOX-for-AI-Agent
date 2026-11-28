@@ -29,6 +29,10 @@ Use `rpa_list_collections` to locate a site’s collection and read its workflow
 3. Preview a region against the latest frame, then save an OCR checkpoint or virtual-keyboard region if needed. Use `pause: true` for manual entry at a virtual keyboard.
 4. Stop and save using `rpa_record_stop`. To compare or report values after later replays, call `rpa_read_screen` with OCR and report matched text with any material ambiguities.
 
+## Choose OCR languages
+
+PaddleOCR supports 80+ recognition languages through PP-OCRv5. Explicitly pass the target UI language in screen reads and OCR checkpoints, such as `languages: ["es"]`, `["ar"]` or `["hi"]`. Use the recorder’s `--ocr-host-info` output for the supported codes when needed. Verify the chosen region before saving a checkpoint.
+
 ## Resolve runtime inputs
 
 Use `rpa_inspect_workflow` and read `runtime_inputs` to see which inputs are available. When replay returns `input_required`, match its `missing_inputs` labels to values the user already provided for this account. A username, email, or password explicitly given in this conversation for the requested login is usable. Reuse it without quoting it back or asking for it again. Keep credentials for the VNC connection separate from credentials for the app.

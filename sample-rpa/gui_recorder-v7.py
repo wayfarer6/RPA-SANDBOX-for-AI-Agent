@@ -805,6 +805,24 @@ MODELS = {
     "en": "en_PP-OCRv5_mobile_rec",
     "zh": "PP-OCRv5_mobile_rec",
 }
+# PP-OCRv5 recognition groups. Keep the existing short codes for saved workflows.
+for _group, _languages in (
+    ("latin", "af az bs cs cy da de es et fr ga hr hu id is it ku la lt lv mi ms mt nl no oc pi pl pt ro "
+              "rs_latin sk sl sq sv sw tl tr uz vi french german fi eu gl lb rm ca qu"),
+    ("eslav", "ru be uk"),
+    ("arabic", "ar fa ug ur ps sd bal"),
+    ("cyrillic", "rs_cyrillic bg mn abq ady kbd ava dar inh che lbe lez tab kk ky tg mk tt cv ba mhr mo "
+                 "udm kv os bua xal tyv sah kaa"),
+    ("devanagari", "hi mr ne bh mai ang bho mah sck new gom sa bgc"),
+    ("th", "th"),
+    ("el", "el"),
+    ("te", "te"),
+    ("ta", "ta"),
+):
+    MODELS.update(dict.fromkeys(_languages.split(), f"{_group}_PP-OCRv5_mobile_rec"))
+MODELS.update({alias: MODELS[code] for alias, code in (
+    ("korean", "ko"), ("japan", "ja"), ("ch", "zh"), ("chinese_cht", "zh"),
+)})
 OCR_MODELS = MODELS
 OCR_DET_MODEL = "PP-OCRv5_mobile_det"
 _PIPELINES: dict[tuple[str, str], object] = {}
@@ -4609,7 +4627,7 @@ _RPA_SHELL_HTML = """<!doctype html>
               </div>
               <div style="flex:1;">
                 <label for="ocrLangs">Languages</label>
-                <input type="text" id="ocrLangs" value="ko,en" placeholder="ko,en,ja,zh" />
+                <input type="text" id="ocrLangs" value="ko,en" placeholder="ko,en,ja,zh,es,ar" />
               </div>
             </div>
             <button class="primary" id="btnOcrWarmup">⬇ Download / Warmup OCR Models</button>

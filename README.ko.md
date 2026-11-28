@@ -4,6 +4,8 @@
 
 RPA Sandbox는 VNC로 데스크톱 작업을 녹화하고 Python과 Robot Framework로 재생합니다. AI 에이전트는 MCP를 통해 녹화를 찾고, 실행에 필요한 입력을 확인하고, 단계별 자동화를 실행할 수 있습니다. OCR 확인에 실패하면 현재 화면과 실패 단계를 확인해 이어서 처리할 수 있습니다.
 
+로컬 PaddleOCR의 PP-OCRv5 모델은 **80개 이상의 인식 언어**를 지원해 다양한 언어권의 화면을 검증할 수 있습니다. 대상 화면에 맞춰 `ko`, `en`, `ja`, `zh`, `es`, `ar`, `hi`, `ru` 같은 OCR 언어 코드를 지정하세요. 인식 품질은 선택한 모델과 화면 배치에 따라 달라집니다. [PP-OCRv5 인식 모델](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
+
 ## Debian 13과 VirtualBox VNC 데모
 
 [![Debian 13 VirtualBox 게스트의 Juice Shop 로그인 데모](docs/media/juice-shop-demo.jpg)](docs/media/juice-shop-demo.mp4)
@@ -24,6 +26,25 @@ OCR로 확인합니다. 반복 실행에서 화면마다 이미지를 보내고 
 OpenCode 화면에서 RPA 테스트 에이전트 3개의 집계 비용은 **US$0.00**입니다. 토큰은
 **캐시 읽기 제외 약 96.48만 개**, **캐시 읽기 포함 약 468.1만 개**입니다. 여러 세션을 합산한
 수치이므로, 직접 화면을 조작하는 방식과 비교한 실행당 토큰 절감률은 이 화면에 포함되지 않습니다.
+
+## Codex 또는 Claude용 빠른 설치 프롬프트
+
+아래 문구를 Codex 또는 Claude에 붙여넣으면 로컬 MCP 설치를 요청할 수 있습니다.
+
+```text
+이 프로젝트에 RPA Sandbox MCP를 최신 공개 릴리스로 설치해줘.
+https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest
+
+호스트가 MCPB를 지원하면 번들을 설치해줘. 직접 등록해야 하면 번들을 풀고
+PaddleOCR, PaddlePaddle, Robot Framework가 설치된 Python 가상환경으로
+server/server.py를 로컬 stdio MCP 서버로 연결해줘. 플랫폼별 설치는 레포 가이드를 따라줘.
+녹화 폴더와 VNC 대상이 이미 설정돼 있으면 재사용하고, 설정이 없으면
+examples/juice-shop을 조회용으로 선택한 뒤 사용할 VNC 대상을 물어봐줘.
+VNC 비밀번호는 호스트의 보호 설정에 저장해줘.
+
+연결 후 rpa_list_pipelines로 MCP가 응답하는지 확인하고, 찾은 워크플로를
+알려줘. 내가 요청할 때까지 워크플로를 재생하지 말아줘.
+```
 
 ## VS Code 설정
 
@@ -46,7 +67,7 @@ VS Code 확장의 MCP 공급자나 MCPB 설치를 지원하는 별도 클라이�
 
 [Juice Shop 예제](examples/juice-shop/README.md)에는 로컬 테스트용 단계별 로그인 파이프라인과 다른 녹화가 있습니다. 녹화 폴더에서 `examples/juice-shop`을 선택하세요. 도구 사용법은 [통합 안내](integrations/rpa-mcp/README.md)와 [번들 에이전트 스킬](integrations/rpa-mcp/skills/rpa-sandbox/SKILL.md)을 참고하세요.
 
-**macOS 11 이상 Apple Silicon**에서는 네이티브 ARM64 CPython **3.10–3.13**을 선택하세요. macOS의 PaddleOCR는 CPU 백엔드를 사용하며, 현재 설치기는 Apple Silicon을 대상으로 합니다.
+**macOS 11 이상 Apple Silicon**에서는 네이티브 ARM64 CPython **3.10–3.13**을 선택하세요. macOS의 PaddleOCR는 CPU 백엔드를 사용합니다. 번들에서 사용하는 PaddlePaddle 런타임은 Apple Neural Engine 가속을 지원하지 않습니다.
 
 ## 터미널에서 실행
 
