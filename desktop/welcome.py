@@ -1,0 +1,327 @@
+"""The desktop Welcome window and Codex stdio entry point."""
+import json
+import os
+from pathlib import Path
+import queue
+import subprocess
+import sys
+import threading
+
+from runtime import HERE, PROFILE, SERVER, environment, launcher_command, python, read, select, settings, write
+
+if __name__ == "__main__" and sys.argv[1:] == ["--mcp"]:
+    from gateway import stdio
+    try:
+        stdio()
+    except (OSError, ValueError, KeyError) as exc:
+        sys.exit(f"RPA Sandbox MCP: {exc}")
+    sys.exit(0)
+
+import tkinter as tk
+from tkinter import filedialog, messagebox, simpledialog, ttk
+
+sys.path.insert(0, str(SERVER))
+from archives import export_collection, import_collection
+from collection_store import WORKFLOW_ID, create_collection, list_collections, set_member
+
+
+def install(workspace, config, report):
+    interpreter = python(workspace)
+    env = environment(workspace, config)
+    marker = workspace / ".venv" / ".rpa-ready.json"
+    marker.unlink(missing_ok=True)
+    steps = []
+    if not interpreter.exists():
+        steps.append(("Creating the virtual environment", [sys.executable, "-m", "venv", workspace / ".venv"]))
+    steps.extend([
+        ("Installing packages", [interpreter, "-m", "pip", "install", "-r", HERE / "requirements.txt"]),
+        ("Preparing OCR", [interpreter, SERVER / "gui_recorder-v7.py", "--ocr-warmup", "--languages", "ko,en"]),
+    ])
+    log = workspace / "config" / "setup.log"
+    with log.open("w", encoding="utf-8") as stream:
+        for name, args in steps:
+            report(name)
+            result = subprocess.run(args, env=env, stdout=stream, stderr=subprocess.STDOUT)
+            if result.returncode:
+                raise RuntimeError(f"{name} failed. See {log}")
+    write(marker, {"python": str(interpreter)})
+
+
+class Welcome:
+    def __init__(self, root):
+        self.root = root
+        root.tk.call("::msgcat::mclocale", "en")
+        root.title("RPA Sandbox · Welcome")
+        root.geometry("840x580")
+        root.minsize(730, 490)
+        root.report_callback_exception = lambda typ, exc, tb: messagebox.showerror("RPA Sandbox", str(exc), parent=root)
+        root.protocol("WM_DELETE_WINDOW", self.close)
+        self.gateway = None
+        self.recorder = None
+        self.busy = False
+        self.events = queue.Queue()
+        self.status = tk.StringVar(value="Choose a workspace, then select Set Up Environment.")
+        self.mcp_status = tk.StringVar(value="Off")
+        self.workspace = Path(read(PROFILE, {}).get("workspace", Path.home() / "RPA-Sandbox"))
+        self.config = settings(self.workspace)
+        self.path = tk.StringVar(value=str(self.workspace))
+        self.recordings = tk.StringVar()
+        self.host = tk.StringVar()
+        self.vnc_port = tk.StringVar()
+        self.port = tk.StringVar()
+        shell = ttk.Frame(root, padding=20)
+        shell.pack(fill="both", expand=True)
+        icon = tk.PhotoImage(master=root, file=str(HERE / "icon.png"))
+        root.iconphoto(True, icon)
+        self.header_icon = icon.subsample(4)
+        ttk.Label(shell, text="  RPA Sandbox", image=self.header_icon, compound="left", font=("TkDefaultFont", 24, "bold")).pack(anchor="w", pady=(0, 12))
+        notebook = ttk.Notebook(shell)
+        notebook.pack(fill="both", expand=True)
+        self.pages = []
+        for title in ("1  Environment", "2  Recordings", "3  Collections", "4  MCP Server"):
+            page = ttk.Frame(notebook, padding=18)
+            notebook.add(page, text=title)
+            self.pages.append(page)
+        a, b, c, d = self.pages
+        self.field(a, "Workspace folder", self.path, self.choose_workspace)
+        ttk.Label(a, text="Packages are installed in .venv. OCR assets are stored in .venv/models.").pack(anchor="w", pady=7)
+        self.env_status = ttk.Label(a)
+        self.env_status.pack(anchor="w")
+        self.button(a, "Set Up Environment", self.prepare)
+        self.field(b, "Recordings and collections folder", self.recordings, self.choose_recordings)
+        self.field(b, "VNC host", self.host)
+        self.field(b, "VNC port", self.vnc_port)
+        self.button(b, "Save Settings", self.save)
+        self.button(b, "Open Recorder", self.open_recorder)
+        self.collection = ttk.Combobox(c, state="readonly", width=60)
+        self.collection.pack(fill="x")
+        self.collection.bind("<<ComboboxSelected>>", lambda event: self.show_members())
+        self.members = tk.Listbox(c, height=6, exportselection=False)
+        self.members.pack(fill="both", expand=True, pady=7)
+        actions = ttk.Frame(c)
+        actions.pack(fill="x")
+        for title, action in (("New Collection", self.new_collection), ("Add Recording", self.add_member),
+                              ("Export ZIP", self.export), ("Import ZIP", self.load_zip), ("Refresh", self.refresh)):
+            ttk.Button(actions, text=title, command=action).pack(side="left", padx=(0, 4))
+        self.field(d, "Local MCP port", self.port)
+        ttk.Label(d, textvariable=self.mcp_status).pack(anchor="w", pady=5)
+        self.button(d, "Start Server", self.start)
+        self.button(d, "Stop Server", self.stop)
+        ttk.Label(d, text="Add the copied configuration to your MCP client, then connect while the server is on.",
+                  wraplength=680).pack(anchor="w", pady=(12, 2))
+        self.button(d, "Copy Codex Configuration", self.copy_config)
+        self.button(d, "Copy MCP Client JSON", lambda: self.copy_config(False))
+        ttk.Label(shell, textvariable=self.status, wraplength=760).pack(anchor="w", pady=(10, 0))
+        self.populate()
+        self.root.after(150, self.poll)
+
+    def field(self, parent, label, variable, chooser=None):
+        ttk.Label(parent, text=label).pack(anchor="w")
+        row = ttk.Frame(parent)
+        row.pack(fill="x", pady=(2, 7))
+        ttk.Entry(row, textvariable=variable, state="readonly" if chooser else "normal").pack(side="left", fill="x", expand=True)
+        if chooser:
+            ttk.Button(row, text="Browse…", command=chooser).pack(side="left", padx=(5, 0))
+
+    def button(self, parent, title, action):
+        ttk.Button(parent, text=title, command=action).pack(anchor="w", pady=3)
+
+    def populate(self):
+        self.path.set(str(self.workspace))
+        for variable, key in ((self.host, "host"), (self.vnc_port, "vnc_port"),
+                              (self.port, "port"), (self.recordings, "recordings")):
+            variable.set(self.config[key])
+        self.refresh()
+        self.env_status.configure(text="Ready" if self.ready() else "Setup required")
+
+    def ready(self):
+        return python(self.workspace).is_file() and (self.workspace / ".venv/.rpa-ready.json").is_file()
+
+    def require_ready(self):
+        if not self.ready() or self.busy:
+            raise ValueError("Complete setup in the Environment tab first.")
+
+    def editable(self):
+        if self.busy or self.gateway or (self.recorder and self.recorder.poll() is None):
+            raise ValueError("Finish setup, stop the MCP server, and close the recorder before changing settings.")
+
+    def choose_workspace(self):
+        self.editable()
+        path = filedialog.askdirectory(title="Choose a workspace folder", initialdir=self.workspace.parent)
+        if path:
+            self.workspace = Path(path).resolve()
+            self.config = settings(self.workspace)
+            self.populate()
+            self.save()
+
+    def choose_recordings(self):
+        self.editable()
+        path = filedialog.askdirectory(title="Choose a recordings and collections folder")
+        if path:
+            self.recordings.set(path)
+            self.save()
+            self.refresh()
+
+    def save(self):
+        host = self.host.get().strip()
+        ports = (int(self.port.get()), int(self.vnc_port.get()))
+        if not host or any(p < 1 or p > 65535 for p in ports):
+            raise ValueError("Enter a VNC host and port numbers from 1 to 65535.")
+        new = dict(recordings=self.recordings.get(), port=ports[0], host=host, vnc_port=ports[1])
+        if self.config != new:
+            self.editable()
+        Path(new["recordings"]).mkdir(parents=True, exist_ok=True)
+        write(self.workspace / "config/desktop.json", new)
+        select(self.workspace)
+        self.config = new
+        self.status.set("Settings saved.")
+
+    def prepare(self):
+        self.editable()
+        self.save()
+        self.busy = True
+        self.env_status.configure(text="Setting up…")
+        def run():
+            try:
+                install(self.workspace, self.config, lambda msg: self.events.put(("progress", msg)))
+                self.events.put(("done", "The virtual environment and OCR are ready."))
+            except Exception as exc:
+                self.events.put(("failed", str(exc)))
+        threading.Thread(target=run, daemon=True).start()
+
+    def open_recorder(self):
+        self.require_ready()
+        self.save()
+        if self.recorder and self.recorder.poll() is None:
+            self.status.set("The recorder is already open.")
+            return
+        self.recorder = subprocess.Popen([
+            python(self.workspace), SERVER / "gui_recorder-v7.py", "--gui", "--base-dir", self.config["recordings"],
+            "--host", self.config["host"], "--port", str(self.config["vnc_port"])],
+            env=environment(self.workspace, self.config))
+        self.status.set("Recorder opened.")
+
+    def refresh(self, selected=None):
+        self.collections = list_collections(self.recordings.get())
+        labels = [f"{c['title']}  ({len(c['workflows'])})" for c in self.collections]
+        self.collection.configure(values=labels)
+        if labels:
+            self.collection.current(next((i for i, c in enumerate(self.collections) if c["id"] == selected), 0))
+        else:
+            self.collection.set("")
+        self.show_members()
+
+    def current(self):
+        idx = self.collection.current()
+        if idx < 0:
+            raise ValueError("Select a collection first.")
+        return self.collections[idx]
+
+    def show_members(self):
+        self.members.delete(0, "end")
+        if self.collection.current() >= 0:
+            for item in self.current()["recordings"]:
+                self.members.insert("end", f"{item['title']}  ·  {item['workflow']}")
+
+    def new_collection(self):
+        title = simpledialog.askstring("New Collection", "Collection name", parent=self.root)
+        if title:
+            self.save()
+            self.refresh(create_collection(self.recordings.get(), title)["id"])
+
+    def add_member(self):
+        collection = self.current()
+        folder = filedialog.askdirectory(title="Choose a timestamped recording folder", initialdir=self.recordings.get())
+        if folder:
+            path = Path(folder).resolve()
+            if path.parent != Path(self.recordings.get()).resolve() or not WORKFLOW_ID.fullmatch(path.name):
+                raise ValueError("Choose a recording inside the current recordings folder.")
+            set_member(self.recordings.get(), collection["id"], path.name, "add")
+            self.refresh(collection["id"])
+
+    def export(self):
+        collection = self.current()
+        dest = filedialog.asksaveasfilename(defaultextension=".zip", initialfile=collection["id"] + ".zip")
+        if dest:
+            export_collection(self.recordings.get(), collection["id"], dest)
+            self.status.set(f"Exported collection to {dest}")
+
+    def load_zip(self):
+        source = filedialog.askopenfilename(filetypes=[("Collection ZIP", "*.zip")])
+        if source:
+            self.save()
+            title = import_collection(self.recordings.get(), source)
+            self.refresh()
+            self.status.set(f"Imported collection · {title}")
+
+    def start(self):
+        if self.gateway:
+            return
+        self.require_ready()
+        self.save()
+        log = self.workspace / "config/mcp.log"
+        with log.open("w", encoding="utf-8") as stream:
+            self.gateway = subprocess.Popen([python(self.workspace), HERE / "gateway.py"],
+                env=environment(self.workspace, self.config), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stream)
+        process = self.gateway
+        self.mcp_status.set("Starting…")
+        def wait_ready():
+            if process.stdout.readline().strip() == b"READY":
+                self.events.put(("ready", process))
+        threading.Thread(target=wait_ready, daemon=True).start()
+
+    def stop(self):
+        if self.gateway:
+            self.gateway.stdin.close()
+            try:
+                self.gateway.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                self.gateway.kill()
+                self.gateway.wait()
+            self.gateway.stdout.close()
+            self.gateway = None
+        self.mcp_status.set("Off")
+
+    def copy_config(self, codex=True):
+        command, *args = [*launcher_command(), "--mcp"]
+        if codex:
+            text = "[mcp_servers.rpa_sandbox]\ncommand = " + json.dumps(command, ensure_ascii=False) + "\nargs = " + json.dumps(args, ensure_ascii=False)
+        else:
+            text = json.dumps({"mcpServers": {"rpa-sandbox": {"command": command, "args": args}}}, indent=2, ensure_ascii=False)
+        self.root.clipboard_clear()
+        self.root.clipboard_append(text)
+        self.status.set("MCP client configuration copied to the clipboard.")
+
+    def poll(self):
+        while not self.events.empty():
+            kind, value = self.events.get()
+            if kind == "ready":
+                if self.gateway is value:
+                    self.mcp_status.set(f"Listening on 127.0.0.1:{self.config['port']}")
+            else:
+                self.status.set(value)
+                if kind in ("done", "failed"):
+                    self.busy = False
+                    self.env_status.configure(text="Ready" if kind == "done" else "Check the setup log.")
+        if self.gateway and self.gateway.poll() is not None:
+            self.stop()
+            self.status.set(f"MCP server stopped unexpectedly. See {self.workspace / 'config/mcp.log'}")
+        if self.recorder and self.recorder.poll() is not None:
+            code = self.recorder.returncode
+            self.recorder = None
+            self.status.set(f"Recorder exited with code {code}")
+            self.refresh()
+        self.root.after(150, self.poll)
+
+    def close(self):
+        if self.busy:
+            self.status.set("Wait for setup to finish before closing the window.")
+            return
+        self.stop()
+        self.root.destroy()
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    Welcome(root)
+    root.mainloop()

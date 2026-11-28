@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+base=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+export RPA_DESKTOP_LAUNCHER="$base/rpa-sandbox"
+export PYTHONDONTWRITEBYTECODE=1
+for py in "${RPA_DESKTOP_PYTHON:-}" /opt/homebrew/bin/python3 /usr/local/bin/python3 /Library/Frameworks/Python.framework/Versions/Current/bin/python3 "$(command -v python3 || true)" /usr/bin/python3; do
+    if [ -x "$py" ] && "$py" -c 'import sys, tkinter, venv; sys.exit(sys.version_info < (3,10))' 2>/dev/null; then
+        exec "$py" "$base/../Resources/welcome.py" "$@"
+    fi
+done
+message="RPA Sandbox requires Python 3.10+ with Tkinter. Install Python from python.org, then reopen the app."
+if [ "${1:-}" = "--mcp" ]; then
+    echo "$message" >&2
+else
+    /usr/bin/osascript -e 'display alert "RPA Sandbox" message "Install Python 3.10 or later with Tkinter from python.org, then reopen RPA Sandbox."'
+fi
+exit 1

@@ -4,6 +4,8 @@ from contextlib import contextmanager
 from hashlib import sha256
 import json
 import os
+from multiprocessing import AuthenticationError
+from multiprocessing.connection import Connection, answer_challenge, deliver_challenge
 from pathlib import Path
 import socket
 import socketserver
@@ -68,6 +70,20 @@ def locked(path):
 
 
 def connect(path):
+    if os.name == "nt":
+        try:
+            port, key = json.loads(path.read_text(encoding="ascii"))
+            client = socket.create_connection(("127.0.0.1", port))
+        except (OSError, ValueError):
+            return None
+        try:
+            with Connection(client.dup().detach()) as channel:
+                answer_challenge(channel, bytes.fromhex(key))
+                deliver_challenge(channel, bytes.fromhex(key))
+            return client
+        except (OSError, EOFError, AuthenticationError, ValueError):
+            client.close()
+            return None
     client = socket.socket(socket.AF_UNIX)
     try:
         client.connect(str(path))
@@ -154,7 +170,11 @@ def request_environment(env):
         os.environ.update(baseline)
 
 
-class Worker(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
+# CPython on Windows supports socket pairs but does not expose UnixStreamServer.
+WorkerTransport = socketserver.TCPServer if os.name == "nt" else socketserver.UnixStreamServer
+
+
+class Worker(socketserver.ThreadingMixIn, WorkerTransport):
     daemon_threads = True
     timeout = 0.5
 
@@ -166,7 +186,13 @@ class Worker(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
         self.last_idle = time.monotonic()
         self.owner = None
         self.ready = False
-        super().__init__(str(path), Session)
+        self.authkey = os.urandom(32) if os.name == "nt" else None
+        super().__init__(("127.0.0.1", 0) if self.authkey else str(path), Session)
+        if self.authkey:
+            # The per-user rendezvous file is published only after the listener is ready.
+            with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as file:
+                json.dump([self.server_address[1], self.authkey.hex()], file)
+            os.replace(file.name, path)
 
     def process_request(self, request, address):
         with self.activity_lock:
@@ -188,6 +214,13 @@ class Worker(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
 
 class Session(socketserver.StreamRequestHandler):
     def handle(self):
+        if self.server.authkey:
+            try:
+                with Connection(self.request.dup().detach()) as channel:
+                    deliver_challenge(channel, self.server.authkey)
+                    answer_challenge(channel, self.server.authkey)
+            except (OSError, EOFError, AuthenticationError):
+                return
         self.request.settimeout(10)
         line = self.rfile.readline(MAX_LINE + 1)
         try:

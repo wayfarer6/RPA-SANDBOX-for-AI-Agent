@@ -219,7 +219,7 @@ class CoordinateNormalizer:
 
     def __init__(self, fb_w: int = 1920, fb_h: int = 1080, display_scale: float = 1.0):
         if display_scale <= 0:
-            raise ValueError("display_scale 은 0보다 커야 합니다.")
+            raise ValueError("Display scale must be greater than zero.")
         self.fb_w = max(1, int(fb_w))
         self.fb_h = max(1, int(fb_h))
         self.display_scale = float(display_scale)
@@ -233,7 +233,7 @@ class CoordinateNormalizer:
 
     def set_display_scale(self, scale: float) -> None:
         if scale <= 0:
-            raise ValueError("display_scale 은 0보다 커야 합니다.")
+            raise ValueError("Display scale must be greater than zero.")
         self.display_scale = float(scale)
 
     def set_source_resolution(self, w: int | None, h: int | None) -> None:
@@ -321,11 +321,11 @@ def _recv_exact(n: int) -> bytes:
             c = _sock.recv(n - len(buf))
         except socket.timeout:
             raise TimeoutError(
-                f"VNC 응답 타임아웃 ({n - len(buf)}바이트 부족) — "
-                f"포트에 다른/좀비 프로세스가 있는지 확인하세요"
+                f"VNC response timed out with {n - len(buf)} bytes outstanding. "
+                f"Check which process is listening on the port."
             ) from None
         if not c:
-            raise ConnectionError("VNC 서버가 연결을 닫았습니다.")
+            raise ConnectionError("The VNC server closed the connection.")
         buf.extend(c)
     return bytes(buf)
 
@@ -333,7 +333,7 @@ def _recv_exact(n: int) -> bytes:
 def _send(m: bytes) -> None:
     with _sock_lock:
         if _sock is None:
-            raise ConnectionError("VNC 소켓이 연결되어 있지 않습니다.")
+            raise ConnectionError("The VNC socket is disconnected.")
         _sock.sendall(m)
 
 
@@ -368,7 +368,7 @@ def connect_vnc(host="127.0.0.1", port=5900, password="", timeout=10.0):
     try:
         s = socket.create_connection((host, port), timeout=timeout)
     except OSError as e:
-        raise ConnectionError(f"VNC 서버({host}:{port}) 접속 실패: {e}") from e
+        raise ConnectionError(f"Could not connect to VNC at {host}:{port}: {e}") from e
 
     try:
         s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
@@ -383,9 +383,9 @@ def connect_vnc(host="127.0.0.1", port=5900, password="", timeout=10.0):
     try:
         ver = _recv_exact(12)
         if not ver.startswith(b"RFB "):
-            raise ConnectionError(f"RFB 버전 문자열 아님: {ver!r}")
+            raise ConnectionError(f"Invalid RFB version string: {ver!r}")
         mj, mi = int(ver[4:7]), int(ver[8:11])
-        print(f"[vnc] 서버 버전 RFB {mj}.{mi}")
+        print(f"[vnc] Server RFB version {mj}.{mi}")
 
         if (mj, mi) >= (3, 8):
             client_ver = (3, 8)
@@ -402,9 +402,9 @@ def connect_vnc(host="127.0.0.1", port=5900, password="", timeout=10.0):
             n = _recv_exact(1)[0]
             if n == 0:
                 reason = _read_reason(timeout)
-                raise ConnectionError(f"VNC 서버 연결 거부: {reason}")
+                raise ConnectionError(f"The VNC server refused the connection: {reason}")
             types = list(_recv_exact(n))
-            print(f"[vnc] 보안 타입 후보: {types}")
+            print(f"[vnc] Available security types: {types}")
             if 1 in types and (not password or 2 not in types):
                 sec = 1
                 _send(b"\x01")
@@ -417,17 +417,17 @@ def connect_vnc(host="127.0.0.1", port=5900, password="", timeout=10.0):
                 sec = 1
                 _send(b"\x01")
             else:
-                raise ConnectionError(f"지원하지 않는 보안 타입: {types}")
+                raise ConnectionError(f"Unsupported security types: {types}")
         else:
             sec = struct.unpack(">I", _recv_exact(4))[0]
             if sec == 0:
                 reason = _read_reason(timeout)
-                raise ConnectionError(f"연결 거부(보안 타입 0): {reason}")
+                raise ConnectionError(f"Connection refused (security type 0): {reason}")
             if sec == 2:
                 chal = _recv_exact(16)
                 _send(vnc_des_encrypt(password, chal))
             elif sec != 1:
-                raise ConnectionError(f"지원하지 않는 보안 타입(3.3): {sec}")
+                raise ConnectionError(f"Unsupported RFB 3.3 security type: {sec}")
 
         # SecurityResult:
         # - RFB 3.3 / 3.7: sec == 2 일 때만 전송
@@ -448,10 +448,10 @@ def connect_vnc(host="127.0.0.1", port=5900, password="", timeout=10.0):
                     code = struct.unpack(">I", _recv_exact(4))[0]
                     if code != 0:
                         reason = _read_reason(timeout) if client_ver >= (3, 8) else ""
-                        raise ConnectionError(f"VNC 인증 실패 (code={code}) {reason}")
+                        raise ConnectionError(f"VNC authentication failed (code={code}) {reason}")
                     print("[vnc] SecurityResult: OK")
             elif sec == 2:
-                raise TimeoutError("VNC SecurityResult 응답 없음")
+                raise TimeoutError("Timed out waiting for the VNC security result")
 
         _send(b"\x01")  # ClientInit (shared=1)
         hdr = _recv_exact(24)
@@ -459,7 +459,7 @@ def connect_vnc(host="127.0.0.1", port=5900, password="", timeout=10.0):
         _normalizer.set_framebuffer(_remote_w, _remote_h)
         nl = struct.unpack(">I", hdr[20:24])[0]
         name = _recv_exact(nl).decode("latin-1", "replace") if nl else ""
-        print(f"[vnc] 데스크톱: {name!r} ({_remote_w}x{_remote_h})")
+        print(f"[vnc] Desktop: {name!r} ({_remote_w}x{_remote_h})")
 
         # Raw(0) + DesktopSize(-223) 인코딩 요청 및 1x1 초기 업데이트로 스트림 활성화
         _send(struct.pack(">BBH", MSG_SET_ENCODINGS, 0, 2) + struct.pack(">ii", 0, -223))
@@ -638,8 +638,8 @@ def resolve_credential(
     if default is not None:
         return str(default)
     raise ValueError(
-        f"크레덴셜 변수 '{var_name}' (type={cred_type}) 값이 없습니다. "
-        f"replay(vars={{'{var_name}': '...'}}) 또는 --var {var_name}=... / 환경변수 {env_key} 를 전달하세요."
+        f"Missing value for credential '{var_name}' (type={cred_type}). "
+        f"Use replay(vars={{'{var_name}': '...'}}), --var {var_name}=..., or the {env_key} environment variable."
     )
 
 
@@ -673,7 +673,7 @@ def type_credential(
     val = resolve_credential(var_name, cred_type=cred_type, vars=vars, default=default)
     if cred_type == "url":
         val = normalize_workflow_url(val)
-    print(f"[vnc] 크레덴셜 입력: {var_name} (type={cred_type}, len={len(val)})")
+    print(f"[vnc] Credential input: {var_name} (type={cred_type}, len={len(val)})")
     type_text(val, delay=delay)
 
 
@@ -686,7 +686,7 @@ def virtual_keyboard_tap(
 ) -> None:
     """가상키보드 영역(bbox/norm_bbox) 내 상대 좌표(rx, ry ∈ [0,1])를 클릭한다."""
     if not regions or region_name not in regions:
-        raise ValueError(f"가상키보드 영역 '{region_name}' 정의가 없습니다.")
+        raise ValueError(f"Virtual keyboard region '{region_name}' is undefined.")
     reg = regions[region_name]
     if "norm_bbox" in reg and len(reg["norm_bbox"]) == 4:
         nx, ny, nw, nh = reg["norm_bbox"]
@@ -2006,7 +2006,7 @@ def assert_ocr_text(
     """OCR 영역 내 기대 문자열을 min_confidence 이상으로 검증하고 retries 초과 실패 시 CUA로 인계한다."""
     reg = (regions or {}).get(region_name)
     if reg is None and regions is not None:
-        raise ValueError(f"OCR 영역 '{region_name}' 정의가 없습니다.")
+        raise ValueError(f"OCR region '{region_name}' is undefined.")
 
     eff_var = expected_var or (str(reg.get("var_name")) if reg and reg.get("var_name") else None)
     if expected_var:
@@ -2257,7 +2257,7 @@ class Recorder:
         vname = self._sanitize_var_name(var_name, ctype)
         with self.lock:
             if self.closed:
-                raise RuntimeError("녹화가 이미 종료되었습니다.")
+                raise RuntimeError("Recording has already stopped.")
             if self.active_credential is not None:
                 self._end_credential_locked()
             t_start = self._rel_t_locked()
@@ -2940,7 +2940,7 @@ class RfbSessionParser:
                             self.cstate = "auth"
                             self._parse_client()
                     else:
-                        return self._unsup(f"RFB 3.3 보안 타입 {sec}")
+                        return self._unsup(f"RFB 3.3 security type {sec}")
             elif st == "auth_chal":
                 if len(self.sbuf) < 16:
                     return
@@ -2990,7 +2990,7 @@ class RfbSessionParser:
                 name = bytes(self.sbuf[24:24 + nl]).decode("latin-1", "replace")
                 del self.sbuf[:24 + nl]
                 self.rec.set_resolution(w, h)
-                print(f"[parser] 원격 데스크톱 감지: {name!r} ({w}x{h})")
+                print(f"[parser] Remote desktop detected: {name!r} ({w}x{h})")
                 self.sstate = "done"
                 self.sbuf.clear()
                 return
@@ -3011,7 +3011,7 @@ class RfbSessionParser:
                 del self.cbuf[:i + 1]
                 m = re.match(rb"RFB\s+(\d{3})\.(\d{3})", line)
                 if not m:
-                    return self._unsup(f"버전 미해석: {line!r}")
+                    return self._unsup(f"Unrecognized version: {line!r}")
                 self.proto = (int(m.group(1)), int(m.group(2)))
                 if self.proto >= (3, 7):
                     self.cstate = "security"
@@ -3027,7 +3027,7 @@ class RfbSessionParser:
                 elif self.sec_type == 2:
                     self.cstate = "auth"
                 else:
-                    return self._unsup(f"보안 타입 {self.sec_type}")
+                    return self._unsup(f"Security type {self.sec_type}")
             elif st == "security":
                 if len(self.cbuf) < 1:
                     return
@@ -3039,7 +3039,7 @@ class RfbSessionParser:
                 elif sel == 2:
                     self.cstate = "auth"
                 else:
-                    return self._unsup(f"지원하지 않는 보안 타입 {sel} (TLS/VeNCrypt 등은 평문 프록시 불가)")
+                    return self._unsup(f"Unsupported security type {sel} for this proxy")
                 self._parse_server()
             elif st == "auth":
                 if len(self.cbuf) < 16:
@@ -3052,7 +3052,7 @@ class RfbSessionParser:
                     return
                 del self.cbuf[:1]
                 self.cstate = "normal"
-                print("[parser] 핸드셰이크 완료 — 기록 시작")
+                print("[parser] Handshake complete. Recording started.")
             else:
                 if not self.cbuf:
                     return
@@ -3628,7 +3628,7 @@ def write_replay_script(
         if value
     ]
     meta_block = "".join(meta_comments)
-    doc_text = meta_info["description"] or meta_info["title"] or "녹화한 마우스/키 입력 및 크레덴셜 바인딩을 VNC 서버로 재생한다."
+    doc_text = meta_info["description"] or meta_info["title"] or "Replay the recorded pointer and keyboard input on the VNC server."
     head = (
         f"# {name}.py - gui_recorder.py 생성 (이벤트 {len(events)}개)\n"
         f"# 녹화 해상도: {screen_w}x{screen_h} (다른 해상도 재생 시 자동 정규화 매핑)\n"
@@ -3685,7 +3685,7 @@ def write_replay_script(
         f'    ap.add_argument("--speed", type=float, default={DEFAULT_REPLAY_SPEED})\n'
         '    ap.add_argument("--scale", type=float, default=1.0)\n'
         '    ap.add_argument("--ocr-retries", type=int, default=None, help="OCR retry count on failure (default: 3)")\n'
-        '    ap.add_argument("--var", action="append", default=[], help="KEY=VALUE 크레덴셜 변수")\n'
+        '    ap.add_argument("--var", action="append", default=[], help="Credential variable in KEY=VALUE format")\n'
         "    a = ap.parse_args()\n"
         "    if hasattr(vnc, 'set_display_scale'):\n        vnc.set_display_scale(a.scale)\n"
         "    vnc.connect_vnc(a.host, a.port, a.password)\n"
@@ -6220,6 +6220,12 @@ class RpaWebServer:
                 if server_ref.web_assets and parsed.path == "/vnc.html":
                     with open(os.path.join(server_ref.web_assets, "vnc.html"), encoding="utf-8") as file:
                         page = file.read()
+                    if os.environ.get("RPA_DESKTOP_UI_LANGUAGE") == "en":
+                        page = page.replace('import UI from "./app/ui.js";', (
+                            'import UI from "./app/ui.js";\n'
+                            '        import { l10n } from "./app/localization.js";\n'
+                            '        l10n.setup = l10n.setup.bind(l10n, ["en"], "app/locale/");'
+                        ), 1)
                     page = page.replace("        UI.start({ settings:", _NOVNC_CREDENTIAL_BOOTSTRAP + "        UI.start({ settings:", 1)
                     html = page.encode("utf-8")
                     self.send_response(200)
@@ -8188,6 +8194,10 @@ def open_recorder_gui(options=None) -> int:
         return 1
     try:
         root = tk.Tk()
+        if os.environ.get("RPA_DESKTOP_ICON"):
+            root.iconphoto(True, tk.PhotoImage(master=root, file=os.environ["RPA_DESKTOP_ICON"]))
+        if os.environ.get("RPA_DESKTOP_UI_LANGUAGE") == "en":
+            root.tk.call("::msgcat::mclocale", "en")
     except tk.TclError as exc:
         print(f"Recorder GUI requires a graphical display on the VS Code extension host: {exc}", file=sys.stderr)
         return 1

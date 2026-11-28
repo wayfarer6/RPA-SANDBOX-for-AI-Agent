@@ -2,6 +2,8 @@
 
 [한국어](README.ko.md)
 
+**Desktop app** · [Download the Windows x64 MSI, Linux x86-64 AppImage, or macOS DMG](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.0). Install Python 3.11 with Tkinter and venv first. On macOS, install Xcode Command Line Tools for Vision. On Linux, make the AppImage executable. Open Welcome to choose your workspace and recordings folder, install OCR, exchange collection ZIPs, and start the local MCP server.
+
 [![▶ Sign in with a saved passkey](docs/media/passkey-play-en.jpg)](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4)
 
 **17-second demo** · The recorder signs in with a passkey from an unlocked KeePassXC vault, clicks the on-screen controls, and verifies the signed-in message with OCR. [▶ Play](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4) · [Full noVNC recordings](docs/guide.en.md#full-novnc-recordings)
