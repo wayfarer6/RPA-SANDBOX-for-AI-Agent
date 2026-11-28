@@ -1,5 +1,7 @@
 # Set up Python
 
+
+On Windows, setup automatically finds **Python 3.13 (64-bit)** and uses only the workspace `.venv` interpreter. An incompatible existing `.venv` is backed up before replacement. [Download the Python installer (.exe)](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe) with pip and Tcl/Tk enabled. In VS Code, use **Setup → Create Python Environment**; a global interpreter cannot replace the workspace interpreter on Windows.
 1. Open a project folder in VS Code.
 2. Choose **Create Python Environment** to create or reuse `.venv` in that folder. This command installs and checks OCR if needed. For a multi-root workspace, select the folder for the environment.
 3. To use an existing Python 3.10+ interpreter, choose **Select Python Interpreter**.

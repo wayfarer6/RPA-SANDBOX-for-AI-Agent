@@ -39,14 +39,14 @@ Set the **VNC guest** to **1920 × 1080 (Full HD)** with **100% display scaling*
 
 ## Set up from the VS Code sidebar
 
-1. Choose **Create Python Environment** to create or reuse and select `.venv` in the open workspace folder and install or verify OCR. This uses Python 3.10 or newer. **Select Python Interpreter** selects an existing interpreter.
+1. Choose **Create Python Environment** to create or reuse and select `.venv` in the open workspace folder and install or verify OCR. On Windows this automatically finds Python 3.13 (64-bit), preserves incompatible environments as backups, and uses only the workspace `.venv`. On Linux/macOS, Python 3.10+ is supported and **Select Python Interpreter** selects an existing interpreter.
 2. Choose **Install Required Python Packages** to prepare noVNC, its WebSocket dependencies, and Robot Framework.
 3. Use **Install OCR Packages** to repair an existing environment or change its OCR backend. A working OCR backend is required for recording and MCP startup. On supported Linux or Windows x64 hosts the installer checks the NVIDIA driver and GPU, selects a compatible CUDA build, and verifies it with a Paddle tensor operation. It can use the CPU build instead. The first OCR run may download models.
 4. Choose **Choose Recordings Folder** if the workspace does not already contain `sample-rpa`.
 5. Choose **Configure VNC Target** and enter the host, port, and password of the existing VNC server. Press Enter with a blank password for a server without one. Restart existing web or MCP sessions to apply connection changes.
 6. Choose **Check Environment and VNC** to see the Python interpreter, recordings folder, OCR package detection, and VNC protocol connectivity in the **RPA Sandbox** output channel.
 
-For workflow credentials, provide the variable names returned by the inspect tool in the MCP process environment. For VNC authentication, the VS Code extension can use its saved password or inherit `VNC_PASSWORD`. MCPB clients can use the bundle’s VNC password field. Point the bundle at a Python environment with the OCR dependencies for its platform installed. From VS Code, starting the recorder or MCP server checks OCR and asks before installing or repairing packages.
+For workflow credentials, provide the variable names returned by the inspect tool in the MCP process environment. For VNC authentication, the VS Code extension can use its saved password or inherit `VNC_PASSWORD`. MCPB clients can use the bundle’s VNC password field. On Windows, set the bundle Workspace to an absolute path: MCP discovers Python 3.13, prepares that workspace’s `.venv`, installs dependencies, and starts only with its interpreter. Setup logs go to `config/python-setup.log`. On other platforms, point the bundle at a Python environment with the OCR dependencies installed. From VS Code, starting the recorder or MCP server checks OCR and asks before installing or repairing packages.
 
 
 On Linux and macOS, **Configure VNC Target** and the MCPB client's VNC password field save a

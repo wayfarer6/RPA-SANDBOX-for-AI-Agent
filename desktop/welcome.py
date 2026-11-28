@@ -6,8 +6,9 @@ import queue
 import subprocess
 import sys
 import threading
+import webbrowser
 
-from runtime import HERE, PROFILE, SERVER, environment, launcher_command, python, read, select, settings, write
+from runtime import HERE, PROFILE, SERVER, environment, launcher_command, python, read, select, settings, write, prepare_windows_venv
 
 if __name__ == "__main__" and sys.argv[1:] == ["--mcp"]:
     from gateway import stdio
@@ -31,6 +32,12 @@ def install(workspace, config, report):
     interpreter = python(workspace)
     env = environment(workspace, config)
     marker = workspace / ".venv" / ".rpa-ready.json"
+    if os.name == "nt":
+        interpreter = prepare_windows_venv(workspace, report)
+        check = subprocess.run([interpreter, SERVER / "python_environment.py", "--check-runtime"],
+                               capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW)
+        if check.returncode:
+            raise RuntimeError(check.stderr.strip())
     marker.unlink(missing_ok=True)
     steps = []
     if not interpreter.exists():
@@ -90,6 +97,13 @@ class Welcome:
         a, b, c, d, e = self.pages
         self.field(a, "Workspace folder", self.path, self.choose_workspace)
         ttk.Label(a, text="Packages are installed in .venv. OCR assets are stored in .venv/models.").pack(anchor="w", pady=7)
+        if os.name == "nt":
+            ttk.Label(a, text="Windows: use Python 3.13 (64-bit) with pip and Tcl/Tk.").pack(anchor="w")
+            self.button(a, "Download Python 3.13 for Windows (64-bit)",
+                        lambda: webbrowser.open("https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe"))
+        if os.name == "nt":
+            self.button(a, "Download Microsoft Visual C++ x64 Redistributable",
+                        lambda: webbrowser.open("https://aka.ms/vs/17/release/vc_redist.x64.exe"))
         self.env_status = ttk.Label(a)
         self.env_status.pack(anchor="w")
         self.include_sandbox = tk.BooleanVar(value=False)

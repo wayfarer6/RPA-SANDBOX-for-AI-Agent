@@ -16,6 +16,13 @@ with tempfile.TemporaryDirectory() as temp:
     from welcome import Welcome
     from runtime import environment, select, settings, write
     select(workspace)
+    if os.name == "nt":
+        sys.path.insert(0, str(resources / "server"))
+        from python_environment import prepare_windows_venv, check_windows_runtime
+        interpreter = prepare_windows_venv(workspace, print)
+        assert prepare_windows_venv(workspace, print) == interpreter
+        subprocess.run([str(interpreter), "-c", "import sys; assert sys.version_info[:2] == (3, 13); assert sys.prefix != sys.base_prefix"], check=True)
+        check_windows_runtime()
     root = tk.Tk()
     window = Welcome(root)
     root.update()

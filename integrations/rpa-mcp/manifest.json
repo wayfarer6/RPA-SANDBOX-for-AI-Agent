@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "rpa-sandbox",
   "display_name": "RPA Sandbox",
-  "version": "0.1.26",
+  "version": "0.1.27",
   "license": "MIT",
   "description": "Inspect and replay recorded RPA workflows through an existing VNC server.",
   "author": {
@@ -139,7 +139,7 @@
     "python": {
       "type": "string",
       "title": "Python executable",
-      "description": "Absolute path to Python 3.10 or newer with PaddleOCR and a working PaddlePaddle CPU or GPU runtime installed.",
+      "description": "Python launcher path. On Windows, setup finds Python 3.13 (64-bit), creates the workspace .venv and runs MCP only with that interpreter. Other platforms require Python 3.10+ with OCR packages.",
       "required": true
     },
     "recordings_dir": {
@@ -173,8 +173,8 @@
     },
     "workspace": {
       "type": "directory",
-      "title": "Workspace for sandbox containers",
-      "description": "Optional absolute workspace folder for Docker/Podman sandbox control.",
+      "title": "Workspace",
+      "description": "Absolute workspace folder. Required on Windows for the Python 3.13 .venv; also used for Docker/Podman sandbox control.",
       "required": false
     }
   },

@@ -1,6 +1,8 @@
 # RPA Sandbox 데스크톱 앱
 
 
+Windows 환경 설정은 **Python 3.13 (64비트)**을 자동 검색하고 작업 폴더의 `.venv` 인터프리터만 사용합니다. 기존 `.venv`가 다른 버전이면 백업 후 다시 만듭니다. [Python 설치 파일(.exe)](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe)을 받아 pip와 Tcl/Tk를 포함하여 설치하세요. VS Code에서는 **Setup → Create Python Environment**를 누릅니다. Windows에서는 전역 Python을 작업 인터프리터로 지정하지 않습니다.
+
 [VSIX Welcome에서 workspace 컨테이너 시작하기](sandbox/workspace.ko.md)
 [English](desktop-app.en.md) · [레코더 GUI](recorder-gui.ko.md) · [noVNC RPA Toolbar](toolbar.ko.md)
 
@@ -10,7 +12,7 @@
 
 ## 설치와 첫 실행
 
-[데스크톱 앱 릴리스](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.3)에서 운영체제에 맞는 MSI, AppImage, DMG를 받습니다. Linux에서는 Tkinter와 venv를 사용할 수 있는 Python을 설치한 뒤 AppImage를 실행합니다.
+[데스크톱 앱 릴리스](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.4)에서 운영체제에 맞는 MSI, AppImage, DMG를 받습니다. Linux에서는 Tkinter와 venv를 사용할 수 있는 Python을 설치한 뒤 AppImage를 실행합니다.
 
 ```sh
 chmod +x RPA-Sandbox-linux-x86_64.AppImage

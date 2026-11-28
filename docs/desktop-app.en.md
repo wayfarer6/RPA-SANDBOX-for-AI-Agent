@@ -1,6 +1,8 @@
 # RPA Sandbox desktop app
 
 
+On Windows, setup automatically finds **Python 3.13 (64-bit)** and uses only the workspace `.venv` interpreter. An incompatible existing `.venv` is backed up before replacement. [Download the Python installer (.exe)](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe) with pip and Tcl/Tk enabled. In VS Code, use **Setup → Create Python Environment**; a global interpreter cannot replace the workspace interpreter on Windows.
+
 [Start a workspace container from VSIX Welcome](sandbox/workspace.en.md)
 [한국어](desktop-app.ko.md) · [Recorder GUI](recorder-gui.en.md) · [noVNC RPA Toolbar](toolbar.en.md)
 
@@ -10,7 +12,7 @@ The desktop app configures a workspace, recording collections, a VNC target, and
 
 ## Install and start
 
-Download the MSI, AppImage, or DMG for your platform from the [desktop app release](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.3). On Linux, install Python with Tkinter and venv, then start the AppImage:
+Download the MSI, AppImage, or DMG for your platform from the [desktop app release](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.4). On Linux, install Python with Tkinter and venv, then start the AppImage:
 
 ```sh
 chmod +x RPA-Sandbox-linux-x86_64.AppImage

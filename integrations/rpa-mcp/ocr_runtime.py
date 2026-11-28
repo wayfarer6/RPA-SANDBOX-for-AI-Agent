@@ -13,6 +13,9 @@ def require_ocr():
 
         vision_info()
         return "apple-vision"
+    if sys.platform == "win32":
+        from python_environment import check_windows_runtime
+        check_windows_runtime()
     os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     try:

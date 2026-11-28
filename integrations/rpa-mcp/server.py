@@ -11,13 +11,15 @@ import sqlite3
 import sys
 
 PACKAGED_AS_MCPB = (Path(__file__).parent.parent / "manifest.json").is_file()
-VERSION = "0.1.26" if PACKAGED_AS_MCPB else "0.5.23"
+VERSION = "0.1.27" if PACKAGED_AS_MCPB else "0.5.24"
 
 if __name__ == "__main__":
     from shared_worker import bridge
 
     try:
-        sys.exit(bridge(VERSION))
+        from python_environment import bootstrap_mcp
+        result = bootstrap_mcp(Path(__file__).resolve())
+        sys.exit(bridge(VERSION) if result is None else result)
     except (OSError, RuntimeError) as exc:
         print(f"RPA Sandbox MCP: {exc}", file=sys.stderr)
         sys.exit(1)

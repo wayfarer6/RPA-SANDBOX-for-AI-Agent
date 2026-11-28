@@ -1,6 +1,10 @@
 # RPA Sandbox 사용 가이드
 
 
+Windows 환경 설정은 **Python 3.13 (64비트)**을 자동 검색하고 작업 폴더의 `.venv` 인터프리터만 사용합니다. 기존 `.venv`가 다른 버전이면 백업 후 다시 만듭니다. [Python 설치 파일(.exe)](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe)을 받아 pip와 Tcl/Tk를 포함하여 설치하세요. VS Code에서는 **Setup → Create Python Environment**를 누릅니다. Windows에서는 전역 Python을 작업 인터프리터로 지정하지 않습니다.
+
+Windows MCP도 절대 경로의 `RPA_WORKSPACE`(번들의 Workspace 설정)가 필요합니다. 시작 시 Python 3.13을 찾아 호환되지 않는 환경을 백업하고 의존성을 설치한 뒤 `.venv/Scripts/python.exe`로만 실행합니다. 설치 로그는 `config/python-setup.log`에 저장됩니다.
+
 [VSIX Welcome에서 workspace 컨테이너 시작하기](sandbox/workspace.ko.md)
 [noVNC RPA Toolbar 사용법](toolbar.ko.md) · [Tkinter Recorder GUI 사용법](recorder-gui.ko.md)
 

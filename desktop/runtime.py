@@ -73,3 +73,11 @@ def launcher_command():
     if os.name == "nt" and interpreter.name.lower() == "pythonw.exe":
         interpreter = interpreter.with_name("python.exe")
     return [str(interpreter), str(HERE / "welcome.py")]
+
+
+
+def prepare_windows_venv(workspace, report):
+    if str(SERVER) not in sys.path:
+        sys.path.insert(0, str(SERVER))
+    from python_environment import prepare_windows_venv as prepare
+    return prepare(workspace, report)

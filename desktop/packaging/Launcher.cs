@@ -13,9 +13,13 @@ internal static class Launcher
         foreach (string executable in new[] { custom, "pyw.exe", "pythonw.exe" })
         {
             if (String.IsNullOrEmpty(executable)) continue;
-            string prefix = executable == "pyw.exe" ? "-3 " : "";
+            string prefix = executable == "pyw.exe" ? "-3.13 " : "";
             try
             {
+                var probe = new ProcessStartInfo(executable, prefix + "-c \"import sys, struct, tkinter; sys.exit(0 if sys.version_info[:2] == (3, 13) and struct.calcsize('P') == 8 else 1)\"");
+                probe.UseShellExecute = false;
+                probe.CreateNoWindow = true;
+                using (var check = Process.Start(probe)) { check.WaitForExit(); if (check.ExitCode != 0) continue; }
                 var info = new ProcessStartInfo(executable, prefix + "\"" + script + "\"");
                 info.UseShellExecute = false;
                 info.EnvironmentVariables["PYTHONDONTWRITEBYTECODE"] = "1";
@@ -23,7 +27,9 @@ internal static class Launcher
             }
             catch (System.ComponentModel.Win32Exception) { }
         }
-        MessageBox.Show("Install 64-bit Python 3.11 with Tkinter from python.org, then reopen RPA Sandbox.", "RPA Sandbox");
+        const string download = "https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe";
+        if (MessageBox.Show("Install Python 3.13 (64-bit) with pip and Tcl/Tk, then reopen RPA Sandbox.\n\n" + download + "\n\nOpen the installer download?", "RPA Sandbox", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            Process.Start(new ProcessStartInfo(download) { UseShellExecute = true });
         return 1;
     }
 }

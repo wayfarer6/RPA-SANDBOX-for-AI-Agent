@@ -1,6 +1,7 @@
 const { execFile, spawn } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const net = require("node:net");
+const fs = require("node:fs/promises");
 const path = require("node:path");
 const { promisify } = require("node:util");
 const vscode = require("vscode");
@@ -22,7 +23,7 @@ const commands = {
     openRecordings: ["Open Recordings Folder", "folder"],
     setupLogs: ["Show Setup Log", "output"],
     createEnvironment: ["Create Python Environment", "symbol-enum"],
-    selectPython: ["Select Python Interpreter", "file-code"],
+    selectPython: [process.platform === "win32" ? "Set Up Workspace Python 3.13 (64-bit)" : "Select Python Interpreter", "file-code"],
     installPythonPackages: ["Install Required Python Packages", "package"],
     installOcr: ["Install OCR Packages", "package"],
     selectRecordings: ["Choose Recordings Folder", "folder-opened"],
@@ -76,6 +77,10 @@ function update(key, value) {
 }
 
 function pythonCommand(resource) {
+    if (process.platform === "win32") {
+        const folder = activeWorkspace(resource);
+        return folder ? venvPython(path.join(folder.uri.fsPath, ".venv")) : "";
+    }
     return settings(activeWorkspace(resource)?.uri).get("python") || (process.platform === "win32" ? "python" : "python3");
 }
 
@@ -135,11 +140,23 @@ function venvPython(directory) {
         : path.join(directory, "bin", "python");
 }
 
-async function verifyPython(command) {
+async function verifyPython(command, prefix = []) {
     const { stdout } = await execute(command, [
-        "-c", "import sys; sys.version_info >= (3, 10) or sys.exit('Python 3.10+ is required'); print(sys.executable)",
+        ...prefix, "-c", process.platform === "win32"
+            ? "import sys, struct, sysconfig; (sys.implementation.name == 'cpython' and sys.version_info[:2] == (3, 13) and struct.calcsize('P') == 8 and not sysconfig.get_config_var('Py_GIL_DISABLED')) or sys.exit('Windows: select a 64-bit Python 3.13 interpreter in RPA Sandbox Setup. Install from https://www.python.org/downloads/release/python-31316/'); print(sys.executable)"
+            : "import sys; sys.version_info >= (3, 10) or sys.exit('Python 3.10+ is required'); print(sys.executable)",
     ], { timeout: 15000, windowsHide: true });
     return stdout.trim();
+}
+
+async function findWindowsPython313() {
+    const candidates = [["py", ["-3.13"]]];
+    if (process.env.LOCALAPPDATA) candidates.push([path.join(process.env.LOCALAPPDATA, "Programs", "Python", "Python313", "python.exe"), []]);
+    if (process.env.ProgramFiles) candidates.push([path.join(process.env.ProgramFiles, "Python313", "python.exe"), []]);
+    for (const [command, prefix] of candidates) {
+        try { return await verifyPython(command, prefix); } catch { /* Try the next installation. */ }
+    }
+    throw new Error("Install Python 3.13 (64-bit) with pip: https://www.python.org/downloads/release/python-31316/ — then run Create Python Environment again.");
 }
 
 function checkVnc(host, port) {
@@ -192,6 +209,10 @@ function registerSetup(context, recordingDirectories) {
     };
 
     async function environmentInterpreter(python, resource) {
+        if (process.platform === "win32") {
+            const folder = await chooseWorkspace(resource);
+            return folder ? createWorkspaceEnvironment(folder) : undefined;
+        }
         try {
             await execute(python, ["-c", "import sys; sys.exit(sys.prefix == sys.base_prefix)"],
                 { timeout: 15000, windowsHide: true });
@@ -204,6 +225,18 @@ function registerSetup(context, recordingDirectories) {
 
     async function prepareOcr(python, progress, selectBackend = false) {
         const interpreter = await verifyPython(python);
+        if (process.platform === "win32") {
+            try {
+                await execute(interpreter, [context.asAbsolutePath("server/python_environment.py"), "--check-runtime"],
+                    { timeout: 15000, windowsHide: true });
+            } catch (error) {
+                const url = "https://aka.ms/vs/17/release/vc_redist.x64.exe";
+                const choice = await vscode.window.showErrorMessage(
+                    "Install Microsoft Visual C++ x64 Redistributable, then retry setup.", "Download Installer");
+                if (choice) await vscode.env.openExternal(vscode.Uri.parse(url));
+                throw new Error(`${error.stderr || error.message} ${url}`);
+            }
+        }
         if (ocrInstallations.has(interpreter)) {
             return ocrInstallations.get(interpreter);
         }
@@ -252,6 +285,7 @@ function registerSetup(context, recordingDirectories) {
         }
         const check = async () => {
             try {
+                await verifyPython(python);
                 await checkOcr(python);
                 return python;
             } catch (error) {
@@ -293,8 +327,15 @@ function registerSetup(context, recordingDirectories) {
             await execute(interpreter, ["-m", "pip", "--version"], { timeout: 15000, windowsHide: true });
         } catch {
             const selected = pythonCommand(folder.uri);
-            const base = await verifyPython(selected === interpreter
-                ? (process.platform === "win32" ? "python" : "python3") : selected);
+            const base = process.platform === "win32" ? await findWindowsPython313()
+                : await verifyPython(selected === interpreter ? "python3" : selected);
+            if (process.platform === "win32") {
+                const backup = `${directory}-backup-${require("node:crypto").randomUUID()}`;
+                try {
+                    await fs.rename(directory, backup);
+                    output.appendLine(`Previous environment preserved in ${backup}`);
+                } catch (error) { if (error.code !== "ENOENT") throw error; }
+            }
             await execute(base, ["-m", "venv", directory], { timeout: 180000, windowsHide: true });
             await verifyPython(interpreter);
         }
@@ -317,8 +358,9 @@ function registerSetup(context, recordingDirectories) {
         },
 
         async selectPython() {
+            if (process.platform === "win32") return actions.createEnvironment();
             const options = await vscode.window.showOpenDialog({
-                title: "Select a Python 3.10+ executable",
+                title: process.platform === "win32" ? "Select Python 3.13 (64-bit): Python313/python.exe" : "Select a Python 3.10+ executable",
                 defaultUri: path.isAbsolute(pythonCommand()) ? vscode.Uri.file(pythonCommand()) : undefined,
                 canSelectFiles: true,
                 canSelectFolders: false,
