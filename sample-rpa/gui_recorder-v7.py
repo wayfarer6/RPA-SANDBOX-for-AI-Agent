@@ -1527,6 +1527,7 @@ def ocr_read_vnc_region(
             pass
 
 
+DEFAULT_REPLAY_SPEED = 0.8
 DEFAULT_OCR_RETRIES = 3
 CUA_HANDOVER_EXIT_CODE = 3
 
@@ -2750,7 +2751,7 @@ class Recorder:
         return {
             "schema": "rpa.cua_replacement.v1",
             "script": f"{name}.py",
-            "entrypoint": "replay(speed=1.0, vars=dict, ocr_retries=None)",
+            "entrypoint": f"replay(speed={DEFAULT_REPLAY_SPEED}, vars=dict, ocr_retries=None)",
             "metadata": meta_info,
             "resolution": [self.screen_w, self.screen_h],
             "credentials": list(self.credentials),
@@ -3631,7 +3632,7 @@ def write_replay_script(
     head = (
         f"# {name}.py - gui_recorder.py 생성 (이벤트 {len(events)}개)\n"
         f"# 녹화 해상도: {screen_w}x{screen_h} (다른 해상도 재생 시 자동 정규화 매핑)\n"
-        f"# AI/CUA 대체 실행 가능: replay(speed=1.0, vars={{...}})\n"
+        f"# AI/CUA 대체 실행 가능: replay(speed={DEFAULT_REPLAY_SPEED}, vars={{...}})\n"
         f"{meta_block}"
         f"{json.dumps(doc_text, ensure_ascii=False)}\n"
         "import argparse\nimport importlib.util\nimport os\nimport sys\nimport time\n\n"
@@ -3656,7 +3657,7 @@ def write_replay_script(
         f"VIRTUAL_KEYBOARDS = {vkbd_py}\n\n"
         f"OCR_REGIONS = {ocr_py}\n\n"
         f"AI_CUA_MANIFEST = {manifest_py}\n\n\n"
-        "def replay(speed=1.0, vars=None, ocr_retries=None):\n"
+        f"def replay(speed={DEFAULT_REPLAY_SPEED}, vars=None, ocr_retries=None):\n"
         "    def wait(sec):\n"
         "        d = sec / speed\n"
         "        if hasattr(vnc, 'wait_with_pause'):\n"
@@ -3681,7 +3682,7 @@ def write_replay_script(
         '    ap.add_argument("--host", default="127.0.0.1")\n'
         '    ap.add_argument("--port", type=int, default=5900)\n'
         '    ap.add_argument("--password", default=os.environ.get("VNC_PASSWORD", ""))\n'
-        '    ap.add_argument("--speed", type=float, default=1.0)\n'
+        f'    ap.add_argument("--speed", type=float, default={DEFAULT_REPLAY_SPEED})\n'
         '    ap.add_argument("--scale", type=float, default=1.0)\n'
         '    ap.add_argument("--ocr-retries", type=int, default=None, help="OCR retry count on failure (default: 3)")\n'
         '    ap.add_argument("--var", action="append", default=[], help="KEY=VALUE 크레덴셜 변수")\n'
@@ -3745,7 +3746,7 @@ def write_robot_script(
         "${VNC_HOST}         127.0.0.1",
         "${VNC_PORT}         5900",
         "${VNC_PASSWORD}     ${EMPTY}",
-        "${SPEED}            1.0",
+        f"${{SPEED}}            {DEFAULT_REPLAY_SPEED}",
         "${SCALE}            1.0",
         f"${{OCR_RETRIES}}      {DEFAULT_OCR_RETRIES}",
         f"${{REPLAY_SCRIPT}}    ${{CURDIR}}${{/}}{name}.py",
@@ -6624,7 +6625,7 @@ def _find_novnc_cmd(web_port: int, target_host: str, target_port: int) -> list[s
 
 class RecorderGUI:
     def __init__(self, root: tk.Tk, *, base_dir=None, host=DEFAULT_HOST, port=DEFAULT_PORT,
-                 password="", speed=1.0, scale=1.0, ocr_retries=DEFAULT_OCR_RETRIES, managed=False):
+                 password="", speed=DEFAULT_REPLAY_SPEED, scale=1.0, ocr_retries=DEFAULT_OCR_RETRIES, managed=False):
         self.root = root
         self.managed = managed
         self.root.title("Recorder GUI" if managed else "noVNC RPA Recorder")
@@ -8211,7 +8212,7 @@ def main() -> None:
         ap.add_argument("--base-dir", required=True)
         ap.add_argument("--host", default=DEFAULT_HOST)
         ap.add_argument("--port", type=int, default=DEFAULT_PORT)
-        ap.add_argument("--speed", type=float, default=1.0)
+        ap.add_argument("--speed", type=float, default=DEFAULT_REPLAY_SPEED)
         ap.add_argument("--scale", type=float, default=1.0)
         ap.add_argument("--ocr-retries", type=int, default=DEFAULT_OCR_RETRIES)
         options = ap.parse_args(sys.argv[2:])

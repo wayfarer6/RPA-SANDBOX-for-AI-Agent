@@ -13,6 +13,7 @@ def replay(recorder, path, arguments, *, runtime_values=None):
         "--host", os.environ.get("RPA_VNC_HOST", "127.0.0.1"),
         "--port", os.environ.get("RPA_VNC_PORT", "5900"),
     ]
+    arguments = {"speed": 0.8, **arguments}
     for name in ("speed", "scale", "ocr_retries"):
         if name not in arguments:
             continue

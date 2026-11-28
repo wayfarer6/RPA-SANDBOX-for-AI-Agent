@@ -79,7 +79,7 @@
         },
         "rpaSandbox.replaySpeed": {
           "type": "number",
-          "default": 1,
+          "default": 0.8,
           "exclusiveMinimum": 0,
           "description": "Speed multiplier for the web replay console."
         },

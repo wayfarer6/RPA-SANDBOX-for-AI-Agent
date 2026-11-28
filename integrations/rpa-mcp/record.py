@@ -35,7 +35,7 @@ class WorkspaceToolbar(engine.RecorderGUI):
         self.host, self.port = config["host"], config["port"]
         self._session_env = os.environ.copy()
         self.password = self._session_env.get("VNC_PASSWORD", "")
-        self.speed, self.scale = config.get("speed", 1.0), config.get("scale", 1.0)
+        self.speed, self.scale = config.get("speed", engine.DEFAULT_REPLAY_SPEED), config.get("scale", 1.0)
         self.ocr_retries = config.get("ocrRetries")
         self.var_host, self.var_port = text_var(self.host), text_var(self.port)
         self.var_pass, self.var_scale, self.var_script = text_var(self.password), text_var(self.scale), text_var("")
