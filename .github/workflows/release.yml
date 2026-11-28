@@ -9,6 +9,10 @@ on:
         description: Existing GitHub release tag to publish again
         required: true
         type: string
+      publish_open_vsx:
+        description: Publish the VSIX to Open VSX explicitly
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -108,6 +112,7 @@ jobs:
             "$RUNNER_TEMP/mcp-publisher/mcp-publisher" publish dist/server.json
           fi
       - name: Publish to Open VSX
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_open_vsx
         env:
           OVSX_PAT: ${{ secrets.OPEN_VSX_TOKEN }}
           OVSX_REGISTRATION_CODE: ${{ secrets.OPEN_VSX_REGISTRATION_CODE }}

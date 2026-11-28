@@ -10,6 +10,8 @@ from tempfile import NamedTemporaryFile
 
 def password_path(host, port):
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    if os.environ.get("RPA_WORKSPACE"):
+        config = Path(os.environ["RPA_WORKSPACE"]) / "config"
     if not config.is_absolute():
         config = Path.home() / ".config"
     directory = config / "rpa-sandbox" / "vnc"
@@ -50,6 +52,22 @@ def save_password(host, port, password):
 
 
 def configure_environment():
+    import json
+    workspace = os.environ.get("RPA_WORKSPACE")
+    if workspace:
+        state_path = Path(workspace) / "config/sandbox.json"
+        if state_path.exists():
+            state = json.loads(state_path.read_text())
+            if state.get("status") == "running":
+                os.environ.update(RPA_VNC_HOST=state["host"], RPA_VNC_PORT=str(state["port"]))
+                if os.name == "nt":
+                    from sandbox_runtime import connection_info
+                    password = connection_info(workspace)["password"]
+                else:
+                    password = load_password(state["host"], state["port"])
+                if password is not None:
+                    os.environ["VNC_PASSWORD"] = password
+                    return
     if "RPA_SESSION_VNC_PASSWORD" in os.environ:
         os.environ["VNC_PASSWORD"] = os.environ["RPA_SESSION_VNC_PASSWORD"]
         return

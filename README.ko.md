@@ -2,13 +2,35 @@
 
 [English](README.md)
 
-**데스크톱 앱** · [Windows x64 MSI, Linux x86-64 AppImage, macOS DMG 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.1). Tkinter와 venv가 포함된 Python 3.11을 먼저 설치하세요. macOS에서는 Vision을 위해 Xcode Command Line Tools가 필요합니다. Linux에서는 AppImage에 실행 권한을 주세요. Welcome에서 작업 및 녹화 폴더를 선택하고 OCR 설치, 컬렉션 ZIP 교환, 로컬 MCP 서버 설정을 할 수 있습니다.
+**데스크톱 앱** · [Windows x64 MSI, Linux x86-64 AppImage, macOS DMG 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.3). Tkinter와 venv가 포함된 Python 3.11을 먼저 설치하세요. macOS에서는 Vision을 위해 Xcode Command Line Tools가 필요합니다. Linux에서는 AppImage에 실행 권한을 주세요. Welcome에서 작업 및 녹화 폴더를 선택하고 OCR 설치, 컬렉션 ZIP 교환, 로컬 MCP 서버 설정을 할 수 있습니다. [전체 창과 noVNC 사이드바 안내](docs/desktop-app.ko.md)
 
 [![▶ 저장된 패스키로 로그인](docs/media/passkey-play-ko.jpg)](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4)
 
 **17초 시연** · 잠금 해제된 KeePassXC에 저장된 패스키로 로그인합니다. RPA가 화면 좌표를 클릭하고, OCR로 로그인 완료를 확인합니다. [▶ 재생](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4) · [전체 noVNC 시연](docs/guide.ko.md#전체-novnc-시연)
 
 RPA Sandbox는 VNC로 데스크톱 작업을 녹화하고 Python과 Robot Framework로 재생합니다. AI 에이전트는 MCP를 통해 녹화를 찾고, 실행에 필요한 입력을 확인하고, 단계별 자동화를 실행할 수 있습니다. OCR 확인에 실패하면 현재 화면과 실패 단계를 확인해 이어서 처리할 수 있습니다.
+
+## VSIX Welcome에서 컨테이너 샌드박스 시작
+
+**RPA Sandbox → How to Use → Start a workspace sandbox container**에서 workspace와 Docker/Podman을 선택합니다. Ubuntu XFCE와 Firefox가 준비되면 VNC 주소를 자동으로 연결합니다. 사이드바에서 시작·중지·상태 조회를 할 수 있으며, 게스트 홈은 workspace에 보존됩니다. 데스크톱 앱과 MCP도 같은 workspace 설정을 사용합니다.
+
+Windows에서도 Docker Desktop의 Linux 컨테이너 환경을 이용합니다. 현재 사용자에게 엔진 사용 권한이 있으면 VS Code와 앱을 관리자 권한으로 실행할 필요가 없습니다. 엔진·Compose·WSL의 최초 준비 후 앱이 Compose 명령을 실행합니다. [설정 절차와 MCP 도구](docs/sandbox/workspace.ko.md)
+
+![VS Code Welcome의 샌드박스 설정과 Docker 실행 상태](docs/media/vscode-sandbox-status.png)
+
+## VNC 가상 머신을 샌드박스로 사용
+
+하이퍼바이저가 접속 가능한 VNC 화면을 제공하면 Windows, Linux, macOS 게스트를 RPA Sandbox의 작업용 샌드박스로 연결할 수 있습니다. 앱과 MCP 서버는 호스트에서 실행되고, 녹화·재생은 VNC를 통해 게스트의 화면과 입력을 사용합니다. 내장 Ubuntu 컨테이너도 같은 방식으로 연결됩니다. 저장된 좌표를 재생할 때는 게스트 화면을 녹화 당시의 해상도와 배율에 맞추세요.
+
+```mermaid
+flowchart LR
+    Agent[AI 에이전트 / MCP 클라이언트] --> App[RPA Sandbox 데스크톱 앱 및 MCP 서버]
+    User[사용자 / noVNC 사이드바] --> App
+    App -->|화면 읽기 · 포인터/키 입력| VNC[VNC 접속점]
+    VNC --> VM[하이퍼바이저 또는 컨테이너]
+    VM --> Guest[Windows · Linux · macOS 게스트]
+    Guest --> Target[브라우저 또는 대상 앱]
+```
 
 **사람이나 프런티어급 LLM이 만든 워크플로를 경량 모델이 그대로 받아 실행할 수 있습니다.** 예를 들어 로그인 워크플로는 사람이 Python으로 직접 작성하거나 noVNC에서 녹화할 수 있습니다. 대형 모델에 좌표 클릭과 로그인 성공 조건을 담은 스크립트 작성을 맡길 수도 있습니다. 작성자가 새 세션에서 재생해 성공을 확인하고 저장하면, 경량 모델은 MCP에서 해당 워크플로를 찾아 이번 실행의 입력값을 전달하고 결과를 읽습니다. 클릭할 위치를 매번 모델에 다시 물을 필요가 없습니다. 화면이 바뀌어 OCR 검증이 실패하면 사람이나 대형 모델이 실패 단계와 현재 화면을 확인해 스크립트를 수정할 수 있습니다.
 

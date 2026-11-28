@@ -17,3 +17,5 @@ copy2(root / "integrations/rpa-mcp/media/icon.png", target / "icon.png")
 copytree(root / "integrations/rpa-mcp/skills", target / "skills")
 copytree(root / "desktop/collections", target / "collections")
 copytree(root / "test_environment/Container/ubuntu", target / "ubuntu", ignore=ignore_patterns("__pycache__", "*.pyc"))
+
+copytree(root / "test_environment/Container/ubuntu", server / "sandbox", ignore=ignore_patterns("__pycache__", "*.pyc"))

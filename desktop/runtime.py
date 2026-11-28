@@ -58,7 +58,7 @@ def environment(workspace, config):
                PADDLE_PDX_CACHE_HOME=str(models / "paddlex"),
                PADDLE_HOME=str(models / "paddle"), HF_HOME=str(models / "huggingface"),
                RPA_VISION_CACHE=str(models / "vision"), XDG_CONFIG_HOME=str(workspace / "config"),
-               RPA_RECORDINGS_DIR=config["recordings"], RPA_VNC_HOST=config["host"],
+               RPA_WORKSPACE=str(workspace), RPA_RECORDINGS_DIR=config["recordings"], RPA_VNC_HOST=config["host"],
                RPA_VNC_PORT=str(config["vnc_port"]))
     venv = workspace / ".venv"
     env.update(VIRTUAL_ENV=str(venv), PATH=str(python(workspace).parent) + os.pathsep + env.get("PATH", ""))

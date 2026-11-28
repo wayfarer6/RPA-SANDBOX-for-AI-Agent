@@ -1,5 +1,7 @@
 # RPA Sandbox user guide
 
+
+[Start a workspace container from VSIX Welcome](sandbox/workspace.en.md)
 [Using the noVNC RPA Toolbar](toolbar.en.md) · [Using the Tkinter Recorder GUI](recorder-gui.en.md)
 
 [한국어](guide.ko.md) · [Project README](../README.md)

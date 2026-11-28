@@ -12,6 +12,13 @@ cp "$source_dir/server.py" "$source_dir/shared_worker.py" "$source_dir/authoring
 cp "$source_dir/package.json" "$source_dir/extension.js" "$source_dir/setup.js" "$source_dir/ocr.js" "$source_dir/recording.js" "$source_dir/README.md" "$stage/extension/"
 cp -R "$source_dir/media" "$source_dir/skills" "$stage/extension/"
 
+for dest in "$stage/bundle/server" "$stage/extension/server"; do
+    cp "$source_dir/sandbox_runtime.py" "$dest/"
+    mkdir -p "$dest/sandbox"
+    cp "$root/test_environment/Container/ubuntu/"{Containerfile,Containerfile.macos,compose.yml,start-desktop.sh} "$dest/sandbox/"
+done
+cp "$source_dir/sandbox.js" "$stage/extension/"
+
 cp "$root/LICENSE" "$root/THIRD_PARTY_NOTICES.md" "$stage/extension/"
 
 if [[ "${1:-}" != "--vsix-only" ]]; then

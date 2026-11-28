@@ -9,6 +9,9 @@ const { cpu, detectOcrBackend, installOcrBackend } = require("./ocr");
 const execute = promisify(execFile);
 const passwordKey = "vncPassword";
 const commands = {
+    sandboxStart: ["Start Workspace Container", "vm"],
+    sandboxStop: ["Stop Workspace Container", "debug-stop"],
+    sandboxStatus: ["Workspace Container Status", "pulse"],
     howToUse: ["How to Use", "book"],
     createRecording: ["Create Recording", "record"],
     openRecorderGui: ["Open Recorder GUI", "window"],
@@ -35,7 +38,23 @@ function settings(resource) {
 
 function activeWorkspace(resource = vscode.window.activeTextEditor?.document.uri) {
     return (resource && vscode.workspace.getWorkspaceFolder(resource))
+        || (vscode.workspace.workspaceFolders ?? []).find(folder => resource?.fsPath &&
+            settings(folder.uri).get("recordingsDirectory") === resource.fsPath)
         || (vscode.workspace.workspaceFolders?.length === 1 ? vscode.workspace.workspaceFolders[0] : undefined);
+}
+
+async function workspaceVncConfig(resource) {
+    const config = settings(resource);
+    const folder = activeWorkspace(resource);
+    if (!folder) return config;
+    try {
+        const data = await vscode.workspace.fs.readFile(vscode.Uri.joinPath(folder.uri, "config", "sandbox.json"));
+        const target = JSON.parse(Buffer.from(data).toString("utf8"));
+        if (target.status === "running") return {
+            get: key => key === "vncHost" ? target.host : key === "vncPort" ? target.port : config.get(key)
+        };
+    } catch { /* Workspaces without a managed container use the configured external target. */ }
+    return config;
 }
 
 async function chooseWorkspace(resource) {
@@ -65,13 +84,22 @@ function profileArgs(context, action, config) {
         config.get("vncHost"), String(config.get("vncPort"))];
 }
 
-async function vncPassword(context, python, config) {
+async function vncPassword(context, python, config, resource) {
     if (process.platform !== "win32") {
         const { stdout } = await execute(python, profileArgs(context, "read", config), {
+            env: { ...process.env, RPA_WORKSPACE: activeWorkspace(resource)?.uri.fsPath || "" },
             timeout: 5000, windowsHide: true,
         });
         const shared = JSON.parse(stdout);
         if (shared !== null) return shared;
+    }
+    if (process.platform === "win32" && activeWorkspace(resource)) {
+        try {
+            const { stdout } = await execute(python, [context.asAbsolutePath("server/sandbox_runtime.py"),
+                activeWorkspace(resource).uri.fsPath, "connection"], { timeout: 45000, windowsHide: true });
+            const target = JSON.parse(stdout);
+            if (target.host === config.get("vncHost") && target.port === config.get("vncPort")) return target.password;
+        } catch { /* An external VNC target uses the saved host credential. */ }
     }
     return context.secrets.get(passwordKey);
 }
@@ -534,4 +562,4 @@ function registerSetup(context, recordingDirectories) {
     return ensureOcr;
 }
 
-module.exports = { chooseWorkspace, passwordKey, pythonCommand, registerSetup, vncPassword, workflowInputs, workflowInputPrefix };
+module.exports = { workspaceVncConfig, chooseWorkspace, passwordKey, pythonCommand, registerSetup, vncPassword, workflowInputs, workflowInputPrefix };

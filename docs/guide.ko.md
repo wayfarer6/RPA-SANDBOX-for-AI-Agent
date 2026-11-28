@@ -1,5 +1,7 @@
 # RPA Sandbox 사용 가이드
 
+
+[VSIX Welcome에서 workspace 컨테이너 시작하기](sandbox/workspace.ko.md)
 [noVNC RPA Toolbar 사용법](toolbar.ko.md) · [Tkinter Recorder GUI 사용법](recorder-gui.ko.md)
 
 [English](guide.en.md) · [프로젝트 README](../README.ko.md)

@@ -2,7 +2,7 @@
   "name": "rpa-sandbox",
   "displayName": "RPA Sandbox",
   "description": "Record and replay VNC workflows with AI agents via MCP, Robot Framework stages, and local PaddleOCR or Apple Vision OCR.",
-  "version": "0.5.22",
+  "version": "0.5.23",
   "repository": {
     "type": "git",
     "url": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent.git"
@@ -29,7 +29,9 @@
     "media/*",
     "server/*.py",
     "server/apple_vision.swift",
-    "skills/rpa-sandbox/SKILL.md"
+    "skills/rpa-sandbox/SKILL.md",
+    "sandbox.js",
+    "server/sandbox/*"
   ],
   "main": "./extension.js",
   "activationEvents": [],
@@ -60,13 +62,13 @@
         "rpaSandbox.recordingsDirectory": {
           "type": "string",
           "default": "",
-          "scope": "machine",
+          "scope": "resource",
           "description": "Absolute recordings directory. When empty, the extension looks for sample-rpa in the open workspace."
         },
         "rpaSandbox.vncHost": {
           "type": "string",
           "default": "127.0.0.1",
-          "scope": "machine",
+          "scope": "resource",
           "description": "Host of the existing VNC server."
         },
         "rpaSandbox.vncPort": {
@@ -74,7 +76,7 @@
           "default": 5900,
           "minimum": 1,
           "maximum": 65535,
-          "scope": "machine",
+          "scope": "resource",
           "description": "Port of the existing VNC server."
         },
         "rpaSandbox.replaySpeed": {
@@ -253,6 +255,21 @@
         "command": "rpaSandbox.browseFailures",
         "title": "Browse Replay Failures",
         "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.sandboxStart",
+        "title": "Start Workspace Container",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.sandboxStop",
+        "title": "Stop Workspace Container",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.sandboxStatus",
+        "title": "Workspace Container Status",
+        "category": "RPA Sandbox"
       }
     ],
     "walkthroughs": [
@@ -303,6 +320,17 @@
             },
             "completionEvents": [
               "onCommand:rpaSandbox.selectRecordings"
+            ]
+          },
+          {
+            "id": "sandbox",
+            "title": "Start a workspace sandbox container",
+            "description": "Select your workspace, then choose Docker or Podman. [Start Workspace Container](command:rpaSandbox.sandboxStart) \u00b7 [Container Status](command:rpaSandbox.sandboxStatus) \u00b7 [Stop Container](command:rpaSandbox.sandboxStop)",
+            "media": {
+              "markdown": "media/welcome-sandbox.md"
+            },
+            "completionEvents": [
+              "onCommand:rpaSandbox.sandboxStart"
             ]
           },
           {

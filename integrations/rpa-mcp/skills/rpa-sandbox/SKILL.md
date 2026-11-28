@@ -68,3 +68,7 @@ Split the user's task into separate Python recordings at observable, meaningful 
 2. Check the live target before repeating an action that may already have succeeded. Use OCR text first. After the user clarifies the change, record a replacement for the failed stage that preserves the boundary to the next stage.
 3. Call `rpa_repair_workflow` with `action: propose`, the failure ID, replacement recording ID and a short reason. Explain what would change and wait for the user's explicit approval. Then call `action: apply` with that repair ID and `confirmed: true`. Approval to create the replacement pipeline does not imply approval to execute it.
 4. Return the new pipeline ID and the stage it replaces. If the user wants to retry, verify the current screen and the stage's preconditions before using `start_stage`. Review previously executed stages before restarting the whole pipeline.
+
+## Workspace container sandbox
+
+When a workspace container is requested, call `rpa_sandbox_status` first, then `rpa_sandbox_start` with `engine: docker` or `podman` and optional `mode: cpu`, `mesa`, or `nvidia`. The host must set `RPA_WORKSPACE` to an absolute workspace path. First startup builds Ubuntu XFCE with Firefox; use the workspace sandbox log for build failures. A successful start selects its VNC target for subsequent MCP requests. `rpa_sandbox_stop` preserves the guest home. Stop the active recording before changing the sandbox. These tools manage containers only and use the existing user's engine without sudo.

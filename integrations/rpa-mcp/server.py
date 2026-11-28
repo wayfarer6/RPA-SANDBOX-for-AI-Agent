@@ -11,7 +11,7 @@ import sqlite3
 import sys
 
 PACKAGED_AS_MCPB = (Path(__file__).parent.parent / "manifest.json").is_file()
-VERSION = "0.1.25" if PACKAGED_AS_MCPB else "0.5.22"
+VERSION = "0.1.26" if PACKAGED_AS_MCPB else "0.5.23"
 
 if __name__ == "__main__":
     from shared_worker import bridge
@@ -94,6 +94,11 @@ RUN_INPUTS = {
                                "description": "Set true only when the user expressly authorizes sending secrets in this MCP call."},
 }
 TOOLS = [
+    tool("rpa_sandbox_status", "Inspect the workspace Docker/Podman container."),
+    tool("rpa_sandbox_start", "Create or start the workspace Ubuntu VNC container and connect replay to it. May build an image on first use.",
+         {"engine": {"type": "string", "enum": ["docker", "podman"]},
+          "mode": {"type": "string", "enum": ["cpu", "mesa", "nvidia"]}}, read_only=False),
+    tool("rpa_sandbox_stop", "Stop the workspace container, preserving its home volume.", read_only=False),
     tool(PROMPT_NAME, "Read the RPA Sandbox skill for choosing recordings, credential setup, "
          "replay, and OCR handover."),
     tool("rpa_list_workflows", "List locally recorded workflows. Includes Robot titles and descriptions when available. Optionally filter by collection ID or metadata text.",
@@ -268,9 +273,18 @@ def call_tool(params):
                 or arguments.keys() - schema["properties"].keys()
                 or set(schema["required"]) - arguments.keys()):
             raise ValueError("Arguments do not match the tool schema.")
+        configure_environment()
         if name == PROMPT_NAME:
             return {"content": [{"type": "text", "text": skill_contents()[0]}], "isError": False}
-        if name in AUTHORING_NAMES:
+        if name.startswith("rpa_sandbox_"):
+            if name != "rpa_sandbox_status" and (authoring.session or shared_recording_busy):
+                raise ValueError("Stop the active recording before managing its sandbox.")
+            workspace = os.environ.get("RPA_WORKSPACE")
+            if not workspace or not Path(workspace).is_absolute():
+                raise ValueError("Set RPA_WORKSPACE to the absolute workspace path.")
+            from sandbox_runtime import manage
+            result = manage(workspace, name.removeprefix("rpa_sandbox_"), **arguments)
+        elif name in AUTHORING_NAMES:
             result, image = authoring.call(name, recordings() if name == "rpa_record_start" else None, arguments)
         elif name == "rpa_list_collections":
             result = {"collections": list_collections(recordings(), arguments.get("collection_id"))}

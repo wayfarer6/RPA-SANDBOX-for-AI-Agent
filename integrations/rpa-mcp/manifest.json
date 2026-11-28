@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "rpa-sandbox",
   "display_name": "RPA Sandbox",
-  "version": "0.1.25",
+  "version": "0.1.26",
   "license": "MIT",
   "description": "Inspect and replay recorded RPA workflows through an existing VNC server.",
   "author": {
@@ -27,7 +27,8 @@
         "RPA_RECORDINGS_DIR": "${user_config.recordings_dir}",
         "RPA_VNC_HOST": "${user_config.vnc_host}",
         "RPA_VNC_PORT": "${user_config.vnc_port}",
-        "VNC_PASSWORD": "${user_config.vnc_password}"
+        "VNC_PASSWORD": "${user_config.vnc_password}",
+        "RPA_WORKSPACE": "${user_config.workspace}"
       }
     }
   },
@@ -120,6 +121,18 @@
     {
       "name": "rpa_list_runs",
       "description": "List pipeline and recording results with stage statuses."
+    },
+    {
+      "name": "rpa_sandbox_start",
+      "description": "Start the workspace Docker/Podman sandbox."
+    },
+    {
+      "name": "rpa_sandbox_stop",
+      "description": "Stop the workspace Docker/Podman sandbox."
+    },
+    {
+      "name": "rpa_sandbox_status",
+      "description": "Status the workspace Docker/Podman sandbox."
     }
   ],
   "user_config": {
@@ -157,6 +170,12 @@
       "description": "Password of the target VNC server. Leave blank to reuse an existing profile for this host and port on macOS or Linux.",
       "sensitive": true,
       "default": ""
+    },
+    "workspace": {
+      "type": "directory",
+      "title": "Workspace for sandbox containers",
+      "description": "Optional absolute workspace folder for Docker/Podman sandbox control.",
+      "required": false
     }
   },
   "prompts_generated": true

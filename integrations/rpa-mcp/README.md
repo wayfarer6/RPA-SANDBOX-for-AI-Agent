@@ -144,3 +144,9 @@ store it temporarily as the `OPEN_VSX_REGISTRATION_CODE` repository secret. Remo
 the first successful publication. Use `OPEN_VSX_TOKEN` as a fallback when Trusted
 Publishing is disabled. Bump both package versions before tagging a release. The registry
 metadata is generated from the exact GitHub release asset.
+
+## Workspace container sandbox
+
+The VS Code Welcome walkthrough includes **Start a workspace sandbox container**. Choose a workspace, install/select its Python, and start the user's Docker or Podman engine. **Start Workspace Container** builds an Ubuntu XFCE desktop and saves its VNC endpoint in workspace settings. **Workspace Container Status** and **Stop Workspace Container** inspect or stop it; the guest home remains under `sandbox/volumes/`. Build logs are under `sandbox/`. No sudo is invoked.
+
+Standalone MCP hosts can set `RPA_WORKSPACE` to the absolute workspace path and call `rpa_sandbox_status`, `rpa_sandbox_start` (`engine`: `docker` or `podman`, `mode`: `cpu`, `mesa`, or `nvidia`), and `rpa_sandbox_stop`. Start automatically connects later MCP screen reads and replays to the container. The desktop app uses the same workspace configuration and Compose controller. Stop before changing engine or graphics mode. Docker Compose or a Podman Compose provider must be installed. VM lifecycle management is outside this feature.

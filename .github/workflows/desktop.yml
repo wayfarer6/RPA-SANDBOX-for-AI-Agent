@@ -5,6 +5,7 @@ on:
     paths: ['desktop/**', 'sample-rpa/**', 'integrations/rpa-mcp/**', 'requirements.txt', 'test_environment/Container/ubuntu/**', '.github/workflows/desktop.yml']
   push:
     branches: [main]
+    tags: ['desktop-v*']
     paths: ['desktop/**', 'sample-rpa/**', 'integrations/rpa-mcp/**', 'requirements.txt', 'test_environment/Container/ubuntu/**', '.github/workflows/desktop.yml']
 permissions:
   contents: read
@@ -75,3 +76,25 @@ jobs:
             dist/desktop/*.AppImage
             dist/desktop/*.dmg
           if-no-files-found: error
+
+  release:
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/desktop-v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ github.ref_name }}
+    steps:
+      - name: Download desktop packages and publish release
+        run: |
+          gh run download "$GITHUB_RUN_ID" --pattern 'desktop-*' --dir release-assets
+          mkdir dist
+          find release-assets -type f -exec cp {} dist/ \;
+          (cd dist; sha256sum *.AppImage *.dmg *.msi > SHA256SUMS)
+          gh release create "$RELEASE_TAG" dist/* --verify-tag --latest=false \
+            --title "RPA Sandbox Desktop $RELEASE_TAG" \
+            --notes "Shared workspace container management for the desktop app, VSIX and MCP. Includes Docker/Podman Compose integration, automatic VNC connection, persistent guest home, and Korean/English setup guides."

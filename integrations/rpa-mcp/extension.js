@@ -3,15 +3,19 @@ const vscode = require("vscode");
 const { passwordKey, pythonCommand, registerSetup, workflowInputs, workflowInputPrefix } = require("./setup");
 const { registerRecording } = require("./recording");
 
+const { registerSandbox } = require("./sandbox");
 let stopRecording;
 
 async function recordingDirectories() {
-    const configured = vscode.workspace.getConfiguration("rpaSandbox").get("recordingsDirectory");
-    const candidates = configured
-        ? [vscode.Uri.file(configured)]
-        : (vscode.workspace.workspaceFolders ?? []).map(
-            folder => vscode.Uri.joinPath(folder.uri, "sample-rpa")
-        );
+    const folders = vscode.workspace.workspaceFolders ?? [];
+    const candidates = folders.map(folder => {
+        const configured = vscode.workspace.getConfiguration("rpaSandbox", folder.uri).get("recordingsDirectory");
+        return configured ? vscode.Uri.file(configured) : vscode.Uri.joinPath(folder.uri, "sample-rpa");
+    });
+    if (!folders.length) {
+        const configured = vscode.workspace.getConfiguration("rpaSandbox").get("recordingsDirectory");
+        if (configured) candidates.push(vscode.Uri.file(configured));
+    }
     const directories = await Promise.all(candidates.map(async directory => {
         try {
             const stat = await vscode.workspace.fs.stat(directory);
@@ -25,13 +29,13 @@ async function recordingDirectories() {
 
 function activate(context) {
     const changes = new vscode.EventEmitter();
+    registerSandbox(context);
     const ensureOcr = registerSetup(context, recordingDirectories);
     stopRecording = registerRecording(context, recordingDirectories, ensureOcr);
 
     const provider = {
         onDidChangeMcpServerDefinitions: changes.event,
         async provideMcpServerDefinitions() {
-            const config = vscode.workspace.getConfiguration("rpaSandbox");
             const directories = await recordingDirectories();
             return directories.map(directory => new vscode.McpStdioServerDefinition(
                 directories.length === 1
@@ -41,8 +45,9 @@ function activate(context) {
                 [context.asAbsolutePath("server/server.py")],
                 {
                     RPA_RECORDINGS_DIR: directory.fsPath,
-                    RPA_VNC_HOST: config.get("vncHost"),
-                    RPA_VNC_PORT: String(config.get("vncPort")),
+                    RPA_WORKSPACE: vscode.workspace.getWorkspaceFolder(directory)?.uri.fsPath || (vscode.workspace.workspaceFolders ?? []).find(folder => vscode.workspace.getConfiguration("rpaSandbox", folder.uri).get("recordingsDirectory") === directory.fsPath)?.uri.fsPath || "",
+                    RPA_VNC_HOST: vscode.workspace.getConfiguration("rpaSandbox", directory).get("vncHost"),
+                    RPA_VNC_PORT: String(vscode.workspace.getConfiguration("rpaSandbox", directory).get("vncPort")),
                 },
                 context.extension.packageJSON.version
             ));

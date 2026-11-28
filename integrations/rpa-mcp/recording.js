@@ -3,7 +3,7 @@ const { once } = require("node:events");
 const readline = require("node:readline");
 const { promisify } = require("node:util");
 const vscode = require("vscode");
-const { chooseWorkspace, pythonCommand, vncPassword } = require("./setup");
+const { chooseWorkspace, pythonCommand, vncPassword, workspaceVncConfig } = require("./setup");
 
 const execute = promisify(execFile);
 
@@ -173,8 +173,8 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
         try {
             const python = await ensureOcr(pythonCommand(directory), directory);
             await ensureViewer(python, output);
-            const config = vscode.workspace.getConfiguration("rpaSandbox", directory);
-            const password = await vncPassword(context, python, config);
+            const config = await workspaceVncConfig(directory);
+            const password = await vncPassword(context, python, config, directory);
             if (!isCurrent()) {
                 return;
             }
@@ -268,7 +268,7 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
             if (!directory) {
                 return;
             }
-            const config = vscode.workspace.getConfiguration("rpaSandbox", directory);
+            const config = await workspaceVncConfig(directory);
             const target = `${config.get("vncHost")}:${config.get("vncPort")}`;
             const media = vscode.Uri.joinPath(context.extensionUri, "media");
             let collections = [];
@@ -328,8 +328,8 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
                 return;
             }
             const python = await ensureOcr(pythonCommand(directory), directory);
-            const config = vscode.workspace.getConfiguration("rpaSandbox", directory);
-            const password = await vncPassword(context, python, config);
+            const config = await workspaceVncConfig(directory);
+            const password = await vncPassword(context, python, config, directory);
             try {
                 await ensureViewer(python, output);
             } catch (error) {
