@@ -1,4 +1,4 @@
-# RPA Sandbox
+# RPA-SANDBOX for AI Agent
 
 [English](README.md)
 
@@ -14,7 +14,7 @@ VS Code와 MCP에서 저장된 Juice Shop 작업을 불러와 **VirtualBox VNC**
 
 ## VS Code 설정
 
-1. [GitHub Releases](https://github.com/wayfarer6/RPA-Sandbox-GUI-Recorder-And-RPA-For-Agent/releases/latest)에서 VSIX를 설치하거나 [로컬에서 빌드](#패키지-빌드)합니다. VS Code 1.102 이상에서 신뢰할 수 있는 작업 영역을 엽니다.
+1. [GitHub Releases](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest)에서 VSIX를 설치하거나 [로컬에서 빌드](#패키지-빌드)합니다. VS Code 1.102 이상에서 신뢰할 수 있는 작업 영역을 엽니다.
 2. **RPA Sandbox → Setup → Create Python Environment**에서 작업 영역에 `.venv`와 OCR을 준비합니다. 기존 Python 3.10 이상 환경을 선택할 수도 있습니다. **Install Required Python Packages**로 뷰어와 Robot Framework를 설치하고, **Install OCR Packages**에서 CPU 또는 CUDA 백엔드를 설정할 수 있습니다.
 3. **Choose Recordings Folder**와 **Configure VNC Target**에서 녹화 폴더와 VNC 대상을 설정합니다. 비밀번호가 없는 서버라면 비밀번호란을 비워 두세요.
 4. VNC 게스트를 **1920 × 1080**, **화면 배율 100%**로 맞추고 레코더의 **Display Scale**은 **1.0**으로 설정합니다. VNC 서버는 별도로 시작합니다. 레코더의 로컬 x11vnc 자동 시작은 기본적으로 꺼져 있습니다.

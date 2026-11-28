@@ -1,4 +1,4 @@
-# RPA Sandbox
+# RPA-SANDBOX for AI Agent
 
 [한국어](README.ko.md)
 
@@ -14,7 +14,7 @@ The demo uses VS Code and MCP to replay a saved Juice Shop workflow against Fire
 
 ## Set up VS Code
 
-1. Install the VSIX from [GitHub Releases](https://github.com/wayfarer6/RPA-Sandbox-GUI-Recorder-And-RPA-For-Agent/releases/latest), or [build it locally](#build-the-packages). Open a trusted workspace in VS Code 1.102 or later.
+1. Install the VSIX from [GitHub Releases](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest), or [build it locally](#build-the-packages). Open a trusted workspace in VS Code 1.102 or later.
 2. In **RPA Sandbox → Setup**, use **Create Python Environment** to create a workspace `.venv` with OCR, or select an existing Python 3.10+ interpreter. Use **Install Required Python Packages** to install the viewer and Robot Framework. Use **Install OCR Packages** to select or repair the CPU/CUDA backend.
 3. Use **Choose Recordings Folder** and **Configure VNC Target**. Leave the VNC password blank if the server does not require one.
 4. Set the VNC guest to **1920 × 1080**, **100% display scaling**, and recorder **Display Scale 1.0**. Start the VNC server separately. The recorder's local x11vnc auto-start is off by default.

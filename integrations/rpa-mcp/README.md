@@ -100,4 +100,4 @@ The installed package includes `THIRD_PARTY_NOTICES.md` with runtime dependency 
 
 ## Illustrated guides and demo
 
-The repository includes [an English guide](https://github.com/wayfarer6/RPA-Sandbox-GUI-Recorder-And-RPA-For-Agent/blob/main/docs/guide.en.md) and [a Korean guide](https://github.com/wayfarer6/RPA-Sandbox-GUI-Recorder-And-RPA-For-Agent/blob/main/docs/guide.ko.md) with Recorder GUI screenshots. The [project README](https://github.com/wayfarer6/RPA-Sandbox-GUI-Recorder-And-RPA-For-Agent#demo-on-debian-13-and-virtualbox-vnc) shows the Debian 13 and VirtualBox VNC demo.
+The repository includes [an English guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.en.md) and [a Korean guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.ko.md) with Recorder GUI screenshots. The [project README](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent#demo-on-debian-13-and-virtualbox-vnc) shows the Debian 13 and VirtualBox VNC demo.
