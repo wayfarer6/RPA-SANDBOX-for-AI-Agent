@@ -21,6 +21,8 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 sys.path.insert(0, str(SERVER))
+sys.path.insert(0, str(HERE / "ubuntu" if (HERE / "ubuntu").is_dir() else HERE.parent / "test_environment/Container/ubuntu"))
+from docker_desktop import compose
 from archives import export_collection, import_collection
 from collection_store import WORKFLOW_ID, create_collection, list_collections, set_member
 
@@ -81,15 +83,17 @@ class Welcome:
         notebook = ttk.Notebook(shell)
         notebook.pack(fill="both", expand=True)
         self.pages = []
-        for title in ("1  Environment", "2  Recordings", "3  Collections", "4  MCP Server"):
+        for title in ("1  Environment", "2  Recordings", "3  Collections", "4  MCP Server", "5  Sandbox Setup"):
             page = ttk.Frame(notebook, padding=18)
             notebook.add(page, text=title)
             self.pages.append(page)
-        a, b, c, d = self.pages
+        a, b, c, d, e = self.pages
         self.field(a, "Workspace folder", self.path, self.choose_workspace)
         ttk.Label(a, text="Packages are installed in .venv. OCR assets are stored in .venv/models.").pack(anchor="w", pady=7)
         self.env_status = ttk.Label(a)
         self.env_status.pack(anchor="w")
+        self.include_sandbox = tk.BooleanVar(value=False)
+        ttk.Checkbutton(a, text="Also set up the Ubuntu GUI container", variable=self.include_sandbox).pack(anchor="w")
         self.button(a, "Set Up Environment", self.prepare)
         self.field(b, "Recordings and collections folder", self.recordings, self.choose_recordings)
         self.field(b, "VNC host", self.host)
@@ -118,6 +122,16 @@ class Welcome:
                   wraplength=680).pack(anchor="w", pady=(12, 2))
         self.button(d, "Copy Codex Configuration", self.copy_config)
         self.button(d, "Copy MCP Client JSON", lambda: self.copy_config(False))
+        self.engine = tk.StringVar(value=self.config.get("sandbox_engine", "Docker Desktop"))
+        self.graphics = tk.StringVar(value=self.config.get("sandbox_graphics", "CPU"))
+        ttk.Label(e, text="Ubuntu 24.04 · XFCE desktop · Firefox · 1920 × 1080").pack(anchor="w", pady=(0, 10))
+        for label, var, choices in (("Container engine", self.engine, ("Docker Desktop", "Podman Desktop")),
+                                    ("Graphics", self.graphics, ("CPU", "Mesa GPU", "NVIDIA GPU"))):
+            ttk.Label(e, text=label).pack(anchor="w")
+            ttk.Combobox(e, state="readonly", textvariable=var, values=choices).pack(anchor="w", pady=(0, 7))
+        ttk.Label(e, text="Open your desktop engine first. Ubuntu home files are saved under sandbox/volumes in the workspace.").pack(anchor="w", pady=6)
+        self.button(e, "Set Up & Open Ubuntu Desktop", self.open_sandbox)
+        self.button(e, "Stop Ubuntu Desktop", lambda: self.open_sandbox(stop=True))
         ttk.Label(shell, textvariable=self.status, wraplength=760).pack(anchor="w", pady=(10, 0))
         self.populate()
         self.root.after(150, self.poll)
@@ -135,6 +149,8 @@ class Welcome:
 
     def populate(self):
         self.path.set(str(self.workspace))
+        self.engine.set(self.config.get("sandbox_engine", "Docker Desktop"))
+        self.graphics.set(self.config.get("sandbox_graphics", "CPU"))
         for variable, key in ((self.host, "host"), (self.vnc_port, "vnc_port"),
                               (self.port, "port"), (self.recordings, "recordings")):
             variable.set(self.config[key])
@@ -174,7 +190,8 @@ class Welcome:
         ports = (int(self.port.get()), int(self.vnc_port.get()))
         if not host or any(p < 1 or p > 65535 for p in ports):
             raise ValueError("Enter a VNC host and port numbers from 1 to 65535.")
-        new = dict(recordings=self.recordings.get(), port=ports[0], host=host, vnc_port=ports[1])
+        new = dict(recordings=self.recordings.get(), port=ports[0], host=host, vnc_port=ports[1],
+                   sandbox_engine=self.engine.get(), sandbox_graphics=self.graphics.get())
         if self.config != new:
             self.editable()
         Path(new["recordings"]).mkdir(parents=True, exist_ok=True)
@@ -194,6 +211,25 @@ class Welcome:
                 self.events.put(("done", "The virtual environment and OCR are ready."))
             except Exception as exc:
                 self.events.put(("failed", str(exc)))
+        threading.Thread(target=run, daemon=True).start()
+
+    def open_sandbox(self, stop=False):
+        if self.busy:
+            return
+        if not stop:
+            self.save()
+        engine = "docker" if self.engine.get() == "Docker Desktop" else "podman"
+        mode = {"CPU": "cpu", "Mesa GPU": "mesa", "NVIDIA GPU": "nvidia"}[self.graphics.get()]
+        self.busy = True
+        self.status.set("Stopping Ubuntu…" if stop else f"Preparing Ubuntu XFCE. Log: {self.workspace / 'sandbox' / (engine + '-' + mode + '.log')}")
+        def run():
+            try:
+                if not stop and not self.ready():
+                    install(self.workspace, self.config, lambda msg: self.events.put(("progress", msg)))
+                result = compose(self.workspace, mode, stop, engine=engine)
+                self.events.put(("sandbox", result))
+            except Exception as exc:
+                self.events.put(("sandbox_error", str(exc)))
         threading.Thread(target=run, daemon=True).start()
 
     def open_recorder(self, view="gui"):
@@ -308,6 +344,25 @@ class Welcome:
     def poll(self):
         while not self.events.empty():
             kind, value = self.events.get()
+            if kind in ("sandbox", "sandbox_error"):
+                self.busy = False
+                self.env_status.configure(text="Ready" if self.ready() else "Setup required")
+                if kind == "sandbox_error":
+                    self.status.set(value)
+                elif value is None:
+                    self.status.set("Ubuntu desktop stopped. Workspace files are available for the next start.")
+                else:
+                    host, port, password = value
+                    try:
+                        if (host, port) != (self.config["host"], self.config["vnc_port"]):
+                            self.editable()
+                        self.host.set(host)
+                        self.vnc_port.set(str(port))
+                        self.vnc_password.set(password)
+                        self.open_recorder("web")
+                    except (OSError, ValueError) as exc:
+                        self.status.set(f"Ubuntu is ready on {host}:{port}. {exc}")
+                continue
             if kind == "ready":
                 if self.gateway is value:
                     self.mcp_status.set(f"Listening on 127.0.0.1:{self.config['port']}")
@@ -316,6 +371,8 @@ class Welcome:
                 if kind in ("done", "failed"):
                     self.busy = False
                     self.env_status.configure(text="Ready" if kind == "done" else "Check the setup log.")
+                    if kind == "done" and self.include_sandbox.get():
+                        self.open_sandbox()
         if self.gateway and self.gateway.poll() is not None:
             self.stop()
             self.status.set(f"MCP server stopped unexpectedly. See {self.workspace / 'config/mcp.log'}")

@@ -1,0 +1,42 @@
+x-desktop: &desktop
+  build:
+    context: ./recipe
+    dockerfile: ${RPA_RECIPE:-Containerfile}
+    args:
+      DESKTOP_UID: ${RPA_UID:-1000}
+    target: ${RPA_STAGE:-cpu}
+  shm_size: 512m
+  ports:
+    - "127.0.0.1::5900"
+  volumes:
+    - "./volumes/${RPA_ENGINE:-docker}/${RPA_MODE:-cpu}/home:/home/ubuntu:${RPA_VOLUME_MODE:-rw}"
+  userns_mode: "${RPA_USERNS:-}"
+  environment:
+    RPA_GPU: ${RPA_MODE:-cpu}
+    NVIDIA_DRIVER_CAPABILITIES: graphics,utility,compute
+services:
+  cpu:
+    <<: *desktop
+    profiles: [cpu]
+  mesa:
+    <<: *desktop
+    profiles: [mesa]
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    group_add:
+      - "${RPA_RENDER_GROUP:-65534}"
+  nvidia:
+    <<: *desktop
+    profiles: [nvidia]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+  nvidia-cdi:
+    <<: *desktop
+    profiles: [nvidia-cdi]
+    devices:
+      - nvidia.com/gpu=0

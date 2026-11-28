@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as temp:
     root = tk.Tk()
     window = Welcome(root)
     root.update()
-    assert "Welcome" in root.title() and len(window.pages) == 4
+    assert "Welcome" in root.title() and len(window.pages) == 5
     from tkinter import ttk
     from archives import import_collection
     controls = window.pages[1]
@@ -27,6 +27,9 @@ with tempfile.TemporaryDirectory() as temp:
               if isinstance(button, ttk.Button)}
     assert {"Open Recorder GUI", "Open Web UI"} <= labels
     window.vnc_password.set("sample-session-value")
+    assert window.pages[4].master.tab(window.pages[4], "text") == "5  Sandbox Setup"
+    assert {"Containerfile", "Containerfile.macos", "compose.yml", "docker_desktop.py",
+            "podman_desktop.py", "start-desktop.sh"} <= {p.name for p in (resources / "ubuntu").iterdir()}
     window.save()
     assert "sample-session-value" not in (workspace / "config/desktop.json").read_text()
     for sample in ("juice-shop", "passkeys-eu"):
@@ -54,3 +57,21 @@ with tempfile.TemporaryDirectory() as temp:
     finally:
         proc.stdin.close()
         proc.wait(timeout=15)
+
+# The Linux runner uses the same Compose API as the desktop engine.
+if os.environ.get("RPA_CHECK_UBUNTU"):
+    from docker_desktop import compose
+    import importlib
+    with tempfile.TemporaryDirectory(prefix="Sandbox QA ") as temp:
+        workspace = Path(temp)
+        host, port, password = compose(workspace)
+        try:
+            info = {}
+            importlib.import_module("gui_recorder-v7").capture_vnc_framebuffer(
+                host, port, password, bbox=(0, 0, 4, 4), info_out=info,
+                output_png=str(workspace / "probe.png"))
+            assert info["fb_resolution"] == [1920, 1080]
+            assert (workspace / "sandbox/volumes/docker/cpu/home/.config").is_dir()
+            print("Verified the Ubuntu XFCE framebuffer and workspace home bind mount.")
+        finally:
+            compose(workspace, stop=True)

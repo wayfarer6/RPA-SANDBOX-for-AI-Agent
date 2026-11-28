@@ -2,10 +2,10 @@ name: Desktop packages
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['desktop/**', 'sample-rpa/**', 'integrations/rpa-mcp/**', 'requirements.txt', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'sample-rpa/**', 'integrations/rpa-mcp/**', 'requirements.txt', 'test_environment/Container/ubuntu/**', '.github/workflows/desktop.yml']
   push:
     branches: [main]
-    paths: ['desktop/**', 'sample-rpa/**', 'integrations/rpa-mcp/**', 'requirements.txt', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'sample-rpa/**', 'integrations/rpa-mcp/**', 'requirements.txt', 'test_environment/Container/ubuntu/**', '.github/workflows/desktop.yml']
 permissions:
   contents: read
 jobs:
@@ -28,6 +28,10 @@ jobs:
         run: |
           python -m pip install Pillow
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($profile in 'cpu','mesa','nvidia','nvidia-cdi') {
+            docker compose -f test_environment/Container/ubuntu/compose.yml --profile $profile config --quiet
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
           ./desktop/build-windows.ps1
           $msi = (Resolve-Path dist/desktop/*.msi).Path
           $install = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn /norestart /l*v `"$env:RUNNER_TEMP/install.log`"" -Wait -PassThru
@@ -50,7 +54,8 @@ jobs:
           (cd "$RUNNER_TEMP"; "$image" --appimage-extract >/dev/null)
           resources="$RUNNER_TEMP/squashfs-root/usr/share/rpa-sandbox"
           python -m pip install -r "$resources/requirements.txt"
-          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a python desktop/packaging/check.py "$resources" "$image"
+          docker context create desktop-linux --docker host=unix:///var/run/docker.sock
+          RPA_CHECK_UBUNTU=1 APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a python desktop/packaging/check.py "$resources" "$image"
       - if: runner.os == 'macOS'
         run: |
           bash desktop/build-macos.sh

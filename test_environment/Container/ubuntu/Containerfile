@@ -1,0 +1,28 @@
+FROM docker.io/library/ubuntu:24.04 AS cpu
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tini xvfb x11vnc x11-utils dbus-x11 xfce4-session xfce4-panel xfce4-settings \
+    xfwm4 xfdesktop4 thunar xfce4-terminal fonts-liberation fonts-noto-cjk \
+    ca-certificates curl gnupg \
+    && mkdir -p /etc/apt/keyrings \
+    && curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /etc/apt/keyrings/mozilla.asc \
+    && test "$(gpg --show-keys --with-colons /etc/apt/keyrings/mozilla.asc | awk -F: '/^fpr:/ {print $10; exit}')" = 35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3 \
+    && echo 'deb [signed-by=/etc/apt/keyrings/mozilla.asc] https://packages.mozilla.org/apt mozilla main' > /etc/apt/sources.list.d/mozilla.list \
+    && printf 'Package: firefox\nPin: origin packages.mozilla.org\nPin-Priority: 1001\n' > /etc/apt/preferences.d/firefox \
+    && apt-get update && apt-get install -y --no-install-recommends firefox \
+    && rm -rf /var/lib/apt/lists/*
+COPY start-desktop.sh /usr/local/bin/start-desktop
+RUN chmod 755 /usr/local/bin/start-desktop
+ENV DISPLAY=:99 HOME=/home/ubuntu LANG=C.UTF-8
+ARG DESKTOP_UID=1000
+RUN if [ "$(id -u ubuntu)" != "$DESKTOP_UID" ]; then usermod -o -u "$DESKTOP_UID" ubuntu; fi
+USER ubuntu
+WORKDIR /home/ubuntu
+ENTRYPOINT ["/usr/bin/tini","-g","--","/usr/local/bin/start-desktop"]
+
+FROM cpu AS gpu
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libglvnd0 libegl1 libglx0 libgl1-mesa-dri mesa-vulkan-drivers vulkan-tools \
+    && rm -rf /var/lib/apt/lists/*
+USER ubuntu

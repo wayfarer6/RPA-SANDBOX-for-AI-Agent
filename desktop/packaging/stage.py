@@ -1,6 +1,6 @@
 """Stage the same desktop resources for every installer."""
 from pathlib import Path
-from shutil import copy2, copytree
+from shutil import copy2, copytree, ignore_patterns
 import sys
 
 root = Path(__file__).resolve().parents[2]
@@ -16,3 +16,4 @@ for source in [*(root / "integrations/rpa-mcp").glob("*.py"),
 copy2(root / "integrations/rpa-mcp/media/icon.png", target / "icon.png")
 copytree(root / "integrations/rpa-mcp/skills", target / "skills")
 copytree(root / "desktop/collections", target / "collections")
+copytree(root / "test_environment/Container/ubuntu", target / "ubuntu", ignore=ignore_patterns("__pycache__", "*.pyc"))
