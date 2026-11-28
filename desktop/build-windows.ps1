@@ -9,13 +9,13 @@ function Run([string]$exe, [string[]]$arguments) {
     if ($LASTEXITCODE -ne 0) { throw "$exe exited with $LASTEXITCODE" }
 }
 try {
-    Run python @("$packaging/stage.py", "$payload/resources")
-    Run "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" @('/nologo','/target:winexe','/platform:x64','/reference:System.Windows.Forms.dll',"/out:$payload/RPA-Sandbox.exe","$packaging/Launcher.cs")
+    Run python @("$packaging\stage.py", "$payload\resources")
+    Run "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" @('/nologo','/target:winexe','/platform:x64','/reference:System.Windows.Forms.dll',"/out:$payload\RPA-Sandbox.exe","$packaging\Launcher.cs")
     $bin = Join-Path $env:WIX 'bin'
-    Run python @("$packaging/wix_files.py",$payload,"$stage/files.wxs")
-    Run "$bin/candle.exe" @('-nologo','-arch','x64',"-dPayload=$payload",'-out',"$stage\","$packaging/installer.wxs","$stage/files.wxs")
+    Run python @("$packaging\wix_files.py",$payload,"$stage\files.wxs")
+    Run "$bin\candle.exe" @('-nologo','-arch','x64',"-dPayload=$payload",'-out',"$stage\","$packaging\installer.wxs","$stage\files.wxs")
     New-Item -Force -Type Directory (Split-Path $out) | Out-Null
-    Run "$bin/light.exe" @('-nologo','-out',$out,"$stage/installer.wixobj","$stage/files.wixobj")
+    Run "$bin\light.exe" @('-nologo','-out',$out,"$stage\installer.wixobj","$stage\files.wixobj")
 } finally {
     if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
 }
