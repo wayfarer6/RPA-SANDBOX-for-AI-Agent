@@ -4,6 +4,8 @@
 
 Use this guide to set up a VNC target, record with the VS Code extension or the **Recorder GUI**, and replay a verified Robot workflow.
 
+[Watch the walkthrough with Korean and English captions · 1:09](media/robot-vnc-setup.mp4)
+
 ## 1. Prepare the target desktop
 
 For a new installation, follow [UTM or VirtualBox setup](sandbox/vm.en.md), [guest auto-login and power settings](sandbox/guest.en.md), or [Podman and Docker desktops](sandbox/container.en.md).

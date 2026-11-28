@@ -48,3 +48,25 @@ xterm에서 `whoami`, `xrandr --current`, `xset q`를 실행해 현재 해상도
 ```
 
 재시작한 뒤 같은 호스트 포트로 다시 연결해 새 데스크톱을 확인합니다. 중지·시작 시 홈 파일은 유지됩니다. 컨테이너를 삭제하면 쓰기 레이어도 사라집니다. 위 볼륨이 보존하는 범위는 비밀번호 디렉터리입니다. 연결이 거부되면 `"$engine" ps -a`, 컨테이너 로그, 게시 포트 순으로 확인합니다. 인증 오류라면 2단계의 비밀번호와 볼륨을 확인합니다.
+
+## 설치부터 첫 Robot 테스트까지 따라 하기
+
+[한국어·영어 자막 영상 · 1분 9초](../media/robot-vnc-setup.mp4)
+
+macOS 터미널에서 실제로 설치하고 Podman의 Debian 데스크톱에 접속한 영상입니다. 0:00 Python 환경과 Robot Framework 설치 · 0:16 이미지와 VNC 비밀번호 · 0:29 포트 연결 · 0:42 Robot 실행 · 0:55 게스트 화면 · 1:02 HTML 보고서.
+
+저장소 루트에서 아래 명령을 실행합니다. 영어 Firefox 창에 포커스를 맞추고, Apple Command Line Tools를 사용 가능한 상태로 준비합니다. 위 가이드의 호스트 포트는 5903이며 영상에서는 별도 인스턴스에 5904를 사용합니다. VNC 비밀번호는 화면에 표시되지 않습니다.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export RPA_VNC_HOST=127.0.0.1 RPA_VNC_PORT=5903
+printf 'VNC password: '
+read -rs VNC_PASSWORD
+printf '\n'
+export VNC_PASSWORD
+robot -d results/vnc docs/sandbox/robot-demo/smoke.robot
+unset VNC_PASSWORD
+open results/vnc/report.html
+```

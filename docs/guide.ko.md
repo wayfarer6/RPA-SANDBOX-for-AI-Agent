@@ -4,6 +4,8 @@
 
 VNC 대상을 준비하고 VS Code 확장이나 **Recorder GUI**로 녹화한 뒤, Robot Framework와 MCP로 검증 가능한 작업을 재생하는 방법입니다.
 
+[한국어·영어 자막 영상 · 1분 9초](media/robot-vnc-setup.mp4)
+
 ## 1. 대상 데스크톱 준비
 
 처음 설치할 때는 [UTM·VirtualBox VM 만들기](sandbox/vm.ko.md), [자동 로그인과 절전 설정](sandbox/guest.ko.md), [Podman·Docker 데스크톱 만들기](sandbox/container.ko.md)를 참고하세요.

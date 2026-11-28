@@ -48,3 +48,25 @@ In xterm, run `whoami`, `xrandr --current` and `xset q`. Check the active resolu
 ```
 
 After a restart, reconnect to the same host port and check the new desktop. Files in the container home survive stop/start. Removing the container also removes its writable layer. The named volume above persists only the password directory. If the connection is refused, first check `"$engine" ps -a`, then the container logs and published port. An authentication error calls for checking the password and volume from step 2.
+
+## Watch the setup and first Robot test
+
+[Watch the walkthrough with Korean and English captions · 1:09](../media/robot-vnc-setup.mp4)
+
+Recorded on macOS against the Podman Debian desktop. 0:00 Python and Robot Framework · 0:16 image and VNC password · 0:29 port mapping · 0:42 Robot execution · 0:55 guest screen · 1:02 HTML report.
+
+From the repository root, focus the English Firefox window in the guest and ensure the Apple Command Line Tools are available. The guide publishes 5903; the video uses 5904 for a separate instance. The password prompt does not echo input.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export RPA_VNC_HOST=127.0.0.1 RPA_VNC_PORT=5903
+printf 'VNC password: '
+read -rs VNC_PASSWORD
+printf '\n'
+export VNC_PASSWORD
+robot -d results/vnc docs/sandbox/robot-demo/smoke.robot
+unset VNC_PASSWORD
+open results/vnc/report.html
+```
