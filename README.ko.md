@@ -4,7 +4,7 @@
 
 RPA Sandbox는 VNC로 데스크톱 작업을 녹화하고 Python과 Robot Framework로 재생합니다. AI 에이전트는 MCP를 통해 녹화를 찾고, 실행에 필요한 입력을 확인하고, 단계별 자동화를 실행할 수 있습니다. OCR 확인에 실패하면 현재 화면과 실패 단계를 확인해 이어서 처리할 수 있습니다.
 
-로컬 OCR의 PP-OCRv5 모델은 **80개 이상의 인식 언어**를 지원해 다양한 언어권의 화면을 검증할 수 있습니다. 대상 화면에 맞춰 `ko`, `en`, `ja`, `zh`, `es`, `ar`, `hi`, `ru` 같은 OCR 언어 코드를 지정하세요. 인식 품질은 선택한 모델과 화면 배치에 따라 달라집니다. [PP-OCRv5 인식 모델](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
+Linux와 Windows의 PaddleOCR PP-OCRv5 모델은 **80개 이상의 인식 언어**를 지원해 다양한 언어권의 화면을 검증할 수 있습니다. 대상 화면에 맞춰 `ko`, `en`, `ja`, `zh`, `es`, `ar`, `hi`, `ru` 같은 OCR 언어 코드를 지정하세요. 인식 품질은 선택한 모델과 화면 배치에 따라 달라집니다. [PP-OCRv5 인식 모델](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
 
 ## Debian 13과 VirtualBox VNC 데모
 
@@ -67,7 +67,7 @@ VS Code 확장의 MCP 공급자나 MCPB 설치를 지원하는 별도 클라이�
 
 [Juice Shop 예제](examples/juice-shop/README.md)에는 로컬 테스트용 단계별 로그인 파이프라인과 다른 녹화가 있습니다. 녹화 폴더에서 `examples/juice-shop`을 선택하세요. 도구 사용법은 [통합 안내](integrations/rpa-mcp/README.md)와 [번들 에이전트 스킬](integrations/rpa-mcp/skills/rpa-sandbox/SKILL.md)을 참고하세요.
 
-**macOS 13 이상 Apple Silicon**에서는 네이티브 ARM64 CPython **3.10–3.13**을 선택하세요. MCP 서버는 시작할 때 RapidOCR를 확인하고, ONNX Runtime에서 Core ML을 사용할 수 있으면 자동으로 선택합니다. Core ML은 가능한 연산을 GPU 또는 Neural Engine에 배치하고 나머지는 CPU로 실행할 수 있습니다. 다른 플랫폼에서는 PaddleOCR를 사용합니다.
+**macOS 13 이상**에서는 Xcode Command Line Tools를 설치하세요. MCP 서버는 시작할 때 네이티브 Swift 도구를 빌드하고 **Apple Vision OCR**을 선택합니다. Apple Silicon에서는 Python이 Rosetta에서 실행 중이어도 OCR 도구는 ARM64로 실행됩니다. 장치 선택은 Vision이 맡으며, 지원 언어는 해당 macOS의 `--ocr-host-info` 결과에서 확인할 수 있습니다. Linux와 Windows는 PaddleOCR를 사용합니다.
 
 ## 터미널에서 실행
 

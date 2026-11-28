@@ -24,8 +24,8 @@ Each recording session writes one folder `sample-rpa/<timestamp>/`:
 
 - **Active and packaged:** `sample-rpa/gui_recorder-v7.py` — single file: recorder GUI, RFB
   proxy, noVNC sidebar, headless replay CLI, and OCR wrapper. Basic VNC replay uses the
-  Python standard library. OCR checks and MCP startup require RapidOCR with ONNX Runtime on
-  Apple Silicon, or PaddleOCR with a compatible PaddlePaddle backend on other platforms. The desktop GUI requires Tkinter (`python3-tk` on Debian).
+  Python standard library. macOS uses a native Apple Vision helper built via Xcode Command Line
+  Tools. Linux and Windows use PaddleOCR with a compatible PaddlePaddle backend. The desktop GUI requires Tkinter (`python3-tk` on Debian).
 - **Legacy recordings:** Scripts from older releases can still use the active recorder. Pre-v6 scripts do not support `--ocr-retries`.
 - `test_environment/` contains optional sandbox templates.
 
@@ -224,9 +224,9 @@ A human can watch every replay there — the replay itself does not require it.
   `ocr_regions[].retries` → `3`.
 - A masked check (`masked: true` / `var`) compares OCR text against a value resolved from
   `--var` / environment; the value is never written to the script.
-- Engine: Apple Silicon uses `rapidocr` with ONNX Runtime and automatic Core ML; other platforms use `paddleocr` with `paddlepaddle`. Readiness:
+- Engine: macOS uses Apple Vision, while Linux and Windows use `paddleocr` with `paddlepaddle`. Readiness:
   `python3 sample-rpa/gui_recorder-v7.py --ocr-host-info` (JSON with
-  `ocr_backend`, `coreml_available`, `recommended_device`, model names).
+  `ocr_backend`, `vision_available`, `ocr_architecture`, `supported_languages`, `recommended_device`).
   Warm-up / models: `--ocr-warmup [--languages ko,en] [--device auto|cpu|gpu[:i]|npu[:i]]`.
   Single image: `--ocr <image.png> [--languages ko,en] [--output out.json]`.
 

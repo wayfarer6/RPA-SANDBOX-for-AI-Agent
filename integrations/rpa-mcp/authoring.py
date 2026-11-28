@@ -51,7 +51,9 @@ def box(value, width, height):
 def ocr_languages(args):
     languages = args.get("languages", ["ko", "en"])
     if not isinstance(languages, list) or not languages or any(
-        not isinstance(lang, str) or lang not in engine.MODELS for lang in languages
+        not isinstance(lang, str)
+        or (not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,34}", lang) if sys.platform == "darwin" else lang not in engine.MODELS)
+        for lang in languages
     ):
         raise ValueError("Choose supported OCR language codes (for example ko, en, es or ar).")
     return tuple(languages)

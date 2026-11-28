@@ -4,4 +4,4 @@
 
 OCR is required for recording and MCP. RPA Sandbox initializes and checks the runtime at startup. If it cannot start in VS Code, RPA Sandbox asks before setting up the environment. The first OCR checkpoint may download recognition models.
 
-On Apple Silicon, the setup installs RapidOCR with ONNX Runtime. The MCP server automatically selects Core ML if the provider is available.
+On macOS 13+, install Xcode Command Line Tools. The MCP server builds the native helper and automatically selects Apple Vision OCR. The installed macOS version determines available recognition languages.

@@ -23,7 +23,7 @@ VNC 대상을 준비하고 VS Code 확장이나 **Recorder GUI**로 녹화한 �
 
 ![VS Code의 RPA Sandbox Setup, Collections, AI Agent 화면](media/vscode-sidebar.png)
 
-**macOS 13 이상 Apple Silicon**에서는 OCR 설치 전에 네이티브 ARM64 CPython **3.10–3.13**을 선택하세요. MCP 서버는 시작할 때 RapidOCR를 확인하고 Core ML을 사용할 수 있으면 자동 활성화합니다.
+**macOS 13 이상**에서는 MCP를 시작하기 전에 Xcode Command Line Tools를 설치하세요. 처음 시작할 때 네이티브 Apple Vision 도구를 빌드하며, Apple Silicon에서는 ARM64로 실행합니다. 지원 언어는 `--ocr-host-info`로 확인하세요.
 
 ## 3. 워크플로 녹화
 

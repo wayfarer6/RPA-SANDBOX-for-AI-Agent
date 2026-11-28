@@ -9,9 +9,7 @@ RPA Sandbox packages contain the project recorder, extension, MCP server, and th
 | websockify | WebSocket-to-VNC proxy | LGPL-3.0. [Upstream COPYING](https://github.com/novnc/websockify/blob/master/COPYING) |
 | PaddleOCR | OCR text detection and recognition | Apache-2.0. [Upstream license](https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE) |
 | PaddlePaddle | CPU or GPU OCR runtime | Apache-2.0 for the upstream framework. GPU runtime components carry their own terms. [Upstream project](https://github.com/PaddlePaddle/Paddle) |
-| RapidOCR | Apple Silicon OCR frontend and model distribution | Apache-2.0. [Upstream license](https://github.com/RapidAI/RapidOCR/blob/main/LICENSE) · [Model notices](https://github.com/RapidAI/RapidOCR/blob/main/python/MODEL_LICENSES.md) |
-| ONNX Runtime | OCR inference with the Core ML provider on Apple Silicon | MIT. [Upstream license](https://github.com/microsoft/onnxruntime/blob/main/LICENSE) · [Third-party notices](https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt) |
-| Apple Core ML | System framework used by the ONNX Runtime Core ML provider | Supplied by macOS and subject to Apple's applicable terms. |
+| Apple Vision | Built-in OCR framework used on macOS | Supplied by macOS under Apple’s applicable terms. The project distributes its own Swift helper source. |
 | Robot Framework | Staged replay | Apache-2.0. [Upstream license](https://github.com/robotframework/robotframework/blob/master/LICENSE.txt) |
 | OWASP Juice Shop | Application targeted by the example recordings, installed separately | MIT. [OWASP project licensing](https://owasp.github.io/www-project-juice-shop/#licensing) |
 

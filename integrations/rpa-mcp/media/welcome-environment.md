@@ -8,4 +8,4 @@
 
 The web recorder and the included MCP server use the selected Python. Continue with **Install required Python packages** before recording.
 
-On macOS 13+ with Apple Silicon, choose native ARM64 CPython 3.10–3.13 for RapidOCR with automatic Core ML.
+On macOS 13+, install Xcode Command Line Tools for the native Apple Vision OCR helper. On Apple Silicon, the helper runs as ARM64.

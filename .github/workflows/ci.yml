@@ -36,3 +36,27 @@ jobs:
           unzip -tq dist/rpa-sandbox.mcpb
           tag=$(python3 -c 'import json; print("v" + json.load(open("integrations/rpa-mcp/package.json"))["version"])')
           python3 integrations/rpa-mcp/registry_manifest.py "$tag"
+
+  macos-vision:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Compile the native helper and recognize the demo screenshot
+        run: |
+          PYTHONPATH=sample-rpa python3 integrations/rpa-mcp/ocr_runtime.py
+          python3 sample-rpa/gui_recorder-v7.py --ocr-host-info > "$RUNNER_TEMP/ocr-host.json"
+          python3 sample-rpa/gui_recorder-v7.py \
+            --ocr docs/media/juice-shop-demo.jpg --languages en --output "$RUNNER_TEMP/vision-result.json"
+          python3 - "$RUNNER_TEMP/ocr-host.json" "$RUNNER_TEMP/vision-result.json" <<'PY'
+          import json
+          import sys
+          with open(sys.argv[1]) as file:
+              host = json.load(file)
+          with open(sys.argv[2]) as file:
+              result = json.load(file)
+          assert host["vision_available"] and host["ocr_architecture"] == "arm64", host
+          assert result["device"] == "apple-vision"
+          assert any("juice" in line["text"].casefold() for line in result["lines"]), result
+          PY

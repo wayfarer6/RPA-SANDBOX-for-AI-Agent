@@ -829,66 +829,22 @@ _PIPELINES: dict[tuple[str, str], object] = {}
 _REC_PIPELINES: dict[tuple[str, str], object] = {}
 
 
-def apple_host() -> bool:
-    return sys.platform == "darwin" and platform.machine().lower() in ("arm64", "aarch64")
-
-
-def apple_coreml_available() -> bool:
-    if not apple_host() or find_spec("onnxruntime") is None:
-        return False
-    from onnxruntime import get_available_providers
-
-    return "CoreMLExecutionProvider" in get_available_providers()
-
-
-APPLE_COMPUTE_UNITS = {
-    "coreml": "ALL",
-    "apple-gpu": "CPUAndGPU",
-    "apple-npu": "CPUAndNeuralEngine",
-}
-
-
-class _RapidOCRAdapter:
-    """Adapt RapidOCR's PP-OCRv5 results to the recorder's OCR output format."""
-
-    def __init__(self, model_name: str, device: str):
-        try:
-            from rapidocr import LangDet, LangRec, ModelType, OCRVersion, RapidOCR
-        except ImportError as exc:
-            raise RuntimeError("Install the macOS OCR packages (RapidOCR and ONNX Runtime).") from exc
-
-        language = model_name.partition("_PP-OCRv5_")[0] if "_PP-OCRv5_" in model_name else "ch"
-        compute_units = APPLE_COMPUTE_UNITS.get(device)
-        self.engine = RapidOCR(params={
-            "EngineConfig.onnxruntime.use_coreml": compute_units is not None,
-            "EngineConfig.onnxruntime.coreml_ep_cfg.MLComputeUnits": compute_units or "CPUOnly",
-            "Global.use_cls": False,
-            "Det.lang_type": LangDet.CH,
-            "Det.model_type": ModelType.MOBILE,
-            "Det.ocr_version": OCRVersion.PPOCRV5,
-            "Rec.lang_type": LangRec(language),
-            "Rec.model_type": ModelType.MOBILE,
-            "Rec.ocr_version": OCRVersion.PPOCRV5,
-        })
-
-    def predict(self, image, *, use_det=True):
-        result = self.engine(image, use_det=use_det, use_cls=False)
-        polygons = getattr(result, "boxes", None)
-        return [{
-            "rec_texts": list(result.txts) if result.txts is not None else [],
-            "rec_scores": list(result.scores) if result.scores is not None else [],
-            "rec_polys": list(polygons) if polygons is not None else [],
-        }]
-
-
 def inspect_ocr_host() -> dict:
     """호스트의 NPU / GPU / CPU 가속기 및 OCR 백엔드 설치 상태를 점검한다."""
-    is_apple = apple_host()
+    is_apple = sys.platform == "darwin"
+    vision = {}
+    if is_apple:
+        from apple_vision import vision_info
+
+        try:
+            vision = vision_info()
+        except (OSError, RuntimeError):
+            pass
     has_paddle = find_spec("paddle") is not None
     has_paddleocr = find_spec("paddleocr") is not None
     npus: list[int] = []
     cuda_gpus = 0
-    if has_paddle:
+    if has_paddle and not is_apple:
         try:
             import paddle  # type: ignore
 
@@ -909,42 +865,28 @@ def inspect_ocr_host() -> dict:
         "platform": platform.system(),
         "machine": platform.machine(),
         "python": platform.python_version(),
-        "apple_silicon": is_apple,
-        "ocr_backend": "rapidocr" if is_apple else "paddleocr",
-        "has_rapidocr": is_apple and find_spec("rapidocr") is not None,
-        "coreml_available": is_apple and apple_coreml_available(),
+        "ocr_backend": "apple-vision" if is_apple else "paddleocr",
+        "vision_available": bool(vision),
+        "ocr_architecture": vision.get("architecture"),
+        "supported_languages": vision.get("languages", []) if is_apple else list(MODELS),
         "has_paddle": has_paddle,
         "has_paddleocr": has_paddleocr,
         "npus": [f"npu:{i}" for i in npus],
         "cuda_gpus": cuda_gpus,
         "hw_npu_nodes": hw_npu_nodes,
         "recommended_device": rec_device,
-        "models": dict(MODELS),
-        "det_model": OCR_DET_MODEL,
+        "models": {} if is_apple else dict(MODELS),
+        "det_model": None if is_apple else OCR_DET_MODEL,
     }
 
 
 def choose_ocr_device(requested: str = "auto") -> str:
     """호스트 환경에 따라 NPU -> GPU -> CPU 순으로 최적 OCR 장치를 선택한다."""
     req = str(requested).lower().strip()
+    if sys.platform == "darwin":
+        return "apple-vision"
     if req == "auto" and os.environ.get("RPA_OCR_DEVICE", "").strip().lower() == "cpu":
         return "cpu"
-    if apple_host():
-        if req == "cpu":
-            return "cpu"
-        aliases = {
-            "auto": "coreml", "gpu-first": "apple-gpu",
-            "gpu": "apple-gpu", "gpu:0": "apple-gpu",
-            "npu": "apple-npu", "npu:0": "apple-npu",
-        }
-        device = aliases.get(req, req)
-        if device not in APPLE_COMPUTE_UNITS:
-            raise ValueError("Apple Silicon OCR device must be auto, coreml, cpu, gpu or npu.")
-        if apple_coreml_available():
-            return device
-        if req in ("auto", "gpu-first"):
-            return "cpu"
-        raise RuntimeError("Core ML is unavailable in this ONNX Runtime build.")
     if req == "cpu":
         return "cpu"
 
@@ -995,9 +937,6 @@ def get_pipeline(language: str, device: str = "auto"):
     key = (name, dev)
     if key in _PIPELINES:
         return _PIPELINES[key]
-    if apple_host():
-        _PIPELINES[key] = _RapidOCRAdapter(name, dev)
-        return _PIPELINES[key]
     try:
         from paddleocr import PaddleOCR  # type: ignore
     except ImportError as e:
@@ -1037,8 +976,6 @@ def _get_rec_pipeline(language: str, device: str = "auto"):
     if language not in MODELS:
         return None
     dev = choose_ocr_device(device)
-    if apple_host():
-        return get_pipeline(language, dev)
     name = MODELS[language]
     key = (name, dev)
     if key in _REC_PIPELINES:
@@ -1178,6 +1115,12 @@ def _with_ocr_device(requested, execute):
 
 def warmup(languages=("ko", "en", "ja", "zh"), *, device: str = "auto", run_predict: bool = True) -> dict:
     """선택된 장치(NPU > GPU > CPU)에 맞춰 OCR 모델을 다운로드·초기화하고 웜업을 수행한다."""
+    if sys.platform == "darwin":
+        from apple_vision import vision_info
+
+        vision = vision_info()
+        return {"device": "apple-vision", "loaded": [], "supported_languages": vision["languages"],
+                "host": inspect_ocr_host()}
     return _with_ocr_device(device, lambda dev: _warmup_on_device(languages, dev, run_predict))
 
 
@@ -1216,6 +1159,10 @@ def recognize(
     allow_rec_fallback: bool = False,
 ) -> list[dict]:
     """이미지 파일(또는 ndarray)에서 텍스트를 인식한다. device='auto' 시 NPU > GPU > CPU 순 선택."""
+    if sys.platform == "darwin":
+        from apple_vision import recognize_vision
+
+        return recognize_vision(image, languages, min_confidence)
     return _with_ocr_device(device, lambda dev: _recognize_on_device(
         image, languages, dev, min_confidence, allow_rec_fallback,
     ))
@@ -1259,9 +1206,7 @@ def _recognize_on_device(image, languages, dev, min_confidence, allow_rec_fallba
                 rec_pipe = _get_rec_pipeline(language, dev)
                 if rec_pipe is not None:
                     try:
-                        predictions_only = (rec_pipe.predict(image, use_det=False)
-                                            if isinstance(rec_pipe, _RapidOCRAdapter) else rec_pipe.predict(image))
-                        for result in predictions_only:
+                        for result in rec_pipe.predict(image):
                             rec_texts, rec_scores, rec_polys = _extract_ocr_items(result)
                             for idx, (text, score) in enumerate(zip(rec_texts, rec_scores)):
                                 if float(score) < min_confidence or not str(text).strip():
@@ -4691,12 +4636,13 @@ _RPA_SHELL_HTML = """<!doctype html>
               <div style="flex:1;">
                 <label for="ocrDevice">Device</label>
                 <select id="ocrDevice">
-                  <option value="auto">auto (Core ML on Apple Silicon)</option>
-                  <option value="coreml">Core ML (Apple Silicon)</option>
+                  <option value="auto">auto (Apple Vision on macOS)</option>
+                  <option value="apple-vision">Apple Vision (macOS)</option>
                   <option value="npu">npu</option>
                   <option value="gpu">gpu</option>
                   <option value="cpu">cpu</option>
                 </select>
+                <div class="hint">Apple Vision chooses the accelerator automatically on macOS.</div>
               </div>
               <div style="flex:1;">
                 <label for="ocrLangs">Languages</label>

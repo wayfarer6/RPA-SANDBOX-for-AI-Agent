@@ -23,7 +23,7 @@ The [Juice Shop demo](media/juice-shop-demo.mp4) uses Firefox in a **Debian 13 g
 
 ![RPA Sandbox Setup, Collections, and AI Agent views in VS Code](media/vscode-sidebar.png)
 
-On **macOS 13+ with Apple Silicon**, select native ARM64 CPython **3.10–3.13** before installing OCR. The MCP server checks RapidOCR at startup and automatically enables Core ML when available.
+On **macOS 13+**, install Xcode Command Line Tools before starting MCP. The server compiles the native Apple Vision helper on first use. On Apple Silicon, the helper runs as ARM64. Use `--ocr-host-info` for the languages available on the current macOS version.
 
 ## 3. Capture a workflow
 

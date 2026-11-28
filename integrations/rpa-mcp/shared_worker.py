@@ -25,7 +25,7 @@ def endpoint():
     # Match equivalent installed bundles without depending on their installation paths.
     build = sha256()
     for name in ("shared_worker.py", "server.py", "authoring.py", "collection_store.py",
-                 "gui_recorder-v7.py", "ocr_runtime.py", "pipelines.py", "record.py",
+                 "gui_recorder-v7.py", "apple_vision.py", "apple_vision.swift", "ocr_runtime.py", "pipelines.py", "record.py",
                  "replay_runtime.py", "vnc_profile.py"):
         build.update(Path(__file__).with_name(name).read_bytes())
     build.update(os.fsencode(sys.prefix))
