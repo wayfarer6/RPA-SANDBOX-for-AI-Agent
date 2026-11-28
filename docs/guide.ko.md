@@ -8,6 +8,16 @@ VNC 대상을 준비하고 VS Code 확장이나 **Recorder GUI**로 녹화한 �
 
 [한국어·영어 자막 영상 · 1분 9초](media/robot-vnc-setup.mp4)
 
+## 전체 noVNC 시연
+
+게스트 화면과 오른쪽 RPA Toolbar를 함께 녹화했습니다. 한국어·영어 자막이 있으며 공개본에서는 개인 식별 정보를 가렸습니다.
+
+| 시나리오 | 전체 영상 | 확인할 내용 |
+| --- | --- | --- |
+| KeePassXC | [▶ 0:25](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-full.mp4) · [MP4](media/passkey-full.mp4) | KeePassXC에서 사이트를 확인하고 저장된 패스키로 인증한 뒤 로그인 성공 화면을 확인합니다. |
+| AltoroJ | [▶ 1:22](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/altoroj-full.mp4) · [MP4](media/altoroj-full.mp4) | 좌표 클릭으로 로그인하고 잔액을 조회합니다. 당좌에서 저축으로 $1.00을 이체한 뒤 영수증과 양쪽 거래 내역을 대조합니다. |
+| Juice Shop | [▶ 0:30](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/juice-shop-full.mp4) · [MP4](media/juice-shop-full.mp4) | 로그인 폼에서 시작해 계정 메뉴의 이메일과 Logout을 확인합니다. |
+
 ## 1. 대상 데스크톱 준비
 
 처음 설치할 때는 [UTM·VirtualBox VM 만들기](sandbox/vm.ko.md), [자동 로그인과 절전 설정](sandbox/guest.ko.md), [Podman·Docker 데스크톱 만들기](sandbox/container.ko.md)를 참고하세요.
@@ -63,3 +73,15 @@ Juice Shop 데모는 로그인 화면을 열고, OCR로 입력 필드를 확인�
 - 반복 실행에 쓸 값은 **Set Workflow Input**에 저장한 뒤 MCP 연결을 다시 엽니다. 1회 실행에 쓸 값은 에이전트가 `runtime_values`로 전달할 수 있습니다. MCP 호스트가 일반 호출 인자를 기록할 수 있으므로 에이전트는 비밀번호를 그렇게 전달하기 전에 사용자 동의를 받습니다.
 - 실패하면 단계 이름과 OCR 영역을 확인하고 실제 화면을 봅니다. 제출 동작이 완료됐더라도 로그인 상태가 확인될 때까지 재제출 여부를 결정하지 마세요.
 - 수정이 필요하면 실패 단계를 검토하고 교체 녹화를 만든 뒤 MCP에서 승인합니다. 실제 화면 상태를 확인한 후 해당 단계부터 재개합니다. 작업이 연 창과 탭은 실행 결과를 확인한 뒤 닫을지 결정할 수 있습니다.
+
+## Debian 13과 VirtualBox VNC 데모
+
+[![Debian 13 VirtualBox 게스트의 Juice Shop 로그인 데모](media/juice-shop-demo.jpg)](media/juice-shop-demo.mp4)
+
+[데모 영상 보기(MP4, 2분 38초)](media/juice-shop-demo.mp4) · [한국어 상세 가이드](guide.ko.md) · [English guide](guide.en.md)
+
+VS Code와 MCP에서 저장된 Juice Shop 작업을 불러와 **VirtualBox VNC**로 연결된 **Debian 13 게스트**의 Firefox에서 재생했습니다. **0:40**쯤에는 입력 후 로그인 폼에 머무르는 기존 제출 문제가 보입니다. **2:00**쯤 게스트 바탕화면에서 다시 재생해 Firefox를 열고, **2:21**쯤 수정된 흐름이 비밀번호 필드에서 제출합니다. **2:30**쯤 **Account → Logout** 메뉴로 로그인 성공을 확인합니다. 공개용 영상에서는 계정 입력을 가리고 채팅 영역과 음성을 제외했습니다.
+
+## AltoroJ 모의 은행 데모
+
+에이전트가 은행 화면에서 계좌를 조회하고 이체 폼을 작성합니다. 검토를 마친 뒤 제출하면 OCR로 완료 문구를 읽고 출금·입금 거래 ID를 대조합니다. [실행 가이드](../examples/altoroj/README.ko.md) · [이체 영상](media/altoroj-collection.mp4)

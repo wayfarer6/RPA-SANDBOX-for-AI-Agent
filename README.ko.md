@@ -2,6 +2,10 @@
 
 [English](README.md)
 
+[![▶ 저장된 패스키로 로그인](docs/media/passkey-play-ko.jpg)](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4)
+
+**17초 시연** · 잠금 해제된 KeePassXC에 저장된 패스키로 로그인합니다. RPA가 화면 좌표를 클릭하고, OCR로 로그인 완료를 확인합니다. [▶ 재생](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4) · [전체 noVNC 시연](docs/guide.ko.md#전체-novnc-시연)
+
 RPA Sandbox는 VNC로 데스크톱 작업을 녹화하고 Python과 Robot Framework로 재생합니다. AI 에이전트는 MCP를 통해 녹화를 찾고, 실행에 필요한 입력을 확인하고, 단계별 자동화를 실행할 수 있습니다. OCR 확인에 실패하면 현재 화면과 실패 단계를 확인해 이어서 처리할 수 있습니다.
 
 **사람이나 프런티어급 LLM이 만든 워크플로를 경량 모델이 그대로 받아 실행할 수 있습니다.** 예를 들어 로그인 워크플로는 사람이 Python으로 직접 작성하거나 noVNC에서 녹화할 수 있습니다. 대형 모델에 좌표 클릭과 로그인 성공 조건을 담은 스크립트 작성을 맡길 수도 있습니다. 작성자가 새 세션에서 재생해 성공을 확인하고 저장하면, 경량 모델은 MCP에서 해당 워크플로를 찾아 이번 실행의 입력값을 전달하고 결과를 읽습니다. 클릭할 위치를 매번 모델에 다시 물을 필요가 없습니다. 화면이 바뀌어 OCR 검증이 실패하면 사람이나 대형 모델이 실패 단계와 현재 화면을 확인해 스크립트를 수정할 수 있습니다.
@@ -9,18 +13,6 @@ RPA Sandbox는 VNC로 데스크톱 작업을 녹화하고 Python과 Robot Framew
 [noVNC RPA Toolbar 사용법](docs/toolbar.ko.md) · [Tkinter Recorder GUI 사용법](docs/recorder-gui.ko.md)
 
 Linux와 Windows의 PaddleOCR PP-OCRv5 모델은 **80개 이상의 인식 언어**를 지원해 다양한 언어권의 화면을 검증할 수 있습니다. 대상 화면에 맞춰 `ko`, `en`, `ja`, `zh`, `es`, `ar`, `hi`, `ru` 같은 OCR 언어 코드를 지정하세요. 인식 품질은 선택한 모델과 화면 배치에 따라 달라집니다. [PP-OCRv5 인식 모델](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
-
-## Debian 13과 VirtualBox VNC 데모
-
-[![Debian 13 VirtualBox 게스트의 Juice Shop 로그인 데모](docs/media/juice-shop-demo.jpg)](docs/media/juice-shop-demo.mp4)
-
-[데모 영상 보기(MP4, 2분 38초)](docs/media/juice-shop-demo.mp4) · [한국어 상세 가이드](docs/guide.ko.md) · [English guide](docs/guide.en.md)
-
-VS Code와 MCP에서 저장된 Juice Shop 작업을 불러와 **VirtualBox VNC**로 연결된 **Debian 13 게스트**의 Firefox에서 재생했습니다. **0:40**쯤에는 입력 후 로그인 폼에 머무르는 기존 제출 문제가 보입니다. **2:00**쯤 게스트 바탕화면에서 다시 재생해 Firefox를 열고, **2:21**쯤 수정된 흐름이 비밀번호 필드에서 제출합니다. **2:30**쯤 **Account → Logout** 메뉴로 로그인 성공을 확인합니다. 공개용 영상에서는 계정 입력을 가리고 채팅 영역과 음성을 제외했습니다.
-
-## AltoroJ 모의 은행 데모
-
-에이전트가 은행 화면에서 계좌를 조회하고 이체 폼을 작성합니다. 검토를 마친 뒤 제출하면 OCR로 완료 문구를 읽고 출금·입금 거래 ID를 대조합니다. [실행 가이드](examples/altoroj/README.ko.md) · [이체 영상](docs/media/altoroj-collection.mp4)
 
 ## Beam Free로 실행 검증, 설정 후에는 모델이 처리할 일이 줄어듭니다
 

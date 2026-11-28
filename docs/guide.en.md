@@ -8,6 +8,16 @@ Use this guide to set up a VNC target, record with the VS Code extension or the 
 
 [Watch the walkthrough with Korean and English captions · 1:09](media/robot-vnc-setup.mp4)
 
+## Full noVNC recordings
+
+Each recording shows the full guest pane and RPA Toolbar with Korean and English captions. Identifying details are masked in the public copies.
+
+| Scenario | Full recording | What to watch for |
+| --- | --- | --- |
+| KeePassXC | [▶ 0:25](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-full.mp4) · [MP4](media/passkey-full.mp4) | Confirm the site in KeePassXC, authenticate with the saved passkey, and verify the signed-in page. |
+| AltoroJ | [▶ 1:22](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/altoroj-full.mp4) · [MP4](media/altoroj-full.mp4) | Sign in with coordinate clicks, check balances, transfer $1.00 from Checking to Savings, and reconcile the receipt and ledger. |
+| Juice Shop | [▶ 0:30](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/juice-shop-full.mp4) · [MP4](media/juice-shop-full.mp4) | Start at the login form and verify the account email and Logout in the account menu. |
+
 ## 1. Prepare the target desktop
 
 For a new installation, follow [UTM or VirtualBox setup](sandbox/vm.en.md), [guest auto-login and power settings](sandbox/guest.en.md), or [Podman and Docker desktops](sandbox/container.en.md).
@@ -63,3 +73,15 @@ For the Juice Shop demo, the pipeline opens the login page, OCR-checks the form,
 - For recurring use, select **Set Workflow Input** to store required values in VS Code and restart the connection. For a single MCP run, the agent can use `runtime_values`. The MCP host may log ordinary tool arguments. The agent must obtain explicit permission before sending a secret that way.
 - If a stage fails, read the stage name and OCR region, then inspect the live screen. A successful submit action only confirms that RPA sent the action. Confirm the signed-in state separately before deciding whether to retry.
 - To repair a recording, review the failed stage, capture a replacement, and approve the replacement in MCP. Resume at the failed stage after confirming the current screen. If the run opened windows or tabs, decide whether to close them after reviewing the result.
+
+## Demo on Debian 13 and VirtualBox VNC
+
+[![Watch the Juice Shop login demo in a Debian 13 VirtualBox guest](media/juice-shop-demo.jpg)](media/juice-shop-demo.mp4)
+
+[Watch the demo (MP4, 2:38)](media/juice-shop-demo.mp4) · [Detailed English guide](guide.en.md) · [한국어 상세 가이드](guide.ko.md)
+
+The demo uses VS Code and MCP to replay a saved Juice Shop workflow against Firefox in a **Debian 13 VirtualBox guest**, connected through **VirtualBox VNC**. Around **0:40**, replay fills the form but leaves it open, demonstrating the original submit issue. Around **2:00**, replay starts from the guest desktop and opens Firefox. Around **2:21**, the updated flow submits from the password field, and around **2:30** the **Account → Logout** menu confirms sign-in. The published clip masks account fields and omits the chat panel and audio.
+
+## AltoroJ banking demo
+
+An agent reads balances and fills a transfer form in the customer UI. After review, the collection verifies the receipt with OCR and reconciles the debit and credit IDs. [Run the example](../examples/altoroj/README.md) · [Watch the transfer](media/altoroj-collection.mp4)
