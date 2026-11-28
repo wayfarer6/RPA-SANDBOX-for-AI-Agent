@@ -1,5 +1,7 @@
 # RPA Sandbox user guide
 
+[Using the noVNC RPA Toolbar](toolbar.en.md) · [Using the Tkinter Recorder GUI](recorder-gui.en.md)
+
 [한국어](guide.ko.md) · [Project README](../README.md)
 
 Use this guide to set up a VNC target, record with the VS Code extension or the **Recorder GUI**, and replay a verified Robot workflow.

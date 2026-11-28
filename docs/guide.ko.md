@@ -1,5 +1,7 @@
 # RPA Sandbox 사용 가이드
 
+[noVNC RPA Toolbar 사용법](toolbar.ko.md) · [Tkinter Recorder GUI 사용법](recorder-gui.ko.md)
+
 [English](guide.en.md) · [프로젝트 README](../README.ko.md)
 
 VNC 대상을 준비하고 VS Code 확장이나 **Recorder GUI**로 녹화한 뒤, Robot Framework와 MCP로 검증 가능한 작업을 재생하는 방법입니다.
