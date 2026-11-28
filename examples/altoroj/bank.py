@@ -399,14 +399,32 @@ def session(stage):
         driver.command_executor.close()
 
 
-def run(stage):
+def coordinate_login(host=None, port=None):
+    from vnc_login import sign_in
+
+    sign_in(
+        recorder(),
+        BASE,
+        setting("USER", "rpa_demo"),
+        setting("PASSWORD"),
+        host or os.environ.get("RPA_VNC_HOST", "127.0.0.1"),
+        port or int(os.environ.get("RPA_VNC_PORT", "5905")),
+        os.environ.get("VNC_PASSWORD", "secret"),
+        float(os.environ.get("ALTORO_CLICK_PAUSE", "0")),
+    )
+
+
+def run(stage, host=None, port=None):
+    if stage == "login" and os.environ.get("ALTORO_OPEN_DESKTOP") == "1":
+        coordinate_login(host, port)
+        return
     STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (STATE / "run.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         with session(stage) as bank:
             actions = {
                 "provision": bank.provision,
-                "login": bank.login,
+                "login": lambda: coordinate_login(host, port),
                 "balance": bank.snapshot,
                 "prepare": bank.prepare,
                 "commit": bank.commit,

@@ -1,6 +1,6 @@
 {
   "title": "AltoroJ | Sign in",
-  "description": "Start a dedicated browser session and sign in as the demo customer.",
+  "description": "Open the login page with VNC keys, click the fields and Login by coordinates, and verify the customer greeting with OCR.",
   "target_app": "AltoroJ",
   "credentials": [
     {

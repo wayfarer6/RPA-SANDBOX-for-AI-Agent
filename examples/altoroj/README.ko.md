@@ -2,7 +2,7 @@
 
 [English](README.md) · [데스크톱 이체 영상](../../docs/media/altoroj-collection.mp4) · [Robot Framework 설치 영상](../../docs/media/robot-vnc-setup.mp4)
 
-에이전트가 고객용 화면에서 이체를 준비하고, 승인을 기다렸다가 돈이 어느 계좌로 이동했는지 검증하는 예제입니다. **AltoroJ | Banking**에는 재생 스크립트 4개가 있고, **AltoroJ | Onboarding**은 데모 고객과 두 계좌를 만듭니다. WebDriver로 Chromium 화면을 조작하고, 렌더링된 잔액과 완료 문구를 RPA Sandbox OCR로 확인합니다. VNC로 같은 화면을 볼 수 있습니다. AltoroJ 자체에도 REST API가 있지만 이 예제의 고객·이체 작업은 웹 화면에서 수행합니다. [AltoroJ 원본](https://github.com/HCL-TECH-SOFTWARE/AltoroJ)
+에이전트가 고객용 화면에서 이체를 준비하고, 승인을 기다렸다가 돈이 어느 계좌로 이동했는지 검증하는 예제입니다. **AltoroJ | Banking**에는 재생 스크립트 4개가 있고, **AltoroJ | Onboarding**은 데모 고객과 두 계좌를 만듭니다. 로그인은 레코더의 VNC 키 입력과 좌표 클릭으로 실행합니다. 계좌 생성·잔액 조회·이체는 WebDriver로 조작하고, 렌더링된 잔액과 완료 문구를 RPA Sandbox OCR로 확인합니다. VNC로 같은 화면을 볼 수 있습니다. AltoroJ 자체에도 REST API가 있지만 이 예제의 고객·이체 작업은 웹 화면에서 수행합니다. [AltoroJ 원본](https://github.com/HCL-TECH-SOFTWARE/AltoroJ)
 
 | 단계 | 확인할 내용 |
 | --- | --- |
@@ -31,6 +31,16 @@ export RPA_VAR_ALTORO_PASSWORD
 ```
 
 새 데모 전용 비밀번호는 20자 이내로 지정합니다. 관리자 계정은 원본의 실습용 기본값을 사용합니다. 관리자 비밀번호를 변경했다면 `RPA_VAR_ALTORO_ADMIN_PASSWORD`로 전달하세요. VNC 뷰어의 주소는 `127.0.0.1:5905`, Selenium 이미지의 기본 VNC 비밀번호는 `secret`입니다. **게스트 브라우저**에서 은행 주소는 `http://127.0.0.1:8080/altoromutual/`입니다.
+
+## 레코더 웹 화면에서 로그인 재생
+
+계좌를 만든 뒤 게스트 데스크톱에서 Chromium을 열어 전면에 두고, 위에서 설정한 고객 계정 환경변수를 유지한 채 실행합니다.
+
+```sh
+python examples/altoroj/login_viewer.py
+```
+
+레코더 웹 화면에서 선택된 **AltoroJ | Sign in**의 **Replay**를 누릅니다. 레코더가 VNC 키 입력으로 주소창에 로그인 주소를 입력하고, 화면에서 읽은 두 라벨을 기준으로 아이디 칸, 비밀번호 칸, 로그인 버튼 좌표를 클릭합니다. 클릭 전 기본 대기 시간은 4초이며 `ALTORO_CLICK_PAUSE`로 조절합니다. 성공하면 OCR로 **Hello RPA Demo**를 확인하고 화면을 열어 둡니다.
 
 ## 고객·계좌 생성과 실습 잔액 준비
 

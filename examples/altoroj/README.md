@@ -2,7 +2,7 @@
 
 [한국어](README.ko.md) · [Watch a transfer through the desktop](../../docs/media/altoroj-collection.mp4) · [Robot Framework setup video](../../docs/media/robot-vnc-setup.mp4)
 
-An agent can prepare a transfer through the same forms a customer sees, stop for review, and verify where the money went. **AltoroJ | Banking** groups four authored replay scripts. A separate onboarding collection creates a demo customer and their two accounts. The scripts operate a visible Chromium browser through WebDriver, use RPA Sandbox OCR on rendered balance cells and the receipt, and expose the desktop over VNC. AltoroJ also has a REST API; this demo uses its web UI for customer and banking operations. [Upstream AltoroJ](https://github.com/HCL-TECH-SOFTWARE/AltoroJ)
+An agent can prepare a transfer through the same forms a customer sees, stop for review, and verify where the money went. **AltoroJ | Banking** groups four authored replay scripts. A separate onboarding collection creates a demo customer and their two accounts. Login uses the recorder’s VNC keyboard and pointer. The onboarding, balance and transfer scripts operate Chromium through WebDriver, use RPA Sandbox OCR on rendered balance cells and the receipt, and expose the desktop over VNC. AltoroJ also has a REST API; this demo uses its web UI for customer and banking operations. [Upstream AltoroJ](https://github.com/HCL-TECH-SOFTWARE/AltoroJ)
 
 | Stage | What you can verify |
 | --- | --- |
@@ -31,6 +31,16 @@ export RPA_VAR_ALTORO_PASSWORD
 ```
 
 Use a new lab password of up to 20 characters. Use the default upstream lab administrator; if you changed its password, provide `RPA_VAR_ALTORO_ADMIN_PASSWORD`. To watch, connect a VNC viewer to `127.0.0.1:5905` (the Selenium image's default VNC password is `secret`). In the **guest browser**, the bank is at `http://127.0.0.1:8080/altoromutual/`.
+
+## Replay login in the recorder web UI
+
+After provisioning the customer, leave Chromium in the foreground on the guest desktop. With the customer environment variables above set, run the following command.
+
+```sh
+python examples/altoroj/login_viewer.py
+```
+
+Click **Replay** for the selected **AltoroJ | Sign in** script. The recorder types the login URL into the address bar, locates both form labels with OCR, and clicks the username field, password field and submit button at screen coordinates. It pauses four seconds before each click. Set `ALTORO_CLICK_PAUSE` to adjust the pace. OCR verifies **Hello RPA Demo** and the signed-in screen stays open.
 
 ## Onboard and fund the customer once
 
