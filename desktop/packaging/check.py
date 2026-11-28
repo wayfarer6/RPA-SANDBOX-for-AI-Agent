@@ -20,7 +20,19 @@ with tempfile.TemporaryDirectory() as temp:
     window = Welcome(root)
     root.update()
     assert "Welcome" in root.title() and len(window.pages) == 4
+    from tkinter import ttk
+    from archives import import_collection
+    controls = window.pages[1]
+    labels = {button.cget("text") for row in controls.winfo_children() for button in row.winfo_children()
+              if isinstance(button, ttk.Button)}
+    assert {"Open Recorder GUI", "Open Web UI"} <= labels
+    window.vnc_password.set("sample-session-value")
     window.save()
+    assert "sample-session-value" not in (workspace / "config/desktop.json").read_text()
+    for sample in ("juice-shop", "passkeys-eu"):
+        import_collection(window.recordings.get(), resources / "collections" / (sample + ".zip"))
+    window.refresh()
+    assert {c["id"]: len(c["workflows"]) for c in window.collections} == {"juice-shop": 8, "passkeys-eu": 1}
     window.close()
     config = settings(workspace)
     with socket.socket() as probe:

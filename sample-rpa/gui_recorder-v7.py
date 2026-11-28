@@ -8206,9 +8206,48 @@ def open_recorder_gui(options=None) -> int:
             print("Warning: noVNC not installed — pip install novnc")
         RecorderGUI(root)
     else:
-        RecorderGUI(root, base_dir=options.base_dir, host=options.host, port=options.port,
-                    password=os.environ.get("VNC_PASSWORD", ""), speed=options.speed, scale=options.scale,
-                    ocr_retries=options.ocr_retries, managed=True)
+        controlled = getattr(options, "desktop_controls", False)
+        if controlled:
+            root.withdraw()
+        gui = RecorderGUI(root, base_dir=options.base_dir, host=options.host, port=options.port,
+                          password=os.environ.get("VNC_PASSWORD", ""), speed=options.speed, scale=options.scale,
+                          ocr_retries=options.ocr_retries, managed=True)
+        if controlled:
+            last_welcome_password = None
+
+            def show_view(command):
+                nonlocal last_welcome_password
+                same_target = (gui.var_host.get().strip(), gui.var_port.get().strip()) == (options.host, str(options.port))
+                if same_target and command["password"] != last_welcome_password:
+                    gui.var_pass.set(command["password"])
+                    gui.web_server.web_password = command["password"]
+                    last_welcome_password = command["password"]
+                if command["view"] == "gui":
+                    root.deiconify()
+                    root.lift()
+                    root.focus_force()
+                    return
+                if not gui.web_server.web_assets:
+                    root.deiconify()
+                    messagebox.showerror("Web UI", "Install noVNC using Set Up Environment.", parent=root)
+                    return
+                if not gui.is_recording and not gui.is_replaying:
+                    host, port, password, _, _ = gui._get_target()
+                    gui.web_server.set_web_target(host, port, password)
+                gui.web_server.start()
+                mode = "record" if gui.is_recording else "replay" if gui.is_replaying else "idle"
+                if not webbrowser.open(gui._sidebar_url(f"mode={mode}&connect=1")):
+                    root.deiconify()
+                    messagebox.showerror("Web UI", "Could not open the default browser.", parent=root)
+
+            def receive_views():
+                with os.fdopen(os.dup(sys.stdin.fileno()), "r", encoding="utf-8") as commands:
+                    for line in commands:
+                        root.after(0, show_view, json.loads(line))
+                # Keep an active recorder accessible after Welcome closes.
+                root.after(0, root.deiconify)
+
+            threading.Thread(target=receive_views, daemon=True).start()
     root.mainloop()
     return 0
 
@@ -8219,6 +8258,7 @@ def main() -> None:
 
     if len(sys.argv) >= 2 and sys.argv[1] == "--gui":
         ap = argparse.ArgumentParser(description="Open Recorder GUI")
+        ap.add_argument("--desktop-controls", action="store_true", help=argparse.SUPPRESS)
         ap.add_argument("--base-dir", required=True)
         ap.add_argument("--host", default=DEFAULT_HOST)
         ap.add_argument("--port", type=int, default=DEFAULT_PORT)

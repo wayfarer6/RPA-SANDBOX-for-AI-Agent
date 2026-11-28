@@ -68,6 +68,9 @@ class Welcome:
         self.recordings = tk.StringVar()
         self.host = tk.StringVar()
         self.vnc_port = tk.StringVar()
+        self.vnc_password = tk.StringVar()
+        for target_field in (self.host, self.vnc_port):
+            target_field.trace_add("write", lambda *_: self.vnc_password.set(""))
         self.port = tk.StringVar()
         shell = ttk.Frame(root, padding=20)
         shell.pack(fill="both", expand=True)
@@ -91,8 +94,12 @@ class Welcome:
         self.field(b, "Recordings and collections folder", self.recordings, self.choose_recordings)
         self.field(b, "VNC host", self.host)
         self.field(b, "VNC port", self.vnc_port)
-        self.button(b, "Save Settings", self.save)
-        self.button(b, "Open Recorder", self.open_recorder)
+        self.field(b, "VNC password (optional, this session only)", self.vnc_password, masked=True)
+        actions = ttk.Frame(b)
+        actions.pack(anchor="w", pady=(6, 0))
+        for label, action in (("Save Settings", self.save), ("Open Recorder GUI", self.open_recorder),
+                              ("Open Web UI", lambda: self.open_recorder("web"))):
+            ttk.Button(actions, text=label, command=action).pack(side="left", padx=(0, 6))
         self.collection = ttk.Combobox(c, state="readonly", width=60)
         self.collection.pack(fill="x")
         self.collection.bind("<<ComboboxSelected>>", lambda event: self.show_members())
@@ -115,11 +122,11 @@ class Welcome:
         self.populate()
         self.root.after(150, self.poll)
 
-    def field(self, parent, label, variable, chooser=None):
+    def field(self, parent, label, variable, chooser=None, *, masked=False):
         ttk.Label(parent, text=label).pack(anchor="w")
         row = ttk.Frame(parent)
         row.pack(fill="x", pady=(2, 7))
-        ttk.Entry(row, textvariable=variable, state="readonly" if chooser else "normal").pack(side="left", fill="x", expand=True)
+        ttk.Entry(row, textvariable=variable, show="*" if masked else "", state="readonly" if chooser else "normal").pack(side="left", fill="x", expand=True)
         if chooser:
             ttk.Button(row, text="Browse…", command=chooser).pack(side="left", padx=(5, 0))
 
@@ -189,17 +196,19 @@ class Welcome:
                 self.events.put(("failed", str(exc)))
         threading.Thread(target=run, daemon=True).start()
 
-    def open_recorder(self):
+    def open_recorder(self, view="gui"):
         self.require_ready()
         self.save()
-        if self.recorder and self.recorder.poll() is None:
-            self.status.set("The recorder is already open.")
-            return
-        self.recorder = subprocess.Popen([
-            python(self.workspace), SERVER / "gui_recorder-v7.py", "--gui", "--base-dir", self.config["recordings"],
-            "--host", self.config["host"], "--port", str(self.config["vnc_port"])],
-            env=environment(self.workspace, self.config))
-        self.status.set("Recorder opened.")
+        if self.recorder is None or self.recorder.poll() is not None:
+            self.recorder = subprocess.Popen([
+                python(self.workspace), SERVER / "gui_recorder-v7.py", "--gui", "--desktop-controls",
+                "--base-dir", self.config["recordings"], "--host", self.config["host"],
+                "--port", str(self.config["vnc_port"])], stdin=subprocess.PIPE, text=True, encoding="utf-8",
+                env=environment(self.workspace, self.config))
+        command = {"view": view, "password": self.vnc_password.get()}
+        self.recorder.stdin.write(json.dumps(command) + "\n")
+        self.recorder.stdin.flush()
+        self.status.set("Opening the web UI…" if view == "web" else "Opening the recorder GUI…")
 
     def refresh(self, selected=None):
         self.collections = list_collections(self.recordings.get())
@@ -247,7 +256,8 @@ class Welcome:
             self.status.set(f"Exported collection to {dest}")
 
     def load_zip(self):
-        source = filedialog.askopenfilename(filetypes=[("Collection ZIP", "*.zip")])
+        source = filedialog.askopenfilename(title="Import a collection", initialdir=HERE / "collections",
+                                            filetypes=[("Collection ZIP", "*.zip")])
         if source:
             self.save()
             title = import_collection(self.recordings.get(), source)
@@ -260,9 +270,12 @@ class Welcome:
         self.require_ready()
         self.save()
         log = self.workspace / "config/mcp.log"
+        env = environment(self.workspace, self.config)
+        if self.vnc_password.get():
+            env["RPA_SESSION_VNC_PASSWORD"] = self.vnc_password.get()
         with log.open("w", encoding="utf-8") as stream:
             self.gateway = subprocess.Popen([python(self.workspace), HERE / "gateway.py"],
-                env=environment(self.workspace, self.config), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stream)
+                env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stream)
         process = self.gateway
         self.mcp_status.set("Starting…")
         def wait_ready():
@@ -308,6 +321,7 @@ class Welcome:
             self.status.set(f"MCP server stopped unexpectedly. See {self.workspace / 'config/mcp.log'}")
         if self.recorder and self.recorder.poll() is not None:
             code = self.recorder.returncode
+            self.recorder.stdin.close()
             self.recorder = None
             self.status.set(f"Recorder exited with code {code}")
             self.refresh()
@@ -318,6 +332,8 @@ class Welcome:
             self.status.set("Wait for setup to finish before closing the window.")
             return
         self.stop()
+        if self.recorder:
+            self.recorder.stdin.close()
         self.root.destroy()
 
 

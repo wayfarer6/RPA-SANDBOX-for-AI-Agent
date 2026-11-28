@@ -50,6 +50,9 @@ def save_password(host, port, password):
 
 
 def configure_environment():
+    if "RPA_SESSION_VNC_PASSWORD" in os.environ:
+        os.environ["VNC_PASSWORD"] = os.environ["RPA_SESSION_VNC_PASSWORD"]
+        return
     host = os.environ.get("RPA_VNC_HOST", "127.0.0.1")
     port = os.environ.get("RPA_VNC_PORT", "5900")
     supplied = os.environ.get("VNC_PASSWORD")

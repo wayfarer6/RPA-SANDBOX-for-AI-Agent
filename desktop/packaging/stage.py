@@ -15,3 +15,4 @@ for source in [*(root / "integrations/rpa-mcp").glob("*.py"),
     copy2(source, server)
 copy2(root / "integrations/rpa-mcp/media/icon.png", target / "icon.png")
 copytree(root / "integrations/rpa-mcp/skills", target / "skills")
+copytree(root / "desktop/collections", target / "collections")
