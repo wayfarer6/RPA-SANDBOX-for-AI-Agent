@@ -1,0 +1,13 @@
+FROM debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tigervnc-standalone-server tigervnc-tools openbox xterm x11-xserver-utils \
+    xauth xfonts-base firefox-esr ca-certificates dbus-x11 \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 1000 sandbox
+COPY --chmod=755 desktop.sh /usr/local/bin/rpa-desktop
+USER sandbox
+WORKDIR /home/sandbox
+RUN mkdir -m 700 /home/sandbox/vnc
+ENV HOME=/home/sandbox DISPLAY=:1
+EXPOSE 5901
+CMD ["rpa-desktop"]

@@ -6,6 +6,8 @@ VNC 대상을 준비하고 VS Code 확장이나 **Recorder GUI**로 녹화한 �
 
 ## 1. 대상 데스크톱 준비
 
+처음 설치할 때는 [UTM·VirtualBox VM 만들기](sandbox/vm.ko.md), [자동 로그인과 절전 설정](sandbox/guest.ko.md), [Podman·Docker 데스크톱 만들기](sandbox/container.ko.md)를 참고하세요.
+
 [Juice Shop 데모 영상](media/juice-shop-demo.mp4)은 **Oracle VirtualBox의 Debian 13 게스트**에서 Firefox를 실행한 모습을 담고 있습니다. RPA Sandbox는 VirtualBox의 VNC 접속점으로 게스트를 조작합니다. Juice Shop은 게스트가 접속할 수 있는 로컬 테스트 환경에서 실행했습니다.
 
 - VM과 VNC 서버를 시작합니다. RPA Sandbox 확장이나 MCP가 실행되는 호스트에서 접근할 수 있는 주소와 포트를 사용하세요. VS Code 원격 작업 영역에서는 확장이 다른 호스트에서 실행될 수 있습니다.

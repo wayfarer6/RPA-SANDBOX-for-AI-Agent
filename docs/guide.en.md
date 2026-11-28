@@ -6,6 +6,8 @@ Use this guide to set up a VNC target, record with the VS Code extension or the 
 
 ## 1. Prepare the target desktop
 
+For a new installation, follow [UTM or VirtualBox setup](sandbox/vm.en.md), [guest auto-login and power settings](sandbox/guest.en.md), or [Podman and Docker desktops](sandbox/container.en.md).
+
 The [Juice Shop demo](media/juice-shop-demo.mp4) uses Firefox in a **Debian 13 guest**, displayed in Oracle VirtualBox. RPA Sandbox connects to that guest through VirtualBox's VNC endpoint. Juice Shop runs in the local lab and is reachable from the guest.
 
 - Start the VM and its VNC server. Enter the host and port as seen from the machine running the RPA Sandbox extension or MCP. With a remote VS Code workspace, that machine can differ from your desktop.
