@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Check Python and JavaScript source
+        run: |
+          python3 -m compileall -q sample-rpa/gui_recorder-v7.py integrations/rpa-mcp
+          for file in integrations/rpa-mcp/*.js; do node --check "$file"; done
+          git diff --check
+      - name: Dry-run the Robot examples
+        run: |
+          python3 -m venv "$RUNNER_TEMP/robot"
+          "$RUNNER_TEMP/robot/bin/pip" install robotframework==7.5.1
+          "$RUNNER_TEMP/robot/bin/python" -m robot --dryrun --output NONE --log NONE --report NONE examples/juice-shop
+      - name: Build and verify the packages
+        run: |
+          bash integrations/rpa-mcp/build.sh
+          unzip -tq dist/rpa-sandbox.vsix
+          unzip -tq dist/rpa-sandbox.mcpb
+          tag=$(python3 -c 'import json; print("v" + json.load(open("integrations/rpa-mcp/package.json"))["version"])')
+          python3 integrations/rpa-mcp/registry_manifest.py "$tag"

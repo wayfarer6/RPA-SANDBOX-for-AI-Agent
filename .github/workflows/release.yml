@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'wayfarer6/RPA-SANDBOX-for-AI-Agent' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Dry-run the Robot examples
+        run: |
+          python3 -m venv "$RUNNER_TEMP/robot"
+          "$RUNNER_TEMP/robot/bin/pip" install robotframework==7.5.1
+          "$RUNNER_TEMP/robot/bin/python" -m robot --dryrun --output NONE --log NONE --report NONE examples/juice-shop
+      - name: Build or retrieve the release packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            mkdir -p dist
+            gh release download "$GITHUB_REF_NAME" --dir dist \
+              --pattern rpa-sandbox.vsix --pattern rpa-sandbox.mcpb
+          else
+            bash integrations/rpa-mcp/build.sh
+          fi
+          unzip -tq dist/rpa-sandbox.vsix
+          unzip -tq dist/rpa-sandbox.mcpb
+          python3 integrations/rpa-mcp/registry_manifest.py "$GITHUB_REF_NAME"
+      - name: Validate registry metadata
+        run: |
+          publisher_dir="$RUNNER_TEMP/mcp-publisher"
+          mkdir -p "$publisher_dir"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz \
+            --output "$publisher_dir/publisher.tar.gz"
+          echo "ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59  $publisher_dir/publisher.tar.gz" | sha256sum --check
+          tar -xzf "$publisher_dir/publisher.tar.gz" -C "$publisher_dir" mcp-publisher
+          "$publisher_dir/mcp-publisher" validate dist/server.json
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" dist/rpa-sandbox.vsix dist/rpa-sandbox.mcpb dist/server.json \
+              --verify-tag --generate-notes --title "RPA-SANDBOX for AI Agent $GITHUB_REF_NAME"
+          fi
+      - name: Publish to the official MCP Registry
+        run: |
+          status=$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from urllib.error import HTTPError
+          from urllib.parse import quote
+          from urllib.request import urlopen
+
+          local = json.loads(Path("dist/server.json").read_text())
+          url = "https://registry.modelcontextprotocol.io/v0.1/servers/" + quote(local["name"], safe="") + "/versions/" + local["version"]
+          try:
+              with urlopen(url, timeout=30) as response:
+                  published = json.load(response)["server"]
+          except HTTPError as error:
+              if error.code != 404:
+                  raise
+              print("missing")
+          else:
+              if published["packages"][0]["fileSha256"] != local["packages"][0]["fileSha256"]:
+                  raise SystemExit("The published MCP version points to a different bundle.")
+              print("published")
+          PY
+          )
+          if [ "$status" = missing ]; then
+            "$RUNNER_TEMP/mcp-publisher/mcp-publisher" login github-oidc
+            "$RUNNER_TEMP/mcp-publisher/mcp-publisher" publish dist/server.json
+          fi
+      - name: Publish to Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OPEN_VSX_TOKEN }}
+          OPEN_VSX_TRUSTED: ${{ vars.OPEN_VSX_TRUSTED_PUBLISHING }}
+        run: |
+          if [ -n "$OVSX_PAT" ]; then
+            npx --yes ovsx@1.4.0 publish dist/rpa-sandbox.vsix --skip-duplicate
+          elif [ "$OPEN_VSX_TRUSTED" = true ]; then
+            npx --yes ovsx@1.4.0 publish dist/rpa-sandbox.vsix --trusted-publishing --skip-duplicate
+          else
+            echo "Open VSX publication skipped because a token or trusted publisher is not configured."
+          fi
