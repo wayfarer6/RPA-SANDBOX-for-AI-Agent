@@ -1,0 +1,6 @@
+{
+  "title": "passkeys.eu | Sign in with KeePassXC",
+  "target_app": "Firefox and KeePassXC",
+  "description": "Select the stored demo passkey, confirm the relying party and verify the signed-in page.",
+  "preconditions": ["Firefox focused, English UI, normal browser toolbar visible", "KeePassXC unlocked and KeePassXC-Browser connected", "Previously registered passkeys.eu passkey, signed out"]
+}
