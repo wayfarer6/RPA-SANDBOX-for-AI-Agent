@@ -1,8 +1,8 @@
 FROM docker.io/library/ubuntu:24.04 AS cpu
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    tini xvfb x11vnc x11-utils dbus-x11 xfce4-session xfce4-panel xfce4-settings \
-    xfwm4 xfdesktop4 thunar xfce4-terminal fonts-liberation fonts-noto-cjk \
+    tini xvfb x11vnc x11-utils dbus-x11 xfce4 xfce4-goodies \
+    xfce4-terminal fonts-liberation fonts-noto-cjk \
     ca-certificates curl gnupg \
     && mkdir -p /etc/apt/keyrings \
     && curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /etc/apt/keyrings/mozilla.asc \
