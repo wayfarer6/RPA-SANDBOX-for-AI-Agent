@@ -1,0 +1,134 @@
+{
+  "name": "2026-11-28-12-57-25",
+  "title": "Juice Shop | Search Apple",
+  "description": "Find Apple products for an OCR-based price comparison.",
+  "target_app": "OWASP Juice Shop",
+  "tags": [
+    "juice-shop",
+    "example"
+  ],
+  "preconditions": [
+    "Firefox is open and focused inside the VNC guest."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 89,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 5.092,
+  "released_stuck_buttons": false,
+  "credentials": [],
+  "virtual_keyboards": [],
+  "ocr_regions": [
+    {
+      "name": "apple_visible",
+      "bbox": [
+        325,
+        228,
+        1240,
+        630
+      ],
+      "norm_bbox": [
+        0.169359,
+        0.211307,
+        0.645833,
+        0.583333
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "ko",
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Apple"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-28-12-57-25.py",
+    "entrypoint": "replay(speed=1.0, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "Juice Shop | Search Apple",
+      "description": "Find Apple products for an OCR-based price comparison.",
+      "target_app": "OWASP Juice Shop",
+      "tags": [
+        "juice-shop",
+        "example"
+      ],
+      "preconditions": [
+        "Firefox is open and focused inside the VNC guest."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [],
+    "virtual_keyboards": [],
+    "ocr_regions": [
+      {
+        "name": "apple_visible",
+        "bbox": [
+          325,
+          228,
+          1240,
+          630
+        ],
+        "norm_bbox": [
+          0.169359,
+          0.211307,
+          0.645833,
+          0.583333
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "ko",
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Apple"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 5.092,
+        "action": "ocr_assert",
+        "region": "apple_visible",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-28-12-57-25.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

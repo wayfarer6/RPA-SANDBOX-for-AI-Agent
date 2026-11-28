@@ -1,0 +1,44 @@
+*** Settings ***
+Documentation    Robot Framework wrapper executing the recorded Python VNC RPA script (2026-11-27-15-23-33.py).
+...              Resolution: 1920x1080 | Credentials: 0 | Virtual keyboards: 0
+Library          Process
+Library          OperatingSystem
+Library          Collections
+
+*** Variables ***
+${PYTHON}           /home/ssh1032007/Workspace/RPA-Sandbox/.venv/bin/python
+${VNC_HOST}         127.0.0.1
+${VNC_PORT}         5900
+${VNC_PASSWORD}     ${EMPTY}
+${SPEED}            1.0
+${SCALE}            1.0
+${REPLAY_SCRIPT}    ${CURDIR}${/}2026-11-27-15-23-33.py
+${RECORDER_FILE}    /home/ssh1032007/Workspace/RPA-Sandbox/sample-rpa/gui_recorder-v4-with-robot.py
+
+*** Test Cases ***
+Replay 2026-11-27-15-23-33
+    [Documentation]    Execute 2026-11-27-15-23-33.py against the target VNC server via Robot Framework.
+    Run Recorded Python Script
+
+*** Keywords ***
+Run Recorded Python Script
+    [Documentation]    Invoke 2026-11-27-15-23-33.py using gui_recorder-v4-with-robot.py --exec-replay (with direct fallback).
+    ${has_recorder}=    Run Keyword And Return Status    File Should Exist    ${RECORDER_FILE}
+    @{cmd}=    Create List    ${PYTHON}
+    IF    ${has_recorder}
+        Append To List    ${cmd}    ${RECORDER_FILE}    --exec-replay    ${REPLAY_SCRIPT}
+    ELSE
+        Append To List    ${cmd}    ${REPLAY_SCRIPT}
+    END
+    Append To List    ${cmd}    --host    ${VNC_HOST}    --port    ${VNC_PORT}    --speed    ${SPEED}    --scale    ${SCALE}
+    IF    $VNC_PASSWORD != ''
+        ${final_pw}=    Set Variable    ${VNC_PASSWORD}
+    ELSE
+        ${final_pw}=    Get Environment Variable    VNC_PASSWORD    default=${EMPTY}
+    END
+    ${result}=    Run Process    @{cmd}    cwd=${CURDIR}    env:VNC_PASSWORD=${final_pw}
+    Log    ${result.stdout}
+    IF    $result.stderr != ''
+        Log    ${result.stderr}    level=WARN
+    END
+    Should Be Equal As Integers    ${result.rc}    0    msg=Python replay failed (rc=${result.rc}): ${result.stderr}

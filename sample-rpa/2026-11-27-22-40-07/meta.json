@@ -1,0 +1,168 @@
+{
+  "name": "2026-11-27-22-40-07",
+  "title": "",
+  "description": "",
+  "target_app": "",
+  "tags": [],
+  "preconditions": [],
+  "title_source": "auto",
+  "resolution": "1920x1080",
+  "resolution_detected": false,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 3,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 677.7705,
+  "released_stuck_buttons": false,
+  "credentials": [
+    {
+      "var": "USER_ID",
+      "type": "id",
+      "label": "",
+      "env": "RPA_VAR_USER_ID",
+      "used_vkbd": false
+    },
+    {
+      "var": "USER_PW",
+      "type": "pw",
+      "label": "",
+      "env": "RPA_VAR_USER_PW",
+      "used_vkbd": false
+    }
+  ],
+  "virtual_keyboards": [],
+  "ocr_regions": [
+    {
+      "name": "ocr_check",
+      "bbox": [
+        1181,
+        80,
+        218,
+        84
+      ],
+      "norm_bbox": [
+        0.615633,
+        0.074478,
+        0.113695,
+        0.077599
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "ko",
+        "en"
+      ],
+      "device": "gpu",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Hacking 공부하기 $iCloud Hacking7 iCloud"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-27-22-40-07.py",
+    "entrypoint": "replay(speed=1.0, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "",
+      "description": "",
+      "target_app": "",
+      "tags": [],
+      "preconditions": [],
+      "title_source": "auto"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [
+      {
+        "var": "USER_ID",
+        "type": "id",
+        "label": "",
+        "env": "RPA_VAR_USER_ID",
+        "used_vkbd": false
+      },
+      {
+        "var": "USER_PW",
+        "type": "pw",
+        "label": "",
+        "env": "RPA_VAR_USER_PW",
+        "used_vkbd": false
+      }
+    ],
+    "virtual_keyboards": [],
+    "ocr_regions": [
+      {
+        "name": "ocr_check",
+        "bbox": [
+          1181,
+          80,
+          218,
+          84
+        ],
+        "norm_bbox": [
+          0.615633,
+          0.074478,
+          0.113695,
+          0.077599
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "ko",
+          "en"
+        ],
+        "device": "gpu",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Hacking 공부하기 $iCloud Hacking7 iCloud"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 0.0,
+        "action": "credential_input",
+        "cred_type": "id",
+        "var": "USER_ID",
+        "used_vkbd": false
+      },
+      {
+        "t": 11.6321,
+        "action": "credential_input",
+        "cred_type": "pw",
+        "var": "USER_PW",
+        "used_vkbd": false
+      },
+      {
+        "t": 677.7705,
+        "action": "ocr_assert",
+        "region": "ocr_check",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-27-22-40-07.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

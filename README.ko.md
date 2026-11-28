@@ -1,0 +1,44 @@
+# RPA Sandbox
+
+[English](README.md)
+
+RPA Sandbox는 VNC로 데스크톱 작업을 녹화하고 Python과 Robot Framework로 재생합니다. AI 에이전트는 MCP를 통해 녹화를 찾고, 실행에 필요한 입력을 확인하고, 단계별 자동화를 실행할 수 있습니다. OCR 확인에 실패하면 현재 화면과 실패 단계를 확인해 이어서 처리할 수 있습니다.
+
+## VS Code 설정
+
+1. 배포된 VSIX를 설치하거나 [로컬에서 빌드](#패키지-빌드)합니다. VS Code 1.102 이상에서 신뢰할 수 있는 작업 영역을 엽니다.
+2. **RPA Sandbox → Setup → Create Python Environment**에서 작업 영역에 `.venv`와 OCR을 준비합니다. 기존 Python 3.10 이상 환경을 선택할 수도 있습니다. **Install Required Python Packages**로 뷰어와 Robot Framework를 설치하고, **Install OCR Packages**에서 CPU 또는 CUDA 백엔드를 설정할 수 있습니다.
+3. **Choose Recordings Folder**와 **Configure VNC Target**에서 녹화 폴더와 VNC 대상을 설정합니다. 비밀번호가 없는 서버라면 비밀번호란을 비워 두세요.
+4. VNC 게스트를 **1920 × 1080**, **화면 배율 100%**로 맞추고 레코더의 **Display Scale**은 **1.0**으로 설정합니다. VNC 서버는 별도로 시작합니다. 레코더의 로컬 x11vnc 자동 시작은 기본적으로 꺼져 있습니다.
+5. **Check Environment and VNC**에서 환경을 점검합니다. **How to Use**에서 설정 안내를 다시 볼 수 있습니다.
+
+## 녹화와 재생
+
+- **Create Recording**에서 녹화 정보를 입력하고 컬렉션을 선택합니다. 녹화를 시작하면 브라우저의 noVNC 뷰어가 열립니다. 데스크톱 인터페이스는 **Recorder GUI**에서 엽니다.
+- **Collections**에서 Robot 파일의 제목을 볼 수 있습니다. 제목을 클릭하면 Robot 파일이 열리며, 컬렉션 편집 메뉴에서 기존 녹화를 추가하거나 제외할 수 있습니다.
+- **AI Agent**에서 최근 실행 결과, Robot 파이프라인, 실패 기록을 확인합니다. OCR 확인에 실패하면 재시도 전에 실패 단계와 현재 화면을 확인합니다.
+- **Set Workflow Input**으로 폴더별 실행 입력을 VS Code 보안 저장소에 저장합니다. 변경 후 MCP 연결을 재시작하세요.
+
+## MCP 연결
+
+VS Code 확장의 MCP 공급자나 MCPB 설치를 지원하는 별도 클라이언트를 사용합니다. Python 인터프리터, 녹화 폴더, VNC 대상을 설정하세요. 같은 빌드와 Python 환경을 사용하는 로컬 클라이언트들은 하나의 서버를 공유하며, 연결별 설정과 입력값은 분리됩니다.
+
+[Juice Shop 예제](examples/juice-shop/README.md)에는 로컬 테스트용 단계별 로그인 파이프라인과 다른 녹화가 있습니다. 녹화 폴더에서 `examples/juice-shop`을 선택하세요. 도구 사용법은 [통합 안내](integrations/rpa-mcp/README.md)와 [번들 에이전트 스킬](integrations/rpa-mcp/skills/rpa-sandbox/SKILL.md)을 참고하세요.
+
+## 터미널에서 실행
+
+Python 3.10 이상 가상 환경을 만든 뒤 기본 CPU 의존성을 설치합니다. 데스크톱 GUI에는 Tk가 필요합니다.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python sample-rpa/gui_recorder-v7.py --ocr-host-info
+```
+
+저장된 녹화는 `gui_recorder-v7.py --exec-replay path/to/workflow.py`로 실행합니다. 녹화 폴더에는 Python 재생 코드, Robot 파일, 이벤트 로그와 메타데이터가 들어 있습니다. 비밀번호 등 보호 입력은 실행 환경을 통해 전달하세요.
+
+## 패키지 빌드
+
+Node.js와 npm을 설치한 환경에서 `bash integrations/rpa-mcp/build.sh`를 실행하면 `dist/`에 VSIX와 MCPB가 생성됩니다. VSIX만 빌드하려면 `--vsix-only`를 붙이세요.
+
+의존성과 라이선스 출처는 [서드파티 고지](THIRD_PARTY_NOTICES.md)를 참고하세요.

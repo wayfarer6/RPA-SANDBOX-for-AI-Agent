@@ -1,0 +1,363 @@
+{
+  "name": "rpa-sandbox",
+  "displayName": "RPA Sandbox",
+  "description": "Connect RPA Sandbox to your AI agent via MCP to record VNC workflows, run staged Robot pipelines, and review and repair failures.",
+  "version": "0.5.8",
+  "repository": "https://github.com/wayfarer6/RPA-Sandbox-GUI-Recorder-And-RPA-For-Agent",
+  "publisher": "wayfarer6",
+  "engines": {
+    "vscode": "^1.102.0"
+  },
+  "categories": [
+    "AI"
+  ],
+  "files": [
+    "THIRD_PARTY_NOTICES.md",
+    "extension.js",
+    "setup.js",
+    "ocr.js",
+    "recording.js",
+    "media/*",
+    "server/*.py",
+    "skills/rpa-sandbox/SKILL.md"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "rpa-sandbox",
+        "label": "rpa-sandbox"
+      }
+    ],
+    "configuration": {
+      "title": "RPA Sandbox",
+      "properties": {
+        "rpaSandbox.python": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "description": "Python 3.10+ executable for this workspace. Use Create Python Environment to configure the workspace .venv and install PaddleOCR."
+        },
+        "rpaSandbox.recordingsDirectory": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute recordings directory. When empty, the extension looks for sample-rpa in the open workspace."
+        },
+        "rpaSandbox.vncHost": {
+          "type": "string",
+          "default": "127.0.0.1",
+          "scope": "machine",
+          "description": "Host of the existing VNC server."
+        },
+        "rpaSandbox.vncPort": {
+          "type": "integer",
+          "default": 5900,
+          "minimum": 1,
+          "maximum": 65535,
+          "scope": "machine",
+          "description": "Port of the existing VNC server."
+        },
+        "rpaSandbox.replaySpeed": {
+          "type": "number",
+          "default": 1,
+          "exclusiveMinimum": 0,
+          "description": "Speed multiplier for the web replay console."
+        },
+        "rpaSandbox.displayScale": {
+          "type": "number",
+          "default": 1,
+          "exclusiveMinimum": 0,
+          "description": "Display scale for recording and web replay."
+        },
+        "rpaSandbox.ocrRetries": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 0,
+          "description": "Default number of OCR retries during web replay."
+        },
+        "rpaSandbox.openBrowserOnRecord": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the noVNC browser automatically when a recording starts."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "rpaSandbox",
+          "title": "RPA Sandbox",
+          "icon": "media/sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "rpaSandbox": [
+        {
+          "id": "rpaSandbox.setup",
+          "name": "Setup"
+        },
+        {
+          "id": "rpaSandbox.collections",
+          "name": "Collections"
+        },
+        {
+          "id": "rpaSandbox.agent",
+          "name": "AI Agent"
+        }
+      ]
+    },
+    "menus": {
+      "view/item/context": [
+        {
+          "command": "rpaSandbox.collectionsAction",
+          "when": "view == rpaSandbox.collections && viewItem == rpaCollection",
+          "group": "inline"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "rpaSandbox.collectionsAction",
+          "when": "false"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "rpaSandbox.collectionsAction",
+        "title": "Manage Collection",
+        "category": "RPA Sandbox",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "rpaSandbox.howToUse",
+        "title": "How to Use",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.openConsole",
+        "title": "Open Web Console / Replay",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.closeConsole",
+        "title": "Close Web Session",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.replaySettings",
+        "title": "Replay Speed, Scale & OCR Retries",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.openRecordings",
+        "title": "Open Recordings Folder",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.setupLogs",
+        "title": "Show Setup Log",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.recordingLogs",
+        "title": "Show Recording & Replay Log",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.createRecording",
+        "title": "Create Recording",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.createEnvironment",
+        "title": "Create Python Environment",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.selectPython",
+        "title": "Select Python Interpreter",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.installOcr",
+        "title": "Install OCR Packages",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.selectRecordings",
+        "title": "Choose Recordings Folder",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.configureVnc",
+        "title": "Configure VNC Target",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.setWorkflowInput",
+        "title": "Set Workflow Input",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.setPassword",
+        "title": "Set or Clear VNC Password",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.checkSetup",
+        "title": "Check Environment and VNC",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.openRecorderGui",
+        "title": "Open Recorder GUI",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.installPythonPackages",
+        "title": "Install Required Python Packages",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.openAgentGuide",
+        "title": "Open AI Agent Guide",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.browsePipelines",
+        "title": "Browse Robot Pipelines",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.browseFailures",
+        "title": "Browse Replay Failures",
+        "category": "RPA Sandbox"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "gettingStarted",
+        "title": "Welcome to RPA Sandbox",
+        "description": "Connect RPA Sandbox to an AI agent via MCP to record VNC workflows, run them in Robot stages, and repair failed steps.",
+        "steps": [
+          {
+            "id": "environment",
+            "title": "Set up Python",
+            "description": "[Create Python Environment](command:rpaSandbox.createEnvironment)",
+            "media": {
+              "markdown": "media/welcome-environment.md"
+            },
+            "completionEvents": [
+              "onCommand:rpaSandbox.createEnvironment"
+            ]
+          },
+          {
+            "id": "packages",
+            "title": "Install required Python packages",
+            "description": "[Install Required Python Packages](command:rpaSandbox.installPythonPackages)",
+            "media": {
+              "markdown": "media/welcome-packages.md"
+            },
+            "completionEvents": [
+              "onCommand:rpaSandbox.installPythonPackages"
+            ]
+          },
+          {
+            "id": "ocr",
+            "title": "Verify or repair required OCR support",
+            "description": "[Install OCR Packages](command:rpaSandbox.installOcr)",
+            "media": {
+              "markdown": "media/welcome-ocr.md"
+            },
+            "completionEvents": [
+              "onCommand:rpaSandbox.installOcr"
+            ]
+          },
+          {
+            "id": "recordings-folder",
+            "title": "Choose where recordings are saved",
+            "description": "[Choose Recordings Folder](command:rpaSandbox.selectRecordings)",
+            "media": {
+              "markdown": "media/welcome-recordings-folder.md"
+            },
+            "completionEvents": [
+              "onCommand:rpaSandbox.selectRecordings"
+            ]
+          },
+          {
+            "id": "connect",
+            "title": "Connect VNC",
+            "description": "[Configure VNC Target](command:rpaSandbox.configureVnc)",
+            "media": {
+              "markdown": "media/welcome-connect.md"
+            },
+            "completionEvents": [
+              "onCommand:rpaSandbox.configureVnc"
+            ]
+          },
+          {
+            "id": "record",
+            "title": "Create a recording",
+            "description": "[Create Recording](command:rpaSandbox.createRecording)\n[Open Recorder GUI](command:rpaSandbox.openRecorderGui)",
+            "media": {
+              "markdown": "media/welcome-record.md"
+            },
+            "completionEvents": [
+              "onCommand:rpaSandbox.createRecording"
+            ]
+          },
+          {
+            "id": "replay",
+            "title": "Replay and manage recordings",
+            "description": "[Open Web Console / Replay](command:rpaSandbox.openConsole)",
+            "media": {
+              "markdown": "media/welcome-replay.md"
+            },
+            "completionEvents": [
+              "onCommand:rpaSandbox.openConsole"
+            ]
+          },
+          {
+            "id": "agent",
+            "title": "Use a workflow from an AI agent",
+            "description": "[Open MCP: List Servers](command:workbench.mcp.listServer)",
+            "media": {
+              "markdown": "media/welcome-agent.md"
+            },
+            "completionEvents": [
+              "onCommand:workbench.mcp.listServer"
+            ]
+          },
+          {
+            "id": "repair",
+            "title": "Build and repair AI workflows",
+            "description": "[Open AI Agent Guide](command:rpaSandbox.openAgentGuide)",
+            "media": {
+              "markdown": "media/welcome-agent-repair.md"
+            },
+            "completionEvents": [
+              "onCommand:rpaSandbox.openAgentGuide"
+            ]
+          }
+        ]
+      }
+    ],
+    "chatSkills": [
+      {
+        "path": "./skills/rpa-sandbox/SKILL.md"
+      }
+    ]
+  },
+  "icon": "media/icon.png"
+}

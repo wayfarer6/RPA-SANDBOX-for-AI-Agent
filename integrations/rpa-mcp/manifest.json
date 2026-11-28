@@ -1,0 +1,155 @@
+{
+  "manifest_version": "0.3",
+  "name": "rpa-sandbox",
+  "display_name": "RPA Sandbox",
+  "version": "0.1.12",
+  "description": "Inspect and replay recorded RPA workflows through an existing VNC server.",
+  "author": {
+    "name": "RPA Sandbox contributors"
+  },
+  "server": {
+    "type": "python",
+    "entry_point": "server/server.py",
+    "mcp_config": {
+      "command": "${user_config.python}",
+      "args": [
+        "${__dirname}/server/server.py"
+      ],
+      "env": {
+        "RPA_RECORDINGS_DIR": "${user_config.recordings_dir}",
+        "RPA_VNC_HOST": "${user_config.vnc_host}",
+        "RPA_VNC_PORT": "${user_config.vnc_port}",
+        "VNC_PASSWORD": "${user_config.vnc_password}"
+      }
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  },
+  "tools": [
+    {
+      "name": "rpa_list_workflows",
+      "description": "List locally recorded workflows."
+    },
+    {
+      "name": "rpa_inspect_workflow",
+      "description": "Inspect workflow metadata."
+    },
+    {
+      "name": "rpa_replay_workflow",
+      "description": "Replay a recorded workflow against the configured VNC target."
+    },
+    {
+      "name": "rpa_workflow_guide",
+      "description": "Read the bundled RPA Sandbox skill for replay and OCR handover."
+    },
+    {
+      "name": "rpa_read_screen",
+      "description": "Read VNC screen text with OCR."
+    },
+    {
+      "name": "rpa_record_start",
+      "description": "Start an agent-controlled recording session."
+    },
+    {
+      "name": "rpa_record_screen",
+      "description": "Read the active recording screen with OCR."
+    },
+    {
+      "name": "rpa_record_input",
+      "description": "Send and record standard VNC input."
+    },
+    {
+      "name": "rpa_record_credential",
+      "description": "Record a masked credential input."
+    },
+    {
+      "name": "rpa_record_preview_region",
+      "description": "Preview and read a selected screen region."
+    },
+    {
+      "name": "rpa_record_save_region",
+      "description": "Save an OCR checkpoint or virtual keyboard region."
+    },
+    {
+      "name": "rpa_record_stop",
+      "description": "Save the completed workflow."
+    },
+    {
+      "name": "rpa_list_collections",
+      "description": "List website or app collections with Robot workflow titles and descriptions."
+    },
+    {
+      "name": "rpa_create_collection",
+      "description": "Create a collection of recordings."
+    },
+    {
+      "name": "rpa_collection_member",
+      "description": "Add or remove a recording from a collection."
+    },
+    {
+      "name": "rpa_list_pipelines",
+      "description": "List Robot Framework pipelines."
+    },
+    {
+      "name": "rpa_create_pipeline",
+      "description": "Create a staged Robot Framework pipeline."
+    },
+    {
+      "name": "rpa_run_pipeline",
+      "description": "Run a pipeline and report the failed stage."
+    },
+    {
+      "name": "rpa_list_failures",
+      "description": "List recorded replay failures."
+    },
+    {
+      "name": "rpa_repair_workflow",
+      "description": "Review, propose, or apply a user-approved stage replacement."
+    },
+    {
+      "name": "rpa_list_runs",
+      "description": "List pipeline and recording results with stage statuses."
+    }
+  ],
+  "user_config": {
+    "python": {
+      "type": "string",
+      "title": "Python executable",
+      "description": "Absolute path to Python 3.10 or newer with PaddleOCR and a working PaddlePaddle CPU or GPU runtime installed.",
+      "required": true
+    },
+    "recordings_dir": {
+      "type": "directory",
+      "title": "Recordings directory",
+      "description": "Select the sample-rpa directory containing timestamped recording folders.",
+      "required": true
+    },
+    "vnc_host": {
+      "type": "string",
+      "title": "VNC host",
+      "description": "Host running the target VNC server.",
+      "default": "127.0.0.1",
+      "required": true
+    },
+    "vnc_port": {
+      "type": "number",
+      "title": "VNC port",
+      "description": "Port of the existing VNC server.",
+      "default": 5900,
+      "min": 1,
+      "max": 65535,
+      "required": true
+    },
+    "vnc_password": {
+      "type": "string",
+      "title": "VNC password",
+      "description": "Password of the target VNC server. Leave blank to reuse an existing profile for this host and port on macOS or Linux.",
+      "sensitive": true,
+      "default": ""
+    }
+  },
+  "prompts_generated": true
+}

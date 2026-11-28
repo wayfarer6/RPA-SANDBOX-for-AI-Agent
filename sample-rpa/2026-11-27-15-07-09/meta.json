@@ -1,0 +1,179 @@
+{
+  "name": "2026-11-27-15-07-09",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 633,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 47.534,
+  "released_stuck_buttons": false,
+  "credentials": [
+    {
+      "var": "USER_ID",
+      "type": "id",
+      "label": "",
+      "env": "RPA_VAR_USER_ID",
+      "used_vkbd": false
+    },
+    {
+      "var": "USER_PW",
+      "type": "pw",
+      "label": "",
+      "env": "RPA_VAR_USER_PW",
+      "used_vkbd": false
+    }
+  ],
+  "virtual_keyboards": [],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-27-15-07-09.py",
+    "entrypoint": "replay(speed=1.0, vars=dict)",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [
+      {
+        "var": "USER_ID",
+        "type": "id",
+        "label": "",
+        "env": "RPA_VAR_USER_ID",
+        "used_vkbd": false
+      },
+      {
+        "var": "USER_PW",
+        "type": "pw",
+        "label": "",
+        "env": "RPA_VAR_USER_PW",
+        "used_vkbd": false
+      }
+    ],
+    "virtual_keyboards": [],
+    "key_actions": [
+      {
+        "t": 0.6214,
+        "action": "pointer_down",
+        "x": 1883,
+        "y": 18,
+        "nx": 0.98124,
+        "ny": 0.016682
+      },
+      {
+        "t": 2.1333,
+        "action": "pointer_down",
+        "x": 1267,
+        "y": 205,
+        "nx": 0.66024,
+        "ny": 0.189991
+      },
+      {
+        "t": 2.7028,
+        "action": "pointer_down",
+        "x": 1283,
+        "y": 189,
+        "nx": 0.668577,
+        "ny": 0.175162
+      },
+      {
+        "t": 5.0512,
+        "action": "pointer_down",
+        "x": 1283,
+        "y": 189,
+        "nx": 0.668577,
+        "ny": 0.175162
+      },
+      {
+        "t": 6.197,
+        "action": "pointer_down",
+        "x": 1367,
+        "y": 496,
+        "nx": 0.71235,
+        "ny": 0.459685
+      },
+      {
+        "t": 12.6427,
+        "action": "pointer_down",
+        "x": 966,
+        "y": 64,
+        "nx": 0.503387,
+        "ny": 0.059314
+      },
+      {
+        "t": 17.8386,
+        "action": "pointer_down",
+        "x": 1251,
+        "y": 179,
+        "nx": 0.651902,
+        "ny": 0.165894
+      },
+      {
+        "t": 17.8549,
+        "action": "pointer_down",
+        "x": 1251,
+        "y": 179,
+        "nx": 0.651902,
+        "ny": 0.165894
+      },
+      {
+        "t": 18.3771,
+        "action": "pointer_down",
+        "x": 1262,
+        "y": 172,
+        "nx": 0.657634,
+        "ny": 0.159407
+      },
+      {
+        "t": 20.8249,
+        "action": "pointer_down",
+        "x": 1093,
+        "y": 290,
+        "nx": 0.569567,
+        "ny": 0.268767
+      },
+      {
+        "t": 24.1488,
+        "action": "pointer_down",
+        "x": 845,
+        "y": 301,
+        "nx": 0.440334,
+        "ny": 0.278962
+      },
+      {
+        "t": 23.2863,
+        "action": "credential_input",
+        "cred_type": "id",
+        "var": "USER_ID",
+        "used_vkbd": false
+      },
+      {
+        "t": 33.221,
+        "action": "pointer_down",
+        "x": 952,
+        "y": 348,
+        "nx": 0.496092,
+        "ny": 0.322521
+      },
+      {
+        "t": 36.6806,
+        "action": "pointer_down",
+        "x": 874,
+        "y": 336,
+        "nx": 0.455446,
+        "ny": 0.311399
+      },
+      {
+        "t": 35.3522,
+        "action": "credential_input",
+        "cred_type": "pw",
+        "var": "USER_PW",
+        "used_vkbd": false
+      }
+    ]
+  },
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

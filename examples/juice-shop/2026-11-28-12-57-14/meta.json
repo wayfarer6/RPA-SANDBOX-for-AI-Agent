@@ -1,0 +1,261 @@
+{
+  "name": "2026-11-28-12-57-14",
+  "title": "Juice Shop | Open login",
+  "description": "Launch Firefox in the VNC guest, navigate to Juice Shop, and check the email, password and Log in controls.",
+  "target_app": "OWASP Juice Shop",
+  "tags": [
+    "juice-shop",
+    "login"
+  ],
+  "preconditions": [
+    "GNOME desktop with Firefox installed and the Run Command shortcut available.",
+    "VNC guest 1920 × 1080 at 100% with replay scale 1.0."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 89,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 7.534,
+  "released_stuck_buttons": false,
+  "credentials": [],
+  "virtual_keyboards": [],
+  "ocr_regions": [
+    {
+      "name": "login_email_field",
+      "bbox": [
+        770,
+        362,
+        350,
+        66
+      ],
+      "norm_bbox": [
+        0.401251,
+        0.335496,
+        0.182292,
+        0.061111
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Email"
+    },
+    {
+      "name": "login_password_field",
+      "bbox": [
+        770,
+        455,
+        350,
+        66
+      ],
+      "norm_bbox": [
+        0.401251,
+        0.421687,
+        0.182292,
+        0.061111
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Password"
+    },
+    {
+      "name": "login_submit_button",
+      "bbox": [
+        847,
+        589,
+        230,
+        66
+      ],
+      "norm_bbox": [
+        0.441376,
+        0.545876,
+        0.119792,
+        0.061111
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Log in"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-28-12-57-14.py",
+    "entrypoint": "replay(speed=1.0, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "Juice Shop | Open login",
+      "description": "Launch Firefox in the VNC guest, navigate to Juice Shop, and check the email, password and Log in controls.",
+      "target_app": "OWASP Juice Shop",
+      "tags": [
+        "juice-shop",
+        "login"
+      ],
+      "preconditions": [
+        "GNOME desktop with Firefox installed and the Run Command shortcut available.",
+        "VNC guest 1920 × 1080 at 100% with replay scale 1.0."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [],
+    "virtual_keyboards": [],
+    "ocr_regions": [
+      {
+        "name": "login_email_field",
+        "bbox": [
+          770,
+          362,
+          350,
+          66
+        ],
+        "norm_bbox": [
+          0.401251,
+          0.335496,
+          0.182292,
+          0.061111
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Email"
+      },
+      {
+        "name": "login_password_field",
+        "bbox": [
+          770,
+          455,
+          350,
+          66
+        ],
+        "norm_bbox": [
+          0.401251,
+          0.421687,
+          0.182292,
+          0.061111
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Password"
+      },
+      {
+        "name": "login_submit_button",
+        "bbox": [
+          847,
+          589,
+          230,
+          66
+        ],
+        "norm_bbox": [
+          0.441376,
+          0.545876,
+          0.119792,
+          0.061111
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Log in"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 7.5339,
+        "action": "ocr_assert",
+        "region": "login_email_field",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 7.534,
+        "action": "ocr_assert",
+        "region": "login_password_field",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 7.534,
+        "action": "ocr_assert",
+        "region": "login_submit_button",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-28-12-57-14.robot"
+}

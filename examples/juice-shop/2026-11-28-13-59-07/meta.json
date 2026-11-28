@@ -1,0 +1,202 @@
+{
+  "name": "2026-11-28-13-59-07",
+  "title": "Juice Shop | Verify signed-in account",
+  "description": "Open the Account menu and require the Logout control as evidence of a signed-in session.",
+  "target_app": "OWASP Juice Shop",
+  "tags": [
+    "juice-shop",
+    "login"
+  ],
+  "preconditions": [
+    "Run Submit login form first. Keep Firefox in the same layout."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 4,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 0.1705,
+  "released_stuck_buttons": false,
+  "credentials": [],
+  "virtual_keyboards": [],
+  "ocr_regions": [
+    {
+      "name": "account_menu_button",
+      "bbox": [
+        1235,
+        165,
+        130,
+        60
+      ],
+      "norm_bbox": [
+        0.643564,
+        0.152919,
+        0.067708,
+        0.055556
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Account"
+    },
+    {
+      "name": "signed_in_logout",
+      "bbox": [
+        1090,
+        215,
+        315,
+        430
+      ],
+      "norm_bbox": [
+        0.568004,
+        0.199259,
+        0.164062,
+        0.398148
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Logout"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-28-13-59-07.py",
+    "entrypoint": "replay(speed=1.0, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "Juice Shop | Verify signed-in account",
+      "description": "Open the Account menu and require the Logout control as evidence of a signed-in session.",
+      "target_app": "OWASP Juice Shop",
+      "tags": [
+        "juice-shop",
+        "login"
+      ],
+      "preconditions": [
+        "Run Submit login form first. Keep Firefox in the same layout."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [],
+    "virtual_keyboards": [],
+    "ocr_regions": [
+      {
+        "name": "account_menu_button",
+        "bbox": [
+          1235,
+          165,
+          130,
+          60
+        ],
+        "norm_bbox": [
+          0.643564,
+          0.152919,
+          0.067708,
+          0.055556
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Account"
+      },
+      {
+        "name": "signed_in_logout",
+        "bbox": [
+          1090,
+          215,
+          315,
+          430
+        ],
+        "norm_bbox": [
+          0.568004,
+          0.199259,
+          0.164062,
+          0.398148
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Logout"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 0.0,
+        "action": "ocr_assert",
+        "region": "account_menu_button",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 0.0001,
+        "action": "pointer_down",
+        "x": 1310,
+        "y": 190,
+        "nx": 0.682647,
+        "ny": 0.176089
+      },
+      {
+        "t": 0.1705,
+        "action": "ocr_assert",
+        "region": "signed_in_logout",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-28-13-59-07.robot"
+}

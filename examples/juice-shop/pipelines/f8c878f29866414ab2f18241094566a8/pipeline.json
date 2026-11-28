@@ -1,0 +1,25 @@
+{
+  "id": "f8c878f29866414ab2f18241094566a8",
+  "name": "Juice Shop | Login",
+  "stages": [
+    {
+      "number": 1,
+      "workflow": "2026-11-28-12-57-14",
+      "name": "Launch Firefox and open login",
+      "comment": "Open the browser from GNOME, navigate to Juice Shop and OCR-check email, password and submit controls."
+    },
+    {
+      "number": 2,
+      "workflow": "2026-11-28-13-59-06",
+      "name": "Enter credentials and submit",
+      "comment": "Use runtime account variables, check the form and submit once."
+    },
+    {
+      "number": 3,
+      "workflow": "2026-11-28-13-59-07",
+      "name": "Verify signed-in account",
+      "comment": "Open the Account menu and check for Logout. Inspect the live state before retrying a failed submission."
+    }
+  ],
+  "robot_path": "pipelines/f8c878f29866414ab2f18241094566a8/workflow.robot"
+}

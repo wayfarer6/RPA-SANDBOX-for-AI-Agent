@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+root="$(cd "$source_dir/../.." && pwd)"
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+mkdir -p "$stage/bundle/server" "$stage/extension/server" "$root/dist"
+cp "$source_dir/manifest.json" "$stage/bundle/"
+cp "$source_dir/server.py" "$source_dir/shared_worker.py" "$source_dir/authoring.py" "$source_dir/collection_store.py" "$source_dir/pipelines.py" "$source_dir/replay_runtime.py" "$source_dir/vnc_profile.py" "$source_dir/ocr_runtime.py" "$root/sample-rpa/gui_recorder-v7.py" "$source_dir/record.py" "$stage/bundle/server/"
+cp "$source_dir/server.py" "$source_dir/shared_worker.py" "$source_dir/authoring.py" "$source_dir/collection_store.py" "$source_dir/pipelines.py" "$source_dir/replay_runtime.py" "$source_dir/vnc_profile.py" "$source_dir/ocr_runtime.py" "$source_dir/record.py" "$root/sample-rpa/gui_recorder-v7.py" "$stage/extension/server/"
+cp "$source_dir/package.json" "$source_dir/extension.js" "$source_dir/setup.js" "$source_dir/ocr.js" "$source_dir/recording.js" "$source_dir/README.md" "$stage/extension/"
+cp -R "$source_dir/media" "$source_dir/skills" "$stage/extension/"
+
+cp "$root/THIRD_PARTY_NOTICES.md" "$stage/extension/"
+
+if [[ "${1:-}" != "--vsix-only" ]]; then
+    cp -R "$source_dir/skills" "$stage/bundle/"
+    cp "$root/THIRD_PARTY_NOTICES.md" "$stage/bundle/"
+    npx --yes @anthropic-ai/mcpb@2.1.2 validate "$stage/bundle/manifest.json"
+    npx --yes @anthropic-ai/mcpb@2.1.2 pack "$stage/bundle" "$root/dist/rpa-sandbox.mcpb"
+fi
+(
+    cd "$stage/extension"
+    npx --yes @vscode/vsce@4.1.1 package --no-dependencies --skip-license \
+        --out "$root/dist/rpa-sandbox.vsix"
+)

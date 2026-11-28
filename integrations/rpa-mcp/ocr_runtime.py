@@ -1,0 +1,36 @@
+"""Validate the PaddleOCR runtime without reserving accelerator memory."""
+
+from contextlib import redirect_stdout
+from functools import lru_cache
+import os
+import sys
+
+
+@lru_cache(maxsize=1)
+def require_ocr():
+    os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    try:
+        with redirect_stdout(sys.stderr):
+            import paddle
+            from paddleocr import PaddleOCR  # Import the engine used by the recorder.
+
+            with paddle.device.device_guard("cpu"):
+                tensor = paddle.ones([1])
+                if tensor.numpy().item() != 1:
+                    raise RuntimeError("PaddlePaddle failed its tensor check.")
+    except Exception as exc:
+        raise RuntimeError(
+            f"PaddleOCR could not start: {exc}. Run RPA Sandbox: Install OCR Packages "
+            "in VS Code, or configure the MCP bundle with a Python environment containing "
+            "paddleocr and a working paddlepaddle CPU or GPU build."
+        ) from exc
+    return "cpu"
+
+
+if __name__ == "__main__":
+    try:
+        print(require_ocr())
+    except RuntimeError as exc:
+        print(exc, file=sys.stderr)
+        sys.exit(1)

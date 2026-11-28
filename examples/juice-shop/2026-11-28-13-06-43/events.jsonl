@@ -1,0 +1,104 @@
+{"t": 0.0, "type": "key", "down": 1, "keysym": 65507}
+{"t": 0.0001, "type": "key", "down": 1, "keysym": 108}
+{"t": 0.0252, "type": "key", "down": 0, "keysym": 108}
+{"t": 0.0253, "type": "key", "down": 0, "keysym": 65507}
+{"t": 0.0255, "type": "key", "down": 1, "keysym": 104}
+{"t": 0.0407, "type": "key", "down": 0, "keysym": 104}
+{"t": 0.0559, "type": "key", "down": 1, "keysym": 116}
+{"t": 0.0712, "type": "key", "down": 0, "keysym": 116}
+{"t": 0.0865, "type": "key", "down": 1, "keysym": 116}
+{"t": 0.1017, "type": "key", "down": 0, "keysym": 116}
+{"t": 0.1171, "type": "key", "down": 1, "keysym": 112}
+{"t": 0.1325, "type": "key", "down": 0, "keysym": 112}
+{"t": 0.1477, "type": "key", "down": 1, "keysym": 65505}
+{"t": 0.1579, "type": "key", "down": 1, "keysym": 58}
+{"t": 0.1731, "type": "key", "down": 0, "keysym": 58}
+{"t": 0.1885, "type": "key", "down": 0, "keysym": 65505}
+{"t": 0.1987, "type": "key", "down": 1, "keysym": 47}
+{"t": 0.2139, "type": "key", "down": 0, "keysym": 47}
+{"t": 0.2292, "type": "key", "down": 1, "keysym": 47}
+{"t": 0.2444, "type": "key", "down": 0, "keysym": 47}
+{"t": 0.2597, "type": "key", "down": 1, "keysym": 49}
+{"t": 0.2749, "type": "key", "down": 0, "keysym": 49}
+{"t": 0.2902, "type": "key", "down": 1, "keysym": 48}
+{"t": 0.3054, "type": "key", "down": 0, "keysym": 48}
+{"t": 0.3207, "type": "key", "down": 1, "keysym": 46}
+{"t": 0.3358, "type": "key", "down": 0, "keysym": 46}
+{"t": 0.351, "type": "key", "down": 1, "keysym": 48}
+{"t": 0.3662, "type": "key", "down": 0, "keysym": 48}
+{"t": 0.3815, "type": "key", "down": 1, "keysym": 46}
+{"t": 0.3966, "type": "key", "down": 0, "keysym": 46}
+{"t": 0.4118, "type": "key", "down": 1, "keysym": 50}
+{"t": 0.427, "type": "key", "down": 0, "keysym": 50}
+{"t": 0.4422, "type": "key", "down": 1, "keysym": 46}
+{"t": 0.4574, "type": "key", "down": 0, "keysym": 46}
+{"t": 0.4726, "type": "key", "down": 1, "keysym": 50}
+{"t": 0.4878, "type": "key", "down": 0, "keysym": 50}
+{"t": 0.503, "type": "key", "down": 1, "keysym": 65505}
+{"t": 0.5132, "type": "key", "down": 1, "keysym": 58}
+{"t": 0.5283, "type": "key", "down": 0, "keysym": 58}
+{"t": 0.5436, "type": "key", "down": 0, "keysym": 65505}
+{"t": 0.5538, "type": "key", "down": 1, "keysym": 56}
+{"t": 0.569, "type": "key", "down": 0, "keysym": 56}
+{"t": 0.5842, "type": "key", "down": 1, "keysym": 48}
+{"t": 0.5995, "type": "key", "down": 0, "keysym": 48}
+{"t": 0.6147, "type": "key", "down": 1, "keysym": 56}
+{"t": 0.6299, "type": "key", "down": 0, "keysym": 56}
+{"t": 0.6451, "type": "key", "down": 1, "keysym": 52}
+{"t": 0.6603, "type": "key", "down": 0, "keysym": 52}
+{"t": 0.6755, "type": "key", "down": 1, "keysym": 47}
+{"t": 0.6907, "type": "key", "down": 0, "keysym": 47}
+{"t": 0.7059, "type": "key", "down": 1, "keysym": 65505}
+{"t": 0.7161, "type": "key", "down": 1, "keysym": 35}
+{"t": 0.7313, "type": "key", "down": 0, "keysym": 35}
+{"t": 0.7465, "type": "key", "down": 0, "keysym": 65505}
+{"t": 0.7567, "type": "key", "down": 1, "keysym": 47}
+{"t": 0.7719, "type": "key", "down": 0, "keysym": 47}
+{"t": 0.7871, "type": "key", "down": 1, "keysym": 114}
+{"t": 0.8023, "type": "key", "down": 0, "keysym": 114}
+{"t": 0.8176, "type": "key", "down": 1, "keysym": 101}
+{"t": 0.8329, "type": "key", "down": 0, "keysym": 101}
+{"t": 0.8481, "type": "key", "down": 1, "keysym": 103}
+{"t": 0.8633, "type": "key", "down": 0, "keysym": 103}
+{"t": 0.8786, "type": "key", "down": 1, "keysym": 105}
+{"t": 0.8938, "type": "key", "down": 0, "keysym": 105}
+{"t": 0.909, "type": "key", "down": 1, "keysym": 115}
+{"t": 0.9242, "type": "key", "down": 0, "keysym": 115}
+{"t": 0.9394, "type": "key", "down": 1, "keysym": 116}
+{"t": 0.9547, "type": "key", "down": 0, "keysym": 116}
+{"t": 0.9699, "type": "key", "down": 1, "keysym": 101}
+{"t": 0.9851, "type": "key", "down": 0, "keysym": 101}
+{"t": 1.0004, "type": "key", "down": 1, "keysym": 114}
+{"t": 1.0156, "type": "key", "down": 0, "keysym": 114}
+{"t": 1.0311, "type": "key", "down": 1, "keysym": 65293}
+{"t": 1.0563, "type": "key", "down": 0, "keysym": 65293}
+{"t": 1.4568, "type": "key", "down": 1, "keysym": 65507}
+{"t": 1.4569, "type": "key", "down": 1, "keysym": 114}
+{"t": 1.4821, "type": "key", "down": 0, "keysym": 114}
+{"t": 1.4822, "type": "key", "down": 0, "keysym": 65507}
+{"t": 4.8706, "type": "ocr_region", "name": "registration_form", "bbox": [748, 281, 405, 77], "norm_bbox": [0.389786, 0.260426, 0.210938, 0.071296], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["ko", "en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "User Registration"}
+{"t": 4.8706, "type": "ocr_assert", "region_name": "registration_form", "min_confidence": 0.9, "retries": 3, "languages": ["ko", "en"], "device": "auto", "masked": false, "expected_text": "User Registration"}
+{"t": 4.8709, "type": "pointer", "mask": 1, "x": 1133, "y": 739, "nx": 0.590412, "ny": 0.684893}
+{"t": 4.8961, "type": "pointer", "mask": 0, "x": 1133, "y": 739, "nx": 0.590412, "ny": 0.684893}
+{"t": 5.1466, "type": "key", "down": 1, "keysym": 65360}
+{"t": 5.1718, "type": "key", "down": 0, "keysym": 65360}
+{"t": 5.1722, "type": "key", "down": 1, "keysym": 65293}
+{"t": 5.1975, "type": "key", "down": 0, "keysym": 65293}
+{"t": 6.5387, "type": "ocr_region", "name": "security_question", "bbox": [764, 713, 392, 52], "norm_bbox": [0.398124, 0.660797, 0.204167, 0.048148], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["ko", "en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "eldest siblings middle name"}
+{"t": 6.5387, "type": "ocr_assert", "region_name": "security_question", "min_confidence": 0.9, "retries": 3, "languages": ["ko", "en"], "device": "auto", "masked": false, "expected_text": "eldest siblings middle name"}
+{"t": 6.5389, "type": "pointer", "mask": 1, "x": 910, "y": 407, "nx": 0.474205, "ny": 0.377201}
+{"t": 6.5641, "type": "pointer", "mask": 0, "x": 910, "y": 407, "nx": 0.474205, "ny": 0.377201}
+{"t": 6.5645, "t_end": 7.6145, "type": "credential", "cred_type": "email", "var_name": "JUICE_SIGNUP_EMAIL", "label": "", "key_count": 34, "used_vkbd": false, "vkbd_taps": []}
+{"t": 7.6149, "type": "pointer", "mask": 1, "x": 910, "y": 503, "nx": 0.474205, "ny": 0.466172}
+{"t": 7.6401, "type": "pointer", "mask": 0, "x": 910, "y": 503, "nx": 0.474205, "ny": 0.466172}
+{"t": 7.6404, "t_end": 8.075, "type": "credential", "cred_type": "pw", "var_name": "JUICE_SIGNUP_PASSWORD", "label": "", "key_count": 13, "used_vkbd": false, "vkbd_taps": []}
+{"t": 8.0755, "type": "pointer", "mask": 1, "x": 910, "y": 598, "nx": 0.474205, "ny": 0.554217}
+{"t": 8.1007, "type": "pointer", "mask": 0, "x": 910, "y": 598, "nx": 0.474205, "ny": 0.554217}
+{"t": 8.101, "t_end": 8.535, "type": "credential", "cred_type": "pw", "var_name": "JUICE_SIGNUP_PASSWORD", "label": "", "key_count": 13, "used_vkbd": false, "vkbd_taps": []}
+{"t": 8.5353, "type": "pointer", "mask": 1, "x": 920, "y": 833, "nx": 0.479416, "ny": 0.772011}
+{"t": 8.5605, "type": "pointer", "mask": 0, "x": 920, "y": 833, "nx": 0.479416, "ny": 0.772011}
+{"t": 8.5607, "t_end": 9.0558, "type": "credential", "cred_type": "secret", "var_name": "JUICE_SIGNUP_ANSWER", "label": "", "key_count": 15, "used_vkbd": false, "vkbd_taps": []}
+{"t": 8.8607, "type": "pointer", "mask": 1, "x": 960, "y": 935, "nx": 0.500261, "ny": 0.866543}
+{"t": 8.8859, "type": "pointer", "mask": 0, "x": 960, "y": 935, "nx": 0.500261, "ny": 0.866543}
+{"t": 9.3361, "type": "ocr_region", "name": "registration_success", "bbox": [520, 910, 880, 126], "norm_bbox": [0.270974, 0.843373, 0.458333, 0.116667], "resolution": [1920, 1080], "min_confidence": 0.85, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Registration completed successfully"}
+{"t": 9.3361, "type": "ocr_assert", "region_name": "registration_success", "min_confidence": 0.85, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Registration completed successfully"}

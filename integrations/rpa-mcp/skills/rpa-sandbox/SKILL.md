@@ -1,0 +1,62 @@
+---
+name: rpa-sandbox
+description: Find, inspect, and replay a saved RPA Sandbox workflow on the configured VNC target. Use when asked to run a recorded desktop workflow, create a new VNC recording, organize website collections, build a staged Robot Framework workflow, or review and repair a replay failure.
+---
+
+# Run a saved RPA workflow
+
+**Required display setup for recording and replay:** Use a **1920 × 1080 (Full HD)** VNC guest at **100% display scaling** with the recorder’s **Display Scale set to 1.0**. Check the remote framebuffer dimensions. If scaling cannot be verified, ask the user to confirm it. Resolve a mismatch before sending input or replaying a workflow.
+
+1. Call `rpa_list_workflows` to find recording IDs and their Robot titles and descriptions. If the user describes the task by title or application, call `rpa_inspect_workflow` on likely candidates and match their metadata. If several recordings still match, ask which one to run.
+2. Check the selected recording's preconditions and credential variable names. Replay uses the MCP server process environment, for example `RPA_VAR_USER_ID` and `RPA_VAR_USER_PW`. Resolve missing inputs using the runtime-input guidance below. If a virtual keyboard requires manual input, use the recorder's replay controls with a human or an available computer-use agent.
+3. Run the selected ID with `rpa_replay_workflow`. Pass speed, scale, and OCR retry overrides only when requested or required by the recording. A replay drives the configured VNC target and may change application state. Use the user's request to determine which actions are authorized.
+
+## Handle the result
+
+- Exit `0` means replay completed. Report the workflow and outcome. If the user asked for an output file or a specific result, verify it separately when a suitable tool is available.
+- Other failures may leave the target partway through the workflow. Read the error and inspect the current state before retrying actions that could have already taken effect.
+- Exit `3` means an OCR checkpoint failed. Read the handover's region and target, inspect the live screen if computer use is available, and continue only the remaining authorized actions. If the screen or the correct continuation cannot be verified, report the failed region and ask for the minimum input needed.
+
+## Author a recording and reuse its results
+
+Use `rpa_list_collections` to locate a site’s collection and read its workflow titles and descriptions. Use `rpa_list_workflows` with `collection_id` and optional `query` to find existing actions. For a new one, call `rpa_record_start` with the intended collection and metadata, then:
+
+1. Read the current screen with `rpa_record_screen`. Use OCR text and boxes first. Request an image only if text is insufficient to identify the next action.
+2. Send authorized input with `rpa_record_input`. Focus credential fields before calling `rpa_record_credential` with the variable name. Never pass credential values to normal text input.
+3. Preview a region against the latest frame, then save an OCR checkpoint or virtual-keyboard region if needed. Use `pause: true` for manual entry at a virtual keyboard.
+4. Stop and save using `rpa_record_stop`. To compare or report values after later replays, call `rpa_read_screen` with OCR and report matched text with any material ambiguities.
+
+## Resolve runtime inputs
+
+Use `rpa_inspect_workflow` and read `runtime_inputs` to see which inputs are available. When replay returns `input_required`, use its `missing_inputs` labels. Search authorized saved credentials or a configured vault before asking the user. Ask for each remaining input by what it means, for example “Which Juice Shop email should I use?” or “Which vault entry contains the Juice Shop password?” Use a protected input prompt for passwords when the host provides one. Ordinary values may be supplied in chat.
+
+Apply values using the host's protected launch configuration. In VS Code, use **Set Workflow Input** for the selected recordings folder and restart the MCP connection. If the agent cannot set a secret, explain the protected input step and ask the user for the missing field or vault reference. Use raw environment variable names as setup details. Keep secret values out of chat, tool arguments, command lines, recordings, and logs. An agent shell export affects only its child processes.
+
+
+## Ask before closing windows
+
+After replay finishes, report the outcome and ask whether to close all windows and tabs opened by the workflow. Leave them open for review until the user confirms, unless they already specified cleanup. Preserve windows and tabs that were open before the run. On failure, keep the current screen available for inspection.
+
+## Record missing login workflows
+
+If discovery finds only an open-login recording and the user requested a reusable login workflow, record the missing stages through the approved VNC target. Check that the browser is open and focused, and verify the site and visible form before recording inputs. If a prerequisite is missing, ask the user to restore it before continuing.
+
+- Define the form bounds and verify visible labels for the user ID or email, password, and submit button. Include additional verification controls only when they appear. A page heading alone does not validate the form.
+- Capture each input through a separate named credential variable. Use the host's environment or the recorder's masked input flow for values. Keep values out of recordings, Robot metadata, and logs.
+- After submit, verify a distinct signed-in indicator in its own OCR region. If verification fails, inspect the current state and do not repeat a submission that might have succeeded.
+- Keep opening the form, entering credentials and submitting, and verifying the result identifiable as separate stages with Robot comments. Save the new workflow to the user's collection. Report which stages were verified and whether an authorized test account was available for end-to-end validation.
+
+## Build staged Robot workflows
+
+For new AI-authored UI workflows, work through the approved VNC target using RPA Sandbox screen, OCR, and input tools. Use computer use when text and coordinates are insufficient. Use this VNC recording flow for target interaction even when browser automation tools are available.
+
+For each recording, supply a user-facing title, a description of the expected result, and the target application. The exported sibling Robot suite stores these in Settings as `Metadata    Title`, `Metadata    Description`, and `Metadata    Target App` and calls the Python replay through the recorder. Collections and MCP use those fields for discovery. Keep using the recording ID in MCP calls.
+
+Split the user's task into separate Python recordings at observable, meaningful boundaries. Give every stage a name and a comment that states what it does, which state it expects, and what success looks like. Pass the ordered recording IDs, names, and comments to `rpa_create_pipeline`. Run the resulting Robot suite through `rpa_run_pipeline` when the user requests execution. Keep actions with side effects in stage names and comments so a failed stage is identifiable before any retry.
+
+## Repair a failed recording or stage
+
+1. Use the failure ID from the replay result or `rpa_list_failures`. Call `rpa_repair_workflow` with `action: review` and the failure ID. Summarize the failed stage, error and OCR region. Ask one or two focused questions about the expected outcome, current state, or intended change; use the returned questions as prompts.
+2. Check the live target before repeating an action that may already have succeeded. Use OCR text first. After the user clarifies the change, record a replacement for the failed stage that preserves the boundary to the next stage.
+3. Call `rpa_repair_workflow` with `action: propose`, the failure ID, replacement recording ID and a short reason. Explain what would change and wait for the user's explicit approval. Then call `action: apply` with that repair ID and `confirmed: true`. Approval to create the replacement pipeline does not imply approval to execute it.
+4. Return the new pipeline ID and the stage it replaces. If the user wants to retry, verify the current screen and the stage's preconditions before using `start_stage`. Review previously executed stages before restarting the whole pipeline.

@@ -1,0 +1,134 @@
+{
+  "name": "2026-11-28-12-57-20",
+  "title": "Juice Shop | Open registration",
+  "description": "Open the registration form without submitting an account.",
+  "target_app": "OWASP Juice Shop",
+  "tags": [
+    "juice-shop",
+    "example"
+  ],
+  "preconditions": [
+    "Firefox is open and focused inside the VNC guest."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 75,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 4.8514,
+  "released_stuck_buttons": false,
+  "credentials": [],
+  "virtual_keyboards": [],
+  "ocr_regions": [
+    {
+      "name": "register_visible",
+      "bbox": [
+        680,
+        218,
+        610,
+        650
+      ],
+      "norm_bbox": [
+        0.354351,
+        0.202039,
+        0.317708,
+        0.601852
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "ko",
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "User Registration"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-28-12-57-20.py",
+    "entrypoint": "replay(speed=1.0, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "Juice Shop | Open registration",
+      "description": "Open the registration form without submitting an account.",
+      "target_app": "OWASP Juice Shop",
+      "tags": [
+        "juice-shop",
+        "example"
+      ],
+      "preconditions": [
+        "Firefox is open and focused inside the VNC guest."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [],
+    "virtual_keyboards": [],
+    "ocr_regions": [
+      {
+        "name": "register_visible",
+        "bbox": [
+          680,
+          218,
+          610,
+          650
+        ],
+        "norm_bbox": [
+          0.354351,
+          0.202039,
+          0.317708,
+          0.601852
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "ko",
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "User Registration"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 4.8514,
+        "action": "ocr_assert",
+        "region": "register_visible",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-28-12-57-20.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

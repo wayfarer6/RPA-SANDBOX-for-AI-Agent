@@ -1,0 +1,73 @@
+{
+  "name": "2026-11-28-12-57-13",
+  "title": "Juice Shop | Dismiss welcome dialog",
+  "description": "Dismiss the first-run welcome dialog.",
+  "target_app": "OWASP Juice Shop",
+  "tags": [
+    "juice-shop",
+    "example"
+  ],
+  "preconditions": [
+    "Juice Shop welcome dialog is visible in the same Firefox layout."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 2,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 0.0252,
+  "released_stuck_buttons": false,
+  "credentials": [],
+  "virtual_keyboards": [],
+  "ocr_regions": [],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-28-12-57-13.py",
+    "entrypoint": "replay(speed=1.0, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "Juice Shop | Dismiss welcome dialog",
+      "description": "Dismiss the first-run welcome dialog.",
+      "target_app": "OWASP Juice Shop",
+      "tags": [
+        "juice-shop",
+        "example"
+      ],
+      "preconditions": [
+        "Juice Shop welcome dialog is visible in the same Firefox layout."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [],
+    "virtual_keyboards": [],
+    "ocr_regions": [],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 0.0,
+        "action": "pointer_down",
+        "x": 1101,
+        "y": 746,
+        "nx": 0.573736,
+        "ny": 0.691381
+      }
+    ]
+  },
+  "robot_script": "2026-11-28-12-57-13.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

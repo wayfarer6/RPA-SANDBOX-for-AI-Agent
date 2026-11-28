@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+dist/
+results/
+output.xml
+log.html
+report.html
+rpa-runs/
+rpa-failures/
+script_index.json
+collections.sqlite3-shm
+collections.sqlite3-wal

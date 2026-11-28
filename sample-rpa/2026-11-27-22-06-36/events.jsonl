@@ -1,0 +1,6 @@
+{"t": 0.0, "t_end": 7.7707, "type": "credential", "cred_type": "id", "var_name": "USER_ID", "label": "", "key_count": 0, "used_vkbd": false, "vkbd_taps": []}
+{"t": 11.9428, "t_end": 26.0546, "type": "credential", "cred_type": "pw", "var_name": "USER_PW", "label": "", "key_count": 0, "used_vkbd": false, "vkbd_taps": []}
+{"t": 39.0767, "type": "ocr_region", "name": "ocr_check", "bbox": [1220, 172, 64, 32], "norm_bbox": [0.635659, 0.15971, 0.033592, 0.029259], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["ko", "en"], "device": "gpu", "masked": true, "var_name": "OCR_CHECK_EXPECT"}
+{"t": 39.0767, "type": "ocr_assert", "region_name": "ocr_check", "min_confidence": 0.9, "retries": 3, "languages": ["ko", "en"], "device": "gpu", "masked": true, "var_name": "OCR_CHECK_EXPECT"}
+{"t": 73.265, "type": "ocr_region", "name": "ocr_check", "bbox": [1231, 172, 48, 27], "norm_bbox": [0.641473, 0.15971, 0.025194, 0.025442], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["ko", "en"], "device": "gpu", "masked": true, "var_name": "RPA_OCR_EXPECT"}
+{"t": 73.265, "type": "ocr_assert", "region_name": "ocr_check", "min_confidence": 0.9, "retries": 3, "languages": ["ko", "en"], "device": "gpu", "masked": true, "var_name": "RPA_OCR_EXPECT"}

@@ -1,0 +1,14 @@
+{"t": 0.0, "type": "ocr_region", "name": "login_email_field", "bbox": [770, 362, 350, 66], "norm_bbox": [0.401251, 0.335496, 0.182292, 0.061111], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Email"}
+{"t": 0.0, "type": "ocr_assert", "region_name": "login_email_field", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Email"}
+{"t": 0.0001, "type": "ocr_region", "name": "login_password_field", "bbox": [770, 455, 350, 66], "norm_bbox": [0.401251, 0.421687, 0.182292, 0.061111], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Password"}
+{"t": 0.0001, "type": "ocr_assert", "region_name": "login_password_field", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Password"}
+{"t": 0.0001, "type": "ocr_region", "name": "login_submit_button", "bbox": [847, 589, 230, 66], "norm_bbox": [0.441376, 0.545876, 0.119792, 0.061111], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Log in"}
+{"t": 0.0001, "type": "ocr_assert", "region_name": "login_submit_button", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Log in"}
+{"t": 0.0001, "type": "pointer", "mask": 1, "x": 895, "y": 392, "nx": 0.466389, "ny": 0.363299}
+{"t": 0.0503, "type": "pointer", "mask": 0, "x": 895, "y": 392, "nx": 0.466389, "ny": 0.363299}
+{"t": 0.1707, "t_end": 0.1707, "type": "credential", "cred_type": "email", "var_name": "JUICE_LOGIN_EMAIL", "label": "Juice Shop account email", "key_count": 0, "used_vkbd": false, "vkbd_taps": []}
+{"t": 0.1708, "type": "pointer", "mask": 1, "x": 913, "y": 488, "nx": 0.475769, "ny": 0.452271}
+{"t": 0.2209, "type": "pointer", "mask": 0, "x": 913, "y": 488, "nx": 0.475769, "ny": 0.452271}
+{"t": 0.3411, "t_end": 0.3411, "type": "credential", "cred_type": "pw", "var_name": "JUICE_LOGIN_PASSWORD", "label": "Juice Shop account password", "key_count": 0, "used_vkbd": false, "vkbd_taps": []}
+{"t": 0.3412, "type": "pointer", "mask": 1, "x": 961, "y": 622, "nx": 0.500782, "ny": 0.57646}
+{"t": 0.3913, "type": "pointer", "mask": 0, "x": 961, "y": 622, "nx": 0.500782, "ny": 0.57646}

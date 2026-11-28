@@ -1,0 +1,341 @@
+{
+  "name": "2026-11-27-15-33-28",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 700,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 44.1459,
+  "released_stuck_buttons": false,
+  "credentials": [],
+  "virtual_keyboards": [
+    {
+      "name": "virtual_keyboard",
+      "bbox": [
+        195,
+        560,
+        1520,
+        429
+      ],
+      "norm_bbox": [
+        0.101675,
+        0.519139,
+        0.791866,
+        0.397661
+      ],
+      "resolution": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-27-15-33-28.py",
+    "entrypoint": "replay(speed=1.0, vars=dict)",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [],
+    "virtual_keyboards": [
+      {
+        "name": "virtual_keyboard",
+        "bbox": [
+          195,
+          560,
+          1520,
+          429
+        ],
+        "norm_bbox": [
+          0.101675,
+          0.519139,
+          0.791866,
+          0.397661
+        ],
+        "resolution": [
+          1920,
+          1080
+        ]
+      }
+    ],
+    "key_actions": [
+      {
+        "t": 2.3421,
+        "action": "pointer_down",
+        "x": 1697,
+        "y": 590,
+        "nx": 0.884315,
+        "ny": 0.546803
+      },
+      {
+        "t": 4.5762,
+        "action": "pointer_down",
+        "x": 686,
+        "y": 243,
+        "nx": 0.357478,
+        "ny": 0.225209
+      },
+      {
+        "t": 5.1753,
+        "action": "pointer_down",
+        "x": 624,
+        "y": 239,
+        "nx": 0.325169,
+        "ny": 0.221501
+      },
+      {
+        "t": 9.8298,
+        "action": "pointer_down",
+        "x": 1015,
+        "y": 599,
+        "nx": 0.528921,
+        "ny": 0.555144
+      },
+      {
+        "t": 10.9657,
+        "action": "pointer_down",
+        "x": 732,
+        "y": 1049,
+        "nx": 0.381449,
+        "ny": 0.972196
+      },
+      {
+        "t": 22.3177,
+        "action": "pointer_down",
+        "x": 960,
+        "y": 349,
+        "nx": 0.500261,
+        "ny": 0.323448
+      },
+      {
+        "t": 29.5116,
+        "action": "pointer_down",
+        "x": 571,
+        "y": 751,
+        "nx": 0.297551,
+        "ny": 0.696015,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.2475,
+          0.4463
+        ]
+      },
+      {
+        "t": 29.7431,
+        "action": "pointer_down",
+        "x": 1100,
+        "y": 751,
+        "nx": 0.573215,
+        "ny": 0.696015,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.5958,
+          0.4463
+        ]
+      },
+      {
+        "t": 29.9618,
+        "action": "pointer_down",
+        "x": 1086,
+        "y": 765,
+        "nx": 0.56592,
+        "ny": 0.70899,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.5866,
+          0.479
+        ]
+      },
+      {
+        "t": 29.9772,
+        "action": "pointer_down",
+        "x": 1084,
+        "y": 765,
+        "nx": 0.564878,
+        "ny": 0.70899,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.5853,
+          0.479
+        ]
+      },
+      {
+        "t": 29.9944,
+        "action": "pointer_down",
+        "x": 1081,
+        "y": 765,
+        "nx": 0.563314,
+        "ny": 0.70899,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.5833,
+          0.479
+        ]
+      },
+      {
+        "t": 30.2078,
+        "action": "pointer_down",
+        "x": 810,
+        "y": 767,
+        "nx": 0.422095,
+        "ny": 0.710843,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.4049,
+          0.4836
+        ]
+      },
+      {
+        "t": 30.2412,
+        "action": "pointer_down",
+        "x": 808,
+        "y": 765,
+        "nx": 0.421053,
+        "ny": 0.70899,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.4036,
+          0.479
+        ]
+      },
+      {
+        "t": 30.4054,
+        "action": "pointer_down",
+        "x": 760,
+        "y": 714,
+        "nx": 0.39604,
+        "ny": 0.661724,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.372,
+          0.3598
+        ]
+      },
+      {
+        "t": 30.4705,
+        "action": "pointer_down",
+        "x": 755,
+        "y": 714,
+        "nx": 0.393434,
+        "ny": 0.661724,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.3687,
+          0.3598
+        ]
+      },
+      {
+        "t": 30.4872,
+        "action": "pointer_down",
+        "x": 741,
+        "y": 721,
+        "nx": 0.386139,
+        "ny": 0.668211,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.3594,
+          0.3762
+        ]
+      },
+      {
+        "t": 30.4928,
+        "action": "pointer_down",
+        "x": 732,
+        "y": 726,
+        "nx": 0.381449,
+        "ny": 0.672845,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.3535,
+          0.3879
+        ]
+      },
+      {
+        "t": 30.6094,
+        "action": "pointer_down",
+        "x": 626,
+        "y": 774,
+        "nx": 0.326212,
+        "ny": 0.717331,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.2837,
+          0.5
+        ]
+      },
+      {
+        "t": 30.8011,
+        "action": "pointer_down",
+        "x": 718,
+        "y": 785,
+        "nx": 0.374153,
+        "ny": 0.727525,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.3443,
+          0.5257
+        ]
+      },
+      {
+        "t": 30.9798,
+        "action": "pointer_down",
+        "x": 923,
+        "y": 785,
+        "nx": 0.48098,
+        "ny": 0.727525,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.4793,
+          0.5257
+        ]
+      },
+      {
+        "t": 31.1633,
+        "action": "pointer_down",
+        "x": 1005,
+        "y": 788,
+        "nx": 0.52371,
+        "ny": 0.730306,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.5332,
+          0.5327
+        ]
+      },
+      {
+        "t": 31.3655,
+        "action": "pointer_down",
+        "x": 918,
+        "y": 829,
+        "nx": 0.478374,
+        "ny": 0.768304,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.476,
+          0.6285
+        ]
+      },
+      {
+        "t": 31.5337,
+        "action": "pointer_down",
+        "x": 918,
+        "y": 829,
+        "nx": 0.478374,
+        "ny": 0.768304,
+        "vkbd": "virtual_keyboard",
+        "vkbd_rel": [
+          0.476,
+          0.6285
+        ]
+      }
+    ]
+  },
+  "robot_script": "2026-11-27-15-33-28.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

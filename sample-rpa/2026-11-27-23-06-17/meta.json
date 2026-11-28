@@ -1,0 +1,167 @@
+{
+  "name": "2026-11-27-23-06-17",
+  "title": "",
+  "description": "",
+  "target_app": "",
+  "tags": [],
+  "preconditions": [],
+  "title_source": "auto",
+  "resolution": "1920x975",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 1275,
+  "dropped": 0,
+  "clamped": 36,
+  "oob": 36,
+  "duration": 182.419,
+  "released_stuck_buttons": false,
+  "credentials": [],
+  "virtual_keyboards": [],
+  "ocr_regions": [],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-27-23-06-17.py",
+    "entrypoint": "replay(speed=1.0, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "",
+      "description": "",
+      "target_app": "",
+      "tags": [],
+      "preconditions": [],
+      "title_source": "auto"
+    },
+    "resolution": [
+      1920,
+      975
+    ],
+    "credentials": [],
+    "virtual_keyboards": [],
+    "ocr_regions": [],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 128.3319,
+        "action": "pointer_down",
+        "x": 1797,
+        "y": 13,
+        "nx": 0.936425,
+        "ny": 0.013347
+      },
+      {
+        "t": 129.2037,
+        "action": "pointer_down",
+        "x": 1198,
+        "y": 336,
+        "nx": 0.624283,
+        "ny": 0.344969
+      },
+      {
+        "t": 129.233,
+        "action": "pointer_down",
+        "x": 1199,
+        "y": 335,
+        "nx": 0.624805,
+        "ny": 0.343943
+      },
+      {
+        "t": 130.9237,
+        "action": "pointer_down",
+        "x": 1230,
+        "y": 462,
+        "nx": 0.640959,
+        "ny": 0.474333
+      },
+      {
+        "t": 132.4379,
+        "action": "pointer_down",
+        "x": 1281,
+        "y": 581,
+        "nx": 0.667535,
+        "ny": 0.596509
+      },
+      {
+        "t": 135.9737,
+        "action": "pointer_down",
+        "x": 793,
+        "y": 567,
+        "nx": 0.413236,
+        "ny": 0.582136
+      },
+      {
+        "t": 137.766,
+        "action": "pointer_down",
+        "x": 791,
+        "y": 455,
+        "nx": 0.412194,
+        "ny": 0.467146
+      },
+      {
+        "t": 140.31,
+        "action": "pointer_down",
+        "x": 420,
+        "y": 420,
+        "nx": 0.218864,
+        "ny": 0.431211
+      },
+      {
+        "t": 142.0318,
+        "action": "pointer_down",
+        "x": 852,
+        "y": 70,
+        "nx": 0.443981,
+        "ny": 0.071869
+      },
+      {
+        "t": 143.5642,
+        "action": "pointer_down",
+        "x": 1151,
+        "y": 974,
+        "nx": 0.599792,
+        "ny": 1.0
+      },
+      {
+        "t": 176.7921,
+        "action": "pointer_down",
+        "x": 1306,
+        "y": 174,
+        "nx": 0.680563,
+        "ny": 0.178645
+      },
+      {
+        "t": 179.3221,
+        "action": "pointer_down",
+        "x": 267,
+        "y": 19,
+        "nx": 0.139135,
+        "ny": 0.019507
+      },
+      {
+        "t": 180.1304,
+        "action": "pointer_down",
+        "x": 267,
+        "y": 19,
+        "nx": 0.139135,
+        "ny": 0.019507
+      },
+      {
+        "t": 181.6481,
+        "action": "pointer_down",
+        "x": 729,
+        "y": 462,
+        "nx": 0.379885,
+        "ny": 0.474333
+      }
+    ]
+  },
+  "robot_script": "2026-11-27-23-06-17.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

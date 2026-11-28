@@ -1,0 +1,276 @@
+{
+  "name": "2026-11-27-23-09-31",
+  "title": "coupang_login",
+  "description": "coupang_login",
+  "target_app": "msedge",
+  "tags": [
+    "#shopping"
+  ],
+  "preconditions": [],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 739,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 104.4056,
+  "released_stuck_buttons": false,
+  "credentials": [
+    {
+      "var": "USER_ID",
+      "type": "id",
+      "label": "",
+      "env": "RPA_VAR_USER_ID",
+      "used_vkbd": false
+    },
+    {
+      "var": "USER_PW",
+      "type": "pw",
+      "label": "",
+      "env": "RPA_VAR_USER_PW",
+      "used_vkbd": false
+    }
+  ],
+  "virtual_keyboards": [],
+  "ocr_regions": [
+    {
+      "name": "ocr_check",
+      "bbox": [
+        1227,
+        155,
+        119,
+        48
+      ],
+      "norm_bbox": [
+        0.639535,
+        0.143411,
+        0.062016,
+        0.044789
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "ko",
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "서훈님 로그아웃 0"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-27-23-09-31.py",
+    "entrypoint": "replay(speed=1.0, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "coupang_login",
+      "description": "coupang_login",
+      "target_app": "msedge",
+      "tags": [
+        "#shopping"
+      ],
+      "preconditions": [],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [
+      {
+        "var": "USER_ID",
+        "type": "id",
+        "label": "",
+        "env": "RPA_VAR_USER_ID",
+        "used_vkbd": false
+      },
+      {
+        "var": "USER_PW",
+        "type": "pw",
+        "label": "",
+        "env": "RPA_VAR_USER_PW",
+        "used_vkbd": false
+      }
+    ],
+    "virtual_keyboards": [],
+    "ocr_regions": [
+      {
+        "name": "ocr_check",
+        "bbox": [
+          1227,
+          155,
+          119,
+          48
+        ],
+        "norm_bbox": [
+          0.639535,
+          0.143411,
+          0.062016,
+          0.044789
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "ko",
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "서훈님 로그아웃 0"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 22.5939,
+        "action": "pointer_down",
+        "x": 652,
+        "y": 447,
+        "nx": 0.33976,
+        "ny": 0.414272
+      },
+      {
+        "t": 24.7129,
+        "action": "pointer_down",
+        "x": 756,
+        "y": 755,
+        "nx": 0.393955,
+        "ny": 0.699722
+      },
+      {
+        "t": 47.612,
+        "action": "pointer_down",
+        "x": 1270,
+        "y": 164,
+        "nx": 0.661803,
+        "ny": 0.151993
+      },
+      {
+        "t": 54.0052,
+        "action": "pointer_down",
+        "x": 863,
+        "y": 280,
+        "nx": 0.449713,
+        "ny": 0.2595
+      },
+      {
+        "t": 57.0577,
+        "action": "pointer_down",
+        "x": 869,
+        "y": 290,
+        "nx": 0.45284,
+        "ny": 0.268767
+      },
+      {
+        "t": 55.8731,
+        "action": "credential_input",
+        "cred_type": "id",
+        "var": "USER_ID",
+        "used_vkbd": false
+      },
+      {
+        "t": 67.8337,
+        "action": "pointer_down",
+        "x": 986,
+        "y": 364,
+        "nx": 0.513809,
+        "ny": 0.337349
+      },
+      {
+        "t": 67.8492,
+        "action": "pointer_down",
+        "x": 986,
+        "y": 363,
+        "nx": 0.513809,
+        "ny": 0.336423
+      },
+      {
+        "t": 67.8661,
+        "action": "pointer_down",
+        "x": 984,
+        "y": 362,
+        "nx": 0.512767,
+        "ny": 0.335496
+      },
+      {
+        "t": 68.0601,
+        "action": "pointer_down",
+        "x": 984,
+        "y": 362,
+        "nx": 0.512767,
+        "ny": 0.335496
+      },
+      {
+        "t": 69.9256,
+        "action": "pointer_down",
+        "x": 1056,
+        "y": 352,
+        "nx": 0.550287,
+        "ny": 0.326228
+      },
+      {
+        "t": 69.9485,
+        "action": "pointer_down",
+        "x": 1056,
+        "y": 352,
+        "nx": 0.550287,
+        "ny": 0.326228
+      },
+      {
+        "t": 70.0817,
+        "action": "pointer_down",
+        "x": 1056,
+        "y": 352,
+        "nx": 0.550287,
+        "ny": 0.326228
+      },
+      {
+        "t": 69.0989,
+        "action": "credential_input",
+        "cred_type": "pw",
+        "var": "USER_PW",
+        "used_vkbd": false
+      },
+      {
+        "t": 85.078,
+        "action": "pointer_down",
+        "x": 972,
+        "y": 424,
+        "nx": 0.506514,
+        "ny": 0.392956
+      },
+      {
+        "t": 99.0791,
+        "action": "ocr_assert",
+        "region": "ocr_check",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-27-23-09-31.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}
