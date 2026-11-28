@@ -8194,6 +8194,8 @@ def open_recorder_gui(options=None) -> int:
         return 1
     try:
         root = tk.Tk()
+        if os.environ.get("RPA_DESKTOP_ICON"):
+            root.iconphoto(True, tk.PhotoImage(master=root, file=os.environ["RPA_DESKTOP_ICON"]))
         if os.environ.get("RPA_DESKTOP_UI_LANGUAGE") == "en":
             root.tk.call("::msgcat::mclocale", "en")
     except tk.TclError as exc:

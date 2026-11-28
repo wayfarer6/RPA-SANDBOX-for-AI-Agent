@@ -6,7 +6,9 @@ trap 'rm -r "$stage"' EXIT
 app="$stage/RPA-Sandbox.AppDir"
 python3 "$root/desktop/packaging/stage.py" "$app/usr/share/rpa-sandbox"
 cp "$root/desktop/packaging/"{AppRun,rpa-sandbox.desktop} "$app/"
-cp "$root/integrations/rpa-mcp/media/icon.png" "$app/rpa-sandbox.png"
+mkdir -p "$app/usr/share/icons/hicolor/128x128/apps"
+cp "$app/usr/share/rpa-sandbox/icon.png" "$app/usr/share/icons/hicolor/128x128/apps/rpa-sandbox.png"
+cp "$app/usr/share/rpa-sandbox/icon.png" "$app/rpa-sandbox.png"
 cd "$stage"
 fetch() {
     local auth=()

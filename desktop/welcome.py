@@ -71,7 +71,10 @@ class Welcome:
         self.port = tk.StringVar()
         shell = ttk.Frame(root, padding=20)
         shell.pack(fill="both", expand=True)
-        ttk.Label(shell, text="RPA Sandbox", font=("TkDefaultFont", 24, "bold")).pack(anchor="w", pady=(0, 12))
+        icon = tk.PhotoImage(master=root, file=str(HERE / "icon.png"))
+        root.iconphoto(True, icon)
+        self.header_icon = icon.subsample(4)
+        ttk.Label(shell, text="  RPA Sandbox", image=self.header_icon, compound="left", font=("TkDefaultFont", 24, "bold")).pack(anchor="w", pady=(0, 12))
         notebook = ttk.Notebook(shell)
         notebook.pack(fill="both", expand=True)
         self.pages = []

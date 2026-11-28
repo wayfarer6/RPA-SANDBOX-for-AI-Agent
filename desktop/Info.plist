@@ -6,6 +6,8 @@
 	<string>en</string>
 	<key>CFBundleExecutable</key>
 	<string>rpa-sandbox</string>
+	<key>CFBundleIconFile</key>
+	<string>RPA-Sandbox.icns</string>
 	<key>CFBundleIdentifier</key>
 	<string>local.rpasandbox.desktop</string>
 	<key>CFBundleLocalizations</key>

@@ -13,4 +13,5 @@ for source in [*(root / "desktop").glob("*.py"), *(root / name for name in
 for source in [*(root / "integrations/rpa-mcp").glob("*.py"),
                *(root / "sample-rpa" / name for name in ("gui_recorder-v7.py", "apple_vision.py", "apple_vision.swift"))]:
     copy2(source, server)
+copy2(root / "integrations/rpa-mcp/media/icon.png", target / "icon.png")
 copytree(root / "integrations/rpa-mcp/skills", target / "skills")

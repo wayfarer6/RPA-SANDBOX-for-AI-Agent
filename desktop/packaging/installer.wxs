@@ -3,6 +3,8 @@
   <Product Id="*" Name="RPA Sandbox" Language="1033" Version="0.1.0" Manufacturer="RPA Sandbox" UpgradeCode="9E4815C8-114E-46C4-B4F4-D5963EBA12B6">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" Platform="x64" />
     <MajorUpgrade DowngradeErrorMessage="A newer version of RPA Sandbox is already installed." />
+    <Icon Id="DesktopIcon.ico" SourceFile="$(var.AppIcon)"/>
+    <Property Id="ARPPRODUCTICON" Value="DesktopIcon.ico"/>
     <MediaTemplate EmbedCab="yes"/>
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="LocalAppDataFolder"><Directory Id="ProgramsFolder" Name="Programs"><Directory Id="INSTALLDIR" Name="RPA Sandbox"/></Directory></Directory>
@@ -10,7 +12,7 @@
     </Directory>
     <DirectoryRef Id="ProgramMenuFolder">
       <Component Id="StartMenu" Guid="CCEEB2FC-F12E-440B-B0F3-C0BAAD719BB5">
-        <Shortcut Id="WelcomeShortcut" Name="RPA Sandbox" Target="[INSTALLDIR]RPA-Sandbox.exe" WorkingDirectory="INSTALLDIR"/>
+        <Shortcut Id="WelcomeShortcut" Name="RPA Sandbox" Target="[INSTALLDIR]RPA-Sandbox.exe" WorkingDirectory="INSTALLDIR" Icon="DesktopIcon.ico"/>
         <RemoveFolder Id="RemoveProgramsIfEmpty" Directory="ProgramsFolder" On="uninstall"/>
         <RegistryValue Root="HKCU" Key="Software\RPA Sandbox\Desktop" Name="Installed" Type="integer" Value="1" KeyPath="yes"/>
       </Component>
