@@ -79,6 +79,9 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker"):
         return None
     run(["up", "-d", "--build", service])
     binding = run(["port", service, "5900"], output=True).stdout.strip()
+    # podman-compose reports only the port for our loopback-only mapping.
+    if not docker and binding.isdecimal():
+        binding = f"127.0.0.1:{binding}"
     host, _, port_text = binding.rpartition(":")
     if host != "127.0.0.1":
         raise RuntimeError(f"Could not find the local VNC port. See {logpath}")
