@@ -14,6 +14,10 @@ On Linux and Windows, PaddleOCR uses PP-OCRv5 models with **80+ recognition lang
 
 The demo uses VS Code and MCP to replay a saved Juice Shop workflow against Firefox in a **Debian 13 VirtualBox guest**, connected through **VirtualBox VNC**. Around **0:40**, replay fills the form but leaves it open, demonstrating the original submit issue. Around **2:00**, replay starts from the guest desktop and opens Firefox. Around **2:21**, the updated flow submits from the password field, and around **2:30** the **Account → Logout** menu confirms sign-in. The published clip masks account fields and omits the chat panel and audio.
 
+## AltoroJ banking demo
+
+An agent reads balances and fills a transfer form in the customer UI. After review, the collection verifies the receipt with OCR and reconciles the debit and credit IDs. [Run the example](examples/altoroj/README.md) · [Watch the transfer](docs/media/altoroj-collection.mp4)
+
 ## Tested with Beam Free, with less model work after setup
 
 The Juice Shop workflow ran through MCP with **Beam Free**. Once a workflow is recorded,

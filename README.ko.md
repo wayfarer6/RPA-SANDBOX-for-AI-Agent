@@ -14,6 +14,10 @@ Linux와 Windows의 PaddleOCR PP-OCRv5 모델은 **80개 이상의 인식 언어
 
 VS Code와 MCP에서 저장된 Juice Shop 작업을 불러와 **VirtualBox VNC**로 연결된 **Debian 13 게스트**의 Firefox에서 재생했습니다. **0:40**쯤에는 입력 후 로그인 폼에 머무르는 기존 제출 문제가 보입니다. **2:00**쯤 게스트 바탕화면에서 다시 재생해 Firefox를 열고, **2:21**쯤 수정된 흐름이 비밀번호 필드에서 제출합니다. **2:30**쯤 **Account → Logout** 메뉴로 로그인 성공을 확인합니다. 공개용 영상에서는 계정 입력을 가리고 채팅 영역과 음성을 제외했습니다.
 
+## AltoroJ 모의 은행 데모
+
+에이전트가 은행 화면에서 계좌를 조회하고 이체 폼을 작성합니다. 검토를 마친 뒤 제출하면 OCR로 완료 문구를 읽고 출금·입금 거래 ID를 대조합니다. [실행 가이드](examples/altoroj/README.ko.md) · [이체 영상](docs/media/altoroj-collection.mp4)
+
 ## Beam Free로 실행 검증, 설정 후에는 모델이 처리할 일이 줄어듭니다
 
 **Beam Free**로 MCP에 연결해 Juice Shop 워크플로를 실행했습니다. 한 번 녹화하면 모델은

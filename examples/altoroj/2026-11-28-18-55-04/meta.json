@@ -1,0 +1,13 @@
+{
+  "title": "AltoroJ | Submit and reconcile",
+  "description": "Require the review token, submit once, OCR the receipt and reconcile both ledger entries.",
+  "target_app": "AltoroJ",
+  "credentials": [
+    {
+      "var": "ALTORO_APPROVAL",
+      "env": "RPA_VAR_ALTORO_APPROVAL",
+      "type": "id",
+      "label": "Approval token from the current review"
+    }
+  ]
+}

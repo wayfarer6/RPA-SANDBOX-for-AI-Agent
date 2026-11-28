@@ -1,0 +1,7 @@
+FROM docker.io/library/tomcat:9-jdk11-temurin
+COPY altoromutual.war /tmp/bank.war
+RUN echo "e2fdc53eebfae8ae92ba6731f23e118ebcac44d594b3345ce9ea841ba89f4dfb  /tmp/bank.war" | sha256sum -c - \
+    && mkdir webapps/altoromutual && cd webapps/altoromutual && jar xf /tmp/bank.war \
+    && sed -i 's/^#enableAdminFunctions=true/enableAdminFunctions=true/' WEB-INF/app.properties \
+    && rm /tmp/bank.war
+COPY OpeningDeposit.java /opt/demo/OpeningDeposit.java
