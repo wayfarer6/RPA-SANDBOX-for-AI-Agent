@@ -2,8 +2,15 @@
   "name": "rpa-sandbox",
   "displayName": "RPA Sandbox",
   "description": "Connect RPA Sandbox to your AI agent via MCP to record VNC workflows, run staged Robot pipelines, and review and repair failures.",
-  "version": "0.5.14",
-  "repository": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent",
+  "version": "0.5.15",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent.git"
+  },
+  "homepage": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent#readme",
+  "bugs": {
+    "url": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/issues"
+  },
   "publisher": "wayfarer6",
   "license": "MIT",
   "engines": {

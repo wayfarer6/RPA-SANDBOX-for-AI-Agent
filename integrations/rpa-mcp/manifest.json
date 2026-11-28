@@ -2,12 +2,19 @@
   "manifest_version": "0.3",
   "name": "rpa-sandbox",
   "display_name": "RPA Sandbox",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "license": "MIT",
   "description": "Inspect and replay recorded RPA workflows through an existing VNC server.",
   "author": {
     "name": "RPA Sandbox contributors"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent.git"
+  },
+  "homepage": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent#readme",
+  "documentation": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.en.md",
+  "support": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/issues",
   "server": {
     "type": "python",
     "entry_point": "server/server.py",

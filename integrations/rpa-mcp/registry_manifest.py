@@ -24,7 +24,15 @@ def main():
         parser.error(f"The release tag must be v{vsix['version']}.")
     bundle = args.dist / "rpa-sandbox.mcpb"
     manifest = json.loads(args.template.read_text(encoding="utf-8"))
-    manifest["version"] = archive_json(bundle, "manifest.json")["version"]
+    mcpb = archive_json(bundle, "manifest.json")
+    repository = manifest["repository"]["url"].rstrip("/").removesuffix(".git")
+    for label, package_manifest in (("VSIX", vsix), ("MCPB", mcpb)):
+        source = package_manifest.get("repository", {})
+        if not isinstance(source, dict) or source.get("type") != "git":
+            parser.error(f"{label} must declare a Git repository.")
+        if source.get("url", "").rstrip("/").removesuffix(".git") != repository:
+            parser.error(f"{label} repository must match {repository}.")
+    manifest["version"] = mcpb["version"]
     package = manifest["packages"][0]
     package["identifier"] = f"{manifest['repository']['url']}/releases/download/{args.tag}/{bundle.name}"
     package["fileSha256"] = hashlib.sha256(bundle.read_bytes()).hexdigest()
