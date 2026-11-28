@@ -3348,9 +3348,10 @@ def _build_replay_lines(events: list[dict]) -> list[str]:
 
     def wait_to(t: float) -> None:
         nonlocal prev_t
-        d = t - prev_t
-        if d >= 0.02:
-            lines.append(f"    wait({d:.2f})")
+        # Match the timestamp precision of events.jsonl, including quick clicks.
+        d = round(t - prev_t, 4)
+        if d > 0:
+            lines.append(f"    wait({d!r})")
         if t > prev_t:
             prev_t = t
 
@@ -6053,6 +6054,12 @@ class _ThreadingHttpServer(ThreadingHTTPServer):
     daemon_threads = True
 
 
+def _recorder_rfb_module(body: bytes) -> bytes:
+    # noVNC 1.3 coalesces mousemove events before they reach the VNC proxy.
+    # Adjust only the copy served by the recorder; keep its button flush logic.
+    return body.replace(b"const MOUSE_MOVE_DELAY = 17;", b"const MOUSE_MOVE_DELAY = 10;", 1)
+
+
 _NOVNC_CREDENTIAL_BOOTSTRAP = """
         try {
             const credentials = await fetch("./api/screen/credentials", {
@@ -6199,6 +6206,16 @@ class RpaWebServer:
                         return
                     self._send_json(200, {"password": server_ref.web_password})
                     return
+                if server_ref.web_assets and parsed.path == "/core/rfb.js":
+                    with open(os.path.join(server_ref.web_assets, "core", "rfb.js"), "rb") as file:
+                        body = _recorder_rfb_module(file.read())
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/javascript; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
                 if server_ref.web_assets and parsed.path == "/vnc.html":
                     with open(os.path.join(server_ref.web_assets, "vnc.html"), encoding="utf-8") as file:
                         page = file.read()
@@ -6274,9 +6291,11 @@ class RpaWebServer:
                     conn.request("GET", self.path)
                     resp = conn.getresponse()
                     body = resp.read()
+                    if parsed.path == "/core/rfb.js" and resp.status == 200:
+                        body = _recorder_rfb_module(body)
                     self.send_response(resp.status)
                     for hk, hv in resp.getheaders():
-                        if hk.lower() in ("transfer-encoding", "connection"):
+                        if hk.lower() in ("transfer-encoding", "connection", "content-length"):
                             continue
                         self.send_header(hk, hv)
                     self.send_header("Content-Length", str(len(body)))

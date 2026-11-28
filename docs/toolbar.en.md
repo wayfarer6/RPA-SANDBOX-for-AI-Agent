@@ -13,6 +13,8 @@ Work in the guest desktop on the left and use the **RPA Toolbar** on the right t
 3. Click the guest's login button. When a signed-in message appears, select **OCR Region Check → Drag OCR Region** and draw a box around it. Click **Read**, enter the expected words under **Plain Text**, check the live result with **Test Now**, and click **Save** after editing. Choose **Masked Variable** for an expected value supplied at runtime.
 4. Click **Stop Rec** to save. Choose the recording under **Replay Script (.py)**, restore the starting screen, supply the test account variables and click **Replay Selected .py**. Check that replay fills both fields, submits and passes the signed-in checkpoint.
 
+**Replay at the recorded pace.** Use Speed `1.0` after manual recording to replay the intervals between pointer moves, button presses and releases received over VNC. The bundled noVNC viewer uses a 10 ms mouse-move throttle. The browser and input device may deliver positions less frequently. Newly generated replay scripts preserve these intervals.
+
 ## Controls during replay
 
 | Task | Controls |
