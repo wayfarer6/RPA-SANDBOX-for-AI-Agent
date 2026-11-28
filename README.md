@@ -12,17 +12,19 @@ RPA Sandbox records desktop workflows over VNC and replays them through Python a
 
 The demo uses VS Code and MCP to replay a saved Juice Shop workflow against Firefox in a **Debian 13 VirtualBox guest**, connected through **VirtualBox VNC**. Around **0:40**, replay fills the form but leaves it open, demonstrating the original submit issue. Around **2:00**, replay starts from the guest desktop and opens Firefox. Around **2:21**, the updated flow submits from the password field, and around **2:30** the **Account → Logout** menu confirms sign-in. The published clip masks account fields and omits the chat panel and audio.
 
-## Observed OpenCode usage
+## Tested with Beam Free, with less model work after setup
 
-![OpenCode usage summary for three RPA agents with US$0.00 in reported cost](docs/media/opencode-rpa-usage.png)
+The Juice Shop workflow ran through MCP with **Beam Free**. Once a workflow is recorded,
+the model selects it and reads the result. Recorded VNC replay handles clicks and keystrokes,
+and local OCR checks the result. That reduces the need for per-step screen analysis, image
+inputs, and model decisions on repeat runs, making saved workflows practical for lightweight
+agents.
 
-OpenCode reported **US$0.00** across three RPA test agents in the captured view. It showed
-about **964,800 tokens excluding cache reads**, or **4.68 million including cache reads**.
-These figures are aggregate and do not separate setup from individual replays.
+![OpenCode reports US$0.00 across three RPA test agents](docs/media/opencode-rpa-usage.png)
 
-After setup, saved workflows handle clicks and keystrokes, and local OCR checks the result.
-This gives the agent fewer screen-reading and input decisions during repeated runs. To quantify
-the token savings, compare the same workflow with and without recorded replay after setup.
+The OpenCode screenshot reports **US$0.00** across three RPA test agents. It shows about
+**964,800 tokens excluding cache reads** and **4.68 million including them**. The totals include
+multiple sessions and do not measure per-run token savings against direct computer use.
 
 ## Set up VS Code
 

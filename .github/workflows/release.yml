@@ -93,12 +93,13 @@ jobs:
       - name: Publish to Open VSX
         env:
           OVSX_PAT: ${{ secrets.OPEN_VSX_TOKEN }}
+          OVSX_REGISTRATION_CODE: ${{ secrets.OPEN_VSX_REGISTRATION_CODE }}
           OPEN_VSX_TRUSTED: ${{ vars.OPEN_VSX_TRUSTED_PUBLISHING }}
         run: |
-          if [ -n "$OVSX_PAT" ]; then
+          if [ "$OPEN_VSX_TRUSTED" = true ]; then
+            OVSX_PAT= npx --yes ovsx@1.4.0 publish dist/rpa-sandbox.vsix --trusted-publishing --skip-duplicate
+          elif [ -n "$OVSX_PAT" ]; then
             npx --yes ovsx@1.4.0 publish dist/rpa-sandbox.vsix --skip-duplicate
-          elif [ "$OPEN_VSX_TRUSTED" = true ]; then
-            npx --yes ovsx@1.4.0 publish dist/rpa-sandbox.vsix --trusted-publishing --skip-duplicate
           else
             echo "Open VSX publication skipped because a token or trusted publisher is not configured."
           fi

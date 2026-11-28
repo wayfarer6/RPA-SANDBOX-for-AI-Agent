@@ -134,8 +134,9 @@ GitHub Actions runs packaging checks and Robot dry-runs for pull requests and pu
 both packages, publishes GitHub release assets, and publishes the MCPB checksum and metadata
 to the official MCP Registry using GitHub OIDC.
 
-For Open VSX, configure the repository secret `OPEN_VSX_TOKEN`, or configure Open VSX trusted
-publishing and set the repository variable `OPEN_VSX_TRUSTED_PUBLISHING` to `true`. A configured
-token takes precedence over trusted publishing. Future releases are tagged after the VSIX
-version and the MCPB version are bumped. Registry metadata is generated from the exact
-GitHub release asset.
+For Open VSX, register `.github/workflows/release.yml` as a trusted publisher and set
+`OPEN_VSX_TRUSTED_PUBLISHING` to `true`. When Open VSX provides a pending registration code,
+store it temporarily as the `OPEN_VSX_REGISTRATION_CODE` repository secret. Remove it after
+the first successful publication. Use `OPEN_VSX_TOKEN` as a fallback when Trusted
+Publishing is disabled. Bump both package versions before tagging a release. The registry
+metadata is generated from the exact GitHub release asset.
