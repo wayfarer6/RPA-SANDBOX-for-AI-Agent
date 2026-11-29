@@ -11,7 +11,7 @@ import sqlite3
 import sys
 
 PACKAGED_AS_MCPB = (Path(__file__).parent.parent / "manifest.json").is_file()
-VERSION = "0.1.29" if PACKAGED_AS_MCPB else "0.5.26"
+VERSION = "0.1.30" if PACKAGED_AS_MCPB else "0.5.27"
 
 if __name__ == "__main__":
     from shared_worker import bridge
@@ -120,7 +120,8 @@ TOOLS = [
 STRING = {"type": "string"}
 INTEGER = {"type": "integer"}
 BOOLEAN = {"type": "boolean"}
-RECTANGLE = {"type": "array", "items": INTEGER, "minItems": 4, "maxItems": 4}
+RECTANGLE = {"type": "array", "items": INTEGER, "minItems": 4, "maxItems": 4,
+             "description": "Screen rectangle in pixels: [x, y, width, height], with x/y at the top-left. Not [x1, y1, x2, y2]; convert OCR xyxy boxes using width=x2-x1 and height=y2-y1."}
 SESSION = {"session_id": STRING}
 FRAME = {**SESSION, "frame_id": STRING, "bbox": RECTANGLE}
 SCREEN = {"bbox": RECTANGLE, "ocr": BOOLEAN, "include_image": BOOLEAN,
@@ -134,7 +135,9 @@ AUTHORING_TOOLS = [
     tool("rpa_read_screen", "Read the configured VNC screen even outside a recording. Returns OCR text, confidence and boxes; images are opt-in.",
          SCREEN),
     tool("rpa_record_input", "Send and record normal VNC input. Action is move, click, scroll, key or text. Keys are RFB keysyms. Use the credential tool for secrets.",
-         {**SESSION, "action": STRING, "x": INTEGER, "y": INTEGER, "button": INTEGER, "delta": INTEGER,
+         {**SESSION, "action": {"type": "string", "enum": ["move", "click", "scroll", "key", "text"],
+                               "description": "move/click/scroll use x and y; scroll also needs delta. key uses RFB keysyms in keys; text uses text. Use rpa_record_credential for secrets."},
+          "x": INTEGER, "y": INTEGER, "button": INTEGER, "delta": INTEGER,
           "keys": {"type": "array", "items": INTEGER}, "text": STRING},
          ("session_id", "action"), read_only=False),
     tool("rpa_record_credential", "Type a credential from the MCP process environment and record only its variable reference. Focus the field first.",
@@ -142,7 +145,9 @@ AUTHORING_TOOLS = [
     tool("rpa_record_preview_region", "Read OCR or preview a crop from the current frame without adding a checkpoint.",
          {**SCREEN, **FRAME}, ("session_id", "frame_id", "bbox")),
     tool("rpa_record_save_region", "Save an OCR checkpoint (expected_text or variable) or a virtual_keyboard region on the current frame.",
-         {**FRAME, "kind": STRING, "name": STRING, "expected_text": STRING, "variable": STRING, "pause": BOOLEAN,
+         {**FRAME, "kind": {"type": "string", "enum": ["ocr", "virtual_keyboard"],
+                            "description": "ocr saves a text checkpoint and requires expected_text or variable. virtual_keyboard marks an on-screen keyboard; set pause=true for manual entry."},
+          "name": STRING, "expected_text": STRING, "variable": STRING, "pause": BOOLEAN,
           "languages": SCREEN["languages"]},
          ("session_id", "frame_id", "bbox", "kind"), read_only=False),
     tool("rpa_record_stop", "Stop and save the recording using the existing recorder's Python, Robot and metadata exports.",
@@ -164,7 +169,9 @@ PIPELINE_TOOLS = [
              "required": ["name", "workflow", "comment"], "additionalProperties": False,
          }}}, ("name", "stages"), read_only=False),
     tool("rpa_run_pipeline", "Run an ordered Robot Framework pipeline, stop on failure, and report the failed stage and review ID.",
-         {"pipeline_id": STRING, "start_stage": INTEGER, **RUN_INPUTS}, ("pipeline_id",), read_only=False),
+         {"pipeline_id": STRING, "start_stage": {"type": "integer", "minimum": 1,
+                                                "description": "1-based stage number to start from; defaults to 1. Earlier stages are skipped. Confirm the target is ready for this stage before resuming."},
+          **RUN_INPUTS}, ("pipeline_id",), read_only=False),
     tool("rpa_list_runs", "List recent RPA executions and each stage's passed, failed or skipped status."),
     tool("rpa_list_failures", "List recent failure records with their identities and summaries."),
     tool("rpa_repair_workflow", "Review a failure, propose a newly recorded replacement, or apply a reviewed replacement after explicit user confirmation.",

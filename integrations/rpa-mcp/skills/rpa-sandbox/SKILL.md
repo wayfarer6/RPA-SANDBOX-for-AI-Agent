@@ -29,6 +29,13 @@ Use `rpa_list_collections` to locate a site’s collection and read its workflow
 3. Preview a region against the latest frame, then save an OCR checkpoint or virtual-keyboard region if needed. Use `pause: true` for manual entry at a virtual keyboard.
 4. Stop and save using `rpa_record_stop`. To compare or report values after later replays, call `rpa_read_screen` with OCR and report matched text with any material ambiguities.
 
+## Input formats
+
+- Screen `bbox` values are pixel rectangles `[x, y, width, height]`, with `x` and `y` at the top-left. OCR `xyxy` boxes use `[x1, y1, x2, y2]`; convert them to `[x1, y1, x2-x1, y2-y1]` before passing a `bbox`.
+- `rpa_record_input.action` is `move`, `click`, `scroll`, `key`, or `text`. Use `x` and `y` for pointer actions, plus `delta` for scrolling; use `keys` for RFB keysyms or `text` for ordinary text. Send secrets through `rpa_record_credential`.
+- `rpa_record_save_region.kind` is `ocr` or `virtual_keyboard`. An OCR checkpoint needs `expected_text` or `variable`; a virtual-keyboard region can use `pause: true` for manual input.
+- `rpa_run_pipeline.start_stage` starts at **1**, defaults to **1**, and skips earlier stages when set higher. Confirm the target is ready for the selected stage before resuming.
+
 ## Choose OCR languages
 
 Linux and Windows use PaddleOCR with PP-OCRv5 models for 80+ recognition languages. macOS uses Apple Vision, and supported languages vary by macOS version. Explicitly pass the target UI language in screen reads and OCR checkpoints, such as `languages: ["es"]`, `["ar"]` or `["hi"]`. Use the recorder’s `--ocr-host-info` output for the supported codes when needed. Verify the chosen region before saving a checkpoint.
