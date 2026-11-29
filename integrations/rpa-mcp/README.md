@@ -2,11 +2,12 @@
 
 **Agents stall on logins, passkey prompts and apps without an API. Record once by hand, and they replay it at zero token cost.**
 
-RPA Sandbox turns a driven screen session into a deterministic RPA workflow that an AI agent can find, run and report on through MCP. Nothing asks the model to guess coordinates: a person records the clicks once, and the replay repeats them exactly.
+RPA Sandbox turns a driven screen session into a deterministic RPA workflow that an AI agent can find, run and report on through MCP. You say what needs to be done, the agent picks up the recorded scripts and carries it through to the end; nobody has to click the same screens again.
 
 ## What you get
 
 - **Zero-token replays.** After one recording, running the workflow costs no model tokens. It is a Python and Robot Framework replay, not a vision model staring at the screen every step.
+- **The agent finishes the task.** You ask for the outcome, not a step. The agent lists your recordings, reads what inputs each one needs, chains the right stages into a pipeline and runs them in order until the job is done. When a stage fails it proposes a replacement recording for your approval instead of rewriting the original.
 - **A sandbox, not your desktop.** The bundled workspace container runs the replay in an Ubuntu XFCE desktop with its own home volume, so a wrong click lands inside the container instead of on your machine.
 - **A trail you can read afterwards.** Every recording keeps its event log, every replay returns an exit code and the tail of its output, and **Recent Runs** lists passed, failed and skipped stages. A failure comes back with a stage number and a failure ID instead of a vague "it broke".
 - **Several agents, several desktops.** Each workspace gets its own VNC port and its own volume. The 2×2 Multi-View watches four of them at once and gives mouse and keyboard to the one you choose.
