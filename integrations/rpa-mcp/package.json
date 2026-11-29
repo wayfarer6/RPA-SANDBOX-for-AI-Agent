@@ -2,7 +2,7 @@
   "name": "rpa-sandbox",
   "displayName": "RPA Sandbox",
   "description": "Record a GUI workflow once, then replay it in an isolated VNC desktop. AI agents can drive it through MCP.",
-  "version": "0.5.30",
+  "version": "0.5.31",
   "repository": {
     "type": "git",
     "url": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent.git"
