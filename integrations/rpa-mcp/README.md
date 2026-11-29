@@ -1,12 +1,20 @@
 # RPA Sandbox
 
-Agents stall on logins, passkey prompts and apps without an API. Record once by hand, and they replay it at zero token cost in an isolated VNC desktop, driven through MCP. Apps without an API, such as ERP screens, legacy admin pages or bank portals, become steps an AI agent can run again through MCP. Routine screen actions replay deterministically; when an OCR checkpoint fails, the replay hands over to an agent with computer-use access instead of guessing.
+**Agents stall on logins, passkey prompts and apps without an API. Record once by hand, and they replay it at zero token cost.**
+
+RPA Sandbox turns a driven screen session into a deterministic RPA workflow that an AI agent can find, run and report on through MCP. Nothing asks the model to guess coordinates: a person records the clicks once, and the replay repeats them exactly.
+
+## What you get
+
+- **Zero-token replays.** After one recording, running the workflow costs no model tokens. It is a Python and Robot Framework replay, not a vision model staring at the screen every step.
+- **A sandbox, not your desktop.** The bundled workspace container runs the replay in an Ubuntu XFCE desktop with its own home volume, so a wrong click lands inside the container instead of on your machine.
+- **A trail you can read afterwards.** Every recording keeps its event log, every replay returns an exit code and the tail of its output, and **Recent Runs** lists passed, failed and skipped stages. A failure comes back with a stage number and a failure ID instead of a vague "it broke".
+- **Several agents, several desktops.** Each workspace gets its own VNC port and its own volume. The 2×2 Multi-View watches four of them at once and gives mouse and keyboard to the one you choose.
+- **Deterministic steps with an escape hatch.** Routine actions replay without asking anything. When an OCR checkpoint fails, the run stops and hands the live screen to an agent with computer-use access, so it can look before touching a form that may already be submitted.
 
 Python 3.10 or newer runs the bundled recorder's headless replay entry point. Start the target VNC server separately before replay. The recorder's **Auto-start local x11vnc** option is off by default.
 
-**OCR by platform.** Linux and Windows use PaddleOCR with PP-OCRv5 recognition models for 80+ languages. macOS uses Apple Vision, with the available languages determined by the installed macOS version. Choose language codes in the recorder or use `languages` in MCP OCR calls. [PaddleOCR model documentation](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
-
-## Screenshots and demo
+## What it looks like
 
 ### VS Code sidebar
 
@@ -46,6 +54,10 @@ The workflow runs in Firefox on a **Debian 13 guest using VirtualBox VNC**. The 
 [![Juice Shop in a Debian 13 VirtualBox guest, with the signed-in Account menu open](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/juice-shop-demo.jpg)](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.12/juice-shop-demo.mp4)
 
 [Watch the MP4 demo](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.12/juice-shop-demo.mp4) · [English guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.en.md) · [한국어 가이드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.ko.md)
+
+## OCR by platform
+
+Linux and Windows use PaddleOCR with PP-OCRv5 recognition models for 80+ languages. macOS uses Apple Vision, with the available languages determined by the installed macOS version. Choose language codes in the recorder or use `languages` in MCP OCR calls. [PaddleOCR model documentation](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
 
 ## Install
 
