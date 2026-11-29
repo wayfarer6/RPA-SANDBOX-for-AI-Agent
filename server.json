@@ -7,12 +7,12 @@
     "url": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent",
     "source": "github"
   },
-  "version": "0.1.28",
+  "version": "0.1.29",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.25/rpa-sandbox.mcpb",
-      "fileSha256": "fd91bea05f4333ec7a8586f3054248e6d497fb553689cd99f0778cf4afdd220f",
+      "identifier": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.26/rpa-sandbox.mcpb",
+      "fileSha256": "c4ed4ea4072e6715212006d7a479ae907ab807b6fab5f63c7011bdddb90a4f8c",
       "transport": {
         "type": "stdio"
       }
