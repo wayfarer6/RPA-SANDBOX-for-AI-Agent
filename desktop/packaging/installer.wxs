@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="RPA Sandbox" Language="1033" Version="0.1.9" Manufacturer="RPA Sandbox" UpgradeCode="9E4815C8-114E-46C4-B4F4-D5963EBA12B6">
+  <Product Id="*" Name="RPA Sandbox" Language="1033" Version="0.1.10" Manufacturer="RPA Sandbox" UpgradeCode="9E4815C8-114E-46C4-B4F4-D5963EBA12B6">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" Platform="x64" />
     <MajorUpgrade DowngradeErrorMessage="A newer version of RPA Sandbox is already installed." />
     <Icon Id="DesktopIcon.ico" SourceFile="$(var.AppIcon)"/>

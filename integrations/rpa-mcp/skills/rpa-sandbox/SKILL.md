@@ -31,7 +31,9 @@ Use `rpa_list_collections` to locate a site’s collection and read its workflow
 
 ## Input formats
 
-- Screen `bbox` values are pixel rectangles `[x, y, width, height]`, with `x` and `y` at the top-left. OCR `xyxy` boxes use `[x1, y1, x2, y2]`; convert them to `[x1, y1, x2-x1, y2-y1]` before passing a `bbox`.
+- Screen `bbox` values are pixel rectangles `[x, y, width, height]`, with `x` and `y` at the top-left. **Pass an existing `bbox` or explicit width/height unchanged. Never subtract x/y from width/height.** Only when the source is explicitly an OCR `xyxy` box `[x1, y1, x2, y2]`, convert it once to `[x1, y1, x2-x1, y2-y1]`.
+- Virtual-keyboard example: given `bbox: [200, 100, 600, 300]`, save `{"session_id":"<session>","frame_id":"<frame>","bbox":[200,100,600,300],"kind":"virtual_keyboard","pause":true}` through `rpa_record_save_region`. The dimensions remain 600 by 300; do not convert this bbox again.
+- `rpa_record_credential.kind` accepts `id`, `pw`, `email`, `pin`, `token`, `secret`, or `otp`. For a focused password field whose value is available from the MCP process environment, call `rpa_record_credential({"session_id":"<session>","variable":"USER_PW","kind":"pw"})`. Pass the variable name, never the password value.
 - `rpa_record_input.action` is `move`, `click`, `scroll`, `key`, or `text`. Use `x` and `y` for pointer actions, plus `delta` for scrolling; use `keys` for RFB keysyms or `text` for ordinary text. Send secrets through `rpa_record_credential`.
 - `rpa_record_save_region.kind` is `ocr` or `virtual_keyboard`. An OCR checkpoint needs `expected_text` or `variable`; a virtual-keyboard region can use `pause: true` for manual input.
 - `rpa_run_pipeline.start_stage` starts at **1**, defaults to **1**, and skips earlier stages when set higher. Confirm the target is ready for the selected stage before resuming.

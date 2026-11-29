@@ -11,7 +11,7 @@ import sqlite3
 import sys
 
 PACKAGED_AS_MCPB = (Path(__file__).parent.parent / "manifest.json").is_file()
-VERSION = "0.1.30" if PACKAGED_AS_MCPB else "0.5.27"
+VERSION = "0.1.31" if PACKAGED_AS_MCPB else "0.5.28"
 
 if __name__ == "__main__":
     from shared_worker import bridge
@@ -121,7 +121,7 @@ STRING = {"type": "string"}
 INTEGER = {"type": "integer"}
 BOOLEAN = {"type": "boolean"}
 RECTANGLE = {"type": "array", "items": INTEGER, "minItems": 4, "maxItems": 4,
-             "description": "Screen rectangle in pixels: [x, y, width, height], with x/y at the top-left. Not [x1, y1, x2, y2]; convert OCR xyxy boxes using width=x2-x1 and height=y2-y1."}
+             "description": "Screen rectangle in pixels: [x, y, width, height], with x/y at the top-left. If the source is already bbox or gives width/height, pass it unchanged: bbox [200,100,600,300] stays [200,100,600,300], including virtual_keyboard regions. ONLY convert a source explicitly labeled OCR xyxy [x1,y1,x2,y2] to [x1,y1,x2-x1,y2-y1], once. Never subtract x/y from an existing width/height."}
 SESSION = {"session_id": STRING}
 FRAME = {**SESSION, "frame_id": STRING, "bbox": RECTANGLE}
 SCREEN = {"bbox": RECTANGLE, "ocr": BOOLEAN, "include_image": BOOLEAN,
@@ -141,7 +141,10 @@ AUTHORING_TOOLS = [
           "keys": {"type": "array", "items": INTEGER}, "text": STRING},
          ("session_id", "action"), read_only=False),
     tool("rpa_record_credential", "Type a credential from the MCP process environment and record only its variable reference. Focus the field first.",
-         {**SESSION, "variable": STRING, "kind": STRING}, ("session_id", "variable", "kind"), read_only=False),
+         {**SESSION, "variable": STRING,
+          "kind": {"type": "string", "enum": ["id", "pw", "email", "pin", "token", "secret", "otp"],
+                   "description": "Credential type: id=user ID, pw=password, email=email address, pin=PIN, token=access token, secret=other secret, otp=one-time password. For a password stored under USER_PW, use variable=USER_PW and kind=pw; never send its value."}},
+         ("session_id", "variable", "kind"), read_only=False),
     tool("rpa_record_preview_region", "Read OCR or preview a crop from the current frame without adding a checkpoint.",
          {**SCREEN, **FRAME}, ("session_id", "frame_id", "bbox")),
     tool("rpa_record_save_region", "Save an OCR checkpoint (expected_text or variable) or a virtual_keyboard region on the current frame.",
