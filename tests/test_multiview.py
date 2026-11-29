@@ -378,6 +378,38 @@ class DesktopMultiView(unittest.TestCase):
             app.poll()
             self.assertIs(app.multiview, retry)
 
+    def test_blank_current_password_allows_managed_lookup_after_restart(self):
+        app = self.shell()
+        app.vnc_password.set("")
+        app.desktop_refreshing = False
+        app.root = Mock()
+        app.events = queue.Queue()
+        profile = self.root / "profile.json"
+        runtime.write(profile, self.profile)
+        runtime.write(self.first / "config/sandbox.json", {"status": "running"})
+        with patch.object(welcome, "PROFILE", profile), \
+                patch.object(welcome.threading, "Thread") as thread, \
+                patch.object(welcome.socket, "create_connection", side_effect=OSError):
+            app.refresh_desktops(schedule=False)
+            thread.call_args.kwargs["target"]()
+        kind, entries = app.events.get()
+        self.assertEqual(kind, "desktops")
+        self.assertTrue(all("password" not in entry for entry in entries))
+        viewer = MultiViewServer(entries)
+        connection = {"host": "127.0.0.1", "port": 5901, "password": "managed-secret"}
+        with patch("sandbox_runtime.connection_info", return_value=connection) as lookup:
+            self.assertEqual(viewer.password(entries[0]["id"]), "managed-secret")
+        lookup.assert_called_once_with(str(self.first.resolve()))
+        # Clicking Open before the next refresh must also remove a stale override.
+        app.desktop_snapshot = entries
+        app.desktop_snapshot[0]["password"] = "stale-secret"
+        app.multiview = Mock()
+        app.multiview.poll.return_value = None
+        app.multiview_url = ""
+        app.open_multiview()
+        sent = json.loads(app.multiview.stdin.write.call_args.args[0])
+        self.assertNotIn("password", sent[0])
+
     def test_shared_ready_environment_keeps_workspace_data_and_avoids_install(self):
         interpreter = runtime.python(self.first)
         interpreter.parent.mkdir(parents=True)

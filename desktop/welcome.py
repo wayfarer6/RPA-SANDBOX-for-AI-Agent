@@ -248,8 +248,12 @@ class Welcome:
                         if endpoint.get(field):
                             entry[field] = endpoint[field]
             saved = passwords.get(entry["id"])
-            if saved and saved[:2] == (entry["host"], str(entry["port"])):
+            if saved and saved[2] and saved[:2] == (entry["host"], str(entry["port"])):
                 entry["password"] = saved[2]
+            else:
+                # A blank session field means use the managed sandbox's
+                # credentials, not an explicit empty-password override.
+                entry.pop("password", None)
         self.desktop_refreshing = True
         def probe():
             for entry in entries:
@@ -292,8 +296,12 @@ class Welcome:
         # Include recent password edits immediately, before the next health poll.
         for entry in self.desktop_snapshot:
             saved = self.session_passwords.get(entry["id"])
-            if saved and saved[:2] == (entry["host"], str(entry["port"])):
+            if saved and saved[2] and saved[:2] == (entry["host"], str(entry["port"])):
                 entry["password"] = saved[2]
+            else:
+                # A blank session field means use the managed sandbox's
+                # credentials, not an explicit empty-password override.
+                entry.pop("password", None)
         if self.multiview is not None and self.multiview.poll() is None:
             self.send_multiview_entries()
             if self.multiview_url:
