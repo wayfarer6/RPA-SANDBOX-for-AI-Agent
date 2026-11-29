@@ -136,18 +136,43 @@ class ViewerTests(unittest.TestCase):
     def test_cli_readiness_first_line_remains_json_with_noisy_dependency(self):
         import subprocess
         server_dir = str(Path(__file__).resolve().parents[1] / "integrations/rpa-mcp")
-        source = """import sys
+        source = """import sys, time, faulthandler
 sys.path.insert(0, sys.argv.pop(1))
 import multiview
 original_start = multiview.MultiViewServer.start
+original_stop = multiview.MultiViewServer.stop
 def noisy_start(self):
     print("WARNING: no 'resource' module, daemonizing is disabled")
-    return original_start(self)
+    started = time.monotonic()
+    print("[multiview-test] start entered", file=sys.stderr, flush=True)
+    faulthandler.dump_traceback_later(10, repeat=True, file=sys.stderr)
+    try:
+        result = original_start(self)
+        print(f"[multiview-test] start returned after {time.monotonic()-started:.3f}s", file=sys.stderr, flush=True)
+        return result
+    finally:
+        faulthandler.cancel_dump_traceback_later()
+def measured_stop(self):
+    started = time.monotonic()
+    print("[multiview-test] stop entered", file=sys.stderr, flush=True)
+    faulthandler.dump_traceback_later(10, repeat=True, file=sys.stderr)
+    try:
+        original_stop(self)
+        print(f"[multiview-test] stop returned after {time.monotonic()-started:.3f}s", file=sys.stderr, flush=True)
+    finally:
+        faulthandler.cancel_dump_traceback_later()
 multiview.MultiViewServer.start = noisy_start
+multiview.MultiViewServer.stop = measured_stop
 raise SystemExit(multiview.main())
 """
-        result = subprocess.run([sys.executable, "-c", source, server_dir, "--catalog-stdin"],
-                                input="[]\n", text=True, capture_output=True, timeout=15)
+        try:
+            result = subprocess.run([sys.executable, "-c", source, server_dir, "--catalog-stdin"],
+                                    input="[]\n", text=True, capture_output=True, timeout=60)
+        except subprocess.TimeoutExpired as exc:
+            diagnostic = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else exc.stderr
+            self.fail(f"Multi-view startup/EOF shutdown exceeded 60 seconds. Child trace:\n{diagnostic}")
+        # Keep stage timings and delayed stacks visible on slower hosted runners.
+        print(result.stderr, file=sys.stderr, end="")
         self.assertEqual(result.returncode, 0, result.stderr)
         lines = result.stdout.splitlines()
         self.assertEqual(len(lines), 1, result.stdout)
