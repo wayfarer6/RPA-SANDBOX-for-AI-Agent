@@ -312,7 +312,8 @@ class Welcome:
             self.multiview = subprocess.Popen(
                 [python(workspace), SERVER / "multiview.py", "--catalog-stdin"],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stream,
-                text=True, encoding="utf-8", env=environment(workspace, settings(workspace)))
+                text=True, encoding="utf-8", env=environment(workspace, settings(workspace)),
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
         process = self.multiview
         self.multiview_url = ""
         self.send_multiview_entries()
@@ -320,9 +321,30 @@ class Welcome:
         def ready():
             try:
                 response = json.loads(process.stdout.readline())
-                self.events.put(("multiview_ready", (process, response["url"])))
-            except (OSError, ValueError, KeyError):
-                self.events.put(("multiview_error", f"Multi-View could not start. See {log}"))
+                url = response["url"]
+                if not isinstance(url, str) or not url:
+                    raise ValueError("Missing Multi-View address")
+                self.events.put(("multiview_ready", (process, url)))
+            except (OSError, ValueError, KeyError, TypeError):
+                # A failed handshake must not leave a live, URL-less service that
+                # makes every later button press return without retrying.
+                try:
+                    if process.poll() is None:
+                        process.terminate()
+                    process.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=2)
+                except OSError:
+                    pass
+                finally:
+                    for pipe in (process.stdin, process.stdout):
+                        if pipe:
+                            try:
+                                pipe.close()
+                            except OSError:
+                                pass
+                    self.events.put(("multiview_error", (process, f"Multi-View could not start. Click Open 2x2 Multi-View to retry. See {log}")))
         threading.Thread(target=ready, daemon=True).start()
 
     def ready(self):
@@ -583,7 +605,11 @@ class Welcome:
                     webbrowser.open(url)
                 continue
             if kind == "multiview_error":
-                self.status.set(value)
+                process, message = value
+                if self.multiview is process:
+                    self.multiview = None
+                    self.multiview_url = ""
+                    self.status.set(message)
                 continue
             if kind == "desktops":
                 self.desktop_refreshing = False

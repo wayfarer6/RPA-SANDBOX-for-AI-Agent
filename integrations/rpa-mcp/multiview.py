@@ -4,6 +4,7 @@ The catalog is supplied by the host, never by browser query parameters. Each
 WebSocket retains its own target, avoiding cross-workspace routing races.
 """
 import argparse
+from contextlib import redirect_stdout
 from hashlib import sha256
 import hmac
 from http.cookies import SimpleCookie, CookieError
@@ -354,7 +355,10 @@ def main():
     try:
         line = sys.stdin.readline()
         viewer = MultiViewServer(json.loads(line))
-        url = viewer.start()
+        # Some websockify platforms print import diagnostics to stdout. Keep
+        # this pipe exclusively for the host readiness protocol.
+        with redirect_stdout(sys.stderr):
+            url = viewer.start()
         print(json.dumps({"url": url, "port": viewer.port}), flush=True)
         if args.open:
             webbrowser.open(url)

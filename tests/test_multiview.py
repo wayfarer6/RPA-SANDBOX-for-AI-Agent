@@ -133,6 +133,29 @@ class ViewerTests(unittest.TestCase):
             self.addCleanup(client.sock.close)
             self.assertEqual(client.recv(), "")
 
+    def test_cli_readiness_first_line_remains_json_with_noisy_dependency(self):
+        import subprocess
+        server_dir = str(Path(__file__).resolve().parents[1] / "integrations/rpa-mcp")
+        source = """import sys
+sys.path.insert(0, sys.argv.pop(1))
+import multiview
+original_start = multiview.MultiViewServer.start
+def noisy_start(self):
+    print("WARNING: no 'resource' module, daemonizing is disabled")
+    return original_start(self)
+multiview.MultiViewServer.start = noisy_start
+raise SystemExit(multiview.main())
+"""
+        result = subprocess.run([sys.executable, "-c", source, server_dir, "--catalog-stdin"],
+                                input="[]\n", text=True, capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = result.stdout.splitlines()
+        self.assertEqual(len(lines), 1, result.stdout)
+        ready = json.loads(lines[0])
+        self.assertTrue(ready["url"].startswith("http://127.0.0.1:"))
+        self.assertGreater(ready["port"], 0)
+        self.assertIn("daemonizing is disabled", result.stderr)
+
     def test_control_uses_only_selected_descriptor(self):
         self.server.set_entries([{"id": "one", "control_url": "http://127.0.0.1:1234/control/private"}])
         response = unittest.mock.MagicMock()
@@ -294,6 +317,41 @@ class DesktopMultiView(unittest.TestCase):
         self.assertEqual(first[0]["password"], "first-password")
         self.assertEqual(len(latest), 3)
         self.assertEqual(app.events.get()[0], "multiview_ready")
+
+    def test_multiview_failed_handshake_stops_process_and_allows_retry(self):
+        app = self.shell()
+        app.desktop_snapshot = runtime.desktop_entries(self.profile)
+        app.multiview = None
+        app.events = queue.Queue()
+        app.root = Mock()
+        app.gateway = None
+        interpreter = runtime.python(self.first)
+        interpreter.parent.mkdir(parents=True)
+        interpreter.touch()
+        (self.first / ".venv/.rpa-ready.json").write_text("{}")
+        failed, retry = Mock(), Mock()
+        failed.poll.return_value = retry.poll.return_value = None
+        failed.stdout.readline.return_value = "Warning: optional module unavailable\n"
+        retry.stdout.readline.return_value = json.dumps({"url": "http://127.0.0.1:1234/#private"})
+        with patch.object(welcome.subprocess, "Popen", side_effect=[failed, retry]) as spawn, \
+                patch.object(welcome.threading, "Thread") as thread:
+            app.open_multiview()
+            thread.call_args.kwargs["target"]()
+            failed.terminate.assert_called_once()
+            failed.stdin.close.assert_called_once()
+            failed.stdout.close.assert_called_once()
+            app.poll()
+            self.assertIsNone(app.multiview)
+            self.assertEqual(app.multiview_url, "")
+            app.open_multiview()
+            self.assertIs(app.multiview, retry)
+            self.assertEqual(spawn.call_count, 2)
+            flags = welcome.subprocess.CREATE_NO_WINDOW if welcome.os.name == "nt" else 0
+            self.assertEqual(spawn.call_args.kwargs["creationflags"], flags)
+            # An old startup failure must not clear a newer service.
+            app.events.put(("multiview_error", (failed, "old failure")))
+            app.poll()
+            self.assertIs(app.multiview, retry)
 
     def test_shared_ready_environment_keeps_workspace_data_and_avoids_install(self):
         interpreter = runtime.python(self.first)
