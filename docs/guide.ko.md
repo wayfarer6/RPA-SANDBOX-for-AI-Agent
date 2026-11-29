@@ -49,6 +49,8 @@ VNC 대상을 준비하고 VS Code 확장이나 **Recorder GUI**로 녹화한 �
 
 ## 여러 가상 데스크톱을 2×2로 보기
 
+이 절의 기준 버전은 **Desktop 0.1.8 / VSIX 0.5.26**입니다. 아래 스크린샷은 Windows 11에서 Podman CPU 컨테이너 다섯 개를 실제로 연결하고 조작한 화면입니다.
+
 RPA Sandbox의 Multi-View는 등록된 VNC 데스크톱을 한 페이지에 최대 네 개씩 보여 줍니다. 화면을 클릭하면 해당 데스크톱을 크게 보고 조작할 수 있습니다. 다섯 개 이상 등록하면 **Previous / Next**로 다음 네 화면을 볼 수 있습니다.
 
 멀티뷰를 여는 것만으로 컨테이너가 새로 만들어지지는 않습니다. 각 워크스페이스에 연결할 가상 데스크톱을 먼저 시작하세요. 서로 다른 화면 네 개를 보려면 네 워크스페이스의 VNC 대상도 서로 달라야 합니다.
@@ -61,6 +63,14 @@ RPA Sandbox의 Multi-View는 등록된 VNC 데스크톱을 한 페이지에 최�
 4. **Active Desktop**에서 원하는 워크스페이스를 선택합니다. 목록에는 `#번호 이름 · 호스트:포트 (상태)`가 표시됩니다.
 5. **Container engine**과 **Graphics**를 선택한 뒤 **Start Sandbox**를 누릅니다. 기존과 같이 Ubuntu 24.04 XFCE 데스크톱을 준비합니다.
 6. **Open Web UI (noVNC)**는 선택한 워크스페이스의 개별 화면을 엽니다. **Open 2x2 Multi-View**는 등록된 데스크톱들을 모아 보여 줍니다.
+
+아래는 첫 번째 데스크톱을 준비한 Desktop 앱입니다. **5 View Sandbox** 탭에서 **Open 2x2 Multi-View** 버튼을 찾을 수 있습니다.
+
+![Desktop 앱의 다섯 번째 View Sandbox 탭과 멀티뷰 열기 버튼](media/multiview-desktop-menu.png)
+
+**5 View Sandbox → Open 2x2 Multi-View**를 누르면 아래처럼 첫 네 화면이 함께 열립니다. 각 타일의 **Connected**와 서로 다른 이름·포트를 확인하세요. 오른쪽 위 `5 desktops`는 전체 등록 수이며, 아래 `Page 1 of 2`는 현재 페이지입니다.
+
+![Windows에서 서로 다른 VNC 대상 네 개를 동시에 연결한 첫 페이지](media/multiview-four-desktops.png)
 
 워크스페이스를 전환해도 다른 워크스페이스의 레코더 창은 유지됩니다. **Stop**은 현재 선택한 워크스페이스의 컨테이너를 중지합니다. 다른 화면을 중지하려면 먼저 Active Desktop에서 대상을 확인하세요.
 
@@ -89,6 +99,10 @@ RPA Sandbox의 Multi-View는 등록된 VNC 데스크톱을 한 페이지에 최�
 4. 명령 팔레트에서는 **RPA Sandbox: Open 2x2 Multi-View**를 실행합니다.
 5. **Workspace Connections**의 각 카드에 있는 **Open Web UI**는 해당 화면에 초점을 맞춘 멀티뷰를 엽니다.
 
+아래 화면의 왼쪽 **RPA Sandbox → Setup → Open 2x2 Multi-View**를 누르세요.
+
+![VS Code 사이드바 Setup의 Open 2x2 Multi-View 메뉴](media/multiview-vsix-menu.png)
+
 Desktop 앱의 등록 목록과 VS Code에서 연 폴더 목록은 각각의 진입점에서 사용합니다. VS Code에서는 필요한 폴더를 워크스페이스에 추가했는지 확인하세요.
 
 ### 화면 조작과 다음 페이지
@@ -99,7 +113,23 @@ Desktop 앱의 등록 목록과 VS Code에서 연 폴더 목록은 각각의 진
 - **Previous / Next:** 등록된 데스크톱을 네 개 단위로 넘깁니다. 확대 상태에서는 먼저 Back to 2×2를 누릅니다.
 - **Refresh:** 등록 목록을 다시 읽습니다.
 
+실제 조작 순서는 다음과 같습니다.
+
+1. **#2 타일의 Focus & control**을 누릅니다. 상태가 **Control enabled**로 바뀌면 가상 데스크톱의 **Home**을 열어 파일 관리자를 조작합니다.
+
+![두 번째 데스크톱을 확대하여 Home 파일 관리자를 연 화면](media/multiview-focus-control.png)
+
+2. 오른쪽 위 **Back to 2×2**로 돌아갑니다. 같은 방법으로 #3에서 터미널을 열어 입력하고, #4에서 Firefox를 엽니다. 아래 화면에서는 #1의 Juice Shop, #2의 파일 관리자, #3의 터미널, #4의 Firefox가 각각 다른 상태로 유지됩니다.
+
+![네 데스크톱에 각각 다른 앱을 열어 독립적인 입력을 확인한 화면](media/multiview-independent-input.png)
+
+3. 아래쪽 **Next**를 눌러 `Page 2 of 2`로 이동합니다. #5가 **Connected**인지 확인하고 **Focus & control**을 누르면 이 화면도 직접 조작할 수 있습니다. 촬영에서는 #5 터미널 입력까지 확인했습니다. 네 화면 보기로 돌아온 뒤 **Previous**를 누르면 첫 페이지로 돌아갑니다.
+
+![두 번째 페이지에서 다섯 번째 데스크톱이 연결된 화면과 Previous 버튼](media/multiview-second-page.png)
+
 페이지를 바꿀 때 화면 밖의 VNC 미리보기 연결은 해제됩니다. 컨테이너나 이미 실행 중인 녹화·재생을 중지하는 동작은 아닙니다.
+
+Windows에서 위의 연결·확대·독립 입력·페이지 전환을 확인했습니다. macOS는 자동 패키지 검사 통과까지 확인했으며, 위 스크린샷은 macOS GUI 검증 화면이 아닙니다.
 
 ### 상태 표시 읽기
 
