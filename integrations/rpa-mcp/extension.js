@@ -3,8 +3,7 @@ const { passwordKey, registerSetup, workflowInputs, workflowInputPrefix, vncPass
 const { registerRecording } = require("./recording");
 
 const { registerSandbox } = require("./sandbox");
-const { workspaceCatalog, registerWorkspaces } = require("./workspaces");
-const { registerMultiView } = require("./multiview");
+const { workspaceCatalog, registerWorkspaces, registerMultiView } = require("./workspaces");
 let stopRecording;
 
 async function recordingDirectories() {

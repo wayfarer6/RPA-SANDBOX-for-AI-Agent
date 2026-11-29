@@ -33,9 +33,7 @@
     "skills/rpa-sandbox/SKILL.md",
     "sandbox.js",
     "server/sandbox/*",
-    "workspaces.js",
-    "multiview.js",
-    "server/multiview_assets/**"
+    "workspaces.js"
   ],
   "main": "./extension.js",
   "activationEvents": [],

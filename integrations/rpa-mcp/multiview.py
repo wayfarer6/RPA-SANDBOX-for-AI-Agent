@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlparse
 import webbrowser
 import urllib.request
 
-ASSETS = Path(__file__).with_name("multiview_assets")
+from multiview_ui import HTML, CSS, JS
 
 
 def normalize_entries(entries):
@@ -231,11 +231,13 @@ class MultiViewServer:
                         self.send_body(503, {"error": "Could not read VNC credentials. Start this workspace sandbox or enter its password."})
                     return
                 if parsed.path == "/":
-                    self.send_body(200, (ASSETS / "index.html").read_bytes(), "text/html; charset=utf-8")
+                    self.send_body(200, HTML.encode("utf-8"), "text/html; charset=utf-8")
                     return
                 if parsed.path in ("/multiview.js", "/multiview.css"):
-                    file = ASSETS / parsed.path[1:]
-                elif parsed.path.startswith(("/core/", "/vendor/")):
+                    body, kind = (JS, "text/javascript") if parsed.path.endswith(".js") else (CSS, "text/css")
+                    self.send_body(200, body.encode("utf-8"), kind)
+                    return
+                if parsed.path.startswith(("/core/", "/vendor/")):
                     file = (owner.web_assets / parsed.path[1:]).resolve()
                     if not file.is_relative_to(owner.web_assets.resolve()):
                         self.send_error(404)
@@ -300,6 +302,14 @@ class MultiViewServer:
                     owner._connections[target] = (self.desktop["id"], self.desktop["host"], self.desktop["port"])
                 try:
                     self.do_proxy(target)
+                except OSError as exc:
+                    # Windows recv() raises WSAESHUTDOWN when catalog revocation
+                    # shuts down the target; POSIX returns EOF. Both must send a
+                    # WebSocket close frame rather than dropping the browser socket.
+                    with owner._lock:
+                        current = owner._entries.get(self.desktop["id"])
+                        revoked = current is None or (current["host"], current["port"]) != (self.desktop["host"], self.desktop["port"])
+                    raise self.CClose(1001 if revoked else 1011, "Desktop connection closed") from exc
                 finally:
                     with owner._lock:
                         owner._sockets.discard(target)
