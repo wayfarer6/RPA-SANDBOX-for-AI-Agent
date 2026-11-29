@@ -306,7 +306,7 @@ class DesktopMultiView(unittest.TestCase):
         self.assertEqual(runtime.python(self.second), interpreter)
         self.assertTrue(runtime.environment_ready(self.second))
         env = runtime.environment(self.second, config)
-        self.assertEqual(env["VIRTUAL_ENV"], str(self.first / ".venv"))
+        self.assertEqual(Path(env["VIRTUAL_ENV"]).resolve(), (self.first / ".venv").resolve())
         self.assertEqual(env["RPA_WORKSPACE"], str(self.second))
         self.assertEqual(env["RPA_RECORDINGS_DIR"], str(self.second / "recordings"))
         self.assertEqual(env["RPA_VNC_PORT"], "5902")

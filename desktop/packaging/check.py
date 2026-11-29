@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory() as temp:
               if isinstance(button, ttk.Button)}
     assert {"Open Recorder GUI", "Open Web UI"} <= labels
     window.vnc_password.set("sample-session-value")
-    assert window.pages[4].master.tab(window.pages[4], "text") == "5  Sandbox Setup"
+    assert window.pages[4].master.tab(window.pages[4], "text") == "5  View Sandbox"
     assert {"Containerfile", "Containerfile.macos", "compose.yml", "docker_desktop.py",
             "podman_desktop.py", "start-desktop.sh"} <= {p.name for p in (resources / "ubuntu").iterdir()}
     window.save()
