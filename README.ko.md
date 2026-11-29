@@ -6,7 +6,7 @@
 [여러 에이전트와 workspace](docs/multi-workspace.ko.md)
 [English](README.md)
 
-**데스크톱 앱** · [Windows x64 MSI, Linux x86-64 AppImage, macOS DMG 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.8). Tkinter와 venv가 포함된 Python 3.11을 먼저 설치하세요. macOS에서는 Vision을 위해 Xcode Command Line Tools가 필요합니다. Linux에서는 AppImage에 실행 권한을 주세요. Welcome에서 작업 및 녹화 폴더를 선택하고 OCR 설치, 컬렉션 ZIP 교환, 로컬 MCP 서버 설정을 할 수 있습니다. [전체 창과 noVNC 사이드바 안내](docs/desktop-app.ko.md)
+**데스크톱 앱** · [Windows x64 MSI, Linux x86-64 AppImage, macOS DMG 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.9). Tkinter와 venv가 포함된 Python 3.11을 먼저 설치하세요. macOS에서는 Vision을 위해 Xcode Command Line Tools가 필요합니다. Linux에서는 AppImage에 실행 권한을 주세요. Welcome에서 작업 및 녹화 폴더를 선택하고 OCR 설치, 컬렉션 ZIP 교환, 로컬 MCP 서버 설정을 할 수 있습니다. [전체 창과 noVNC 사이드바 안내](docs/desktop-app.ko.md)
 
 [![▶ 저장된 패스키로 로그인](docs/media/passkey-play-ko.jpg)](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4)
 

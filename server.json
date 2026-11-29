@@ -12,7 +12,7 @@
     {
       "registryType": "mcpb",
       "identifier": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.27/rpa-sandbox.mcpb",
-      "fileSha256": "f1924ec8b3842922587b1bc1e17f28ab08b53e00581dd3afe174cd95ba85848d",
+      "fileSha256": "65ab2b523c8adc27dcbe43e5902bd33d4dae45b31f645d8706f5a9b56f77a685",
       "transport": {
         "type": "stdio"
       }
