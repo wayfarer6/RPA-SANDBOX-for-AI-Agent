@@ -69,6 +69,9 @@ jobs:
           python -m pip install -r "$app/Resources/requirements.txt"
           RPA_DESKTOP_PYTHON="$(command -v python)" python desktop/packaging/check.py "$app/Resources" "$app/MacOS/rpa-sandbox"
           hdiutil detach "$RUNNER_TEMP/dmg"
+      - name: Check OCR readiness after static graph setup
+        if: runner.os != 'macOS'
+        run: python tests/test_ocr_runtime.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: desktop-${{ runner.os }}

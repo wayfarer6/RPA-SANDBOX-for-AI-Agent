@@ -275,11 +275,15 @@ class Welcome:
         self.require_ready()
         self.save()
         if self.recorder is None or self.recorder.poll() is not None:
-            self.recorder = subprocess.Popen([
-                python(self.workspace), SERVER / "gui_recorder-v7.py", "--gui", "--desktop-controls",
-                "--base-dir", self.config["recordings"], "--host", self.config["host"],
-                "--port", str(self.config["vnc_port"])], stdin=subprocess.PIPE, text=True, encoding="utf-8",
-                env=environment(self.workspace, self.config))
+            # The Windows launcher uses pythonw, whose inherited console handles
+            # cannot reliably carry recorder diagnostics. Keep a real log handle.
+            with (self.workspace / "config/recorder.log").open("a", encoding="utf-8") as stream:
+                self.recorder = subprocess.Popen([
+                    python(self.workspace), SERVER / "gui_recorder-v7.py", "--gui", "--desktop-controls",
+                    "--base-dir", self.config["recordings"], "--host", self.config["host"],
+                    "--port", str(self.config["vnc_port"])], stdin=subprocess.PIPE, text=True, encoding="utf-8",
+                    stdout=stream, stderr=subprocess.STDOUT,
+                    env=environment(self.workspace, self.config))
         command = {"view": view, "password": self.vnc_password.get()}
         self.recorder.stdin.write(json.dumps(command) + "\n")
         self.recorder.stdin.flush()
@@ -420,7 +424,7 @@ class Welcome:
             code = self.recorder.returncode
             self.recorder.stdin.close()
             self.recorder = None
-            self.status.set(f"Recorder exited with code {code}")
+            self.status.set(f"Recorder exited with code {code}. See {self.workspace / 'config/recorder.log'}")
             self.refresh()
         self.root.after(150, self.poll)
 

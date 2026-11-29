@@ -26,7 +26,9 @@ def require_ocr():
             import paddle
             from paddleocr import PaddleOCR  # Import the engine used by the recorder.
 
-            with paddle.device.device_guard("cpu"):
+            # OCR model setup can leave the shared worker in static graph mode.
+            # Run the readiness tensor eagerly, restoring the caller's mode.
+            with paddle.base.dygraph.guard(paddle.CPUPlace()):
                 tensor = paddle.ones([1])
                 if tensor.numpy().item() != 1:
                     raise RuntimeError("PaddlePaddle failed its tensor check.")
