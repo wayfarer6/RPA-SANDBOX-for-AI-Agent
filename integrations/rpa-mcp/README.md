@@ -1,6 +1,8 @@
 # RPA Sandbox
 
-Let AI agents reuse recorded desktop workflows through MCP, including workflows in apps without an API. Deterministic VNC replay handles routine screen actions, while a failed OCR checkpoint returns a handover for an agent with computer-use access to inspect the live screen. Python 3.10 or newer runs the bundled recorder's headless replay entry point. Start the target VNC server separately before replay. The recorder's **Auto-start local x11vnc** option is off by default.
+Record a desktop workflow once, then let it replay itself in an isolated VNC desktop. Apps without an API, such as ERP screens, legacy admin pages or bank portals, become steps an AI agent can run again through MCP. Routine screen actions replay deterministically; when an OCR checkpoint fails, the replay hands over to an agent with computer-use access instead of guessing.
+
+Python 3.10 or newer runs the bundled recorder's headless replay entry point. Start the target VNC server separately before replay. The recorder's **Auto-start local x11vnc** option is off by default.
 
 **OCR by platform.** Linux and Windows use PaddleOCR with PP-OCRv5 recognition models for 80+ languages. macOS uses Apple Vision, with the available languages determined by the installed macOS version. Choose language codes in the recorder or use `languages` in MCP OCR calls. [PaddleOCR model documentation](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
 
