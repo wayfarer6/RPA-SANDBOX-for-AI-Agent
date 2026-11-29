@@ -1,0 +1,199 @@
+{
+  "name": "2026-11-30-00-48-50",
+  "title": "Gildong Bank | Compare deposit and loan rates",
+  "description": "Compare illustrative deposit and loan rates in English. Read-only; no application or ledger changes.",
+  "target_app": "Financial rate comparison",
+  "tags": [],
+  "preconditions": [
+    "1920x1080 desktop; browser at 100% zoom; English demo UI."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 140,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 15.4207,
+  "released_stuck_buttons": false,
+  "credentials": [],
+  "virtual_keyboards": [],
+  "ocr_regions": [
+    {
+      "name": "comparison_loaded",
+      "bbox": [
+        408,
+        277,
+        477,
+        59
+      ],
+      "norm_bbox": [
+        0.212611,
+        0.256719,
+        0.248438,
+        0.05463
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Compare bank interest rates"
+    },
+    {
+      "name": "loan_rates_visible",
+      "bbox": [
+        420,
+        702,
+        134,
+        39
+      ],
+      "norm_bbox": [
+        0.218864,
+        0.650602,
+        0.069792,
+        0.036111
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Personal loan"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-30-00-48-50.py",
+    "entrypoint": "replay(speed=0.8, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "Gildong Bank | Compare deposit and loan rates",
+      "description": "Compare illustrative deposit and loan rates in English. Read-only; no application or ledger changes.",
+      "target_app": "Financial rate comparison",
+      "tags": [],
+      "preconditions": [
+        "1920x1080 desktop; browser at 100% zoom; English demo UI."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [],
+    "virtual_keyboards": [],
+    "ocr_regions": [
+      {
+        "name": "comparison_loaded",
+        "bbox": [
+          408,
+          277,
+          477,
+          59
+        ],
+        "norm_bbox": [
+          0.212611,
+          0.256719,
+          0.248438,
+          0.05463
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Compare bank interest rates"
+      },
+      {
+        "name": "loan_rates_visible",
+        "bbox": [
+          420,
+          702,
+          134,
+          39
+        ],
+        "norm_bbox": [
+          0.218864,
+          0.650602,
+          0.069792,
+          0.036111
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Personal loan"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 5.282,
+        "action": "pointer_down",
+        "x": 1550,
+        "y": 400,
+        "nx": 0.807712,
+        "ny": 0.370714
+      },
+      {
+        "t": 10.0901,
+        "action": "ocr_assert",
+        "region": "comparison_loaded",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 15.4207,
+        "action": "ocr_assert",
+        "region": "loan_rates_visible",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-30-00-48-50.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

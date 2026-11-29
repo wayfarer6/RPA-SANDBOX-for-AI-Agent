@@ -1,0 +1,19 @@
+{
+  "id": "a59fc7b9bd1d47b1a068e1f4a9d90001",
+  "name": "RPA Bank | Open and authenticate certificate",
+  "stages": [
+    {
+      "number": 1,
+      "workflow": "2026-11-30-00-46-41",
+      "name": "Open certificate login",
+      "comment": "Full-screen browser on 1920x1080 desktop at 100% zoom. Demo HTTP server reachable at recorded guest URL. Success: Choose a certificate OCR."
+    },
+    {
+      "number": 2,
+      "workflow": "2026-11-30-00-36-59",
+      "name": "Authenticate demo certificate",
+      "comment": "Open certificate-selection dialog with seeded OpenTech Ltd selected. Fresh synthetic PIN must be entered at the virtual-keyboard pause. Success: Account overview OCR. This pipeline does not move money."
+    }
+  ],
+  "robot_path": "pipelines/a59fc7b9bd1d47b1a068e1f4a9d90001/workflow.robot"
+}

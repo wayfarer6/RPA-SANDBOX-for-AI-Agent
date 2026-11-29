@@ -1,0 +1,3 @@
+# Optional observer recording and video editing only; bank servers use the stdlib.
+playwright
+imageio-ffmpeg

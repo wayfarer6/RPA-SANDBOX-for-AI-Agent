@@ -1,0 +1,89 @@
+{
+  "schema": "rpa.gildong_demo_verification.v1",
+  "target": {
+    "host": "127.0.0.1",
+    "port": 5900,
+    "resolution": [
+      1920,
+      1080
+    ]
+  },
+  "collection_id": "6f34a891875249eaaa8fc64f99b230b5",
+  "pipeline_id": "18a21273444945fe83d99ad32bb5aac7",
+  "workflows": [
+    {
+      "id": "2026-11-30-00-48-50",
+      "stage": "Compare rates"
+    },
+    {
+      "id": "2026-11-30-00-37-37",
+      "stage": "Sign in to Gildong Bank"
+    },
+    {
+      "id": "2026-11-30-00-45-06",
+      "stage": "Reconcile incoming invoice"
+    },
+    {
+      "id": "2026-11-30-00-45-32",
+      "stage": "Disburse KRW100000 demo loan"
+    },
+    {
+      "id": "2026-11-30-00-47-51",
+      "stage": "Reconcile final balance"
+    }
+  ],
+  "account": "520-100-000121",
+  "opening_balance_krw": 5000000,
+  "incoming_payment": {
+    "amount_krw": 25000,
+    "transaction_id": "75623de0-6cd4b048",
+    "source_account": "110-482-991023",
+    "balance_after_krw": 5025000
+  },
+  "loan": {
+    "amount_krw": 100000,
+    "transaction_id": "ac4b8c99-a43b9fb8",
+    "outstanding_principal_krw": 100000,
+    "simulation_interest_rate_percent": 0
+  },
+  "final_checking_balance_krw": 5125000,
+  "evidence": {
+    "method": "Live VNC screen OCR; no backend writes",
+    "labels": [
+      "Account overview",
+      "75623de0-6cd4b048",
+      "Disburse loan Complete",
+      "Remaining principal KRW 100,000",
+      "ac4b8c99-a43b9fb8",
+      "KRW 5,125,000"
+    ],
+    "screenshots": [
+      "financial-rates.png",
+      "financial-loan-rates.png",
+      "gildong-accounts.png",
+      "gildong-incoming-payment.png",
+      "gildong-loan-receipt.png",
+      "gildong-loan-balance.png",
+      "gildong-final-history.png"
+    ]
+  },
+  "replay_verification": {
+    "workflow": "2026-11-30-00-48-50",
+    "status": "passed",
+    "exit_code": 0,
+    "speed": 1.0,
+    "scale": 1.0,
+    "ocr_checks": [
+      {
+        "region": "comparison_loaded",
+        "confidence": 0.994,
+        "attempt": 1
+      },
+      {
+        "region": "loan_rates_visible",
+        "confidence": 0.999,
+        "attempt": 1
+      }
+    ]
+  }
+}

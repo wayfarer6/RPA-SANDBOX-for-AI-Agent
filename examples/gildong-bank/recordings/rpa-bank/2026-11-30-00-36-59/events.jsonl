@@ -1,0 +1,14 @@
+{"t": 0.0, "type": "vkbd_region", "name": "demo_pin", "bbox": [731, 556, 275, 172], "norm_bbox": [0.380928, 0.515292, 0.143229, 0.159259], "resolution": [1920, 1080]}
+{"t": 0.0012, "type": "pointer", "mask": 1, "x": 766, "y": 665, "nx": 0.399166, "ny": 0.616311, "vkbd": "demo_pin", "vkbd_rx": 0.1277, "vkbd_ry": 0.6374}
+{"t": 0.0264, "type": "pointer", "mask": 0, "x": 766, "y": 665, "nx": 0.399166, "ny": 0.616311, "vkbd": "demo_pin", "vkbd_rx": 0.1277, "vkbd_ry": 0.6374}
+{"t": 0.1768, "type": "pointer", "mask": 1, "x": 868, "y": 710, "nx": 0.452319, "ny": 0.658017, "vkbd": "demo_pin", "vkbd_rx": 0.5, "vkbd_ry": 0.9006}
+{"t": 0.2022, "type": "pointer", "mask": 0, "x": 868, "y": 710, "nx": 0.452319, "ny": 0.658017, "vkbd": "demo_pin", "vkbd_rx": 0.5, "vkbd_ry": 0.9006}
+{"t": 0.3526, "type": "pointer", "mask": 1, "x": 970, "y": 575, "nx": 0.505472, "ny": 0.532901, "vkbd": "demo_pin", "vkbd_rx": 0.8723, "vkbd_ry": 0.1111}
+{"t": 0.3779, "type": "pointer", "mask": 0, "x": 970, "y": 575, "nx": 0.505472, "ny": 0.532901, "vkbd": "demo_pin", "vkbd_rx": 0.8723, "vkbd_ry": 0.1111}
+{"t": 0.5285, "type": "pointer", "mask": 1, "x": 767, "y": 620, "nx": 0.399687, "ny": 0.574606, "vkbd": "demo_pin", "vkbd_rx": 0.1314, "vkbd_ry": 0.3743}
+{"t": 0.5539, "type": "pointer", "mask": 0, "x": 767, "y": 620, "nx": 0.399687, "ny": 0.574606, "vkbd": "demo_pin", "vkbd_rx": 0.1314, "vkbd_ry": 0.3743}
+{"t": 0.0002, "t_end": 0.7041, "type": "credential", "cred_type": "pin", "var_name": "DEMO_PIN", "label": "Public synthetic code on demo screen", "key_count": 0, "used_vkbd": true, "vkbd_taps": [{"vkbd": "demo_pin", "rx": 0.1277, "ry": 0.6374, "x": 766, "y": 665}, {"vkbd": "demo_pin", "rx": 0.5, "ry": 0.9006, "x": 868, "y": 710}, {"vkbd": "demo_pin", "rx": 0.8723, "ry": 0.1111, "x": 970, "y": 575}, {"vkbd": "demo_pin", "rx": 0.1314, "ry": 0.3743, "x": 767, "y": 620}]}
+{"t": 5.8712, "type": "pointer", "mask": 1, "x": 758, "y": 767, "nx": 0.394997, "ny": 0.710843}
+{"t": 5.8965, "type": "pointer", "mask": 0, "x": 758, "y": 767, "nx": 0.394997, "ny": 0.710843}
+{"t": 74.9851, "type": "ocr_region", "name": "signed_in", "bbox": [450, 340, 450, 70], "norm_bbox": [0.234497, 0.315107, 0.234375, 0.064815], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Account overview"}
+{"t": 74.9851, "type": "ocr_assert", "region_name": "signed_in", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Account overview"}

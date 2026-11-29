@@ -1,0 +1,72 @@
+[
+  {
+    "start": 390,
+    "end": 400,
+    "caption": "Two AI agents, two Windows desktops. RPA Sandbox Multi-View makes their bank workflows visible. All funds are fictional."
+  },
+  {
+    "start": 224,
+    "end": 237,
+    "caption": "Agent 1 signs into RPA Bank through VNC. Fresh OCR reads the shuffled demo keypad; saved replay pauses for new input."
+  },
+  {
+    "start": 350,
+    "end": 367,
+    "caption": "Open a checking account named AI Expenses. The agent finds the visible form and reviews the requested action."
+  },
+  {
+    "still": "account-opened.png",
+    "duration": 10,
+    "caption": "Verified UI screenshot: account 410-100-000001 was opened with KRW 0. This is separate from the funded payment source."
+  },
+  {
+    "start": 620,
+    "end": 638,
+    "caption": "Prepare a KRW 25,000 demo invoice payment to Gildong Bank account 520-100-000121."
+  },
+  {
+    "start": 662,
+    "end": 682,
+    "caption": "Review the amount, read the fresh practice OTP, and submit once. No bank backend write API is used."
+  },
+  {
+    "start": 713,
+    "end": 726,
+    "caption": "Payment complete. The sender balance is KRW 148,495,000. Transaction 75623de0-6cd4b048 is checked on both sides."
+  },
+  {
+    "still": "incoming-payment.png",
+    "duration": 10,
+    "caption": "Verified recipient screenshot: the same KRW 25,000 credit raises Gildong checking to KRW 5,025,000."
+  },
+  {
+    "start": 805,
+    "end": 835,
+    "caption": "Agent 2 reviews and submits a KRW 100,000 simulated loan. This loan form uses 0% interest, separate from advertised comparison rates."
+  },
+  {
+    "start": 840,
+    "end": 851,
+    "caption": "The loan receipt confirms KRW 100,000 disbursed and KRW 100,000 outstanding."
+  },
+  {
+    "start": 890,
+    "end": 902,
+    "caption": "Reconcile the final history: KRW 5,000,000 opening balance + 25,000 received + 100,000 borrowed = KRW 5,125,000."
+  },
+  {
+    "start": 938,
+    "end": 951,
+    "caption": "Compare fictional advertised rates. At KRW 10 million, personal-loan annual interest differs by KRW 80,000."
+  },
+  {
+    "start": 958,
+    "end": 980,
+    "caption": "Replay the saved read-only rates workflow at normal speed. Both OCR checkpoints passed; payment and loan were not repeated."
+  },
+  {
+    "start": 1020,
+    "end": 1030,
+    "caption": "Recordings, screenshots, bilingual guides and verified results are included in the repository. Reuse requires the documented layout and fresh keypad input."
+  }
+]

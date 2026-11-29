@@ -12,6 +12,8 @@ Windows MCP also requires an absolute `RPA_WORKSPACE` (the bundle Workspace sett
 
 Use this guide to set up a VNC target, record with the VS Code extension or the **Recorder GUI**, and replay a verified Robot workflow.
 
+For a two-desktop banking scenario, see the [AI agent banking demo](banking-agents.en.md). Windows hosts can use the [VirtualBox and free VNC setup guide](windows-virtualbox-vnc.en.md), which also covers Windows guest licensing.
+
 [Watch the walkthrough with Korean and English captions · 1:09](media/robot-vnc-setup.mp4)
 
 ## Full noVNC recordings

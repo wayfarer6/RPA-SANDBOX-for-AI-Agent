@@ -1,0 +1,142 @@
+{"t": 0.0, "type": "key", "down": 1, "keysym": 65507}
+{"t": 0.0001, "type": "key", "down": 1, "keysym": 108}
+{"t": 0.0253, "type": "key", "down": 0, "keysym": 108}
+{"t": 0.0254, "type": "key", "down": 0, "keysym": 65507}
+{"t": 0.7758, "type": "key", "down": 1, "keysym": 104}
+{"t": 0.7912, "type": "key", "down": 0, "keysym": 104}
+{"t": 0.8065, "type": "key", "down": 1, "keysym": 116}
+{"t": 0.822, "type": "key", "down": 0, "keysym": 116}
+{"t": 0.8374, "type": "key", "down": 1, "keysym": 116}
+{"t": 0.8528, "type": "key", "down": 0, "keysym": 116}
+{"t": 0.8682, "type": "key", "down": 1, "keysym": 112}
+{"t": 0.8836, "type": "key", "down": 0, "keysym": 112}
+{"t": 0.8991, "type": "key", "down": 1, "keysym": 65505}
+{"t": 0.9095, "type": "key", "down": 1, "keysym": 58}
+{"t": 0.925, "type": "key", "down": 0, "keysym": 58}
+{"t": 0.9404, "type": "key", "down": 0, "keysym": 65505}
+{"t": 0.9509, "type": "key", "down": 1, "keysym": 47}
+{"t": 0.9663, "type": "key", "down": 0, "keysym": 47}
+{"t": 0.9817, "type": "key", "down": 1, "keysym": 47}
+{"t": 0.9972, "type": "key", "down": 0, "keysym": 47}
+{"t": 1.0126, "type": "key", "down": 1, "keysym": 49}
+{"t": 1.0281, "type": "key", "down": 0, "keysym": 49}
+{"t": 1.0434, "type": "key", "down": 1, "keysym": 57}
+{"t": 1.0589, "type": "key", "down": 0, "keysym": 57}
+{"t": 1.0744, "type": "key", "down": 1, "keysym": 50}
+{"t": 1.0899, "type": "key", "down": 0, "keysym": 50}
+{"t": 1.1053, "type": "key", "down": 1, "keysym": 46}
+{"t": 1.1208, "type": "key", "down": 0, "keysym": 46}
+{"t": 1.1362, "type": "key", "down": 1, "keysym": 49}
+{"t": 1.1518, "type": "key", "down": 0, "keysym": 49}
+{"t": 1.1672, "type": "key", "down": 1, "keysym": 54}
+{"t": 1.1827, "type": "key", "down": 0, "keysym": 54}
+{"t": 1.1981, "type": "key", "down": 1, "keysym": 56}
+{"t": 1.2137, "type": "key", "down": 0, "keysym": 56}
+{"t": 1.2293, "type": "key", "down": 1, "keysym": 46}
+{"t": 1.2447, "type": "key", "down": 0, "keysym": 46}
+{"t": 1.2601, "type": "key", "down": 1, "keysym": 49}
+{"t": 1.2755, "type": "key", "down": 0, "keysym": 49}
+{"t": 1.291, "type": "key", "down": 1, "keysym": 50}
+{"t": 1.3064, "type": "key", "down": 0, "keysym": 50}
+{"t": 1.322, "type": "key", "down": 1, "keysym": 50}
+{"t": 1.3375, "type": "key", "down": 0, "keysym": 50}
+{"t": 1.3531, "type": "key", "down": 1, "keysym": 46}
+{"t": 1.3687, "type": "key", "down": 0, "keysym": 46}
+{"t": 1.3841, "type": "key", "down": 1, "keysym": 49}
+{"t": 1.3995, "type": "key", "down": 0, "keysym": 49}
+{"t": 1.4149, "type": "key", "down": 1, "keysym": 65505}
+{"t": 1.4254, "type": "key", "down": 1, "keysym": 58}
+{"t": 1.4409, "type": "key", "down": 0, "keysym": 58}
+{"t": 1.4564, "type": "key", "down": 0, "keysym": 65505}
+{"t": 1.467, "type": "key", "down": 1, "keysym": 56}
+{"t": 1.4826, "type": "key", "down": 0, "keysym": 56}
+{"t": 1.498, "type": "key", "down": 1, "keysym": 55}
+{"t": 1.5134, "type": "key", "down": 0, "keysym": 55}
+{"t": 1.5289, "type": "key", "down": 1, "keysym": 54}
+{"t": 1.5443, "type": "key", "down": 0, "keysym": 54}
+{"t": 1.5598, "type": "key", "down": 1, "keysym": 54}
+{"t": 1.5753, "type": "key", "down": 0, "keysym": 54}
+{"t": 1.5908, "type": "key", "down": 1, "keysym": 47}
+{"t": 1.6062, "type": "key", "down": 0, "keysym": 47}
+{"t": 1.6217, "type": "key", "down": 1, "keysym": 102}
+{"t": 1.6371, "type": "key", "down": 0, "keysym": 102}
+{"t": 1.6527, "type": "key", "down": 1, "keysym": 105}
+{"t": 1.668, "type": "key", "down": 0, "keysym": 105}
+{"t": 1.6836, "type": "key", "down": 1, "keysym": 110}
+{"t": 1.6992, "type": "key", "down": 0, "keysym": 110}
+{"t": 1.7148, "type": "key", "down": 1, "keysym": 97}
+{"t": 1.73, "type": "key", "down": 0, "keysym": 97}
+{"t": 1.7454, "type": "key", "down": 1, "keysym": 110}
+{"t": 1.7608, "type": "key", "down": 0, "keysym": 110}
+{"t": 1.7763, "type": "key", "down": 1, "keysym": 99}
+{"t": 1.7918, "type": "key", "down": 0, "keysym": 99}
+{"t": 1.8073, "type": "key", "down": 1, "keysym": 105}
+{"t": 1.8228, "type": "key", "down": 0, "keysym": 105}
+{"t": 1.8382, "type": "key", "down": 1, "keysym": 97}
+{"t": 1.8536, "type": "key", "down": 0, "keysym": 97}
+{"t": 1.8691, "type": "key", "down": 1, "keysym": 108}
+{"t": 1.8846, "type": "key", "down": 0, "keysym": 108}
+{"t": 1.9, "type": "key", "down": 1, "keysym": 65505}
+{"t": 1.9103, "type": "key", "down": 1, "keysym": 95}
+{"t": 1.9257, "type": "key", "down": 0, "keysym": 95}
+{"t": 1.9411, "type": "key", "down": 0, "keysym": 65505}
+{"t": 1.9517, "type": "key", "down": 1, "keysym": 114}
+{"t": 1.967, "type": "key", "down": 0, "keysym": 114}
+{"t": 1.9824, "type": "key", "down": 1, "keysym": 97}
+{"t": 1.9978, "type": "key", "down": 0, "keysym": 97}
+{"t": 2.0131, "type": "key", "down": 1, "keysym": 116}
+{"t": 2.0286, "type": "key", "down": 0, "keysym": 116}
+{"t": 2.0442, "type": "key", "down": 1, "keysym": 101}
+{"t": 2.0598, "type": "key", "down": 0, "keysym": 101}
+{"t": 2.0751, "type": "key", "down": 1, "keysym": 115}
+{"t": 2.0906, "type": "key", "down": 0, "keysym": 115}
+{"t": 2.1061, "type": "key", "down": 1, "keysym": 46}
+{"t": 2.1217, "type": "key", "down": 0, "keysym": 46}
+{"t": 2.1372, "type": "key", "down": 1, "keysym": 104}
+{"t": 2.1527, "type": "key", "down": 0, "keysym": 104}
+{"t": 2.1684, "type": "key", "down": 1, "keysym": 116}
+{"t": 2.1839, "type": "key", "down": 0, "keysym": 116}
+{"t": 2.1993, "type": "key", "down": 1, "keysym": 109}
+{"t": 2.2148, "type": "key", "down": 0, "keysym": 109}
+{"t": 2.2302, "type": "key", "down": 1, "keysym": 108}
+{"t": 2.2456, "type": "key", "down": 0, "keysym": 108}
+{"t": 2.261, "type": "key", "down": 1, "keysym": 65505}
+{"t": 2.2715, "type": "key", "down": 1, "keysym": 63}
+{"t": 2.287, "type": "key", "down": 0, "keysym": 63}
+{"t": 2.3025, "type": "key", "down": 0, "keysym": 65505}
+{"t": 2.3132, "type": "key", "down": 1, "keysym": 108}
+{"t": 2.3287, "type": "key", "down": 0, "keysym": 108}
+{"t": 2.3444, "type": "key", "down": 1, "keysym": 97}
+{"t": 2.3598, "type": "key", "down": 0, "keysym": 97}
+{"t": 2.3752, "type": "key", "down": 1, "keysym": 110}
+{"t": 2.3906, "type": "key", "down": 0, "keysym": 110}
+{"t": 2.406, "type": "key", "down": 1, "keysym": 103}
+{"t": 2.4216, "type": "key", "down": 0, "keysym": 103}
+{"t": 2.4373, "type": "key", "down": 1, "keysym": 61}
+{"t": 2.4529, "type": "key", "down": 0, "keysym": 61}
+{"t": 2.4684, "type": "key", "down": 1, "keysym": 101}
+{"t": 2.4839, "type": "key", "down": 0, "keysym": 101}
+{"t": 2.4994, "type": "key", "down": 1, "keysym": 110}
+{"t": 2.5148, "type": "key", "down": 0, "keysym": 110}
+{"t": 2.9303, "type": "key", "down": 1, "keysym": 65293}
+{"t": 2.9558, "type": "key", "down": 0, "keysym": 65293}
+{"t": 5.1064, "type": "key", "down": 1, "keysym": 65307}
+{"t": 5.1316, "type": "key", "down": 0, "keysym": 65307}
+{"t": 5.282, "type": "pointer", "mask": 1, "x": 1550, "y": 400, "nx": 0.807712, "ny": 0.370714}
+{"t": 5.3073, "type": "pointer", "mask": 0, "x": 1550, "y": 400, "nx": 0.807712, "ny": 0.370714}
+{"t": 6.4077, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 10.0901, "type": "ocr_region", "name": "comparison_loaded", "bbox": [408, 277, 477, 59], "norm_bbox": [0.212611, 0.256719, 0.248438, 0.05463], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Compare bank interest rates"}
+{"t": 10.0901, "type": "ocr_assert", "region_name": "comparison_loaded", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Compare bank interest rates"}
+{"t": 11.3928, "type": "pointer", "mask": 16, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 11.3929, "type": "pointer", "mask": 0, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 11.393, "type": "pointer", "mask": 16, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 11.3931, "type": "pointer", "mask": 0, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 11.3931, "type": "pointer", "mask": 16, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 11.3932, "type": "pointer", "mask": 0, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 11.3933, "type": "pointer", "mask": 16, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 11.3934, "type": "pointer", "mask": 0, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 11.3934, "type": "pointer", "mask": 16, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 11.3935, "type": "pointer", "mask": 0, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 12.3938, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 15.4207, "type": "ocr_region", "name": "loan_rates_visible", "bbox": [420, 702, 134, 39], "norm_bbox": [0.218864, 0.650602, 0.069792, 0.036111], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Personal loan"}
+{"t": 15.4207, "type": "ocr_assert", "region_name": "loan_rates_visible", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Personal loan"}

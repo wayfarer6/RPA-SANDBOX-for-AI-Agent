@@ -110,6 +110,12 @@ Use the VS Code extension's MCP provider or install the MCPB in a compatible cli
 
 The [Juice Shop example](examples/juice-shop/README.md) includes a staged login pipeline and other recordings for a local lab. Choose `examples/juice-shop` as the recordings folder to use that collection. See the [integration guide](integrations/rpa-mcp/README.md) and [bundled agent skill](integrations/rpa-mcp/skills/rpa-sandbox/SKILL.md) for tool details.
 
+The [RPA Bank / Gildong Bank example](examples/gildong-bank/README.md) provides bilingual banking apps and a financial rate comparison page. Run both banks with Python 3 and access them from your VNC desktop over the network.
+
+[Watch the English banking demo](docs/media/gildong-bank/demo.en.mp4) · [한국어 영상](docs/media/gildong-bank/demo.ko.mp4) · [Screenshot walkthrough](docs/banking-agents.en.md) · [Windows / VirtualBox setup](docs/windows-virtualbox-vnc.en.md)
+
+![Two bank desktops observed through RPA Sandbox Multi-View](docs/media/gildong-bank/multiview.png)
+
 On **macOS 13+**, install Xcode Command Line Tools. The MCP server builds a native Swift helper and selects **Apple Vision OCR** at startup. On Apple Silicon, the helper runs as ARM64 even when Python runs under Rosetta. Vision manages device selection. Use `--ocr-host-info` to see the languages supported by the current version of macOS. Linux and Windows use PaddleOCR.
 
 ## Run from a terminal

@@ -1,0 +1,320 @@
+{
+  "name": "2026-11-30-00-45-32",
+  "title": "Gildong Bank | Disburse demo loan",
+  "description": "Apply for KRW100,000 in the zero-interest loan simulation and verify receipt and outstanding principal. Changes fictional balances.",
+  "target_app": "Gildong Bank",
+  "tags": [],
+  "preconditions": [
+    "1920x1080 desktop; browser at 100% zoom; English demo UI."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 55,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 114.738,
+  "released_stuck_buttons": false,
+  "credentials": [
+    {
+      "var": "DEMO_OTP",
+      "type": "otp",
+      "label": "Public synthetic code on demo screen",
+      "env": "RPA_VAR_DEMO_OTP",
+      "used_vkbd": true
+    }
+  ],
+  "virtual_keyboards": [
+    {
+      "name": "demo_otp",
+      "bbox": [
+        725,
+        536,
+        273,
+        172
+      ],
+      "norm_bbox": [
+        0.377801,
+        0.496756,
+        0.142187,
+        0.159259
+      ],
+      "resolution": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "ocr_regions": [
+    {
+      "name": "loan_principal_receipt",
+      "bbox": [
+        697,
+        540,
+        268,
+        44
+      ],
+      "norm_bbox": [
+        0.36321,
+        0.500463,
+        0.139583,
+        0.040741
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Remaining principal KRW 100,000"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-30-00-45-32.py",
+    "entrypoint": "replay(speed=0.8, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "Gildong Bank | Disburse demo loan",
+      "description": "Apply for KRW100,000 in the zero-interest loan simulation and verify receipt and outstanding principal. Changes fictional balances.",
+      "target_app": "Gildong Bank",
+      "tags": [],
+      "preconditions": [
+        "1920x1080 desktop; browser at 100% zoom; English demo UI."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [
+      {
+        "var": "DEMO_OTP",
+        "type": "otp",
+        "label": "Public synthetic code on demo screen",
+        "env": "RPA_VAR_DEMO_OTP",
+        "used_vkbd": true
+      }
+    ],
+    "virtual_keyboards": [
+      {
+        "name": "demo_otp",
+        "bbox": [
+          725,
+          536,
+          273,
+          172
+        ],
+        "norm_bbox": [
+          0.377801,
+          0.496756,
+          0.142187,
+          0.159259
+        ],
+        "resolution": [
+          1920,
+          1080
+        ]
+      }
+    ],
+    "ocr_regions": [
+      {
+        "name": "loan_principal_receipt",
+        "bbox": [
+          697,
+          540,
+          268,
+          44
+        ],
+        "norm_bbox": [
+          0.36321,
+          0.500463,
+          0.139583,
+          0.040741
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Remaining principal KRW 100,000"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 1.6986,
+        "action": "pointer_down",
+        "x": 547,
+        "y": 256,
+        "nx": 0.285044,
+        "ny": 0.237257
+      },
+      {
+        "t": 59.2894,
+        "action": "pointer_down",
+        "x": 543,
+        "y": 836,
+        "nx": 0.28296,
+        "ny": 0.774791
+      },
+      {
+        "t": 62.4188,
+        "action": "pointer_down",
+        "x": 538,
+        "y": 888,
+        "nx": 0.280354,
+        "ny": 0.822984
+      },
+      {
+        "t": 83.015,
+        "action": "pointer_down",
+        "x": 763,
+        "y": 626,
+        "nx": 0.397603,
+        "ny": 0.580167
+      },
+      {
+        "t": 90.2519,
+        "action": "pointer_down",
+        "x": 862,
+        "y": 690,
+        "nx": 0.449192,
+        "ny": 0.639481,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5037,
+          0.9006
+        ]
+      },
+      {
+        "t": 90.4276,
+        "action": "pointer_down",
+        "x": 862,
+        "y": 554,
+        "nx": 0.449192,
+        "ny": 0.513438,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5037,
+          0.1053
+        ]
+      },
+      {
+        "t": 90.6033,
+        "action": "pointer_down",
+        "x": 760,
+        "y": 601,
+        "nx": 0.39604,
+        "ny": 0.556997,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.1287,
+          0.3801
+        ]
+      },
+      {
+        "t": 90.779,
+        "action": "pointer_down",
+        "x": 962,
+        "y": 556,
+        "nx": 0.501303,
+        "ny": 0.515292,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.8713,
+          0.117
+        ]
+      },
+      {
+        "t": 90.9547,
+        "action": "pointer_down",
+        "x": 962,
+        "y": 556,
+        "nx": 0.501303,
+        "ny": 0.515292,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.8713,
+          0.117
+        ]
+      },
+      {
+        "t": 91.1304,
+        "action": "pointer_down",
+        "x": 760,
+        "y": 645,
+        "nx": 0.39604,
+        "ny": 0.597776,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.1287,
+          0.6374
+        ]
+      },
+      {
+        "t": 90.2518,
+        "action": "credential_input",
+        "cred_type": "otp",
+        "var": "DEMO_OTP",
+        "used_vkbd": true
+      },
+      {
+        "t": 91.3067,
+        "action": "pointer_down",
+        "x": 776,
+        "y": 746,
+        "nx": 0.404377,
+        "ny": 0.691381
+      },
+      {
+        "t": 111.8714,
+        "action": "ocr_assert",
+        "region": "loan_principal_receipt",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 114.7127,
+        "action": "pointer_down",
+        "x": 746,
+        "y": 606,
+        "nx": 0.388744,
+        "ny": 0.561631,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.0772,
+          0.4094
+        ]
+      }
+    ]
+  },
+  "robot_script": "2026-11-30-00-45-32.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

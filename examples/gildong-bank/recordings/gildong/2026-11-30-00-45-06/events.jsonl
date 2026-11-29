@@ -1,0 +1,5 @@
+{"t": 0.0, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 1.6173, "type": "pointer", "mask": 1, "x": 1165, "y": 208, "nx": 0.607087, "ny": 0.192771}
+{"t": 1.6426, "type": "pointer", "mask": 0, "x": 1165, "y": 208, "nx": 0.607087, "ny": 0.192771}
+{"t": 24.8646, "type": "ocr_region", "name": "incoming_invoice_transaction", "bbox": [641, 609, 134, 40], "norm_bbox": [0.334028, 0.564411, 0.069792, 0.037037], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "75623de0-6cd4b048"}
+{"t": 24.8646, "type": "ocr_assert", "region_name": "incoming_invoice_transaction", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "75623de0-6cd4b048"}

@@ -1,0 +1,249 @@
+{
+  "name": "2026-11-30-00-36-59",
+  "title": "RPA Bank | Authenticate certificate",
+  "description": "Read the displayed synthetic PIN and shuffled keypad, sign in, verify Account overview.",
+  "target_app": "RPA Bank",
+  "tags": [],
+  "preconditions": [
+    "Open certificate-selection dialog with seeded OpenTech Ltd selected. Fresh synthetic PIN must be entered at the virtual-keyboard pause."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 12,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 74.9851,
+  "released_stuck_buttons": false,
+  "credentials": [
+    {
+      "var": "DEMO_PIN",
+      "type": "pin",
+      "label": "Public synthetic code on demo screen",
+      "env": "RPA_VAR_DEMO_PIN",
+      "used_vkbd": true
+    }
+  ],
+  "virtual_keyboards": [
+    {
+      "name": "demo_pin",
+      "bbox": [
+        731,
+        556,
+        275,
+        172
+      ],
+      "norm_bbox": [
+        0.380928,
+        0.515292,
+        0.143229,
+        0.159259
+      ],
+      "resolution": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "ocr_regions": [
+    {
+      "name": "signed_in",
+      "bbox": [
+        450,
+        340,
+        450,
+        70
+      ],
+      "norm_bbox": [
+        0.234497,
+        0.315107,
+        0.234375,
+        0.064815
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Account overview"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-30-00-36-59.py",
+    "entrypoint": "replay(speed=0.8, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "RPA Bank | Authenticate certificate",
+      "description": "Read the displayed synthetic PIN and shuffled keypad, sign in, verify Account overview.",
+      "target_app": "RPA Bank",
+      "tags": [],
+      "preconditions": [
+        "1920x1080 desktop; browser at 100% zoom; English demo UI."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [
+      {
+        "var": "DEMO_PIN",
+        "type": "pin",
+        "label": "Public synthetic code on demo screen",
+        "env": "RPA_VAR_DEMO_PIN",
+        "used_vkbd": true
+      }
+    ],
+    "virtual_keyboards": [
+      {
+        "name": "demo_pin",
+        "bbox": [
+          731,
+          556,
+          275,
+          172
+        ],
+        "norm_bbox": [
+          0.380928,
+          0.515292,
+          0.143229,
+          0.159259
+        ],
+        "resolution": [
+          1920,
+          1080
+        ]
+      }
+    ],
+    "ocr_regions": [
+      {
+        "name": "signed_in",
+        "bbox": [
+          450,
+          340,
+          450,
+          70
+        ],
+        "norm_bbox": [
+          0.234497,
+          0.315107,
+          0.234375,
+          0.064815
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Account overview"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 0.0012,
+        "action": "pointer_down",
+        "x": 766,
+        "y": 665,
+        "nx": 0.399166,
+        "ny": 0.616311,
+        "vkbd": "demo_pin",
+        "vkbd_rel": [
+          0.1277,
+          0.6374
+        ]
+      },
+      {
+        "t": 0.1768,
+        "action": "pointer_down",
+        "x": 868,
+        "y": 710,
+        "nx": 0.452319,
+        "ny": 0.658017,
+        "vkbd": "demo_pin",
+        "vkbd_rel": [
+          0.5,
+          0.9006
+        ]
+      },
+      {
+        "t": 0.3526,
+        "action": "pointer_down",
+        "x": 970,
+        "y": 575,
+        "nx": 0.505472,
+        "ny": 0.532901,
+        "vkbd": "demo_pin",
+        "vkbd_rel": [
+          0.8723,
+          0.1111
+        ]
+      },
+      {
+        "t": 0.5285,
+        "action": "pointer_down",
+        "x": 767,
+        "y": 620,
+        "nx": 0.399687,
+        "ny": 0.574606,
+        "vkbd": "demo_pin",
+        "vkbd_rel": [
+          0.1314,
+          0.3743
+        ]
+      },
+      {
+        "t": 0.0002,
+        "action": "credential_input",
+        "cred_type": "pin",
+        "var": "DEMO_PIN",
+        "used_vkbd": true
+      },
+      {
+        "t": 5.8712,
+        "action": "pointer_down",
+        "x": 758,
+        "y": 767,
+        "nx": 0.394997,
+        "ny": 0.710843
+      },
+      {
+        "t": 74.9851,
+        "action": "ocr_assert",
+        "region": "signed_in",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-30-00-36-59.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

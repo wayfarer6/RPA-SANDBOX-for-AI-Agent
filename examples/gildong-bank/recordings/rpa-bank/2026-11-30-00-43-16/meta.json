@@ -1,0 +1,539 @@
+{
+  "name": "2026-11-30-00-43-16",
+  "title": "RPA Bank | Pay demo invoice",
+  "description": "Transfer KRW 25,000 to Gildong Bank account 520-100-000121 and verify receipt and activity.",
+  "target_app": "RPA Bank",
+  "tags": [],
+  "preconditions": [
+    "Signed in as OpenTech Ltd. Source account 110-482-991023 has KRW 148520000 before this one-run fixture. Sends another KRW25000 if replayed; do not retry after ambiguous submission."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 119,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 181.2747,
+  "released_stuck_buttons": false,
+  "credentials": [
+    {
+      "var": "DEMO_OTP",
+      "type": "otp",
+      "label": "Public synthetic code on demo screen",
+      "env": "RPA_VAR_DEMO_OTP",
+      "used_vkbd": true
+    }
+  ],
+  "virtual_keyboards": [
+    {
+      "name": "demo_otp",
+      "bbox": [
+        731,
+        523,
+        274,
+        171
+      ],
+      "norm_bbox": [
+        0.380928,
+        0.484708,
+        0.142708,
+        0.158333
+      ],
+      "resolution": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "ocr_regions": [
+    {
+      "name": "invoice_amount_review",
+      "bbox": [
+        1046,
+        531,
+        169,
+        45
+      ],
+      "norm_bbox": [
+        0.545076,
+        0.492122,
+        0.088021,
+        0.041667
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "KRW 25,000"
+    },
+    {
+      "name": "invoice_paid",
+      "bbox": [
+        701,
+        402,
+        160,
+        43
+      ],
+      "norm_bbox": [
+        0.365294,
+        0.372567,
+        0.083333,
+        0.039815
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Transfer complete"
+    },
+    {
+      "name": "debit_reconciled",
+      "bbox": [
+        849,
+        542,
+        153,
+        33
+      ],
+      "norm_bbox": [
+        0.442418,
+        0.502317,
+        0.079687,
+        0.030556
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "KRW 148,495,000"
+    },
+    {
+      "name": "payment_history",
+      "bbox": [
+        462,
+        300,
+        322,
+        61
+      ],
+      "norm_bbox": [
+        0.24075,
+        0.278035,
+        0.167708,
+        0.056481
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Transaction history"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-30-00-43-16.py",
+    "entrypoint": "replay(speed=0.8, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "RPA Bank | Pay demo invoice",
+      "description": "Transfer KRW 25,000 to Gildong Bank account 520-100-000121 and verify receipt and activity.",
+      "target_app": "RPA Bank",
+      "tags": [],
+      "preconditions": [
+        "1920x1080 desktop; browser at 100% zoom; English demo UI."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [
+      {
+        "var": "DEMO_OTP",
+        "type": "otp",
+        "label": "Public synthetic code on demo screen",
+        "env": "RPA_VAR_DEMO_OTP",
+        "used_vkbd": true
+      }
+    ],
+    "virtual_keyboards": [
+      {
+        "name": "demo_otp",
+        "bbox": [
+          731,
+          523,
+          274,
+          171
+        ],
+        "norm_bbox": [
+          0.380928,
+          0.484708,
+          0.142708,
+          0.158333
+        ],
+        "resolution": [
+          1920,
+          1080
+        ]
+      }
+    ],
+    "ocr_regions": [
+      {
+        "name": "invoice_amount_review",
+        "bbox": [
+          1046,
+          531,
+          169,
+          45
+        ],
+        "norm_bbox": [
+          0.545076,
+          0.492122,
+          0.088021,
+          0.041667
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "KRW 25,000"
+      },
+      {
+        "name": "invoice_paid",
+        "bbox": [
+          701,
+          402,
+          160,
+          43
+        ],
+        "norm_bbox": [
+          0.365294,
+          0.372567,
+          0.083333,
+          0.039815
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Transfer complete"
+      },
+      {
+        "name": "debit_reconciled",
+        "bbox": [
+          849,
+          542,
+          153,
+          33
+        ],
+        "norm_bbox": [
+          0.442418,
+          0.502317,
+          0.079687,
+          0.030556
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "KRW 148,495,000"
+      },
+      {
+        "name": "payment_history",
+        "bbox": [
+          462,
+          300,
+          322,
+          61
+        ],
+        "norm_bbox": [
+          0.24075,
+          0.278035,
+          0.167708,
+          0.056481
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Transaction history"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 0.0,
+        "action": "pointer_down",
+        "x": 960,
+        "y": 128,
+        "nx": 0.500261,
+        "ny": 0.118628
+      },
+      {
+        "t": 20.8544,
+        "action": "pointer_down",
+        "x": 570,
+        "y": 569,
+        "nx": 0.29703,
+        "ny": 0.52734
+      },
+      {
+        "t": 22.4619,
+        "action": "pointer_down",
+        "x": 778,
+        "y": 569,
+        "nx": 0.405419,
+        "ny": 0.52734
+      },
+      {
+        "t": 24.02,
+        "action": "pointer_down",
+        "x": 680,
+        "y": 709,
+        "nx": 0.354351,
+        "ny": 0.65709
+      },
+      {
+        "t": 25.3012,
+        "action": "pointer_down",
+        "x": 680,
+        "y": 793,
+        "nx": 0.354351,
+        "ny": 0.73494
+      },
+      {
+        "t": 28.3543,
+        "action": "pointer_down",
+        "x": 560,
+        "y": 850,
+        "nx": 0.291819,
+        "ny": 0.787766
+      },
+      {
+        "t": 63.1784,
+        "action": "ocr_assert",
+        "region": "invoice_amount_review",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 65.8323,
+        "action": "pointer_down",
+        "x": 772,
+        "y": 644,
+        "nx": 0.402293,
+        "ny": 0.596849
+      },
+      {
+        "t": 72.1082,
+        "action": "pointer_down",
+        "x": 869,
+        "y": 541,
+        "nx": 0.45284,
+        "ny": 0.50139,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5055,
+          0.1059
+        ]
+      },
+      {
+        "t": 72.2838,
+        "action": "pointer_down",
+        "x": 970,
+        "y": 632,
+        "nx": 0.505472,
+        "ny": 0.585728,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.8755,
+          0.6412
+        ]
+      },
+      {
+        "t": 72.4595,
+        "action": "pointer_down",
+        "x": 767,
+        "y": 586,
+        "nx": 0.399687,
+        "ny": 0.543095,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.1319,
+          0.3706
+        ]
+      },
+      {
+        "t": 72.6351,
+        "action": "pointer_down",
+        "x": 869,
+        "y": 631,
+        "nx": 0.45284,
+        "ny": 0.584801,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5055,
+          0.6353
+        ]
+      },
+      {
+        "t": 72.8108,
+        "action": "pointer_down",
+        "x": 869,
+        "y": 541,
+        "nx": 0.45284,
+        "ny": 0.50139,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5055,
+          0.1059
+        ]
+      },
+      {
+        "t": 72.9864,
+        "action": "pointer_down",
+        "x": 868,
+        "y": 676,
+        "nx": 0.452319,
+        "ny": 0.626506,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5018,
+          0.9
+        ]
+      },
+      {
+        "t": 72.1081,
+        "action": "credential_input",
+        "cred_type": "otp",
+        "var": "DEMO_OTP",
+        "used_vkbd": true
+      },
+      {
+        "t": 73.1622,
+        "action": "pointer_down",
+        "x": 781,
+        "y": 731,
+        "nx": 0.406983,
+        "ny": 0.677479
+      },
+      {
+        "t": 123.633,
+        "action": "ocr_assert",
+        "region": "invoice_paid",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 126.6223,
+        "action": "ocr_assert",
+        "region": "debit_reconciled",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 147.8692,
+        "action": "pointer_down",
+        "x": 939,
+        "y": 640,
+        "nx": 0.489317,
+        "ny": 0.593142,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.7619,
+          0.6882
+        ]
+      },
+      {
+        "t": 181.2747,
+        "action": "ocr_assert",
+        "region": "payment_history",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-30-00-43-16.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

@@ -1,0 +1,337 @@
+{
+  "name": "2026-11-30-00-38-46",
+  "title": "RPA Bank | Open expenses account",
+  "description": "Open a zero-balance checking account named AI Expenses and verify its receipt.",
+  "target_app": "RPA Bank",
+  "tags": [],
+  "preconditions": [
+    "1920x1080 desktop; browser at 100% zoom; English demo UI."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 62,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 267.1489,
+  "released_stuck_buttons": false,
+  "credentials": [
+    {
+      "var": "DEMO_OTP",
+      "type": "otp",
+      "label": "Public synthetic code on demo screen",
+      "env": "RPA_VAR_DEMO_OTP",
+      "used_vkbd": true
+    }
+  ],
+  "virtual_keyboards": [
+    {
+      "name": "demo_otp",
+      "bbox": [
+        731,
+        523,
+        274,
+        171
+      ],
+      "norm_bbox": [
+        0.380928,
+        0.484708,
+        0.142708,
+        0.158333
+      ],
+      "resolution": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "ocr_regions": [
+    {
+      "name": "account_opened",
+      "bbox": [
+        702,
+        466,
+        147,
+        36
+      ],
+      "norm_bbox": [
+        0.365816,
+        0.431881,
+        0.076563,
+        0.033333
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Account opened"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-30-00-38-46.py",
+    "entrypoint": "replay(speed=0.8, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "RPA Bank | Open expenses account",
+      "description": "Open a zero-balance checking account named AI Expenses and verify its receipt.",
+      "target_app": "RPA Bank",
+      "tags": [],
+      "preconditions": [
+        "1920x1080 desktop; browser at 100% zoom; English demo UI."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [
+      {
+        "var": "DEMO_OTP",
+        "type": "otp",
+        "label": "Public synthetic code on demo screen",
+        "env": "RPA_VAR_DEMO_OTP",
+        "used_vkbd": true
+      }
+    ],
+    "virtual_keyboards": [
+      {
+        "name": "demo_otp",
+        "bbox": [
+          731,
+          523,
+          274,
+          171
+        ],
+        "norm_bbox": [
+          0.380928,
+          0.484708,
+          0.142708,
+          0.158333
+        ],
+        "resolution": [
+          1920,
+          1080
+        ]
+      }
+    ],
+    "ocr_regions": [
+      {
+        "name": "account_opened",
+        "bbox": [
+          702,
+          466,
+          147,
+          36
+        ],
+        "norm_bbox": [
+          0.365816,
+          0.431881,
+          0.076563,
+          0.033333
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Account opened"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 0.0,
+        "action": "pointer_down",
+        "x": 1166,
+        "y": 176,
+        "nx": 0.607608,
+        "ny": 0.163114
+      },
+      {
+        "t": 3.7131,
+        "action": "pointer_down",
+        "x": 576,
+        "y": 414,
+        "nx": 0.300156,
+        "ny": 0.383689
+      },
+      {
+        "t": 30.9035,
+        "action": "pointer_down",
+        "x": 806,
+        "y": 624,
+        "nx": 0.42001,
+        "ny": 0.578313
+      },
+      {
+        "t": 34.3123,
+        "action": "pointer_down",
+        "x": 770,
+        "y": 613,
+        "nx": 0.401251,
+        "ny": 0.568119
+      },
+      {
+        "t": 112.7915,
+        "action": "pointer_down",
+        "x": 780,
+        "y": 580,
+        "nx": 0.406462,
+        "ny": 0.537535
+      },
+      {
+        "t": 224.6311,
+        "action": "pointer_down",
+        "x": 780,
+        "y": 580,
+        "nx": 0.406462,
+        "ny": 0.537535
+      },
+      {
+        "t": 230.7858,
+        "action": "pointer_down",
+        "x": 970,
+        "y": 542,
+        "nx": 0.505472,
+        "ny": 0.502317,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.8755,
+          0.1118
+        ]
+      },
+      {
+        "t": 230.9615,
+        "action": "pointer_down",
+        "x": 970,
+        "y": 632,
+        "nx": 0.505472,
+        "ny": 0.585728,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.8755,
+          0.6412
+        ]
+      },
+      {
+        "t": 231.137,
+        "action": "pointer_down",
+        "x": 767,
+        "y": 586,
+        "nx": 0.399687,
+        "ny": 0.543095,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.1319,
+          0.3706
+        ]
+      },
+      {
+        "t": 231.3129,
+        "action": "pointer_down",
+        "x": 970,
+        "y": 632,
+        "nx": 0.505472,
+        "ny": 0.585728,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.8755,
+          0.6412
+        ]
+      },
+      {
+        "t": 231.4886,
+        "action": "pointer_down",
+        "x": 970,
+        "y": 542,
+        "nx": 0.505472,
+        "ny": 0.502317,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.8755,
+          0.1118
+        ]
+      },
+      {
+        "t": 231.6643,
+        "action": "pointer_down",
+        "x": 868,
+        "y": 586,
+        "nx": 0.452319,
+        "ny": 0.543095,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5018,
+          0.3706
+        ]
+      },
+      {
+        "t": 230.7857,
+        "action": "credential_input",
+        "cred_type": "otp",
+        "var": "DEMO_OTP",
+        "used_vkbd": true
+      },
+      {
+        "t": 231.8403,
+        "action": "pointer_down",
+        "x": 784,
+        "y": 732,
+        "nx": 0.408546,
+        "ny": 0.678406
+      },
+      {
+        "t": 248.0109,
+        "action": "ocr_assert",
+        "region": "account_opened",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 267.1237,
+        "action": "pointer_down",
+        "x": 762,
+        "y": 580,
+        "nx": 0.397082,
+        "ny": 0.537535,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.1136,
+          0.3353
+        ]
+      }
+    ]
+  },
+  "robot_script": "2026-11-30-00-38-46.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false,
+  "artifact_role": "Evidence only: includes OTP expiry/renewal during OCR calibration. Not a canonical replay."
+}

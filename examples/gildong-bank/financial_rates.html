@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전금융권 대출 예금금리 비교 사이트</title>
+<style>
+:root{--ink:#182e40;--navy:#183e56;--teal:#006960;--line:#ccd7dd;--muted:#536b78;--wash:#f1f6f7}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Malgun Gothic","Apple SD Gothic Neo",Arial,sans-serif;word-break:keep-all}
+.wrap{max-width:1120px;padding:0 30px;margin:auto}.utility{background:#edf2f4;border-bottom:1px solid var(--line);color:#4c626e;font-size:13px}.utility .wrap,.mast,.sectionhead,.resultline{display:flex;align-items:center;justify-content:space-between;gap:15px}.utility .wrap{min-height:37px}.language{font:inherit;border:0;background:transparent;color:var(--navy);text-decoration:underline;cursor:pointer;padding:6px 0}.mast{justify-content:flex-start;min-height:81px}.emblem{width:38px;height:36px;display:flex;align-items:flex-end;gap:3px;border-bottom:3px solid var(--navy);padding:0 3px 4px;flex:none}.emblem i{background:var(--teal);width:8px}.emblem i:nth-child(1){height:12px}.emblem i:nth-child(2){height:20px}.emblem i:nth-child(3){height:28px;background:var(--navy)}.site{font-weight:800;font-size:clamp(18px,3vw,26px);letter-spacing:-.05em}nav{background:var(--navy);border-bottom:4px solid #4d968c}nav .wrap{display:flex}nav a{padding:10px 26px;color:white;text-decoration:none;border-right:1px solid #577183}nav a:first-child{border-left:1px solid #577183}nav a:hover{background:#2d566c}.intro{background:#eaf2f3;border-bottom:1px solid #cbdadf;padding:31px 0}.intro p{color:#405a67;margin:5px 0 0}.intro h1{font-size:clamp(27px,4vw,37px);letter-spacing:-.06em;margin:0;line-height:1.3}.body{padding-top:24px;padding-bottom:35px}.filters{display:flex;flex-wrap:wrap;gap:16px 24px;background:#f5f7f8;border:1px solid var(--line);padding:14px 18px;align-items:center}.filters label{font-weight:700;font-size:14px}.filters select{margin-left:8px;font:inherit;background:white;border:1px solid #9db0bb;color:var(--ink);border-radius:2px;padding:6px 10px}.resultline{font-size:13px;color:var(--muted);margin:8px 0}.rate{scroll-margin:12px;margin-top:28px}.sectionhead{align-items:baseline;border-bottom:2px solid var(--navy);padding-bottom:8px}.sectionhead h2{margin:0;font-size:23px;letter-spacing:-.04em}.sectionhead span,.note{font-size:13px;color:var(--muted)}.frame{overflow-x:auto}.rate table{border-collapse:collapse;width:100%;min-width:575px;font-variant-numeric:tabular-nums}.rate th,.rate td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:right}.rate th:first-child,.rate td:first-child{text-align:left}.rate thead th{background:#edf2f5;font-size:14px;color:#314c5d}.rate tbody th{font-weight:600}.best{color:var(--teal);background:#f0f8f5;font-weight:750}.gap{font-size:14px}.delta{color:#29576a}.note{margin:7px 0}.method{margin-top:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 2px}.method summary{font-weight:700;cursor:pointer}.method p{margin:8px 0;font-size:14px;color:var(--muted)}footer{background:#f2f5f6;color:var(--muted);padding:18px 0;font-size:13px}:focus-visible{outline:3px solid #b56e13;outline-offset:2px}[hidden]{display:none!important}@media(max-width:650px){.wrap{padding-left:15px;padding-right:15px}.filters{flex-direction:column;align-items:stretch;gap:10px}.filters label{display:flex;justify-content:space-between;align-items:center}.mast{min-height:65px}.sectionhead{align-items:flex-start;flex-direction:column;gap:0}.rate table{min-width:495px}.rate th,.rate td{padding:8px;font-size:14px}nav a{padding:9px 12px}.intro{padding:20px 0}}
+</style>
+</head>
+<body>
+<header><div class="utility"><div class="wrap"><span data-en="RPA Sandbox · Simulated financial disclosures">RPA Sandbox · 가상 금융상품 공시</span><button class="language" id="lang" type="button">English</button></div></div>
+<div class="wrap mast"><div class="emblem" aria-hidden="true"><i></i><i></i><i></i></div><div class="site" data-en="Financial Sector Loan and Deposit Rate Comparison">전금융권 대출 예금금리 비교 사이트</div></div>
+<nav><div class="wrap"><a href="#deposit" data-show="deposit" data-en="Deposit rates">예금금리</a><a href="#loan" data-show="loan" data-en="Loan rates">대출금리</a><a href="#method" data-en="Comparison method">비교 기준</a></div></nav></header>
+<div class="intro"><div class="wrap"><h1 data-en="Compare bank interest rates">은행별 금리 비교</h1><p data-en="Compare rates and interest on the same principal for RPA Bank and Gildong Bank demo products.">RPA Bank와 Gildong 은행의 실습 상품을 같은 원금 기준으로 비교합니다.</p></div></div>
+<main class="wrap body">
+<div class="filters"><label><span data-en="Product group">상품 구분</span><select id="category"><option value="all" data-en="All products">전체 상품</option><option value="deposit" data-en="Term deposits">정기예금</option><option value="loan" data-en="Loans">대출</option></select></label>
+<label><span data-en="Comparison principal">비교 원금</span><select id="principal"><option value="1000000" data-en="KRW 1 million">100만원</option><option value="10000000" selected data-en="KRW 10 million">1,000만원</option><option value="100000000" data-en="KRW 100 million">1억원</option></select></label></div>
+<div class="resultline"><span id="count" role="status"></span><span data-en="Illustrative annual fixed rates">가상 고정금리 · 연 기준</span></div>
+<section class="rate" id="deposit" aria-labelledby="dh"><div class="sectionhead"><h2 id="dh" data-en="Term deposit rates">정기예금 금리</h2><span data-en="Higher rates earn more interest">금리가 높을수록 받는 이자가 많습니다.</span></div><div class="frame" id="dt"></div><p class="note" data-en="For comparison, a 3-month term is one quarter of a year and a 12-month term is one year. Figures are before tax.">비교를 위해 3개월은 0.25년, 12개월은 1년으로 환산한 세전 이자입니다.</p></section>
+<section class="rate" id="loan" aria-labelledby="lh"><div class="sectionhead"><h2 id="lh" data-en="Loan rates">대출 금리</h2><span data-en="Lower rates reduce interest costs">금리가 낮을수록 내는 이자가 적습니다.</span></div><div class="frame" id="lt"></div><p class="note" data-en="Annual interest assumes a constant principal for one year with no fees.">1년간 대출원금이 일정하고 수수료가 없는 경우의 연간 이자입니다.</p></section>
+<details class="method" id="method"><summary data-en="How to read the tables">비교 기준 및 표 읽는 법</summary><p data-en="Figures use the two fictional banks’ demo deposit rates and advertised loan rates. Green cells identify the higher deposit rate or lower loan rate in each row. A percentage-point gap is the difference between two annual rates.">두 가상 은행의 예금 약정금리와 대출 광고금리를 사용합니다. 연녹색 칸은 각 행에서 예금은 높은 금리, 대출은 낮은 금리를 뜻합니다. 금리 차이(%p)는 두 연 금리를 뺀 값입니다.</p><p data-en="Estimated interest equals principal × annual rate × term in years, rounded down to whole won. The banking demo calculates deposit interest using actual elapsed time, so the settlement may differ.">예시 이자는 원금 × 연 금리 × 예치·대출 기간(연)으로 계산하고 원 미만은 버립니다. 은행 실습 화면은 실제 경과시간으로 예금이자를 계산하므로 정산액과 차이가 날 수 있습니다.</p></details>
+</main><footer><div class="wrap" data-en="RPA Sandbox · Rates on this page are fictional and provided for banking simulations.">RPA Sandbox · 이 페이지의 금리는 금융 업무 실습을 위해 설정한 가상 수치입니다.</div></footer>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const data={
+ deposit:[['3개월 정기예금','3-month deposit',240,210,3],['12개월 정기예금','12-month deposit',320,290,12]],
+ loan:[['주택담보대출','Mortgage',385,325,12],['카드론','Card loan',1040,850,12],['신용대출','Personal loan',495,415,12],['오토론','Auto loan',420,365,12]]
+};
+let en=false;
+try{en=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('rates.language'))==='en'}catch{}
+const labels=[...document.querySelectorAll('[data-en]')].map(el=>({el,ko:el.textContent}));
+const text=(ko,english)=>en?english:ko;
+function table(group,principal){
+ const deposit=group==='deposit', heading=text(deposit?'정기예금 금리':'대출 금리',deposit?'Term deposit rates':'Loan rates');
+ const interest=text(deposit?'만기이자':'연간 이자',deposit?'Maturity interest':'Annual interest');
+ const won=n=>new Intl.NumberFormat(en?'en-US':'ko-KR').format(n)+text('원',' KRW');
+ const heads=[text('상품','Product'),'RPA Bank',text('Gildong 은행','Gildong Bank'),text('금리 차이','Rate gap'),text('이자 차이','Interest gap')];
+ const rows=data[group].map(([ko,english,r,g,months])=>{
+   const benefit=deposit?Math.max(r,g):Math.min(r,g);
+   const amount=bp=>Math.floor(principal*bp*months/120000);
+   const cell=bp=>'<td'+(bp===benefit?' class="best"':'')+'><strong>'+(bp/100).toFixed(2)+'%</strong><br><small>'+won(amount(bp))+'</small></td>';
+   return '<tr><th scope="row">'+text(ko,english)+'</th>'+cell(r)+cell(g)+'<td class="gap">'+(Math.abs(r-g)/100).toFixed(2)+text('%p',' pp')+'</td><td class="delta">'+won(Math.abs(amount(r)-amount(g)))+'</td></tr>';
+ }).join('');
+ return '<table aria-label="'+heading+'"><thead><tr>'+heads.map((h,i)=>'<th scope="col">'+h+(i===1||i===2?'<br><small>'+text('연 금리','Annual rate')+' / '+interest+'</small>':'')+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function render(){
+ const group=byId('category').value,principal=Number(byId('principal').value);
+ document.documentElement.lang=en?'en':'ko';
+ labels.forEach(({el,ko})=>el.textContent=en?el.dataset.en:ko);
+ document.title=document.querySelector('.site').textContent;
+ byId('lang').textContent=en?'한국어':'English';
+ byId('deposit').hidden=group==='loan';byId('loan').hidden=group==='deposit';
+ byId('dt').innerHTML=table('deposit',principal);byId('lt').innerHTML=table('loan',principal);
+ const n=group==='all'?6:data[group].length;
+ byId('count').textContent=text('비교 은행 2곳 · 상품 '+n+'종','2 banks · '+n+' product types');
+}
+byId('category').onchange=render;byId('principal').onchange=render;
+byId('lang').onclick=()=>{en=!en;try{localStorage.setItem('rates.language',en?'en':'ko')}catch{}render()};
+for(const link of document.querySelectorAll('[data-show]'))link.onclick=()=>{if(byId(link.dataset.show).hidden){byId('category').value=link.dataset.show;render()}};
+document.querySelector('a[href="#method"]').onclick=()=>byId('method').open=true;
+render();
+</script>
+</body></html>

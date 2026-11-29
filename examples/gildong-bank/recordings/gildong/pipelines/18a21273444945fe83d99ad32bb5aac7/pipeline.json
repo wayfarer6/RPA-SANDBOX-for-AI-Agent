@@ -1,0 +1,37 @@
+{
+  "id": "18a21273444945fe83d99ad32bb5aac7",
+  "name": "Gildong Bank | Compare, receive and borrow",
+  "stages": [
+    {
+      "number": 1,
+      "workflow": "2026-11-30-00-48-50",
+      "name": "Compare rates",
+      "comment": "Requires maximized Edge at 1920x1080 and 100% zoom. Opens English comparison page, verifies heading and loan table. Read-only."
+    },
+    {
+      "number": 2,
+      "workflow": "2026-11-30-00-37-37",
+      "name": "Sign in to Gildong Bank",
+      "comment": "Requires bank server8766 available. Opens English bank, pauses for fresh shuffled demo PIN input, then verifies Account overview."
+    },
+    {
+      "number": 3,
+      "workflow": "2026-11-30-00-45-06",
+      "name": "Reconcile incoming invoice",
+      "comment": "Requires signed-in Gildong customer and the recorded RPA invoice payment. Verifies transaction75623de0-6cd4b048. Read-only historical evidence, not a generic new-payment assertion."
+    },
+    {
+      "number": 4,
+      "workflow": "2026-11-30-00-45-32",
+      "name": "Disburse KRW100000 demo loan",
+      "comment": "Requires signed-in seed Gildong customer, zero outstanding principal and latest shared state. Submits one100000KRW simulated loan, pauses for fresh OTP, verifies100000KRW remaining principal. Do not rerun after success."
+    },
+    {
+      "number": 5,
+      "workflow": "2026-11-30-00-47-51",
+      "name": "Reconcile final balance",
+      "comment": "Requires completed incoming25000KRW invoice and100000KRW loan. Reads history and verifies5125000KRW checking balance. Read-only, expected fixture balance."
+    }
+  ],
+  "robot_path": "pipelines/18a21273444945fe83d99ad32bb5aac7/workflow.robot"
+}

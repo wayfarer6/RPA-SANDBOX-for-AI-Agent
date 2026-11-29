@@ -1,0 +1,56 @@
+{
+  "schema": "rpa.bank_demo.verified.v1",
+  "vnc_target": "127.0.0.1:5901",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "collection_id": "rpa-bank-demo",
+  "login_pipeline_id": "a59fc7b9bd1d47b1a068e1f4a9d90001",
+  "verified_workflow_ids": [
+    "2026-11-30-00-46-41",
+    "2026-11-30-00-36-59",
+    "2026-11-30-00-43-16"
+  ],
+  "read_only_replay": {
+    "workflow": "2026-11-30-00-46-41",
+    "exit_code": 0,
+    "speed": 1.0,
+    "ocr_region": "certificate_dialog",
+    "confidence": 0.999,
+    "attempts": 1
+  },
+  "account_opening": {
+    "name": "AI Expenses",
+    "account": "410-100-000001",
+    "balance_krw": 0,
+    "verified_label": "Account opened",
+    "capture": "evidence/account-opening.events.jsonl",
+    "canonical_runner": "agent_driver.py",
+    "raw_replay_supported": false,
+    "reason": "Raw capture includes OTP-expiry calibration; retained as evidence, excluded from replay collection."
+  },
+  "payment": {
+    "amount_krw": 25000,
+    "from_account": "110-482-991023",
+    "to_bank": "Gildong Bank",
+    "to_account": "520-100-000121",
+    "memo": "AI demo invoice",
+    "transaction_id": "75623de0-6cd4b048",
+    "before_krw": 148520000,
+    "after_krw": 148495000,
+    "verified_labels": [
+      "Transfer complete",
+      "KRW 148,495,000",
+      "Transaction history"
+    ],
+    "workflow": "2026-11-30-00-43-16"
+  },
+  "driver_validation": "Individual live actions and outcomes verified during calibration. Final complete recipe not re-run to avoid duplicate account creation/payment.",
+  "replay_limitations": [
+    "English UI, 1920x1080, fullscreen and 100% zoom.",
+    "Raw protected keypad stages require fresh human input via RPA control channel; adaptive driver reads the public synthetic demo codes by OCR.",
+    "Payment recording is a one-run fixture with a fixed closing-balance assertion; repeated submission moves additional fictional funds.",
+    "No real accounts, credentials, or funds used."
+  ]
+}

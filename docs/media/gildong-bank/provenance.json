@@ -1,0 +1,27 @@
+{
+  "source": "RPA Sandbox Multi-View, actual VNC desktops",
+  "captured_at": {
+    "started": 1795966395.1546316,
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "source_duration_seconds": 1086.52,
+  "highlight_duration_seconds": 209,
+  "source_sha256": "6940cb0d08cb5bc0cd30784c7d3a04b48bb4ed8b244ed9659dfec1daad0f8150",
+  "videos": {
+    "multiview-full.mp4": {
+      "bytes": 4083175,
+      "sha256": "1ebbeccff9d12f9d50d1dddd0f848673e49a389eb1c0f0197adf144b68dd131a"
+    },
+    "demo.en.mp4": {
+      "bytes": 2555771,
+      "sha256": "b887ce04ca951e4b7bc222390a975e4ce5770e949378ebae43e25aeec5c41593"
+    },
+    "demo.ko.mp4": {
+      "bytes": 2493272,
+      "sha256": "661600f6238a835ff3a069d8665c1edf4bcd68d88cef38b623c195e9d355791f"
+    }
+  }
+}

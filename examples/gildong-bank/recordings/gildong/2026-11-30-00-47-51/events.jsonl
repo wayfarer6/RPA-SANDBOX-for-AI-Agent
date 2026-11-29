@@ -1,0 +1,11 @@
+{"t": 0.0, "type": "pointer", "mask": 1, "x": 1550, "y": 400, "nx": 0.807712, "ny": 0.370714}
+{"t": 0.0253, "type": "pointer", "mask": 0, "x": 1550, "y": 400, "nx": 0.807712, "ny": 0.370714}
+{"t": 1.1255, "type": "key", "down": 1, "keysym": 65507}
+{"t": 1.1257, "type": "key", "down": 1, "keysym": 65360}
+{"t": 1.151, "type": "key", "down": 0, "keysym": 65360}
+{"t": 1.1512, "type": "key", "down": 0, "keysym": 65507}
+{"t": 2.3016, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 3.9293, "type": "pointer", "mask": 1, "x": 1157, "y": 208, "nx": 0.602918, "ny": 0.192771}
+{"t": 3.9546, "type": "pointer", "mask": 0, "x": 1157, "y": 208, "nx": 0.602918, "ny": 0.192771}
+{"t": 26.3158, "type": "ocr_region", "name": "final_checking_balance", "bbox": [1328, 600, 119, 36], "norm_bbox": [0.692027, 0.55607, 0.061979, 0.033333], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "KRW 5,125,000"}
+{"t": 26.3158, "type": "ocr_assert", "region_name": "final_checking_balance", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "KRW 5,125,000"}

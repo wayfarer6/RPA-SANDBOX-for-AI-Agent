@@ -1,0 +1,265 @@
+{
+  "name": "2026-11-30-00-37-37",
+  "title": "Gildong Bank | Certificate sign-in",
+  "description": "Open the English Gildong Bank and authenticate seeded demo customer with screen-read shuffled keypad.",
+  "target_app": "Gildong Bank",
+  "tags": [],
+  "preconditions": [
+    "1920x1080 desktop; browser at 100% zoom; English demo UI."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 98,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 91.8085,
+  "released_stuck_buttons": false,
+  "credentials": [
+    {
+      "var": "DEMO_PIN",
+      "type": "pin",
+      "label": "Public synthetic code on demo screen",
+      "env": "RPA_VAR_DEMO_PIN",
+      "used_vkbd": true
+    }
+  ],
+  "virtual_keyboards": [
+    {
+      "name": "demo_pin",
+      "bbox": [
+        731,
+        570,
+        274,
+        172
+      ],
+      "norm_bbox": [
+        0.380928,
+        0.528267,
+        0.142708,
+        0.159259
+      ],
+      "resolution": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "ocr_regions": [
+    {
+      "name": "signed_in",
+      "bbox": [
+        470,
+        390,
+        460,
+        75
+      ],
+      "norm_bbox": [
+        0.244919,
+        0.361446,
+        0.239583,
+        0.069444
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Account overview"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-30-00-37-37.py",
+    "entrypoint": "replay(speed=0.8, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "Gildong Bank | Certificate sign-in",
+      "description": "Open the English Gildong Bank and authenticate seeded demo customer with screen-read shuffled keypad.",
+      "target_app": "Gildong Bank",
+      "tags": [],
+      "preconditions": [
+        "1920x1080 desktop; browser at 100% zoom; English demo UI."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [
+      {
+        "var": "DEMO_PIN",
+        "type": "pin",
+        "label": "Public synthetic code on demo screen",
+        "env": "RPA_VAR_DEMO_PIN",
+        "used_vkbd": true
+      }
+    ],
+    "virtual_keyboards": [
+      {
+        "name": "demo_pin",
+        "bbox": [
+          731,
+          570,
+          274,
+          172
+        ],
+        "norm_bbox": [
+          0.380928,
+          0.528267,
+          0.142708,
+          0.159259
+        ],
+        "resolution": [
+          1920,
+          1080
+        ]
+      }
+    ],
+    "ocr_regions": [
+      {
+        "name": "signed_in",
+        "bbox": [
+          470,
+          390,
+          460,
+          75
+        ],
+        "norm_bbox": [
+          0.244919,
+          0.361446,
+          0.239583,
+          0.069444
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Account overview"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 4.1792,
+        "action": "pointer_down",
+        "x": 1580,
+        "y": 400,
+        "nx": 0.823345,
+        "ny": 0.370714
+      },
+      {
+        "t": 28.6794,
+        "action": "pointer_down",
+        "x": 554,
+        "y": 524,
+        "nx": 0.288692,
+        "ny": 0.485635
+      },
+      {
+        "t": 72.2124,
+        "action": "pointer_down",
+        "x": 766,
+        "y": 634,
+        "nx": 0.399166,
+        "ny": 0.587581,
+        "vkbd": "demo_pin",
+        "vkbd_rel": [
+          0.1282,
+          0.3743
+        ]
+      },
+      {
+        "t": 72.3881,
+        "action": "pointer_down",
+        "x": 868,
+        "y": 635,
+        "nx": 0.452319,
+        "ny": 0.588508,
+        "vkbd": "demo_pin",
+        "vkbd_rel": [
+          0.5018,
+          0.3801
+        ]
+      },
+      {
+        "t": 72.5638,
+        "action": "pointer_down",
+        "x": 868,
+        "y": 589,
+        "nx": 0.452319,
+        "ny": 0.545876,
+        "vkbd": "demo_pin",
+        "vkbd_rel": [
+          0.5018,
+          0.1111
+        ]
+      },
+      {
+        "t": 72.7397,
+        "action": "pointer_down",
+        "x": 869,
+        "y": 724,
+        "nx": 0.45284,
+        "ny": 0.670992,
+        "vkbd": "demo_pin",
+        "vkbd_rel": [
+          0.5055,
+          0.9006
+        ]
+      },
+      {
+        "t": 72.2123,
+        "action": "credential_input",
+        "cred_type": "pin",
+        "var": "DEMO_PIN",
+        "used_vkbd": true
+      },
+      {
+        "t": 72.9161,
+        "action": "pointer_down",
+        "x": 758,
+        "y": 782,
+        "nx": 0.394997,
+        "ny": 0.724745
+      },
+      {
+        "t": 91.8085,
+        "action": "ocr_assert",
+        "region": "signed_in",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-30-00-37-37.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

@@ -1,0 +1,65 @@
+1
+00:00:00,000 --> 00:00:10,000
+Two AI agents, two Windows desktops. RPA Sandbox Multi-View makes their bank workflows visible. All
+funds are fictional.
+
+2
+00:00:10,000 --> 00:00:23,000
+Agent 1 signs into RPA Bank through VNC. Fresh OCR reads the shuffled demo keypad; saved replay
+pauses for new input.
+
+3
+00:00:23,000 --> 00:00:40,000
+Open a checking account named AI Expenses. The agent finds the visible form and reviews the
+requested action.
+
+4
+00:00:40,000 --> 00:00:50,000
+Verified UI screenshot: account 410-100-000001 was opened with KRW 0. This is separate from the
+funded payment source.
+
+5
+00:00:50,000 --> 00:01:08,000
+Prepare a KRW 25,000 demo invoice payment to Gildong Bank account 520-100-000121.
+
+6
+00:01:08,000 --> 00:01:28,000
+Review the amount, read the fresh practice OTP, and submit once. No bank backend write API is used.
+
+7
+00:01:28,000 --> 00:01:41,000
+Payment complete. The sender balance is KRW 148,495,000. Transaction 75623de0-6cd4b048 is checked on
+both sides.
+
+8
+00:01:41,000 --> 00:01:51,000
+Verified recipient screenshot: the same KRW 25,000 credit raises Gildong checking to KRW 5,025,000.
+
+9
+00:01:51,000 --> 00:02:21,000
+Agent 2 reviews and submits a KRW 100,000 simulated loan. This loan form uses 0% interest, separate
+from advertised comparison rates.
+
+10
+00:02:21,000 --> 00:02:32,000
+The loan receipt confirms KRW 100,000 disbursed and KRW 100,000 outstanding.
+
+11
+00:02:32,000 --> 00:02:44,000
+Reconcile the final history: KRW 5,000,000 opening balance + 25,000 received + 100,000 borrowed =
+KRW 5,125,000.
+
+12
+00:02:44,000 --> 00:02:57,000
+Compare fictional advertised rates. At KRW 10 million, personal-loan annual interest differs by KRW
+80,000.
+
+13
+00:02:57,000 --> 00:03:19,000
+Replay the saved read-only rates workflow at normal speed. Both OCR checkpoints passed; payment and
+loan were not repeated.
+
+14
+00:03:19,000 --> 00:03:29,000
+Recordings, screenshots, bilingual guides and verified results are included in the repository. Reuse
+requires the documented layout and fresh keypad input.

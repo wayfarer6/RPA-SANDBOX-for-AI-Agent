@@ -1,0 +1,398 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gildong 은행 | 인터넷뱅킹 실습</title><style>
+*{box-sizing:border-box}body{margin:0;color:#223649;background:#f3f5f7;font:15px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}header,footer{background:white}.wrap,main{max-width:1080px;margin:auto;padding:0 24px}.utility{background:#edf1f4;border-bottom:1px solid #d6dce1;font-size:12px;color:#526675}.utility .wrap,.mast,.title,.actions,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.mast{min-height:80px}.brand{font:bold 32px Georgia,serif;color:#123451;letter-spacing:-1.5px}.mark{display:inline-block;width:27px;height:27px;background:repeating-linear-gradient(135deg,#297993 0 5px,white 5px 7px);border-radius:2px 12px 2px 2px;margin-right:8px;vertical-align:-1px}.mast small{border-left:1px solid #ccd4dc;margin-left:14px;padding-left:14px;font-size:16px}nav{background:#173d58;border-bottom:4px solid #3a8995}nav .wrap{display:flex}button,input,select{font:inherit}button{cursor:pointer;color:#213748;background:linear-gradient(#fff,#edf1f4);border:1px solid #aab8c2;border-radius:2px;padding:7px 14px;font-weight:600}button:hover{border-color:#235974;color:#135e78}button:disabled{opacity:.55;cursor:default}nav button{background:none;border:none;border-right:1px solid #496476;border-radius:0;color:white;min-width:0;flex:1;padding:11px}nav button:hover,nav button.active{background:#28566e;color:white}.crumb{font-size:12px;color:#667780;padding:18px 0}.sheet{background:white;border:1px solid #cdd6dc;padding:28px 32px;margin-bottom:22px}.hero{background:linear-gradient(112deg,#e4edef,#f6f8f7);border-top:3px solid #356574;padding:32px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;right:-80px;top:-115px;width:340px;height:340px;border-radius:50%;border:30px double #c7d8dc;pointer-events:none;opacity:.55}.hero>*{position:relative;z-index:1}.hero p{margin:6px 0 20px}.kicker{font:600 11px Georgia,serif;letter-spacing:2px;color:#376575}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-2px}h2{font-size:22px;letter-spacing:-1px}h3{font-size:16px}.primary{background:linear-gradient(#28718b,#205772);border-color:#1e5069;color:white}.primary:hover{color:white;background:#194860}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}.panel{border:1px solid #cbd6dc;background:white;padding:20px}.strip{border-top:2px solid #42677b}.row{border-bottom:1px solid #e1e6ea;padding:12px 0;flex-wrap:wrap}.muted,small{color:#607482}.notice{background:#eff4f7;border:1px solid #d2dfe5;padding:12px 16px;margin:14px 0}.amount{font-size:24px;color:#194f69;font-variant-numeric:tabular-nums}.actions{justify-content:flex-start;flex-wrap:wrap;margin-top:15px}label.field{display:block;margin:14px 0 5px;font-weight:600}input,select{padding:8px 10px;border:1px solid #9caeb9;border-radius:2px;max-width:100%;background:white;color:#203844}.wide{width:min(100%,460px)}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px 8px;border-bottom:1px solid #d6dfe5;text-align:left}th{background:#eff3f5;color:#3b5566}.scroll{overflow:auto}td.num{text-align:right;white-space:nowrap}.plus{color:#14664c}.minus{color:#98452e}footer{border-top:1px solid #cbd6dc;margin-top:36px;padding:18px 0;color:#60717c;font-size:12px}dialog{border:1px solid #546b7a;padding:0;width:min(520px,94vw);max-height:88vh;color:inherit;box-shadow:0 12px 50px #142a3840}dialog::backdrop{background:#26333caf}.dialoghead{background:linear-gradient(#36556a,#243e50);color:white;padding:10px 16px;font-weight:bold}.inside{padding:18px}.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:300px;margin:10px 0}.keys button{font:600 18px monospace;min-height:40px}.keys .minor{font:13px sans-serif}.error{color:#a23525;font-weight:600}.error:empty{display:none}.busy{position:fixed;inset:0;z-index:100;background:#4e535acc;display:grid;place-items:center}.busy div{padding:24px 40px;background:#fff;border:2px solid #586d7e;text-align:center}.spinner{display:block;margin:0 auto 10px;width:25px;height:25px;border:3px solid #d6dce1;border-top-color:#285a78;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}[hidden]{display:none!important}:focus-visible{outline:3px solid #d38e18;outline-offset:2px}@media(max-width:680px){.wrap,main{padding:0 12px}.grid{grid-template-columns:1fr}.hero,.sheet{padding:18px}.mast{min-height:65px}.brand{font-size:25px}.mast small{font-size:12px;margin-left:6px;padding-left:6px}nav .wrap{padding:0}nav button{min-width:0;flex:1;font-size:13px;padding:10px 2px}.title{flex-wrap:wrap}.hero:after{right:-240px}.utility .wrap{font-size:11px}.panel{padding:14px}}
+nav .wrap{display:grid;grid-template-columns:repeat(5,1fr)}nav button{border-bottom:1px solid #496476} #screen h3{margin-top:14px} @media(max-width:680px){nav button{font-size:12px}}
+.offer{border:1px solid #91a8b6;margin:20px 0}.offer-head{padding:18px 22px;background:linear-gradient(105deg,#13384e,#205768);color:white}.offer-head small{color:#d4e6eb}.offer-head h2{font-size:clamp(22px,4vw,32px);margin:4px 0}.offer-head p{margin:0}.offer-head strong{color:#ffe39b;font-size:22px}.offer-body{padding:18px}.offer-body label{font-weight:bold}.offer-lead{margin:14px 0 7px}.offer-lead b,.offer-gain strong{color:#0c596a}.offer-table caption{text-align:left;padding:0 0 6px;color:#566a78;font-size:13px}.offer-table td,.offer-table thead th:not(:first-child){text-align:right}.offer-table .offer-best>*{background:#e5f1f1;color:#124f5b;font-weight:bold}.offer-gain{padding:10px 0}.offer details{border-top:1px solid #c7d3d9;padding-top:10px}.offer summary{cursor:pointer;font-weight:bold}.offer details p{margin:10px 0}
+.brand{color:#164f41}.mark{background:#17604c;border-radius:50% 50% 50% 8%;color:#fff;font:bold 21px/27px Georgia;text-align:center;letter-spacing:0}.hero{background:linear-gradient(112deg,#e0eee8,#f6f8f5)}nav,.dialoghead{background:#214e40}.offer-head{background:linear-gradient(105deg,#164739,#347158)}nav button.active,nav button:hover,.primary{background:#326954;color:white}.language-box{display:flex;align-items:center;gap:10px}.language-box select{font-size:12px;padding:2px 6px} html[lang="en"] .mast small{letter-spacing:0} @media(max-width:680px){html[lang="en"] nav .wrap{grid-template-columns:repeat(3,1fr)}html[lang="en"] nav button{padding:7px 4px}}</style></head><body><header><div class="utility"><div class="wrap"><span>RPA Sandbox · 금융 업무 실습용</span><div class="language-box"><span>가상 거래 전용</span><select id="language" aria-label="Language / 언어" onchange="changeLanguage(this.value)"><option value="ko">한국어</option><option value="en">English</option></select></div></div></div><div class="wrap mast"><div><span class="brand"><i class="mark" aria-hidden="true">G</i>Gildong 은행</span><small>인터넷뱅킹</small></div><button id="session"></button></div><nav><div class="wrap" id="nav"></div></nav></header><main><div class="crumb" id="crumb"></div><div id="screen"></div></main><footer><div class="wrap">Gildong 은행 인터넷뱅킹 실습센터　|　모든 계좌와 거래는 가상 데이터입니다.</div></footer>
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dialoghead" id="dlgTitle"></div><div class="inside" id="body"></div></dialog><div class="busy" id="busy" role="status" hidden><div><i class="spinner"></i><strong id="busyText"></strong></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),screen=$('screen'),dlg=$('dlg'),body=$('body');
+let people=['(주)오픈테크','홍길동'];const pages=['뱅킹홈','계좌조회','계좌이체','거래내역','인증센터','대출','세금·공과금','자동이체','계좌관리','예금상품'];
+const money=n=>n.toLocaleString('ko-KR')+'원',esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(2)),v=>v.toString(16)).join('-');
+const cert=i=>({serial:uid(),expires:day(new Date(new Date().setFullYear(new Date().getFullYear()+1))),owner:i});
+const accounts=[
+[{name:'기업자유예금',no:'110-482-991023',balance:148520000},{name:'법인카드결제계좌',no:'110-482-991088',balance:32100500}],
+[{name:'생활비 입출금통장',no:'210-100-000121',balance:3250000},{name:'저축예금',no:'210-100-000122',balance:7800000}]];
+const thisBank='Gildong 은행',otherBank='RPA Bank';
+const key='dualBank.demo.'+thisBank;
+function initial(){return {certs:people.map((_,i)=>cert(i)),accounts,logs:accounts.map(group=>group.map(a=>({date:day(),account:a.no,name:'실습 시작 잔액',amount:a.balance,after:a.balance}))),favs:[[],[]]}}
+const shared=document.documentElement.dataset.shared==='yes';
+let clockOffset=0;
+const clockNow=()=>Date.now()+clockOffset;
+let db,revision=0,volatile=false;
+function migrate(){db.people??=['(주)오픈테크','홍길동'];people=db.people;db.loans??=people.map(()=>0);if(!db.memberBank){
+    db.memberBank=people.map(()=>'RPA Bank');
+    const i=people.length, a={name:'자유입출금통장',no:'520-100-000121',balance:5000000};
+    people.push('홍길동');db.memberBank.push('Gildong 은행');db.accounts.push([a]);db.certs.push(cert(i));
+    db.logs.push([{date:day(),account:a.no,name:'실습 시작 잔액',amount:a.balance,after:a.balance}]);db.loans.push(0);db.favs.push([]);
+  }migrateServices()}
+function localRead(){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+async function sync(){if(shared){const response=await fetch('/state',{cache:'no-store'});if(!response.ok)throw Error();const state=await response.json();clockOffset=state.clock-Date.now();revision=state.rev;db=state.data||initial()}else db=localRead()||db||initial();migrate();if(!shared&&processLocalOrders(todayKR()))await save()}
+async function save(){if(shared){const res=await fetch('/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rev:revision,data:db})});if(!res.ok)throw Error('conflict');const result=await res.json();revision=result.rev;if(result.data){db=result.data;migrate()}}else{processLocalOrders(todayKR());try{localStorage.setItem(key,JSON.stringify(db))}catch{volatile=true}}}
+let who=null,page=0,installed=false,pending=0,otpTimer=0;
+const btn=(s,fn,cls='')=>'<button type="button" class="'+cls+'" onclick="'+fn+'">'+s+'</button>';
+function closeDlg(){clearInterval(otpTimer);dlg.close();body.replaceChildren()}
+dlg.addEventListener('cancel',e=>{e.preventDefault();closeDlg()});
+function modal(title,html){clearInterval(otpTimer);$('dlgTitle').textContent=title;body.innerHTML=html+'<p class="error" id="err" role="alert"></p>';if(!dlg.open)dlg.showModal()}
+function error(s){$('err').textContent=s}
+async function waitFor(s,fn){if($('busy').hidden===false)return;if(dlg.open)closeDlg();$('busyText').textContent=s;$('busy').hidden=false;document.querySelector('main').inert=true;document.querySelector('header').inert=true;try{await new Promise(r=>setTimeout(r,550));await fn()}catch{await recover()}finally{$('busy').hidden=true;document.querySelector('main').inert=false;document.querySelector('header').inert=false}}
+async function navigate(n){try{await sync();go(n)}catch{await recover()}}
+function go(n){if(who===null&&((n>0&&n<4)||n>=5)){pending=n;login();return}page=n;render()}
+function render(){const logged=who!==null;$('session').textContent=logged?'로그아웃':'로그인';$('session').onclick=logged?logout:()=>{pending=1;login()};$('nav').innerHTML=pages.map((p,i)=>btn(p,'navigate('+i+')',page===i?'active':'')).join('');$('crumb').textContent='인터넷뱅킹　›　'+pages[page];screen.innerHTML=page===0?home():page===1?overview():page===2?transfer():page===3?history():page===5?loanView():page===6?taxView():page===7?orderView():page===8?manageView():page===9?depositsView():center();if(page===3)filterLogs();if(volatile)screen.insertAdjacentHTML('afterbegin','<p class="notice">현재 브라우저에서는 새로고침하면 실습 데이터가 초기화됩니다.</p>')}
+function home(){return '<section class="hero"><div class="kicker">GILDONG BANK　/　INTERNET BANKING</div><h1>개인·기업 인터넷뱅킹</h1><p>'+(who===null?'공동인증서로 로그인하여 계좌를 조회하고 이체할 수 있습니다.':people[who]+' 고객님, 환영합니다.')+'</p>'+btn(who===null?'공동인증서 로그인　›':'내 계좌 조회　›','go(1)','primary')+' '+btn('회원가입','signup()')+' '+btn('공유 실습 안내','guide()')+'</section><div class="grid"><section class="panel strip"><h2>빠른 뱅킹</h2>'+['계좌조회','계좌이체','거래내역'].map((p,i)=>'<div class="row"><strong>'+p+'</strong>'+btn('바로가기','go('+(i+1)+')')+'</div>').join('')+'</section><section class="panel strip"><h2>인증·보안센터</h2><p>실습용 공동인증서를 발급하고 관리합니다.</p>'+btn('인증센터 바로가기','go(4)')+'<div class="row"><span id="sec-status">보안 모듈 · '+(installed?'준비 완료':'준비 전')+'</span>'+btn('모의 구동','moduleStart()')+'</div><small>실제 인증서나 금융정보는 입력하지 마세요.</small></section></div>'}
+function moduleStart(){waitFor('모의 보안 모듈을 구동하고 있습니다.',()=>{installed=true;render()})}
+function logout(){waitFor('로그아웃 중입니다.',()=>{who=null;pending=0;go(0)})}
+function activeCert(i){const c=db.certs[i];return c&&c.expires>=day()}
+function login(){waitFor('공동인증서 보안 모듈을 준비하고 있습니다.',async()=>{await sync();installed=true;render();const ids=people.map((_,i)=>i).filter(i=>db.memberBank[i]===thisBank&&activeCert(i));if(!ids.length){modal('공동인증서 로그인','<p>사용 가능한 인증서가 없습니다.</p>'+btn('인증서 발급','closeDlg();go(4)'));return}modal('공동인증서 선택','<small>저장매체　›　실습용 브라우저 저장소</small><label class="field" for="certificate">인증서 소유자</label><select class="wide" id="certificate">'+ids.map(i=>'<option value="'+i+'">'+people[i]+' · '+(i?'개인':'법인')+' · '+db.certs[i].expires+' 만료</option>').join('')+'</select><p class="notice">실습용 인증번호 <b>1234</b>를 가상 키패드로 입력하세요.</p><div id="pad"></div>');keypad(4,'로그인',pin=>{if(pin!=='1234')return error('인증번호가 일치하지 않습니다. 다시 입력하세요.');const i=Number($('certificate').value);waitFor('공동인증서를 확인하고 있습니다.',()=>{who=i;go(pending||1);pending=0})})})}
+function keypad(len,label,confirm){let digits=[...'0123456789'],value='';for(let i=9;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[digits[i],digits[j]]=[digits[j],digits[i]]}
+$('pad').innerHTML='<div aria-live="polite" id="masked"></div><div class="keys">'+digits.slice(0,9).map(d=>'<button data-digit="'+d+'">'+d+'</button>').join('')+'<button class="minor" data-act="clear">전체삭제</button><button data-digit="'+digits[9]+'">'+digits[9]+'</button><button class="minor" data-act="back">지우기</button></div><div class="actions"><button class="primary" id="accept">'+label+'</button>'+btn('취소','closeDlg()')+'</div>';const draw=()=>$('masked').textContent='입력 상태　'+'●'.repeat(value.length)+'○'.repeat(len-value.length);draw();$('pad').querySelector('.keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.act==='clear')value='';else if(b.dataset.act==='back')value=value.slice(0,-1);else if(value.length<len)value+=b.dataset.digit;draw()};$('accept').onclick=()=>{if(value.length!==len)return error(len+'자리를 모두 입력하세요.');let entry=value;value='';draw();confirm(entry)}}
+function download(file,content,type){const url=URL.createObjectURL(new Blob(['\uFEFF',content],{type}));const a=document.createElement('a');a.href=url;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function details(i){const c=db.certs[i];return 'Gildong 은행 실습용 공동인증서\n소유자: '+people[i]+'\n발급기관: Gildong Demo CA\n일련번호: '+c.serial+'\n만료일: '+c.expires+'\n이 문서는 모의 발급 확인서입니다.'}
+function exportCert(i){download('Gildong_Bank_모의인증서_'+db.certs[i].serial+'.txt',details(i),'text/plain;charset=utf-8')}
+function center(){return '<section class="sheet strip"><div class="kicker">CERTIFICATE CENTER</div><h1>공동인증서 관리</h1><p>실습 고객을 선택해 인증서를 발급하거나 갱신·폐기할 수 있습니다. 발급 시 TXT 확인서가 다운로드됩니다.</p>'+people.map((p,i)=>{if(db.memberBank[i]!==thisBank)return '';const c=db.certs[i];return '<section class="row"><div><strong>'+p+'</strong><br><small>'+(c?(activeCert(i)?'유효':'만료')+' · 만료일 '+c.expires:'발급된 인증서 없음')+'</small></div><div class="actions">'+(c?btn('상세','certInfo('+i+')')+btn('재발급','certAction('+i+',1)')+btn('갱신','certAction('+i+',2)')+btn('폐기','certAction('+i+',3)'):btn('신규 발급','certAction('+i+',0)','primary'))+'</div></section>'}).join('')+'</section>'}
+function certInfo(i){modal('인증서 상세 정보','<p style="white-space:pre-line">'+esc(details(i))+'</p>'+btn('TXT 저장','exportCert('+i+')')+' '+btn('닫기','closeDlg()'))}
+function certAction(i,mode){const action=['신규 발급','재발급','갱신','폐기'][mode];modal('공동인증서 '+action,'<strong>'+people[i]+'</strong><p>'+['새 실습용 인증서를 발급합니다.','기존 일련번호를 폐기하고 새 인증서를 발급합니다.','현재 만료일 또는 오늘부터 유효기간을 1년 연장합니다.','이 인증서의 로그인 권한을 해제합니다.'][mode]+'</p><p class="notice">실습용 본인확인 번호　<b>1234</b></p><div id="pad"></div>');keypad(4,action,v=>{if(v!=='1234')return error('실습용 번호를 다시 확인하세요.');waitFor('인증서 '+action+' 처리 중입니다.',async()=>{if(mode===2){const d=new Date((db.certs[i].expires>day()?db.certs[i].expires:day())+'T12:00:00');d.setFullYear(d.getFullYear()+1);db.certs[i].expires=day(d)}else db.certs[i]=mode===3?null:cert(i);if(who===i&&mode!==2)who=null;await save();render();if(mode!==3)exportCert(i);modal(action+' 완료','<p>'+people[i]+' 고객님의 인증서 '+action+' 처리가 완료되었습니다.</p>'+ (mode===3?'':btn('TXT 다시 저장','exportCert('+i+')')+' ')+btn('닫기','closeDlg()'))})})}
+function overview(){const a=db.accounts[who];return '<section class="hero">'+btn('새로고침','refreshBank()')+'<div class="kicker">MY ACCOUNTS</div><h1>전 계좌 조회</h1><p>'+people[who]+' 고객님의 입출금계좌 잔액 합계</p><strong class="amount">'+money(a.reduce((t,x)=>t+x.balance,0))+'</strong></section><div class="grid">'+a.map((x,i)=>'<section class="panel strip"><h2>'+x.name+'</h2><small>Gildong 은행　'+x.no+'</small><div class="row"><span>출금가능잔액</span><strong>'+money(x.balance)+'</strong></div><div class="actions">'+btn('이체','go(2);$(\'source\').value='+i,'primary')+btn('거래내역','go(3);$(\'account\').value='+i+';filterLogs()')+'</div></section>').join('')+'</div>'}
+const opts=()=>db.accounts[who].map((a,i)=>'<option value="'+i+'">'+a.name+'　'+a.no+'</option>').join('');
+const banks=[thisBank,otherBank,'데모중앙은행','데모상업은행'];
+function transfer(){return '<section class="sheet strip"><div class="kicker">FUND TRANSFER</div><h1>즉시이체</h1><p class="notice">이체 정보 입력　›　받는 분 확인　›　OTP 인증　›　이체 완료</p><form id="sendForm"><label class="field" for="source">출금계좌</label><select id="source" class="wide">'+opts()+'</select><label class="field" for="bank">입금은행 / 받는 계좌번호</label><select id="bank">'+banks.map(x=>'<option>'+x+'</option>').join('')+'</select> <input id="dest" aria-label="받는 계좌번호" required placeholder="숫자 또는 하이픈" maxlength="24"> '+btn('자주 쓰는 계좌','favorites()')+'<div class="actions">'+btn('실습 계좌 입력','sample()')+'</div><label class="field" for="amount">이체금액 (원)</label><input id="amount" class="wide" type="number" min="1" max="999999999" step="1" required placeholder="금액 입력"><label class="field" for="memo">통장 메모 (선택)</label><input class="wide" id="memo" maxlength="40"><div class="actions"><button class="primary">다음 · 이체 확인</button></div><p id="transferError" role="alert" class="error"></p></form></section>'}
+function sample(){const bank=$('bank').value;const match=people.map((p,i)=>({p,i})).filter(x=>db.memberBank[x.i]===bank).sort((a,b)=>Number(b.p===people[who])-Number(a.p===people[who])).flatMap(x=>db.accounts[x.i]).find(a=>a.no!==myAccount('source').no);if(match){$('dest').value=match.no;$('transferError').textContent=''}else{$('transferError').textContent='입금할 실습 계좌번호를 직접 입력하세요.'}}
+const norm=s=>s.replaceAll('-','').trim();
+function recipient(bank,no){for(let i=0;i<people.length;i++){if(db.memberBank[i]!==bank)continue;const a=db.accounts[i].find(a=>norm(a.no)===norm(no));if(a)return {a,i}}return null}
+function favorites(){const f=db.favs[who];modal('자주 쓰는 계좌',(f.length?f.map((x,i)=>'<div class="row"><span>'+esc(x.bank)+'　'+esc(x.no)+'</span><div>'+btn('선택','chooseFav('+i+')')+' '+btn('삭제','removeFav('+i+')')+'</div></div>').join(''):'<p>등록된 계좌가 없습니다. 이체 완료 화면에서 등록할 수 있습니다.</p>')+btn('닫기','closeDlg()'))}
+function chooseFav(i){const x=db.favs[who][i];$('bank').value=x.bank;$('dest').value=x.no;closeDlg()}
+function removeFav(i){waitFor('목록을 변경하고 있습니다.',async()=>{db.favs[who].splice(i,1);await save();favorites()})}
+document.addEventListener('submit',e=>{if(e.target.id!=='sendForm')return;e.preventDefault();const a=db.accounts[who][Number($('source').value)],bank=$('bank').value,no=norm($('dest').value),n=Number($('amount').value),memo=$('memo').value.trim(),r=recipient(bank,no);let msg='';if(!/^\d{8,16}$/.test(no))msg='계좌번호를 8~16자리 숫자로 입력하세요.';else if(banks.slice(0,2).includes(bank)&&!r)msg='선택한 은행에 등록된 계좌번호를 입력하세요. 입금은행 선택 후 실습 계좌 입력을 이용하세요.';else if(r?.a===a)msg='출금계좌와 다른 계좌를 선택하세요.';else if(!Number.isSafeInteger(n)||n<=0||n>a.balance)msg='출금가능잔액 안에서 이체금액을 입력하세요.';if(msg){$('transferError').textContent=msg;return}const name=r?people[r.i]:'가상 수취인';modal('이체 내용 확인','<p>받는 분　<strong>'+name+'</strong><br>'+bank+'　'+no+'</p><div class="row">이체금액<strong class="amount">'+money(n)+'</strong></div><small>출금계좌　'+a.no+'　|　수수료 0원</small><div class="actions"><button class="primary" id="authorize">OTP 인증</button>'+btn('취소','closeDlg()')+'</div>');$('authorize').onclick=()=>otp(()=>book(a,bank,no,n,memo,r,name))});
+function otp(done,label='이체 실행'){const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0'),until=Date.now()+60000;modal('모의 OTP 인증','<p>아래 실습용 OTP 번호를 가상 키패드로 입력하세요.</p><div class="notice">데모 OTP　<strong class="amount" id="otpCode">'+code+'</strong>　<span id="remaining">60초</span></div><div id="pad"></div>');function expired(){clearInterval(otpTimer);modal('OTP 유효시간 만료','<p>새 번호를 발급받아 이체를 계속하세요.</p><button id="renew">OTP 재발급</button> '+btn('취소','closeDlg()'));$('renew').onclick=()=>otp(done,label)}otpTimer=setInterval(()=>{const s=Math.ceil((until-Date.now())/1000);if(s<=0)expired();else $('remaining').textContent=s+'초'},250);keypad(6,label,v=>{if(Date.now()>=until)return expired();if(v!==code)return error('OTP가 일치하지 않습니다. 표시된 번호를 확인하세요.');waitFor('거래를 처리하고 있습니다.',done)})}
+async function book(a,bank,no,n,memo,r,name){const date=day(),id=uid(),route={from:thisBank,to:bank,source:a.no,dest:r?r.a.no:no};a.balance-=n;db.logs[who].unshift({date,account:a.no,name:memo||(bank+' · '+name),amount:-n,after:a.balance,id,route,memo:Boolean(memo)});if(r){r.a.balance+=n;db.logs[r.i].unshift({date,account:r.a.no,name:memo||(thisBank+' · '+people[who]),amount:n,after:r.a.balance,id,route,memo:Boolean(memo)})}await save();go(3);modal('이체 완료','<h2>'+money(n)+' 이체 완료</h2><p>'+name+'　|　'+bank+'　'+no+'</p><p>출금 후 잔액　<strong>'+money(a.balance)+'</strong></p><small>모의 거래번호　'+id+'</small><div class="actions"><button id="addFav">자주 쓰는 계좌 등록</button>'+btn('거래내역 확인','closeDlg()','primary')+'</div>');$('addFav').onclick=async()=>{const f=db.favs[who];if(!f.some(x=>x.bank===bank&&x.no===no))f.push({bank,no});try{await save()}catch{return recover()}$('addFav').textContent='등록 완료';$('addFav').disabled=true}}
+const loanOffers=[
+  ['주택담보대출',325,385],['카드론',850,1040],['신용대출',415,495],['오토론',365,420]
+];
+function loanAd(){
+  const rate=bp=>(bp/100).toFixed(2)+'%';
+  const rows=loanOffers.map(([name,g,r])=>'<tr><th scope="row">'+name+'</th><td>'+rate(g)+'</td><td>'+rate(r)+'</td><td>'+money((r-g)*1000)+'</td></tr>').join('');
+  return '<section class="offer"><div class="offer-head"><small>Gildong 은행 · 대출 비교광고</small><h2>네 가지 대출 모두 RPA Bank보다 낮은 금리</h2><p>주택담보대출　<strong>연 3.25%</strong>　RPA Bank 연 3.85%</p></div><div class="offer-body"><div class="scroll"><table class="offer-table"><caption>가상 고정금리 · 원금 1,000만원 기준</caption><thead><tr><th>상품</th><th>Gildong 은행</th><th>RPA Bank</th><th>연간 이자 절감액</th></tr></thead><tbody>'+rows+'</tbody></table></div><p><small>1년간 원금이 그대로인 경우의 단리 비교입니다. 아래 한도대출 실습은 별도 상품입니다.</small></p></div></section>';
+}
+let historyCache=null, historyPoll=false;
+function transferEntries(state,owner){
+  const logs=state.logs[owner], missing=new Map();
+  for(const entry of logs){if(entry.id&&!entry.route)missing.set(entry.id,entry)}
+  const recovered=new Map();
+  if(missing.size){
+    state.logs.forEach((group,i)=>{
+      if(state.memberBank[i]===state.memberBank[owner])return;
+      for(const other of group){
+        const own=missing.get(other.id);
+        if(!own||other.amount!==-own.amount)continue;
+        const from=own.amount<0?owner:i,to=own.amount<0?i:owner;
+        recovered.set(own.id,{from:state.memberBank[from],to:state.memberBank[to],source:own.amount<0?own.account:other.account,dest:own.amount<0?other.account:own.account});
+      }
+    });
+  }
+  return logs.map(x=>({...x,route:x.route||recovered.get(x.id)}));
+}
+function history(){
+  historyCache={owner:who,rev:revision,entries:transferEntries(db,who)};
+  return '<section class="sheet strip"><div class="kicker">TRANSACTION HISTORY</div><div class="title"><h1>거래내역 조회</h1>'+btn('조회 결과 CSV 다운로드','csv()')+'</div><div class="actions"><select id="account" aria-label="조회 계좌" onchange="filterLogs()"><option value="">전체 계좌</option>'+opts()+'</select><select id="kind" aria-label="거래 구분" onchange="filterLogs()"><option>전체 거래</option><option>입금</option><option>출금</option></select><select id="scope" aria-label="은행 필터" onchange="filterLogs()"><option>모든 은행 거래</option><option>RPA ↔ Gildong</option></select><input id="query" aria-label="거래 검색" placeholder="은행·계좌·거래번호·메모" oninput="filterLogs()"></div><p id="count"></p><div class="scroll"><table><thead><tr><th>거래일 / 내 계좌</th><th>거래내용 / 거래번호</th><th>보낸 은행 → 받은 은행</th><th>거래금액</th><th>거래 후 잔액</th></tr></thead><tbody id="results"></tbody></table></div></section>';
+}
+function isBetweenBanks(route){return route&&route.from!==route.to&&[route.from,route.to].every(b=>b===thisBank||b===otherBank)}
+function rows(){
+  const account=$('account').value,kind=$('kind').selectedIndex,between=$('scope').selectedIndex===1,q=$('query').value.trim().toLowerCase();
+  return historyCache.entries.filter(x=>{
+    const r=x.route||{},text=[x.name,x.account,x.id,r.from,r.to,r.source,r.dest].filter(Boolean).join(' ');
+    return (account===''||db.accounts[who][account]?.no===x.account)&&(!kind||(kind===1?x.amount>0:x.amount<0))&&(!between||isBetweenBanks(r))&&(text.toLowerCase().includes(q)||englishText(text).toLowerCase().includes(q));
+  });
+}
+function filterLogs(){
+  const data=rows();$('count').textContent='조회 결과 '+data.length+'건';
+  $('results').innerHTML=data.map(x=>{const r=x.route;
+    return '<tr><td>'+esc(x.date)+'<br><small>'+esc(x.account)+'</small></td><td>'+(x.memo?'<span data-verbatim>'+esc(x.name)+'</span>':esc(x.name))+(x.id?'<br><small>'+esc(x.id)+'</small>':'')+'</td><td>'+(r?esc(r.from)+' → '+esc(r.to)+'<br><small>'+esc(r.source)+' → '+esc(r.dest)+'</small>':'—')+'</td><td class="num '+(x.amount>0?'plus':'minus')+'">'+(x.amount>0?'+':'')+money(x.amount)+'</td><td class="num">'+money(x.after)+'</td></tr>';
+  }).join('')||'<tr><td colspan="5">조건에 맞는 거래가 없습니다.</td></tr>';
+}
+async function pollHistory(){
+  if(!shared||page!==3||who===null||document.hidden||historyPoll)return;
+  const view=historyCache;
+  historyPoll=true;
+  try{
+    const res=await fetch('/state',{cache:'no-store'});if(!res.ok)return;
+    const state=await res.json();
+    if(page!==3||historyCache!==view||who!==view.owner||state.rev<=view.rev)return;
+    view.entries=transferEntries(state.data,who);view.rev=state.rev;filterLogs();
+  }catch{/* Keep the last confirmed ledger until the next poll. */}finally{historyPoll=false}
+}
+setInterval(pollHistory,3000);
+function csv(){
+  const header=['거래일','계좌번호','거래내용','거래번호','보낸 은행','출금계좌','받은 은행','입금계좌','거래금액','거래 후 잔액'];
+  const values=rows().map(x=>[x.date,x.account,x.name,x.id,x.route?.from,x.route?.source,x.route?.to,x.route?.dest,x.amount,x.after]);
+  const quote=v=>{let s=String(v??'');if(typeof v==='string'&&/^[=+@\-\s]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+  download(thisBank+'_'+(language==='en'?'transactions':'거래내역')+'.csv',[header.map(s=>language==='en'?englishText(s):s),...values].map(row=>row.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+}
+
+async function recover(){try{await sync();render();modal('처리 결과 확인','<p>다른 사용자가 데이터를 변경했거나 응답이 끊겼습니다. 최신 거래내역을 확인한 후 다시 시도하세요.</p>'+btn('닫기','closeDlg()'))}catch{modal('서버 연결 확인','<p>공유 서버 연결이 끊겼습니다. 연결 후 화면을 다시 열어 거래 결과를 확인하세요.</p>'+btn('다시 연결','location.reload()'))}}
+function signup(){modal('실습 회원가입','<p>가상의 이름으로 가입하면 실습 잔액 100만원과 입출금계좌가 생성됩니다.</p><label class="field" for="alias">실습 회원명 (2~16자)</label><input id="alias" maxlength="16" placeholder="예: 연습고객01"><div class="actions"><button class="primary" id="join">가입하기</button>'+btn('취소','closeDlg()')+'</div>');$('join').onclick=()=>{const name=$('alias').value.trim();if(!/^[가-힣a-zA-Z0-9 ]{2,16}$/.test(name)||people.some((p,i)=>p===name&&db.memberBank[i]===thisBank))return error('중복되지 않는 한글·영문·숫자 이름을 입력하세요.');waitFor('실습 계좌를 개설하고 있습니다.',async()=>{const i=people.length,no='310-200-'+String(i+1).padStart(6,'0');people.push(name);db.memberBank.push(thisBank);db.accounts.push([{name:'자유입출금통장',no,balance:1000000}]);db.logs.push([{date:day(),account:no,name:'가입 실습 지원금',amount:1000000,after:1000000}]);db.certs.push(null);db.favs.push([]);db.loans.push(0);migrateServices();await save();go(4);modal('회원가입 완료','<p>'+name+' 고객님의 계좌번호는 <strong>'+no+'</strong>입니다.</p>'+btn('첫 공동인증서 발급','certAction('+i+',0)','primary'))})}}
+function loanView(){const owed=db.loans[who];return '<section class="sheet strip"><div class="kicker">LOAN SERVICE</div><h1>대출 신청·상환</h1>'+loanAd()+'<p>모의 한도대출　|　실습 금리 연 0%　|　총 한도 1,000만원</p><div class="row">대출 잔액<strong class="amount">'+money(owed)+'</strong></div><div class="row">추가 신청 가능 금액<strong>'+money(10000000-owed)+'</strong></div><label class="field" for="loanAccount">입금·상환 계좌</label><select id="loanAccount">'+opts()+'</select><label class="field" for="loanAmount">신청·상환 금액 (원)</label><input id="loanAmount" type="number" min="1" step="1"><div class="actions">'+btn('대출 신청','loanAction(false)','primary')+btn('원금 상환','loanAction(true)')+'</div><p class="error" id="loanError" role="alert"></p></section>'}
+function loanAction(repay){const amt=Number($('loanAmount').value),ac=db.accounts[who][Number($('loanAccount').value)],limit=repay?Math.min(db.loans[who],ac.balance):10000000-db.loans[who],label=repay?'대출 원금 상환':'대출 실행';if(!Number.isSafeInteger(amt)||amt<1||amt>limit){$('loanError').textContent='가능한 금액은 '+money(limit)+'까지입니다.';return}modal(label+' 확인','<p>'+ac.name+'　'+ac.no+'</p><div class="row">'+label+' 금액<strong>'+money(amt)+'</strong></div><div class="actions"><button id="loanOk" class="primary">OTP 인증</button>'+btn('취소','closeDlg()')+'</div>');$('loanOk').onclick=()=>otp(async()=>{const change=repay?-amt:amt;db.loans[who]+=change;ac.balance+=change;db.logs[who].unshift({date:day(),account:ac.no,name:label,amount:change,after:ac.balance,id:uid()});await save();render();modal(label+' 완료','<p>거래금액　'+money(amt)+'<br>남은 대출 원금　'+money(db.loans[who])+'</p>'+btn('닫기','closeDlg()'))},label)}
+function guide(){modal('두 은행 실습 안내','<p>압축을 푼 폴더에서 <code>python start_banks.py</code>를 실행하고 RPA Bank(8765), Gildong 은행(8766)에 접속하세요.</p><p>두 은행에서 홍길동으로 로그인할 수 있습니다. Gildong의 즉시이체에서 입금은행을 RPA Bank로 선택하고 실습 계좌 입력을 누르면 홍길동의 RPA 계좌가 입력됩니다. 공유 서버 모드에서 두 화면의 거래가 연동됩니다.</p>'+btn('닫기','closeDlg()'))}
+function refreshBank(){waitFor('계좌를 조회하고 있습니다.',async()=>{await sync();render()})}
+async function start(){await sync();if((shared&&revision===0)||(!shared&&!localRead())){try{await save()}catch{await sync()}}render()}
+const todayKR=()=>new Date(clockNow()+9*3600000).toISOString().slice(0,10);
+function monthDate(date,offset,anchor=Number(date.slice(-2))){
+  const [y,m]=date.split('-').map(Number);
+  const last=new Date(Date.UTC(y,m+offset,0));
+  last.setUTCDate(Math.min(anchor,last.getUTCDate()));
+  return last.toISOString().slice(0,10);
+}
+function migrateServices(){
+  db.orders??=[];db.deposits??=[];db.closed??=[];db.nextNo??=1;db.bills??=[];
+  for(let i=db.bills.length;i<people.length;i++){
+    const due=monthDate(todayKR(),1,10);
+    db.bills.push(['자동차세','상하수도요금'].map((name,j)=>({
+      name,agency:j?'가상시 수도사업소':'가상시 세무과',number:'70'+String(i+1).padStart(6,'0')+'00'+(j+1),
+      due,amount:j?23700:86500,paid:null})));
+  }
+}
+function record(owner,account,change,name,id,date=todayKR()){
+  account.balance+=change;
+  db.logs[owner].unshift({date,account:account.no,name,amount:change,after:account.balance,id});
+}
+function detailsTable(pairs){return '<table><tbody>'+pairs.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>'}
+function shell(title,lead,html){return '<section class="sheet strip"><h1>'+title+'</h1><p class="muted">'+lead+'</p>'+html+'</section>'}
+function confirmBank(title,pairs,apply){
+  modal(title,detailsTable(pairs)+'<div class="actions"><button class="primary" id="proceed">OTP 인증</button>'+btn('취소','closeDlg()')+'</div>');
+  $('proceed').onclick=()=>otp(apply,title);
+}
+function done(title,msg){render();modal(title,'<p>'+esc(msg)+'</p>'+btn('확인','closeDlg()','primary'))}
+const myAccount=id=>db.accounts[who][Number($(id).value)];
+function accountSelect(id,label){return '<label class="field" for="'+id+'">'+label+'</label><select class="wide" id="'+id+'">'+opts()+'</select>'}
+function serviceError(msg){$('serviceError').textContent=msg}
+const errorArea='<p id="serviceError" class="error" role="alert"></p>';
+function taxView(){
+  return shell('세금·공과금 납부',people[who]+' 고객님의 실습용 고지서입니다.',db.bills[who].map((b,i)=>
+    '<div class="row"><div><strong>'+b.name+'</strong> · '+b.agency+'<br><small>전자납부번호 '+b.number+'　|　납부기한 '+b.due+'</small></div><div><b>'+money(b.amount)+'</b>　'+(b.paid?btn('납부확인증','receipt('+i+')'):btn('조회·납부','taxForm('+i+')','primary'))+'</div></div>').join(''));
+}
+function taxForm(i){
+  const b=db.bills[who][i];if(b.paid)return receipt(i);
+  modal('고지 내역 조회',detailsTable([['납세자',people[who]],['고지 항목',b.name],['전자납부번호',b.number],['납부기한',b.due],['납부금액',money(b.amount)]])+accountSelect('payFrom','출금계좌')+'<div class="actions"><button id="pay" class="primary">납부 확인</button>'+btn('취소','closeDlg()')+'</div>');
+  $('pay').onclick=()=>{
+    const a=myAccount('payFrom');if(a.balance<b.amount)return error('출금가능잔액이 부족합니다.');
+    confirmBank('세금·공과금 납부',[['항목',b.name],['납부금액',money(b.amount)],['출금계좌',a.no]],async()=>{
+      if(b.paid)return receipt(i);
+      const id=uid();record(who,a,-b.amount,b.name+' 납부',id);b.paid={id,date:todayKR(),account:a.no};
+      await save();render();receipt(i);
+    });
+  };
+}
+function receipt(i){
+  const b=db.bills[who][i],r=b.paid;
+  const lines=[['납부자',people[who]],['수납기관',b.agency],['항목',b.name],['전자납부번호',b.number],['납부금액',money(b.amount)],['납부일',r.date],['출금계좌',r.account],['수납번호',r.id]];
+  modal('모의 납부확인증',detailsTable(lines)+'<div class="actions"><button id="receiptFile">TXT 저장</button>'+btn('닫기','closeDlg()')+'</div>');
+  $('receiptFile').onclick=()=>download('Gildong_납부확인증_'+r.id+'.txt','Gildong 은행 모의 납부확인증\n'+lines.map(x=>x.join('　')).join('\n'),'text/plain;charset=utf-8');
+}
+function orderView(){
+  const mine=db.orders.filter(o=>o.owner===who);
+  return shell('자동이체', 'Gildong 은행 계좌로 매월 지정일에 이체합니다. 해당 일이 없는 달에는 말일에 실행하며, 잔액 부족 회차는 실패로 기록합니다.',
+    '<div class="actions">'+btn('자동이체 등록','orderForm()','primary')+btn('처리 결과 새로고침','navigate(7)')+'</div>'+
+    (mine.length?mine.map(o=>'<div class="row"><div><strong>'+money(o.amount)+' · 매월 '+o.anchor+'일</strong><br><small>'+o.from+' → '+o.to+'<br>'+o.status+'　|　'+(o.status==='진행 중'?'다음 이체 '+o.next:'종료')+'　|　남은 회차 '+o.left+'</small></div><div>'+btn('실행내역',"orderHistory('"+o.id+"')")+' '+(o.status==='진행 중'?btn('해지',"cancelOrder('"+o.id+"')"):'')+'</div></div>').join(''):'<p class="notice">등록된 자동이체가 없습니다.</p>')+
+    '<p><small>공유 모드는 서버에서 실행됩니다. 단독 모드는 화면을 열거나 메뉴를 다시 조회할 때 도래한 회차를 처리합니다. 기준 시간은 한국시간입니다.</small></p>');
+}
+function orderForm(){
+  modal('자동이체 등록',accountSelect('orderFrom','출금계좌')+'<label class="field" for="orderTo">입금계좌 · Gildong 은행</label><input id="orderTo" placeholder="받는 계좌번호"> '+btn('실습 계좌 입력',"$('orderTo').value=db.accounts.flatMap((g,i)=>db.memberBank[i]===thisBank?g:[]).find(a=>a.no!==myAccount('orderFrom').no)?.no||''")+'<label class="field" for="orderAmt">회당 이체금액 (원)</label><input id="orderAmt" type="number" min="1"><label class="field" for="firstDate">첫 이체일</label><input type="date" id="firstDate" min="'+todayKR()+'" value="'+todayKR()+'"><label class="field" for="times">이체 횟수 (1~36개월)</label><input id="times" type="number" min="1" max="36" value="12"><div class="actions"><button id="orderNext" class="primary">등록 내용 확인</button>'+btn('취소','closeDlg()')+'</div>');
+  $('orderNext').onclick=()=>{
+    const from=myAccount('orderFrom'),r=recipient(banks[0],$('orderTo').value),amt=Number($('orderAmt').value),first=$('firstDate').value,left=Number($('times').value);
+    if(!r||r.a===from)return error('출금계좌와 다른 실습 입금계좌를 지정하세요.');
+    if(!Number.isSafeInteger(amt)||amt<1||amt>999999999||!Number.isInteger(left)||left<1||left>36||first<todayKR()||!/^\d{4}-\d{2}-\d{2}$/.test(first))return error('금액, 첫 이체일, 이체 횟수를 확인하세요.');
+    confirmBank('자동이체 등록',[['받는 분',people[r.i]+' · '+r.a.no],['출금계좌',from.no],['회당 금액',money(amt)],['첫 이체일',first],['횟수',left+'회']],async()=>{
+      db.orders.push({id:uid(),owner:who,from:from.no,to:r.a.no,amount:amt,next:first,anchor:Number(first.slice(-2)),left,status:'진행 중',runs:[]});await save();done('자동이체 등록 완료','실행내역에서 회차별 결과를 확인하세요.');
+    });
+  };
+}
+function cancelOrder(id){
+  const o=db.orders.find(x=>x.id===id&&x.owner===who);if(o.status!=='진행 중')return;
+  confirmBank('자동이체 해지',[['입금계좌',o.to],['남은 회차',o.left+'회'],['해지 효과','앞으로 예정된 이체를 중단합니다.']],async()=>{
+    o.status='해지';await save();done('자동이체 해지 완료','예정된 회차를 중단했습니다.');
+  });
+}
+function orderHistory(id){
+  const o=db.orders.find(x=>x.id===id&&x.owner===who);
+  modal('자동이체 실행내역',(o.runs.length?detailsTable(o.runs.slice().reverse().map(r=>[r.due,r.result+' · '+money(o.amount)+' · 처리일 '+r.date])):'<p>실행된 회차가 없습니다.</p>')+btn('닫기','closeDlg()'));
+}
+function processLocalOrders(date){
+  let changed=false;
+  for(const o of db.orders){
+    while(o.status==='진행 중'&&o.next<=date){
+      const src=db.accounts[o.owner].find(a=>a.no===o.from),dest=recipient(db.memberBank[o.owner],o.to);
+      let result='계좌 없음';
+      if(src&&dest){
+        result='잔액 부족';
+        if(src.balance>=o.amount){
+          const id=o.id+'_'+o.next;
+          record(o.owner,src,-o.amount,'자동이체 · '+people[dest.i],id,date);record(dest.i,dest.a,o.amount,'자동이체 · '+people[o.owner],id,date);result='완료';
+        }
+      }
+      o.runs.push({due:o.next,date,result});o.left--;changed=true;
+      if(!o.left)o.status='만료';else o.next=monthDate(o.next,1,o.anchor);
+    }
+  }
+  return changed;
+}
+function manageView(){
+  const rows=db.accounts[who].map((a,i)=>'<div class="row"><div><b>'+esc(a.name)+'</b><br><small>'+a.no+'</small></div><div>'+money(a.balance)+'　'+btn('계좌 해지','closeAccount('+i+')')+'</div></div>').join('');
+  const past=db.closed.filter(x=>x.owner===who).map(x=>'<div class="row"><span>'+x.no+'　'+esc(x.name)+'</span><small>'+x.date+' 해지</small></div>').join('');
+  return shell('입출금계좌 관리','입출금계좌를 새로 개설하거나 사용이 끝난 계좌를 해지합니다.',btn('입출금계좌 개설','openAccount()','primary')+rows+(past?'<h3>해지 계좌</h3>'+past:''));
+}
+function openAccount(){
+  modal('입출금계좌 개설','<p>실습용 자유입출금계좌 · 가입금액 0원 · 이체 수수료 0원</p><label class="field" for="nick">통장 이름</label><input id="nick" maxlength="16" value="'+(language==='en'?'Everyday account':'생활비 통장')+'"><div class="actions"><button id="openNext" class="primary">개설 내용 확인</button>'+btn('취소','closeDlg()')+'</div>');
+  $('openNext').onclick=()=>{const name=$('nick').value.trim();if(!/^[가-힣a-zA-Z0-9 ]{1,16}$/.test(name))return error('통장 이름은 한글·영문·숫자 1~16자로 입력하세요.');
+    confirmBank('계좌 개설',[['예금주',people[who]],['통장 이름',name]],async()=>{const no='410-100-'+String(db.nextNo++).padStart(6,'0');db.accounts[who].push({name,no,balance:0});await save();done('계좌 개설 완료',name+'　'+no);});
+  };
+}
+function closeAccount(i){
+  const group=db.accounts[who],a=group[i];
+  const reason=group.length===1?'마지막 입출금계좌는 유지해야 합니다.':a.balance!==0?'잔액을 다른 계좌로 이체해 0원으로 만든 후 해지하세요.':db.orders.some(o=>o.status==='진행 중'&&(o.from===a.no||o.to===a.no))?'연결된 자동이체를 먼저 해지하세요.':db.deposits.some(d=>d.status==='유지'&&d.source===a.no)?'이 계좌로 지급될 정기예금이 있습니다. 예금 정산 후 해지하세요.':'';
+  if(reason){modal('계좌 해지 조건','<p>'+reason+'</p>'+btn('닫기','closeDlg()'));return}
+  confirmBank('계좌 해지',[['계좌번호',a.no],['통장 이름',a.name],['잔액','0원']],async()=>{db.closed.push({...a,owner:who,date:todayKR()});group.splice(i,1);await save();done('계좌 해지 완료',a.no+' 계좌를 해지했습니다.');});
+}
+const products=[
+  {name:'길동 단기정기예금',months:3,rate:2.1,min:100000,summary:'목돈을 3개월간 한 번에 예치합니다.'},
+  {name:'길동 정기예금',months:12,rate:2.9,min:500000,summary:'1년 동안 고정된 실습 금리를 적용합니다.'}
+];
+function yieldAt(d,date){
+  const mature=date>=d.maturity,rate=mature?d.rate:0.3;
+  const days=Math.max(0,Math.round((Date.parse(mature?d.maturity:date)-Date.parse(d.start))/86400000));
+  return Math.floor(d.amount*rate*days/36500);
+}
+const comparisonBanks=[
+  {name:otherBank,rates:{3:2.4,12:3.2}},
+  {name:'가상 B은행',rates:{3:2.0,12:2.8}}
+];
+function comparisonExample(index){
+  const product=products[index],start=todayKR(),maturity=monthDate(start,product.months);
+  const principal=10000000;
+  const interest=rate=>yieldAt({amount:principal,start,maturity,rate},maturity);
+  const rates=[{name:'Gildong 은행',rate:product.rate},...comparisonBanks.map(bank=>({name:bank.name,rate:bank.rates[product.months]}))];
+  const bestOther=Math.max(...rates.slice(1).map(bank=>bank.rate));
+  const rows=rates.map((bank,i)=>'<tr'+(bank.rate===bestOther?' class="offer-best"':'')+'><th scope="row">'+bank.name+'</th><td>연 '+bank.rate.toFixed(2)+'%</td><td>'+money(interest(bank.rate))+'</td></tr>').join('');
+  return '<p class="offer-lead">같은 '+product.months+'개월, 비교 은행 최고 금리보다 <b>'+(bestOther-product.rate).toFixed(2)+'%p</b> 낮습니다.</p>'+
+    '<div class="scroll"><table class="offer-table"><caption>1,000만원을 오늘부터 만기까지 예치할 때</caption><thead><tr><th scope="col">가상 은행</th><th scope="col">연 금리</th><th scope="col">예상 만기이자</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<p class="offer-gain">동일한 예치 조건에서 RPA Bank의 만기이자가 <strong>'+money(interest(bestOther)-interest(product.rate))+'</strong> 더 많습니다.</p>';
+}
+function rateCampaign(){
+  const featured=products[1];
+  return '<section class="offer" aria-labelledby="offer-title"><div class="offer-head"><small>Gildong 은행 예금 기획전 · 가상 비교광고</small><h2 id="offer-title">Gildong 정기예금 금리 안내</h2><p>'+featured.months+'개월 정기예금　<strong>연 '+featured.rate.toFixed(2)+'%</strong></p></div>'+
+    '<div class="offer-body"><label for="compareTerm">비교할 예치 기간　</label><select id="compareTerm" onchange="document.getElementById(\'offerResult\').innerHTML=comparisonExample(Number(this.value))">'+products.map((p,i)=>'<option value="'+i+'"'+(i===1?' selected':'')+'>'+p.months+'개월</option>').join('')+'</select><div id="offerResult" aria-live="polite">'+comparisonExample(1)+'</div>'+
+    '<details><summary>더 높은 금리를 찾으셨나요? 금리차 보상제 예시</summary><p>같은 가입금액·기간의 비교 상품 금리가 더 높으면 만기이자 차액을 보상한다는 가상 행사입니다. 예를 들어 1,000만원을 365일 예치하고 상대 금리가 0.10%p 높으면 예시 보상액은 <b>10,000원</b>입니다.</p><small>광고 체험용 예시이며 실습 계좌에 보상금을 지급하지 않습니다.</small></details></div></section>';
+}
+
+function earned(d,now=clockNow()){
+  const start=d.openedAt??Date.parse(d.start+'T00:00:00+09:00');
+  const term=Date.parse(d.maturity)-Date.parse(d.start);
+  const elapsed=Math.max(0,Math.min(term,(now-start)*(d.speed||1)));
+  const interest=rate=>Math.floor(d.amount*rate*(elapsed/86400000)/36500);
+  return {mature:elapsed>=term,accrued:interest(d.rate),payable:interest(elapsed>=term?d.rate:0.3)};
+}
+function displayInterest(d){
+  const e=earned(d);
+  return (d.speed===1440?'가속 실습 · ':'')+(e.mature?'만기 도달 · ':'')+'약정 누적이자 '+money(e.accrued)+'　|　현재 해지 시 지급이자 '+money(e.payable);
+}
+function tickInterest(){
+  if(page!==9||who===null)return;
+  for(const el of document.querySelectorAll('[data-interest]')){
+    const d=db.deposits.find(x=>x.id===el.dataset.interest);
+    if(d){el.textContent=displayInterest(d);const button=document.getElementById('redeem-'+d.id);if(button)button.textContent=earned(d).mature?'만기 해지':'중도 해지'}
+  }
+}
+setInterval(tickInterest,1000);
+function depositsView(){
+  return shell('예금 상품','실습용 고정금리 상품입니다. 약정이자는 경과시간에 따라 단리로 쌓이며 해지할 때 계좌로 입금됩니다. 중도해지에는 연 0.3%가 적용됩니다. 실습에서는 세금을 공제하지 않습니다.',
+    rateCampaign()+'<div class="grid">'+products.map((p,i)=>'<article class="panel"><h2>'+p.name+'</h2><p>'+p.summary+'</p><strong class="amount">연 '+p.rate+'%</strong><p>'+p.months+'개월 · '+money(p.min)+'부터<br><small>중도해지 연 0.3% · 만기 이후 추가 이자 없음</small></p>'+btn('예금 가입','depositForm('+i+')','primary')+'</article>').join('')+'</div><h2 style="margin-top:24px">내 정기예금</h2>'+
+    (db.deposits.filter(d=>d.owner===who).map(d=>'<div class="row"><div><b>'+d.name+'</b>　'+money(d.amount)+'<br><small>'+d.start+' ~ '+d.maturity+' · '+d.status+'</small>'+(d.status==='유지'?'<br><span data-interest="'+d.id+'">'+displayInterest(d)+'</span>':'')+'</div>'+ (d.status==='유지'?'<button id="redeem-'+d.id+'" onclick="redeem(\''+d.id+'\')">'+(earned(d).mature?'만기 해지':'중도 해지')+'</button>':'<small>지급이자 '+money(d.interest)+'</small>')+'</div>').join('')||'<p>가입한 정기예금이 없습니다.</p>'));
+}
+function depositForm(i){
+  const p=products[i];
+  modal(p.name+' 가입',accountSelect('depFrom','출금·만기지급 계좌')+'<label class="field" for="interestSpeed">이자 시간 설정</label><select id="interestSpeed"><option value="1">실제 시간</option><option value="1440">가속 실습 · 1분을 1일로 계산</option></select><label class="field" for="depAmt">가입금액 (원)</label><input id="depAmt" type="number" value="'+p.min+'"><p><small>최소 '+money(p.min)+' · '+p.months+'개월 · 연 '+p.rate+'%</small></p><div class="actions"><button id="depNext" class="primary">예상이자 및 가입 확인</button>'+btn('취소','closeDlg()')+'</div>');
+  $('depNext').onclick=()=>{const a=myAccount('depFrom'),amount=Number($('depAmt').value);if(!Number.isSafeInteger(amount)||amount<p.min||amount>a.balance)return error('최소 가입금액과 출금계좌 잔액을 확인하세요.');
+    const start=todayKR(),d={id:uid(),owner:who,source:a.no,name:p.name,start,maturity:monthDate(start,p.months),speed:Number($('interestSpeed').value)||1,rate:p.rate,amount,status:'유지'};
+    confirmBank('정기예금 가입',[['상품',p.name],['가입금액',money(amount)],['지급계좌',a.no],['만기일',d.maturity],['이자 시간',d.speed===1440?'가속 실습 (1분 = 1일)':'실제 시간'],['만기 예상이자',money(yieldAt(d,d.maturity))]],async()=>{
+      d.openedAt=clockNow();record(who,a,-amount,p.name+' 가입',d.id);db.deposits.push(d);await save();done('예금 가입 완료','내 정기예금에서 누적이자를 확인하세요.');
+    });
+  };
+}
+function redeem(id){
+  const d=db.deposits.find(x=>x.id===id&&x.owner===who&&x.status==='유지');if(!d)return;
+  const estimate=earned(d),mature=estimate.mature,interest=estimate.payable,sum=d.amount+interest,a=db.accounts[who].find(x=>x.no===d.source);
+  confirmBank(mature?'예금 만기해지':'예금 중도해지',[['상품',d.name],['원금',money(d.amount)],['적용 금리','연 '+(mature?d.rate:0.3)+'%'],['지급 이자',money(interest)],['예상 지급액',money(sum)],['입금계좌',a.no]],async()=>{
+    const final=earned(d),payout=d.amount+final.payable;d.status=final.mature?'만기해지':'중도해지';d.interest=final.payable;d.closed=todayKR();record(who,a,payout,d.name+' '+d.status,uid());await save();done('정기예금 해지 완료',money(payout)+'을 '+a.no+' 계좌에 입금했습니다.');
+  });
+}
+
+const phrases={"Gildong 은행": "Gildong Bank", "금융 업무 실습용": "Banking simulator", "가상 거래 전용": "Simulated transactions only", "인터넷뱅킹 실습센터": "Online Banking Simulator", "인터넷뱅킹 실습": "Online Banking Demo", "인터넷뱅킹": "Online Banking", "모든 계좌와 거래는 가상 데이터입니다.": "All accounts and transactions are simulated.", "뱅킹홈": "Home", "계좌조회": "Accounts", "계좌이체": "Transfer", "거래내역": "Activity", "인증센터": "Certificates", "대출": "Loans", "세금·공과금": "Taxes & bills", "자동이체": "Scheduled transfers", "계좌관리": "Manage accounts", "예금상품": "Deposits", "개인·기업 인터넷뱅킹": "Personal and business banking", "공동인증서로 로그인하여 계좌를 조회하고 이체할 수 있습니다.": "Sign in with a demo certificate to view your accounts and transfer funds.", "공동인증서 로그인": "Certificate sign-in", "내 계좌 조회": "View my accounts", "로그인": "Sign in", "로그아웃": "Sign out", "회원가입": "Register", "공유 실습 안내": "Shared banking guide", "빠른 뱅킹": "Quick banking", "바로가기": "Open", "인증·보안센터": "Certificates and security", "실습용 공동인증서를 발급하고 관리합니다.": "Issue and manage your demo certificates.", "인증센터 바로가기": "Open certificate center", "보안 모듈": "Security module", "준비 완료": "Ready", "준비 전": "Not started", "모의 구동": "Start module", "실제 인증서나 금융정보는 입력하지 마세요.": "Use demo credentials and account information only.", "모의 보안 모듈을 구동하고 있습니다.": "Starting the demo security module.", "로그아웃 중입니다.": "Signing out.", "공동인증서 보안 모듈을 준비하고 있습니다.": "Preparing the certificate module.", "공동인증서를 확인하고 있습니다.": "Verifying the certificate.", "공동인증서 선택": "Choose a certificate", "사용 가능한 인증서가 없습니다.": "No valid certificates are available.", "인증서 발급": "Issue certificate", "저장매체": "Storage", "실습용 브라우저 저장소": "Demo browser store", "인증서 소유자": "Certificate holder", "홍길동": "Gildong Hong", "(주)오픈테크": "OpenTech Ltd.", "법인": "Business", "개인": "Personal", "실습용 인증번호": "Demo PIN", "를 가상 키패드로 입력하세요.": " on the keypad.", "인증번호가 일치하지 않습니다. 다시 입력하세요.": "Incorrect PIN. Please try again.", "입력 상태": "Digits entered", "전체삭제": "Clear all", "지우기": "Delete", "취소": "Cancel", "확인": "Confirm", "모의 OTP 인증": "Demo OTP verification", "아래 실습용 OTP 번호를 가상 키패드로 입력하세요.": "Enter the demo code below using the keypad.", "데모 OTP": "Demo OTP", "OTP 유효시간 만료": "OTP expired", "새 번호를 발급받아 이체를 계속하세요.": "Request a new code to continue.", "OTP 재발급": "Get new OTP", "OTP가 일치하지 않습니다. 표시된 번호를 확인하세요.": "Incorrect OTP. Check the displayed code.", "OTP 인증": "Verify OTP", "거래를 처리하고 있습니다.": "Processing your transaction.", "실습용 본인확인 번호": "Demo verification PIN", "실습용 번호를 다시 확인하세요.": "Check the demo PIN and try again.", "공동인증서 관리": "Manage certificates", "실습 고객을 선택해 인증서를 발급하거나 갱신·폐기할 수 있습니다. 발급 시 TXT 확인서가 다운로드됩니다.": "Choose a demo customer to issue, renew or revoke a certificate. Issuing a certificate downloads a TXT receipt.", "인증서 상세 정보": "Certificate details", "유효": "Valid", "만료일": "Expiry date", "만료": "Expired", "발급된 인증서 없음": "No certificate issued", "상세": "Details", "신규 발급": "Issue new certificate", "재발급": "Reissue", "갱신": "Renew", "폐기": "Revoke", "새 실습용 인증서를 발급합니다.": "Issue a new demo certificate.", "기존 일련번호를 폐기하고 새 인증서를 발급합니다.": "Replace the old certificate with a new serial number.", "현재 만료일 또는 오늘부터 유효기간을 1년 연장합니다.": "Extend validity for one year from today or the current expiry date, whichever is later.", "이 인증서의 로그인 권한을 해제합니다.": "Revoke sign-in access for this certificate.", "발급기관": "Issuer", "실습용 공동인증서": "Demo certificate", "소유자": "Holder", "일련번호": "Serial number", "이 문서는 모의 발급 확인서입니다.": "This is a simulated issuance receipt.", "다시 저장": "Download again", "저장": "Download", "닫기": "Close", "공동인증서": "Certificate", "인증서": "Certificate", "실습 회원가입": "Register a demo customer", "가상의 이름으로 가입하면 실습 잔액 100만원과 입출금계좌가 생성됩니다.": "Register a fictional name to open an account with KRW 1,000,000 in demo funds.", "실습 회원명 (2~16자)": "Demo customer name (2–16 characters)", "예: 연습고객01": "Example: Customer01", "가입하기": "Register", "중복되지 않는 한글·영문·숫자 이름을 입력하세요.": "Enter an unused name using Korean letters, Latin letters or digits.", "실습 계좌를 개설하고 있습니다.": "Opening your demo account.", "회원가입 완료": "Registration complete", "첫 공동인증서 발급": "Issue first certificate", "두 은행 실습 안내": "Two-bank demo guide", "압축을 푼 폴더에서": "In the extracted folder, run", "를 실행하고 RPA Bank(8765), Gildong 은행(8766)에 접속하세요.": " and open RPA Bank (8765) or Gildong Bank (8766).", "두 은행에서 홍길동으로 로그인할 수 있습니다. Gildong의 즉시이체에서 입금은행을 RPA Bank로 선택하고 실습 계좌 입력을 누르면 홍길동의 RPA 계좌가 입력됩니다. 공유 서버 모드에서 두 화면의 거래가 연동됩니다.": "Sign in as Gildong Hong at either bank. In Gildong Bank, choose RPA Bank as the receiving bank and select Use demo account. Both sites share the transfer in server mode.", "전 계좌 조회": "Account overview", "새로고침": "Refresh", "기업자유예금": "Business checking", "법인카드결제계좌": "Corporate card settlement", "생활비 입출금통장": "Everyday checking", "저축예금": "Savings account", "자유입출금통장": "Checking account", "생활비 통장": "Everyday account", "출금가능잔액": "Available balance", "즉시이체": "Immediate transfer", "이체 정보 입력": "Enter details", "받는 분 확인": "Review recipient", "이체 완료": "Transfer complete", "출금계좌": "From account", "입금은행 / 받는 계좌번호": "Receiving bank and account", "받는 계좌번호": "Recipient account number", "숫자 또는 하이픈": "Digits or hyphens", "자주 쓰는 계좌 등록": "Save recipient", "자주 쓰는 계좌": "Saved recipients", "실습 계좌 입력": "Use demo account", "이체금액 (원)": "Transfer amount (KRW)", "금액 입력": "Enter amount", "통장 메모 (선택)": "Memo (optional)", "다음 · 이체 확인": "Continue to review", "입금할 실습 계좌번호를 직접 입력하세요.": "Enter the receiving demo account number.", "등록된 계좌가 없습니다. 이체 완료 화면에서 등록할 수 있습니다.": "No saved recipients. Save one after a transfer.", "선택": "Select", "삭제": "Delete", "목록을 변경하고 있습니다.": "Updating the list.", "계좌번호를 8~16자리 숫자로 입력하세요.": "Enter an account number with 8–16 digits.", "선택한 은행에 등록된 계좌번호를 입력하세요. 입금은행 선택 후 실습 계좌 입력을 이용하세요.": "Enter an account registered at the selected bank or choose Use demo account.", "출금계좌와 다른 계좌를 선택하세요.": "Choose a different receiving account.", "출금가능잔액 안에서 이체금액을 입력하세요.": "Enter an amount within your available balance.", "이체 내용 확인": "Review transfer", "받는 분": "Recipient", "가상 수취인": "Demo recipient", "이체금액": "Transfer amount", "수수료 0원": "Fee: KRW 0", "이체 실행": "Send transfer", "출금 후 잔액": "Remaining balance", "모의 거래번호": "Demo transaction ID", "거래내역 확인": "View transactions", "등록 완료": "Saved", "데모중앙은행": "Demo Central Bank", "데모상업은행": "Demo Commercial Bank", "거래내역 조회": "Transaction history", "조회 결과 CSV 다운로드": "Download results as CSV", "조회 계좌": "Filter by account", "전체 계좌": "All accounts", "거래 구분": "Transaction type", "전체 거래": "All transactions", "입금": "Credit", "출금": "Debit", "은행 필터": "Bank filter", "모든 은행 거래": "All banks", "거래 검색": "Search transactions", "은행·계좌·거래번호·메모": "Bank, account, transaction ID or memo", "거래일 / 내 계좌": "Date / my account", "거래내용 / 거래번호": "Description / transaction ID", "보낸 은행 → 받은 은행": "Sending bank → receiving bank", "거래금액": "Amount", "거래 후 잔액": "Balance after", "거래일": "Date", "계좌번호": "Account number", "거래내용": "Description", "거래번호": "Transaction ID", "보낸 은행": "Sending bank", "받은 은행": "Receiving bank", "입금계좌": "Receiving account", "조건에 맞는 거래가 없습니다.": "No matching transactions.", "실습 시작 잔액": "Opening demo balance", "가입 실습 지원금": "Demo welcome credit", "대출 비교광고": "Loan rate comparison", "네 가지 대출 모두 RPA Bank보다 낮은 금리": "Lower rates than RPA Bank across four loans", "가상 고정금리 · 원금 1,000만원 기준": "Illustrative fixed rates on KRW 10 million", "주택담보대출": "Mortgage", "카드론": "Card loan", "신용대출": "Personal loan", "오토론": "Auto loan", "연간 이자 절감액": "Annual interest savings", "1년간 원금이 그대로인 경우의 단리 비교입니다. 아래 한도대출 실습은 별도 상품입니다.": "Simple interest assumes the principal stays unchanged for one year. The practice credit line below is a separate product.", "대출 신청·상환": "Borrow and repay", "모의 한도대출": "Demo credit line", "실습 금리 연 0%": "Demo annual rate: 0%", "총 한도 1,000만원": "Credit limit: KRW 10 million", "대출 잔액": "Outstanding loan", "추가 신청 가능 금액": "Available to borrow", "입금·상환 계좌": "Disbursement / repayment account", "신청·상환 금액 (원)": "Loan / repayment amount (KRW)", "대출 신청": "Request a loan", "원금 상환": "Repay principal", "대출 원금 상환": "Principal repayment", "대출 실행": "Disburse loan", "남은 대출 원금": "Remaining principal", "금액": "Amount", "세금·공과금 납부": "Pay taxes and bills", "자동차세": "Vehicle tax", "상하수도요금": "Water and sewer bill", "가상시 세무과": "Demo City Tax Office", "가상시 수도사업소": "Demo City Waterworks", "전자납부번호": "Bill reference", "납부기한": "Due date", "조회·납부": "Review and pay", "납부확인증": "Payment receipt", "고지 내역 조회": "Bill details", "납세자": "Taxpayer", "고지 항목": "Bill type", "납부금액": "Amount due", "납부 확인": "Review payment", "출금가능잔액이 부족합니다.": "Insufficient available balance.", "항목": "Item", "모의 납부확인증": "Demo payment receipt", "납부자": "Payer", "수납기관": "Payee", "납부일": "Payment date", "수납번호": "Receipt number", "납부": "Payment", "자동이체 등록": "Set up scheduled transfer", "처리 결과 새로고침": "Refresh results", "등록된 자동이체가 없습니다.": "No scheduled transfers.", "공유 모드는 서버에서 실행됩니다. 단독 모드는 화면을 열거나 메뉴를 다시 조회할 때 도래한 회차를 처리합니다. 기준 시간은 한국시간입니다.": "The shared server runs transfers in the background. Standalone mode processes due transfers when you open or refresh the page. All dates use Korea Standard Time.", "계좌로 매월 지정일에 이체합니다. 해당 일이 없는 달에는 말일에 실행하며, 잔액 부족 회차는 실패로 기록합니다.": " accounts receive transfers monthly on the chosen day, or the last day of a shorter month. Insufficient funds are recorded as a missed payment.", "회당 이체금액 (원)": "Amount per transfer (KRW)", "첫 이체일": "First transfer date", "이체 횟수 (1~36개월)": "Number of transfers (1–36 months)", "등록 내용 확인": "Review schedule", "출금계좌와 다른 실습 입금계좌를 지정하세요.": "Choose a demo receiving account different from the source.", "금액, 첫 이체일, 이체 횟수를 확인하세요.": "Check the amount, first date and number of transfers.", "회당 금액": "Amount per transfer", "횟수": "Number of transfers", "자동이체 등록 완료": "Schedule created", "실행내역에서 회차별 결과를 확인하세요.": "Open execution history to check each scheduled transfer.", "자동이체 해지": "Cancel scheduled transfer", "자동이체 해지 완료": "Schedule canceled", "남은 회차": "Transfers remaining", "해지 효과": "Cancellation effect", "앞으로 예정된 이체를 중단합니다.": "Future transfers will stop.", "예정된 회차를 중단했습니다.": "Future transfers have been canceled.", "자동이체 실행내역": "Scheduled transfer history", "실행된 회차가 없습니다.": "No transfers have run yet.", "실행내역": "Execution history", "다음 이체": "Next transfer", "처리일": "Processed", "진행 중": "Active", "계좌 없음": "Account unavailable", "잔액 부족": "Insufficient funds", "종료": "Ended", "입출금계좌 관리": "Manage checking accounts", "입출금계좌를 새로 개설하거나 사용이 끝난 계좌를 해지합니다.": "Open a new checking account or close an unused one.", "입출금계좌 개설": "Open checking account", "계좌 해지": "Close account", "해지 계좌": "Closed accounts", "실습용 자유입출금계좌 · 가입금액 0원 · 이체 수수료 0원": "Demo checking account · No opening deposit or transfer fee", "통장 이름": "Account nickname", "개설 내용 확인": "Review new account", "통장 이름은 한글·영문·숫자 1~16자로 입력하세요.": "Use 1–16 Korean letters, Latin letters or digits for the nickname.", "계좌 개설 완료": "Account opened", "계좌 개설": "Open account", "예금주": "Account holder", "마지막 입출금계좌는 유지해야 합니다.": "Keep at least one checking account open.", "잔액을 다른 계좌로 이체해 0원으로 만든 후 해지하세요.": "Transfer the remaining balance out before closing the account.", "연결된 자동이체를 먼저 해지하세요.": "Cancel linked scheduled transfers first.", "이 계좌로 지급될 정기예금이 있습니다. 예금 정산 후 해지하세요.": "An active term deposit pays into this account. Redeem it first.", "계좌 해지 조건": "Account closure requirements", "계좌 해지 완료": "Account closed", "잔액": "Balance", "예금 상품": "Deposit products", "실습용 고정금리 상품입니다. 약정이자는 경과시간에 따라 단리로 쌓이며 해지할 때 계좌로 입금됩니다. 중도해지에는 연 0.3%가 적용됩니다. 실습에서는 세금을 공제하지 않습니다.": "These fixed-rate demo deposits earn simple interest over time. Interest is credited at redemption. Early redemption earns 0.3% annually. No tax is deducted in this simulation.", "예금 기획전 · 가상 비교광고": "Deposit offers · illustrative comparison", "가상 3개 은행 중 최고 금리": "Highest rate among three demo banks", "Gildong 정기예금 금리 안내": "Gildong term deposit rates", "비교할 예치 기간": "Compare terms", "가상 B은행": "Demo Bank B", "가상 은행": "Demo bank", "연 금리": "Annual rate", "예상 만기이자": "Estimated maturity interest", "1,000만원을 오늘부터 만기까지 예치할 때": "KRW 10 million deposited today and held to maturity", "더 높은 금리를 찾으셨나요? 금리차 보상제 예시": "Found a higher rate? See the demo rate-match offer", "같은 가입금액·기간의 비교 상품 금리가 더 높으면 만기이자 차액을 보상한다는 가상 행사입니다. 예를 들어 1,000만원을 365일 예치하고 상대 금리가 0.10%p 높으면 예시 보상액은": "This illustrative offer matches the maturity interest difference for the same principal and term. On KRW 10 million for 365 days, a 0.10 percentage-point gap would pay", "광고 체험용 예시이며 실습 계좌에 보상금을 지급하지 않습니다.": "This promotional example does not credit a bonus to the demo account.", "단기정기예금": "Short-term deposit", "정기예금": "Term deposit", "목돈을 3개월간 한 번에 예치합니다.": "Lock in a lump sum for three months.", "1년 동안 고정된 실습 금리를 적용합니다.": "Lock in a fixed demo rate for one year.", "중도해지 연 0.3% · 만기 이후 추가 이자 없음": "Early redemption: 0.3% annually. Interest stops at maturity.", "예금 가입": "Open deposit", "내 정기예금": "My term deposits", "가입한 정기예금이 없습니다.": "You have no term deposits.", "출금·만기지급 계좌": "Funding and payout account", "이자 시간 설정": "Interest clock", "실제 시간": "Real time", "가속 실습 · 1분을 1일로 계산": "Accelerated · 1 minute equals 1 day", "가속 실습 (1분 = 1일)": "Accelerated (1 minute = 1 day)", "가입금액 (원)": "Deposit amount (KRW)", "가입금액": "Deposit amount", "최소 가입금액과 출금계좌 잔액을 확인하세요.": "Check the minimum deposit and available balance.", "예상이자 및 가입 확인": "Review interest and open deposit", "정기예금 가입": "Open term deposit", "지급계좌": "Payout account", "만기일": "Maturity date", "만기 예상이자": "Estimated maturity interest", "이자 시간": "Interest clock", "예금 가입 완료": "Deposit opened", "내 정기예금에서 누적이자를 확인하세요.": "See accrued interest under My term deposits.", "가속 실습": "Accelerated", "만기 도달": "Matured", "약정 누적이자": "Accrued contract interest", "현재 해지 시 지급이자": "Interest payable today", "유지": "Active", "만기 해지": "Redeem at maturity", "중도 해지": "Redeem early", "예금 만기해지": "Redeem matured deposit", "예금 중도해지": "Redeem deposit early", "중도해지": "Early redemption", "만기해지": "Maturity redemption", "상품": "Product", "원금": "Principal", "적용 금리": "Applicable rate", "지급 이자": "Interest earned", "지급이자": "Interest paid", "예상 지급액": "Estimated payout", "정기예금 해지 완료": "Deposit redeemed", "처리 결과 확인": "Check transaction status", "다른 사용자가 데이터를 변경했거나 응답이 끊겼습니다. 최신 거래내역을 확인한 후 다시 시도하세요.": "Another user updated the data or the connection was interrupted. Check the latest activity before retrying.", "서버 연결 확인": "Check server connection", "공유 서버 연결이 끊겼습니다. 연결 후 화면을 다시 열어 거래 결과를 확인하세요.": "Connection lost. Reconnect and reopen this screen to check the result.", "다시 연결": "Reconnect", "현재 브라우저에서는 새로고침하면 실습 데이터가 초기화됩니다.": "This browser cannot persist demo data across page reloads.", "계좌를 조회하고 있습니다.": "Loading accounts.", "길동": "Gildong", "완료": "Complete", "가입": "Subscription", "이체": "Transfer", "등록": "Register", "해지": "Cancel", "준비": "Ready", "최소": "Minimum", "은행": "Bank", "를 고르면 Gildong 은행보다 만기이자": " earns more maturity interest than Gildong Bank:", "동일한 예치 조건에서 RPA Bank의 만기이자가": "With the same deposit, RPA Bank pays an extra", "더 많습니다.": " in interest.", "을 더 받습니다.": ".", "높습니다.": " higher.", "낮습니다.": " lower.", "부터": " minimum", "공동인증서 발급": "Issue certificate", "입니다.": ".", "처리 중입니다.": " in progress.", "처리가 완료되었습니다.": " is complete.", "고객님의 인증서": " — certificate", "개설": "Open", "실습 금리": "Demo rate"};
+const phraseKeys=Object.keys(phrases).sort((a,b)=>b.length-a.length);
+const phrasePattern=new RegExp(phraseKeys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
+function englishText(value){
+  let s=String(value);
+  if(!/[가-힣]/.test(s))return s;
+  if(Object.hasOwn(phrases,s.trim()))return s.replace(s.trim(),()=>phrases[s.trim()]);
+  s=s.replace(/(\d{4}-\d{2}-\d{2}) 만료/g,'expires $1')
+    .replace(/같은 (\d+)개월, 비교 은행 최고 금리보다/g,'For a $1-month term, the rate is')
+    .replace(/조회 결과 (\d+)건/g,'Results: $1')
+    .replace(/([\d,]+)원/g,'KRW $1').replace(/(\d+)초/g,'$1 s')
+    .replace(/고객님, 환영합니다\./g,' — welcome back.')
+    .replace(/고객님의 계좌번호는/g,' — your account number is')
+    .replace(/고객님의 실습용 고지서입니다\./g,' — your demo bills.')
+    .replace(/고객님의 입출금계좌 잔액 합계/g,' — total checking balance')
+    .replace(/(\d+)자리를 모두 입력하세요\./g,'Enter all $1 digits.')
+    .replace(/가능한 금액은 (.+?)까지입니다\./g,'Maximum available amount: $1.')
+    .replace(/(\d+)개월/g,'$1 months').replace(/매월 (\d+)일/g,'Monthly on day $1')
+    .replace(/(\d+)회/g,'$1 payments').replace(/연\s*([\d.]+)%/g,'$1% p.a.')
+    .replace(/계좌를 해지했습니다\./g,'account closed.').replace(/을 (.+?) 계좌에 입금했습니다\./g,' credited to $1.')
+    .replace(/가 입금되었습니다\./g,' credited.').replace(/%p/g,' percentage points');
+  return s.replace(phrasePattern,k=>phrases[k]);
+}
+let language='ko';
+try{language=(new URLSearchParams(location.search).get('lang')||localStorage.getItem('bank.ui.language'))==='en'?'en':'ko'}catch{}
+const nodeLabels=new WeakMap(),attributeLabels=new WeakMap();
+function localLabel(current,prior){
+  const ko=prior&&current===prior.display?prior.ko:current;
+  return {ko,display:language==='en'?englishText(ko):ko};
+}
+function translateTree(node){
+  if(node.nodeType===3){
+    const parent=node.parentElement;
+    if(!parent||parent.closest('script,style,[data-verbatim]'))return;
+    if(parent.tagName==='OPTION'&&!parent.hasAttribute('value'))parent.value=parent.textContent;
+    const pair=localLabel(node.nodeValue,nodeLabels.get(node));nodeLabels.set(node,pair);
+    if(node.nodeValue!==pair.display)node.nodeValue=pair.display;
+    return;
+  }
+  if(node.nodeType!==1||node.matches('script,style,[data-verbatim]'))return;
+  for(const key of ['placeholder','aria-label','title']){
+    if(!node.hasAttribute(key))continue;
+    const labels=attributeLabels.get(node)||{},pair=localLabel(node.getAttribute(key),labels[key]);labels[key]=pair;attributeLabels.set(node,labels);
+    if(node.getAttribute(key)!==pair.display)node.setAttribute(key,pair.display);
+  }
+  for(const child of node.childNodes)translateTree(child);
+}
+function changeLanguage(value){
+  language=value==='en'?'en':'ko';
+  try{localStorage.setItem('bank.ui.language',language)}catch{}
+  document.documentElement.lang=language;
+  $('language').value=language;
+  translateTree(document.body);translateTree(document.querySelector('title'));
+}
+function enableLanguage(){
+  changeLanguage(language);
+  const observer=new MutationObserver(changes=>{
+    if(language!=='en')return;
+    for(const change of changes){
+      if(change.type==='childList'){for(const node of change.addedNodes)translateTree(node)}
+      else translateTree(change.target);
+    }
+  });
+  observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']});
+}
+
+enableLanguage();
+start().catch(recover);
+</script></body></html>
