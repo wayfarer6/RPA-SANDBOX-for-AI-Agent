@@ -7,7 +7,9 @@ const vm = require('node:vm');
 const { EventEmitter } = require('node:events');
 const { PassThrough } = require('node:stream');
 const { createHash } = require('node:crypto');
-const workspaceId = name => createHash('sha256').update('/workspace/' + name).digest('hex').slice(0, 16);
+const workspacePath = name => path.resolve('/workspace', name);
+const interpreterPath = name => path.join(workspacePath(name), '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+const workspaceId = name => createHash('sha256').update(workspacePath(name)).digest('hex').slice(0, 16);
 
 function harness(responses = []) {
     const registered = new Map();
@@ -16,7 +18,7 @@ function harness(responses = []) {
     const errors = [];
     const vscode = {
         workspace: {
-            workspaceFolders: ['one', 'two'].map(name => ({ name, uri: { fsPath: '/workspace/' + name } })),
+            workspaceFolders: ['one', 'two'].map(name => ({ name, uri: { fsPath: workspacePath(name) } })),
             getConfiguration: () => ({ get: () => undefined }),
         },
         commands: { registerCommand(name, fn) { registered.set(name, fn); return { dispose() {} }; } },
@@ -42,7 +44,7 @@ function harness(responses = []) {
         'node:child_process': { spawn },
         'node:fs/promises': { realpath: async value => value },
         './setup': {
-            pythonCommand: uri => uri.fsPath + '/.venv/bin/python',
+            pythonCommand: uri => path.join(uri.fsPath, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'),
             workspaceVncConfig: async uri => ({ fsPath: uri.fsPath, get: key => key === 'vncHost' ? '127.0.0.1' : 5900 }),
             vncPassword: async (_context, _python, config) => `secret:${config.fsPath}`,
         },
@@ -50,7 +52,7 @@ function harness(responses = []) {
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../integrations/rpa-mcp/workspaces.js'), 'utf8'), {
         module, require: name => stubs[name] || require(name), URL, process, setTimeout, clearTimeout,
     });
-    const context = { subscriptions: [], asAbsolutePath: name => '/extension/' + name };
+    const context = { subscriptions: [], asAbsolutePath: name => path.resolve('/extension', name) };
     module.exports.registerMultiView(context);
     return { ...module.exports, registered, children, opened, errors, context };
 }
@@ -60,12 +62,13 @@ test('multi-view passes scoped credentials only over stdin and reuses its servic
     await h.registered.get('rpaSandbox.openMultiView')();
     assert.equal(h.children.length, 1);
     const launched = h.children[0];
-    assert.equal(launched.command, '/workspace/one/.venv/bin/python');
-    assert.deepEqual(Array.from(launched.args), ['/extension/server/multiview.py', '--catalog-stdin']);
-    assert.equal(launched.child.writes[0][0].env.RPA_SESSION_VNC_PASSWORD, 'secret:/workspace/one');
-    assert.equal(launched.child.writes[0][1].env.RPA_SESSION_VNC_PASSWORD, 'secret:/workspace/two');
-    assert.equal(JSON.stringify(launched.options.env).includes('secret:/workspace'), false);
-    await h.registered.get('rpaSandbox.openMultiView')('/workspace/two');
+    assert.equal(launched.command, interpreterPath('one'));
+    assert.deepEqual(Array.from(launched.args), [path.resolve('/extension/server/multiview.py'), '--catalog-stdin']);
+    assert.equal(launched.child.writes[0][0].env.RPA_SESSION_VNC_PASSWORD, 'secret:' + workspacePath('one'));
+    assert.equal(launched.child.writes[0][1].env.RPA_SESSION_VNC_PASSWORD, 'secret:' + workspacePath('two'));
+    assert.equal(Object.values(launched.options.env).includes('secret:' + workspacePath('one')), false);
+    assert.equal(Object.values(launched.options.env).includes('secret:' + workspacePath('two')), false);
+    await h.registered.get('rpaSandbox.openMultiView')(workspacePath('two'));
     assert.equal(h.children.length, 1);
     assert.equal(h.children[0].child.writes.length, 2);
     assert.equal(h.opened[1], 'http://127.0.0.1:12345/session/local-token#workspace=' + workspaceId('two'));
@@ -103,7 +106,7 @@ test('a stopped backend and a broken stdin channel can be reopened', async () =>
     assert.equal(h.children.length, 2);
     h.children[1].child.stdin.emit('error', new Error('EPIPE'));
     assert.equal(h.children[1].child.killed, true);
-    await open('/workspace/one');
+    await open(workspacePath('one'));
     assert.equal(h.children.length, 3);
     assert.ok(h.opened.at(-1).endsWith('#workspace=' + workspaceId('one')));
     assert.deepEqual(h.errors, []);
