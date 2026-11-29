@@ -57,7 +57,7 @@ def python(workspace):
 
 def environment(workspace, config):
     models = workspace / ".venv" / "models"
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", RPA_DESKTOP_UI_LANGUAGE="en", RPA_DESKTOP_ICON=str(HERE / "icon.png"),
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", RPA_DESKTOP_UI_LANGUAGE="en", RPA_DESKTOP_ICON=str(HERE / "icon.png"),
                PADDLE_PDX_CACHE_HOME=str(models / "paddlex"),
                PADDLE_HOME=str(models / "paddle"), HF_HOME=str(models / "huggingface"),
                RPA_VISION_CACHE=str(models / "vision"), XDG_CONFIG_HOME=str(workspace / "config"),

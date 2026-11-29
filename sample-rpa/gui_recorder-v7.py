@@ -6725,7 +6725,7 @@ class RecorderGUI:
             p = self.web_server.start()
             self.log_msg(f"noVNC sidebar toolbar listening: http://localhost:{p}/")
         except Exception as e:
-            self.log_msg(f"⚠ Failed to start sidebar web server: {e}")
+            self.log_msg(f"Failed to start sidebar web server: {e}")
         self._poll()
 
     # ------ 스크립트 탐색/선택 ------
@@ -6863,7 +6863,7 @@ class RecorderGUI:
         if path:
             info = self._set_selected_script(path)
             if info:
-                self.log_msg(f"📜 Selected replay script: {info['path']}")
+                self.log_msg(f"Selected replay script: {info['path']}")
                 return info["path"]
         return None
 
@@ -6944,7 +6944,7 @@ class RecorderGUI:
         except ValueError:
             port = DEFAULT_PORT
         out_path, idx = save_script_index(self.base_dir, output_path=output_path, host=host, port=port)
-        self.root.after(0, lambda p=out_path, n=len(idx.get("scripts", [])): self.log_msg(f"📋 Exported script_index.json ({n} script(s)): {p}"))
+        self.root.after(0, lambda p=out_path, n=len(idx.get("scripts", [])): self.log_msg(f"Exported script_index.json ({n} script(s)): {p}"))
         return {"path": out_path, "index": idx}
 
     def web_save_script_metadata(self, data: dict | None = None) -> dict:
@@ -6956,7 +6956,7 @@ class RecorderGUI:
             saved_meta = self.recorder.set_metadata(meta_in)
             self.root.after(0, lambda m=saved_meta: (
                 self._load_meta_fields(m),
-                self.log_msg(f"📝 Updated active recording metadata: title={m['title']!r}"),
+                self.log_msg(f"Updated active recording metadata: title={m['title']!r}"),
             ))
             return {"mode": "recording", "metadata": saved_meta}
 
@@ -6973,7 +6973,7 @@ class RecorderGUI:
                 if updated["path"] == (self.var_script.get().strip() or self.selected_script):
                     self.selected_script_info = updated
                     self._load_meta_fields(updated)
-                self.log_msg(f"📝 Saved metadata for {updated['name']} -> {idx_path}")
+                self.log_msg(f"Saved metadata for {updated['name']} -> {idx_path}")
 
             self.root.after(0, apply)
             return {
@@ -6987,7 +6987,7 @@ class RecorderGUI:
         self._idle_draft_metadata = meta_in
         self.root.after(0, lambda m=meta_in: (
             self._load_meta_fields(m),
-            self.log_msg(f"📝 Saved draft metadata for next recording: title={m['title']!r}"),
+            self.log_msg(f"Saved draft metadata for next recording: title={m['title']!r}"),
         ))
         return {"mode": "draft", "metadata": meta_in}
 
@@ -6999,7 +6999,7 @@ class RecorderGUI:
         def apply():
             try:
                 self._set_selected_script(info["path"])
-                self.log_msg(f"📜 Selected replay script (web): {info['path']}")
+                self.log_msg(f"Selected replay script (web): {info['path']}")
             except Exception as exc:
                 err.append(exc)
             finally:
@@ -7124,11 +7124,11 @@ class RecorderGUI:
             self.root.after(
                 0,
                 lambda rn=region_name: self.log_msg(
-                    f"⏸ Paused on virtual keyboard '{rn or 'keypad'}' — enter input in noVNC and click Resume."
+                    f"Paused on virtual keyboard '{rn or 'keypad'}' — enter input in noVNC and click Resume."
                 ),
             )
         else:
-            self.root.after(0, lambda: self.log_msg("⏸ Replay paused — click Resume to continue."))
+            self.root.after(0, lambda: self.log_msg("Replay paused — click Resume to continue."))
         return snap
 
     def web_resume_vkbd(self, action: str = "resume") -> dict:
@@ -7137,7 +7137,7 @@ class RecorderGUI:
             self._vkbd_pause_state["paused"] = False
             self._vkbd_pause_state["action"] = act
             snap = dict(self._vkbd_pause_state)
-        msg = "✖ Replay abort requested." if act == "abort" else "▶ Replay resumed."
+        msg = "Replay abort requested." if act == "abort" else "Replay resumed."
         self.root.after(0, lambda: self.log_msg(msg))
         return snap
 
@@ -7147,7 +7147,7 @@ class RecorderGUI:
     def web_ocr_warmup(self, languages=("ko", "en"), device: str = "auto") -> dict:
         res = warmup(tuple(languages), device=device)
         dev = res.get("device", device)
-        self.root.after(0, lambda: self.log_msg(f"🔤 OCR models ready on {dev}: {list(languages)}"))
+        self.root.after(0, lambda: self.log_msg(f"OCR models ready on {dev}: {list(languages)}"))
         return {"device": dev, "result": res}
 
     def web_ocr_predict(self, data: dict | None = None) -> dict:
@@ -7265,7 +7265,7 @@ class RecorderGUI:
         if not self.recorder or not self.is_recording:
             raise RuntimeError("Credential input can only be started while recording.")
         res = self.recorder.begin_credential(cred_type, var_name, label)
-        self.root.after(0, lambda: self.log_msg(f"🔐 Credential input started: [{res['cred_type']}] {res['var_name']}"))
+        self.root.after(0, lambda: self.log_msg(f"Credential input started: [{res['cred_type']}] {res['var_name']}"))
         return res
 
     def web_end_credential(self) -> dict | None:
@@ -7276,7 +7276,7 @@ class RecorderGUI:
             self.root.after(
                 0,
                 lambda: self.log_msg(
-                    f"✅ Credential input ended: [{res['cred_type']}] {res['var_name']} ({res['key_count']} keys masked)"
+                    f"Credential input ended: [{res['cred_type']}] {res['var_name']} ({res['key_count']} keys masked)"
                 ),
             )
         return res
@@ -7287,7 +7287,7 @@ class RecorderGUI:
         if not self.recorder or not self.is_recording:
             raise RuntimeError("Virtual keyboard regions can only be added while recording.")
         reg = self.recorder.add_vkbd_region(name, x, y, w, h, nx, ny, nw, nh)
-        self.root.after(0, lambda: self.log_msg(f"⌨ Virtual keyboard region saved: {reg['name']} {reg['bbox']}"))
+        self.root.after(0, lambda: self.log_msg(f"Virtual keyboard region saved: {reg['name']} {reg['bbox']}"))
         return reg
 
     def web_remove_vkbd_region(self, name: str) -> bool:
@@ -7295,7 +7295,7 @@ class RecorderGUI:
             return False
         ok = self.recorder.remove_vkbd_region(name)
         if ok:
-            self.root.after(0, lambda: self.log_msg(f"⌨ Virtual keyboard region removed: {name}"))
+            self.root.after(0, lambda: self.log_msg(f"Virtual keyboard region removed: {name}"))
         return ok
 
     def web_set_cua_handover(self, data: dict | None = None) -> dict:
@@ -7303,7 +7303,7 @@ class RecorderGUI:
         payload["handover"] = True
         self._last_cua_handover = payload
         msg = payload.get("prompt") or payload.get("detail") or "OCR check failed -> handed over to CUA."
-        self.root.after(0, lambda m=msg: self.log_msg(f"🤖 CUA Handover triggered: {m}"))
+        self.root.after(0, lambda m=msg: self.log_msg(f"CUA Handover triggered: {m}"))
         return dict(payload)
 
     def web_clear_cua_handover(self) -> None:
@@ -7352,7 +7352,7 @@ class RecorderGUI:
             self.root.after(
                 0,
                 lambda r=reg: self.log_msg(
-                    f"🔎 OCR check region saved: {r['name']} {r['bbox']} (min_conf={r['min_confidence']:.2f}, retries={r['retries']})"
+                    f"OCR check region saved: {r['name']} {r['bbox']} (min_conf={r['min_confidence']:.2f}, retries={r['retries']})"
                 ),
             )
             return reg
@@ -7388,7 +7388,7 @@ class RecorderGUI:
         self._idle_ocr_regions[rname] = reg
         self.root.after(
             0,
-            lambda r=reg: self.log_msg(f"🔎 OCR preview region saved: {r['name']} {r['bbox']} (retries={r['retries']})"),
+            lambda r=reg: self.log_msg(f"OCR preview region saved: {r['name']} {r['bbox']} (retries={r['retries']})"),
         )
         return dict(reg)
 
@@ -7426,7 +7426,7 @@ class RecorderGUI:
             self.root.after(
                 0,
                 lambda r=reg: self.log_msg(
-                    f"🔎 OCR check region updated: {r['name']} (min_conf={r['min_confidence']:.2f}, retries={r['retries']})"
+                    f"OCR check region updated: {r['name']} (min_conf={r['min_confidence']:.2f}, retries={r['retries']})"
                 ),
             )
             return reg
@@ -7472,7 +7472,7 @@ class RecorderGUI:
         else:
             ok = self._idle_ocr_regions.pop(name, None) is not None
         if ok:
-            self.root.after(0, lambda: self.log_msg(f"🔎 OCR check region removed: {name}"))
+            self.root.after(0, lambda: self.log_msg(f"OCR check region removed: {name}"))
         return ok
 
     def web_verify_ocr(self, data: dict | None = None) -> dict:
@@ -7550,7 +7550,7 @@ class RecorderGUI:
             self.root.after(
                 0,
                 lambda: self.log_msg(
-                    f"🔎 OCR {verdict} (attempts={attempts}/{1 + eff_retries}, conf={conf:.3f}) -> 🤖 Handed over to CUA"
+                    f"OCR {verdict} (attempts={attempts}/{1 + eff_retries}, conf={conf:.3f}) -> Handed over to CUA"
                 ),
             )
         else:
@@ -7559,7 +7559,7 @@ class RecorderGUI:
             self.root.after(
                 0,
                 lambda: self.log_msg(
-                    f"🔎 OCR {verdict}: region={region_name or 'full'} conf={conf:.3f} (threshold={min_conf:.2f}, attempts={attempts})"
+                    f"OCR {verdict}: region={region_name or 'full'} conf={conf:.3f} (threshold={min_conf:.2f}, attempts={attempts})"
                 ),
             )
         return res
@@ -7631,7 +7631,7 @@ class RecorderGUI:
         ent_pre.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 8))
         self.btn_save_meta = ttk.Button(meta_row3, text="💾 Save Metadata", command=self.save_metadata_clicked)
         self.btn_save_meta.pack(side=tk.LEFT, padx=(0, 4))
-        self.btn_export_index = ttk.Button(meta_row3, text="📋 Export Index", command=self.export_index_clicked)
+        self.btn_export_index = ttk.Button(meta_row3, text="Export Index", command=self.export_index_clicked)
         self.btn_export_index.pack(side=tk.LEFT)
 
         for ent_w in (ent_title, ent_target, ent_desc, ent_tags, ent_pre):
@@ -7648,11 +7648,11 @@ class RecorderGUI:
         self.btn_start.pack(side=tk.LEFT, padx=3)
         self.btn_stop = ttk.Button(bar, text="■ Stop Recording", command=self.stop_recording, state=tk.DISABLED)
         self.btn_stop.pack(side=tk.LEFT, padx=3)
-        self.btn_replay = ttk.Button(bar, text="▶ Replay Selected", command=self.replay_selected)
+        self.btn_replay = ttk.Button(bar, text="Replay Selected", command=self.replay_selected)
         self.btn_replay.pack(side=tk.LEFT, padx=3)
-        self.btn_pause = ttk.Button(bar, text="⏸ Pause", command=self.pause_replay, state=tk.DISABLED)
+        self.btn_pause = ttk.Button(bar, text="Pause", command=self.pause_replay, state=tk.DISABLED)
         self.btn_pause.pack(side=tk.LEFT, padx=3)
-        self.btn_resume = ttk.Button(bar, text="▶ Resume", command=self.resume_replay, state=tk.DISABLED)
+        self.btn_resume = ttk.Button(bar, text="Resume", command=self.resume_replay, state=tk.DISABLED)
         self.btn_resume.pack(side=tk.LEFT, padx=3)
         ttk.Checkbutton(bar, text="Open Screen on Replay", variable=self.var_open_viewer).pack(side=tk.LEFT, padx=(4, 4))
         ttk.Separator(bar, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=6)
@@ -7660,7 +7660,7 @@ class RecorderGUI:
             bar, text="🌐 Connect Screen", command=self.open_novnc_sidebar
         )
         self.btn_browser.pack(side=tk.LEFT, padx=3)
-        self.btn_ocr_warmup = ttk.Button(bar, text="🔤 Warmup OCR", command=self.warmup_ocr_clicked)
+        self.btn_ocr_warmup = ttk.Button(bar, text="Warmup OCR", command=self.warmup_ocr_clicked)
         self.btn_ocr_warmup.pack(side=tk.LEFT, padx=3)
         self.btn_folder = ttk.Button(bar, text="📁 Open Folder", command=self.open_folder)
         self.btn_folder.pack(side=tk.LEFT, padx=3)
@@ -7685,9 +7685,9 @@ class RecorderGUI:
             try:
                 info = self._set_selected_script(val)
                 if info:
-                    self.log_msg(f"📜 Selected replay script: {info['path']}")
+                    self.log_msg(f"Selected replay script: {info['path']}")
             except Exception as e:
-                self.log_msg(f"⚠ Invalid script selection: {e}")
+                self.log_msg(f"Invalid script selection: {e}")
 
     def _get_target(self) -> tuple[str, int, str, float, float]:
         host = self.var_host.get().strip() or DEFAULT_HOST
@@ -7724,12 +7724,16 @@ class RecorderGUI:
         self.log.insert(tk.END, f"[{datetime.datetime.now().strftime('%H:%M:%S')}] {msg}\n")
         self.log.see(tk.END)
         self.log.config(state=tk.DISABLED)
-        print(msg)
+        # GUI logging must never interrupt a recording on legacy Windows codecs.
+        if sys.stdout is not None:
+            encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+            safe_msg = msg.encode(encoding, errors="backslashreplace").decode(encoding)
+            print(safe_msg)
 
     def _poll(self) -> None:
         if self.is_recording and self.recorder:
             res = f" | {self.recorder.screen_w}x{self.recorder.screen_h}" if self.recorder.resolution_detected else ""
-            cred = f" | 🔐 {self.recorder.active_credential['var_name']}" if self.recorder.active_credential else ""
+            cred = f" | {self.recorder.active_credential['var_name']}" if self.recorder.active_credential else ""
             self.lbl_count.config(text=f"Events: {len(self.recorder.events)}{res}{cred}")
         elif self.is_replaying:
             vp = self.web_get_vkbd_pause_state()
@@ -7740,9 +7744,9 @@ class RecorderGUI:
                 self.btn_resume.config(state=tk.NORMAL if is_paused else tk.DISABLED)
             if is_paused:
                 rn = vp.get("region_name") or "manual"
-                self.lbl_status.config(text=f"⏸ Paused ({rn})", foreground="orange")
+                self.lbl_status.config(text=f"Paused ({rn})", foreground="orange")
             else:
-                self.lbl_status.config(text="▶ Replaying", foreground="blue")
+                self.lbl_status.config(text="Replaying", foreground="blue")
         self.root.after(200, self._poll)
 
     # ------ VNC 스택 ------
@@ -7751,10 +7755,10 @@ class RecorderGUI:
             return True
         is_local = host in ("127.0.0.1", "localhost", "::1")
         if not is_local or not self.var_auto_x11.get():
-            self.log_msg(f"❌ Cannot connect to VNC server ({host}:{port}).")
+            self.log_msg(f"Cannot connect to VNC server ({host}:{port}).")
             return False
         if not shutil.which("x11vnc"):
-            self.log_msg("❌ x11vnc is not installed — sudo apt install x11vnc (or start QEMU/VBox/VMware VNC server first)")
+            self.log_msg("x11vnc is not installed — sudo apt install x11vnc (or start QEMU/VBox/VMware VNC server first)")
             return False
         self.log_msg(f"Starting x11vnc (:{port}, -shared -nopw)")
         try:
@@ -7769,7 +7773,7 @@ class RecorderGUI:
             self.log_msg(f"x11vnc failed: {e}")
             return False
         if not _port_open(host, port, timeout=0.5):
-            self.log_msg(f"❌ x11vnc (:{port}) is not responding — check DISPLAY")
+            self.log_msg(f"x11vnc (:{port}) is not responding — check DISPLAY")
             return False
         return True
 
@@ -7796,10 +7800,10 @@ class RecorderGUI:
             time.sleep(0.4)
         if _port_open("127.0.0.1", web_port, timeout=0.2):
             web_port = _pick_free_tcp_port(WEB_PORT + 2)
-            self.log_msg(f"⚠ Port {WEB_PORT} is held by another process; using dedicated noVNC :{web_port} -> {target_host}:{target_port}")
+            self.log_msg(f"Port {WEB_PORT} is held by another process; using dedicated noVNC :{web_port} -> {target_host}:{target_port}")
         cmd = _find_novnc_cmd(web_port, target_host, target_port)
         if not cmd:
-            self.log_msg("❌ novnc / novnc_proxy / websockify not installed — pip install novnc")
+            self.log_msg("novnc / novnc_proxy / websockify not installed — pip install novnc")
             return False
         if hasattr(self, "web_server") and self.web_server is not None:
             self.web_server.novnc_port = web_port
@@ -7837,7 +7841,7 @@ class RecorderGUI:
         if self.is_recording and self.recorder is not None:
             saved = self.recorder.set_metadata(meta_in)
             self._meta_edited_for_draft = False
-            self.log_msg(f"📝 Saved active recording metadata: title={saved['title']!r}")
+            self.log_msg(f"Saved active recording metadata: title={saved['title']!r}")
             return
         sel = self.var_script.get().strip() or self.selected_script
         if sel and os.path.isfile(sel):
@@ -7846,20 +7850,20 @@ class RecorderGUI:
                 self.selected_script_info = updated
                 self._load_meta_fields(updated)
                 self.refresh_scripts(select_latest=False)
-                self.log_msg(f"📝 Saved metadata for {updated['name']} & updated script_index.json")
+                self.log_msg(f"Saved metadata for {updated['name']} & updated script_index.json")
             except Exception as e:
-                self.log_msg(f"⚠ Failed to save metadata: {e}")
+                self.log_msg(f"Failed to save metadata: {e}")
         else:
             self._idle_draft_metadata = meta_in
             self._meta_edited_for_draft = True
-            self.log_msg(f"📝 Draft metadata ready for next recording: title={meta_in['title']!r}")
+            self.log_msg(f"Draft metadata ready for next recording: title={meta_in['title']!r}")
 
     def export_index_clicked(self) -> None:
         try:
             res = self.web_export_script_index()
-            self.log_msg(f"📋 Saved rpa.script_index.v1 ({len(res['index']['scripts'])} script(s)): {res['path']}")
+            self.log_msg(f"Saved rpa.script_index.v1 ({len(res['index']['scripts'])} script(s)): {res['path']}")
         except Exception as e:
-            self.log_msg(f"⚠ Failed to export script_index.json: {e}")
+            self.log_msg(f"Failed to export script_index.json: {e}")
 
     # ------ 녹화 ------
     def _sidebar_url(self, query: str) -> str:
@@ -7874,7 +7878,7 @@ class RecorderGUI:
                 return
             proxy_port = _pick_free_tcp_port(PROXY_PORT)
             if proxy_port != PROXY_PORT:
-                self.log_msg(f"⚠ Proxy port {PROXY_PORT} is busy (another VNC/VM?); using :{proxy_port} instead.")
+                self.log_msg(f"Proxy port {PROXY_PORT} is busy (another VNC/VM?); using :{proxy_port} instead.")
             initial_meta = (
                 self._read_meta_fields()
                 if (self._meta_edited_for_draft or not self.selected_script)
@@ -7902,7 +7906,7 @@ class RecorderGUI:
             self.log_msg(f"Recording started: {self.recorder.outdir} (target: {host}:{port})")
             self.log_msg(f"Recording toolbar open on local port {self.web_server.port}.")
         except Exception as e:
-            self.log_msg(f"❌ Failed to start recording: {e}")
+            self.log_msg(f"Failed to start recording: {e}")
 
     def stop_recording(self) -> None:
         if not self.is_recording or not self.proxy or not self.recorder:
@@ -7924,7 +7928,7 @@ class RecorderGUI:
                 c_cnt = len(info.get("credentials", []))
                 v_cnt = len(info.get("virtual_keyboards", []))
                 self.log_msg(
-                    f"✅ Saved: {info['dir']} ({info['events']} events, {info['resolution']}, "
+                    f"Saved: {info['dir']} ({info['events']} events, {info['resolution']}, "
                     f"{c_cnt} credentials, {v_cnt} vkbd)"
                 )
                 saved_py = os.path.join(info["dir"], f"{info['name']}.py")
@@ -7935,11 +7939,11 @@ class RecorderGUI:
                 if os.path.isfile(saved_py):
                     self._set_selected_script(saved_py)
                 if info.get("resync", 0) > 0:
-                    self.log_msg(f"⚠ Parser resync {info['resync']}x — check unknown types in log")
+                    self.log_msg(f"Parser resync {info['resync']}x — check unknown types in log")
             else:
-                self.log_msg("⚠ 0 events recorded — directory was not created")
+                self.log_msg("0 events recorded — directory was not created")
         except Exception as e:
-            self.log_msg(f"❌ Error stopping recording: {e}")
+            self.log_msg(f"Error stopping recording: {e}")
         finally:
             self.is_recording = False
             self.recorder = None
@@ -7988,14 +7992,14 @@ class RecorderGUI:
 
     def warmup_ocr_clicked(self) -> None:
         host_info = inspect_ocr_host()
-        self.log_msg(f"🔤 OCR host probe: recommended={host_info['recommended_device']}, npus={host_info['npus']}, gpus={host_info['cuda_gpus']}")
+        self.log_msg(f"OCR host probe: recommended={host_info['recommended_device']}, npus={host_info['npus']}, gpus={host_info['cuda_gpus']}")
 
         def work() -> None:
             try:
                 res = warmup(("ko", "en"), device="auto")
-                self.root.after(0, lambda: self.log_msg(f"✅ OCR warmup ready on {res['device']}"))
+                self.root.after(0, lambda: self.log_msg(f"OCR warmup ready on {res['device']}"))
             except Exception as exc:
-                self.root.after(0, lambda e=exc: self.log_msg(f"⚠ OCR warmup note: {e}"))
+                self.root.after(0, lambda e=exc: self.log_msg(f"OCR warmup note: {e}"))
 
         threading.Thread(target=work, daemon=True).start()
 
@@ -8025,7 +8029,7 @@ class RecorderGUI:
                         ent.focus_set()
                         break
                 msg = f"Please fill in variable value(s) before Replay: {', '.join(missing_vars)}"
-                self.log_msg(f"⚠ {msg}")
+                self.log_msg(f"{msg}")
                 messagebox.showwarning("Missing Variables", msg)
                 return
         else:
@@ -8061,7 +8065,7 @@ class RecorderGUI:
             self.btn_pause.config(state=tk.NORMAL)
         if hasattr(self, "btn_resume"):
             self.btn_resume.config(state=tk.DISABLED)
-        self.lbl_status.config(text="▶ Replaying", foreground="blue")
+        self.lbl_status.config(text="Replaying", foreground="blue")
         self.log_msg(f"Replaying: {script} ({host}:{port}, {speed}x, scale={scale}, ocr_retries={eff_ocr_retries})")
         if has_vkbd:
             self.log_msg("Interactive noVNC enabled for virtual keyboard pause/resume.")
@@ -8091,6 +8095,7 @@ class RecorderGUI:
                 time.sleep(2.5)
             try:
                 env = os.environ.copy()
+                env["PYTHONIOENCODING"] = "utf-8"
                 env["VNC_PASSWORD"] = password
                 env["RPA_RECORDER_FILE"] = recorder_file
                 env["RPA_CONTROL_URL"] = self.web_server.control_url()
@@ -8104,6 +8109,7 @@ class RecorderGUI:
                     cmd,
                     capture_output=True,
                     text=True,
+                    encoding="utf-8",
                     timeout=900,
                     cwd=os.path.dirname(script),
                     env=env,
@@ -8113,20 +8119,20 @@ class RecorderGUI:
                 if out:
                     self.root.after(0, lambda o=out: self.log_msg(o))
                 if r.returncode == 0:
-                    self.root.after(0, lambda: self.log_msg("✅ Replay completed"))
+                    self.root.after(0, lambda: self.log_msg("Replay completed"))
                 else:
                     for line in err.splitlines():
                         if line.startswith("[CUA_HANDOVER] "):
                             try:
                                 ho = json.loads(line[len("[CUA_HANDOVER] "):])
                                 self._last_cua_handover = ho
-                                self.root.after(0, lambda p=ho.get("prompt", ""): self.log_msg(f"🤖 OCR failed -> Handed over to CUA: {p}"))
+                                self.root.after(0, lambda p=ho.get("prompt", ""): self.log_msg(f"OCR failed -> Handed over to CUA: {p}"))
                             except Exception:
                                 pass
                     tail = err[-2000:] if len(err) > 2000 else err
-                    self.root.after(0, lambda t=tail: self.log_msg(f"❌ Replay failed (rc={r.returncode}):\n{t}"))
+                    self.root.after(0, lambda t=tail: self.log_msg(f"Replay failed (rc={r.returncode}):\n{t}"))
             except Exception as e:
-                self.root.after(0, lambda e=e: self.log_msg(f"❌ Replay error: {e}"))
+                self.root.after(0, lambda e=e: self.log_msg(f"Replay error: {e}"))
             finally:
                 self.root.after(0, self._end_replay)
 

@@ -24,6 +24,7 @@ jobs:
           python3 -m compileall -q sample-rpa/gui_recorder-v7.py integrations/rpa-mcp
           for file in integrations/rpa-mcp/*.js; do node --check "$file"; done
           git diff --check
+          python3 tests/test_recorder_logging.py
       - name: Dry-run the Robot examples
         run: |
           python3 -m venv "$RUNNER_TEMP/robot"
