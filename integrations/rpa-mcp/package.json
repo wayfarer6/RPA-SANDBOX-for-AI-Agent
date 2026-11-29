@@ -1,7 +1,7 @@
 {
   "name": "rpa-sandbox",
   "displayName": "RPA Sandbox",
-  "description": "Record a screen workflow once and replay it forever — no API, no code, no clicks.",
+  "description": "Agents stall on logins, passkey prompts and apps without an API. Record once by hand, and they replay it at zero token cost.",
   "version": "0.5.32",
   "repository": {
     "type": "git",

@@ -1,6 +1,6 @@
 # RPA Sandbox
 
-Record a screen workflow once and replay it forever — no API, no code, no clicks. The replay runs in an isolated VNC desktop, and AI agents can drive it through MCP. Apps without an API, such as ERP screens, legacy admin pages or bank portals, become steps an AI agent can run again through MCP. Routine screen actions replay deterministically; when an OCR checkpoint fails, the replay hands over to an agent with computer-use access instead of guessing.
+Agents stall on logins, passkey prompts and apps without an API. Record once by hand, and they replay it at zero token cost in an isolated VNC desktop, driven through MCP. Apps without an API, such as ERP screens, legacy admin pages or bank portals, become steps an AI agent can run again through MCP. Routine screen actions replay deterministically; when an OCR checkpoint fails, the replay hands over to an agent with computer-use access instead of guessing.
 
 Python 3.10 or newer runs the bundled recorder's headless replay entry point. Start the target VNC server separately before replay. The recorder's **Auto-start local x11vnc** option is off by default.
 
