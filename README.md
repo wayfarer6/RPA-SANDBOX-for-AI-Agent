@@ -13,7 +13,7 @@ Open **Desktop → 5 View Sandbox → Open 2x2 Multi-View**, or **VS Code → RP
 [Multiple agents and workspaces](docs/multi-workspace.en.md)
 [한국어](README.ko.md)
 
-**Desktop app** · [Download the Windows x64 MSI, Linux x86-64 AppImage, or macOS DMG](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.9). Install Python 3.11 with Tkinter and venv first. On macOS, install Xcode Command Line Tools for Vision. On Linux, make the AppImage executable. Open Welcome to choose your workspace and recordings folder, install OCR, exchange collection ZIPs, and start the local MCP server. [Full window and noVNC sidebar guide](docs/desktop-app.en.md)
+**Desktop app** · [Download the Windows x64 MSI, Linux x86-64 AppImage, or macOS DMG](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.10). Install Python 3.11 with Tkinter and venv first. On macOS, install Xcode Command Line Tools for Vision. On Linux, make the AppImage executable. Open Welcome to choose your workspace and recordings folder, install OCR, exchange collection ZIPs, and start the local MCP server. [Full window and noVNC sidebar guide](docs/desktop-app.en.md)
 
 [![▶ Sign in with a saved passkey](docs/media/passkey-play-en.jpg)](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4)
 
