@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import secrets
 import socket
+from socketserver import TCPServer
 import threading
 from urllib.parse import parse_qs, urlparse
 import webbrowser
@@ -322,7 +323,16 @@ class MultiViewServer:
                         pass
                     target.close()
 
-        self._httpd = LibProxyServer(Handler, listen_host="127.0.0.1", listen_port=0, web="")
+        class LoopbackProxyServer(LibProxyServer):
+            def server_bind(self):
+                # HTTPServer normally reverse-resolves its address here. This
+                # fixed loopback service needs no DNS; macOS may block for tens
+                # of seconds resolving 127.0.0.1 on some network configurations.
+                TCPServer.server_bind(self)
+                self.server_name = "localhost"
+                self.server_port = self.server_address[1]
+
+        self._httpd = LoopbackProxyServer(Handler, listen_host="127.0.0.1", listen_port=0, web="")
         self._httpd.only_upgrade = False
         self._httpd.daemon_threads = True
         self._thread = threading.Thread(target=self._httpd.serve_forever, daemon=True)

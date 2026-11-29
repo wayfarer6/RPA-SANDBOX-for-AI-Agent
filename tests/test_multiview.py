@@ -133,6 +133,15 @@ class ViewerTests(unittest.TestCase):
             self.addCleanup(client.sock.close)
             self.assertEqual(client.recv(), "")
 
+    def test_loopback_start_does_not_perform_reverse_dns(self):
+        other = MultiViewServer([], web_assets=self.server.web_assets)
+        self.addCleanup(other.stop)
+        with patch("socket.getfqdn", side_effect=AssertionError("Loopback viewer must not resolve DNS")):
+            url = other.start()
+        self.assertTrue(url.startswith("http://127.0.0.1:"))
+        self.assertEqual(other._httpd.server_name, "localhost")
+        self.assertEqual(other._httpd.server_port, other.port)
+
     def test_cli_readiness_first_line_remains_json_with_noisy_dependency(self):
         import subprocess
         server_dir = str(Path(__file__).resolve().parents[1] / "integrations/rpa-mcp")
@@ -167,10 +176,10 @@ raise SystemExit(multiview.main())
 """
         try:
             result = subprocess.run([sys.executable, "-c", source, server_dir, "--catalog-stdin"],
-                                    input="[]\n", text=True, capture_output=True, timeout=60)
+                                    input="[]\n", text=True, capture_output=True, timeout=15)
         except subprocess.TimeoutExpired as exc:
             diagnostic = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else exc.stderr
-            self.fail(f"Multi-view startup/EOF shutdown exceeded 60 seconds. Child trace:\n{diagnostic}")
+            self.fail(f"Multi-view startup/EOF shutdown exceeded 15 seconds. Child trace:\n{diagnostic}")
         # Keep stage timings and delayed stacks visible on slower hosted runners.
         print(result.stderr, file=sys.stderr, end="")
         self.assertEqual(result.returncode, 0, result.stderr)
