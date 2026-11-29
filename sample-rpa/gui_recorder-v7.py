@@ -4325,6 +4325,16 @@ _RPA_SHELL_HTML = """<!doctype html>
   }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .hint { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .guide-steps { margin: 0; padding-left: 20px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .guide-steps strong { color: var(--text); }
+  .status-copy { margin: 0; font-size: 12px; line-height: 1.5; }
+  .status-card { border-color: rgba(59, 130, 246, 0.5); }
+  .status-card[data-status="succeeded"] { border-color: var(--ok); }
+  .status-card[data-status="failed"] { border-color: var(--danger); }
+  details.advanced-tools > summary, details.custom-script > summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 8px 0; }
+  .tool-stack { display: flex; flex-direction: column; gap: 10px; }
+  #replayVarsBox { max-height: none !important; }
+  [hidden] { display: none !important; }
   .banner {
     background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.5);
     color: #fde68a; border-radius: 6px; padding: 7px 8px; font-size: 11px; display: none;
@@ -4430,8 +4440,8 @@ _RPA_SHELL_HTML = """<!doctype html>
     <iframe id="vncFrame" title="noVNC"></iframe>
     <div id="screenPlaceholder" class="screen-placeholder" style="display:none;">
       <div class="ph-card">
-        <div class="ph-title">Screen Connection Deferred</div>
-        <div class="ph-desc">Select a .py script and fill variable values in the sidebar first, then click Replay. Connect the VNC screen only when needed (scripts with virtual keyboards open interactively automatically).</div>
+        <div class="ph-title">Run a saved workflow</div>
+        <div class="ph-desc">Choose a workflow in the sidebar, enter its inputs, then select Run Workflow. You can connect the screen to review the starting page before running. Workflows that need manual input open the screen automatically.</div>
         <button class="primary" id="btnConnectStage" style="width:auto;padding:8px 16px;">📺 Connect Screen</button>
       </div>
     </div>
@@ -4448,11 +4458,22 @@ _RPA_SHELL_HTML = """<!doctype html>
   </div>
   <aside class="sidebar" id="sidebar">
     <div class="sb-head">
-      <div class="sb-title"><span>⚡ RPA Toolbar</span></div>
+      <div class="sb-title"><span>RPA Sandbox</span></div>
       <button class="btn-icon" id="btnCollapse" title="Collapse / Expand Sidebar">▶</button>
     </div>
     <div class="sb-body">
       <div class="card">
+        <div class="card-title">Start here</div>
+        <div class="hint">VNC target: <strong id="targetLabel">Loading…</strong></div>
+        <ol class="guide-steps">
+          <li><strong>Review the screen.</strong> Open the expected starting page.</li>
+          <li><strong>Choose a workflow.</strong> Check its notes and enter the inputs.</li>
+          <li><strong>Run and review.</strong> Watch the result below.</li>
+        </ol>
+        <details>
+          <summary class="hint">Before running a website example</summary>
+          <p class="hint">Use a 1920 × 1080 desktop at 100% scaling. Prefer a full-screen browser, with the same window layout as the recording. Close first-run and password popups. If a hidden toolbar moves the page, use a stable maximized window and a recording made for that layout.</p>
+        </details>
         <div class="row between">
           <span class="badge" id="recBadge">Idle</span>
           <span class="mono" id="resLabel" style="font-size:11px;color:var(--muted);">1920x1080</span>
@@ -4466,7 +4487,14 @@ _RPA_SHELL_HTML = """<!doctype html>
             <button class="btn-icon" id="btnStopRec" style="border-color:rgba(239,68,68,0.5);color:#fca5a5;">■ Stop Rec</button>
           </div>
         </div>
-        <div id="toastBanner" class="toast"></div>
+        <div id="connectionNotice" class="toast" role="alert"></div>
+        <div id="toastBanner" class="toast" role="alert"></div>
+        <button class="btn-icon" id="btnClearMessage" hidden>Dismiss message</button>
+      </div>
+
+      <div class="card status-card" id="replayResultCard" role="status" aria-live="polite">
+        <strong id="replayResultTitle">Choose a workflow to begin</strong>
+        <p class="status-copy hint" id="replayResultHint">The result will stay here after the run finishes.</p>
       </div>
 
       <div class="card pause-alert" id="vkbdPauseCard" style="display:none;">
@@ -4479,21 +4507,27 @@ _RPA_SHELL_HTML = """<!doctype html>
       </div>
 
       <div class="card handover-alert" id="cuaHandoverBanner" style="display:none;">
-        <div class="card-title" style="color:#fca5a5;">🤖 OCR Failed — Hand Over to CUA</div>
+        <div class="card-title" style="color:#fca5a5;">Screen check needs attention</div>
         <div class="hint" id="cuaHandoverMsg" style="color:#fee2e2;"></div>
+        <div class="hint">Connect the screen and check for popups, a changed window size, or a different page. Check whether a form was already submitted before running again. An agent can continue from the failed step.</div>
+        <details>
+        <summary class="hint">Technical details</summary>
         <div class="mono" id="cuaHandoverJson" style="font-size:10px;color:#fecaca;background:#101724;border:1px solid rgba(239,68,68,0.4);border-radius:6px;padding:6px;max-height:90px;overflow:auto;word-break:break-all;"></div>
-        <button class="btn-icon" id="btnCuaHandoverClear">Dismiss Handover</button>
+        </details>
+        <button class="btn-icon" id="btnCuaHandoverClear">Dismiss screen check message</button>
       </div>
 
       <div class="card">
-        <div class="card-title">📜 Replay Script (.py)</div>
+        <div class="card-title">Choose and run a workflow</div>
         <div>
-          <label for="scriptSelect">Select Recorded / Custom Script</label>
+          <label for="scriptSelect">Saved workflow</label>
           <div class="row">
             <select id="scriptSelect"></select>
             <button class="btn-icon" id="btnScriptRefresh" title="Refresh .py list">↻</button>
           </div>
         </div>
+        <details class="custom-script">
+          <summary>Choose a script by file path</summary>
         <div>
           <label for="scriptPathInput">Script Path (.py)</label>
           <div class="row">
@@ -4502,6 +4536,7 @@ _RPA_SHELL_HTML = """<!doctype html>
             <button class="btn-icon" id="btnScriptBrowse">Browse...</button>
           </div>
         </div>
+        </details>
         <details id="collectionPane" hidden>
           <summary>Collections</summary>
           <label for="collectionSelect">Website or app collection</label>
@@ -4518,19 +4553,25 @@ _RPA_SHELL_HTML = """<!doctype html>
             <button type="button" id="collectionCreate">Create</button>
           </div>
         </details>
-        <div id="scriptMeta" class="hint mono">No .py script selected</div>
+        <div id="scriptMeta" class="hint">No workflow selected</div>
+        <div id="scriptPreconditions" class="hint" hidden></div>
+        <div class="step-label">Workflow inputs</div>
+        <div id="replayInputHint" class="hint">Inputs apply to this run. Passwords are hidden. Values already set in the environment can be left blank.</div>
         <div id="replayVarsBox" class="list" style="max-height:130px;"></div>
         <div class="row">
           <div style="width:92px;">
-            <label for="replayOcrRetries">OCR Retries</label>
+            <label for="replayOcrRetries">Screen check retries</label>
             <input type="number" id="replayOcrRetries" value="3" min="0" step="1" />
           </div>
           <div style="flex:1;align-self:flex-end;">
-            <button class="ok" id="btnRunScript">▶ Replay Selected .py</button>
+            <button class="ok" id="btnRunScript">▶ Run Workflow</button>
           </div>
         </div>
       </div>
 
+      <details class="advanced-tools" id="authoringTools">
+        <summary>Recording tools &amp; workflow details</summary>
+        <div class="tool-stack">
       <div class="card">
         <div class="row between">
           <div class="card-title">📝 Script Info &amp; Index (rpa.script_index.v1)</div>
@@ -4712,6 +4753,8 @@ _RPA_SHELL_HTML = """<!doctype html>
           <span class="mono">replay(vars=...)</span> so AI agents can invoke deterministic scripts instead of CUA.
         </div>
       </div>
+        </div>
+      </details>
     </div>
   </aside>
 </div>
@@ -4769,6 +4812,16 @@ _RPA_SHELL_HTML = """<!doctype html>
   const btnReplayResume = document.getElementById("btnReplayResume");
   const btnStopRec = document.getElementById("btnStopRec");
   const toastBanner = document.getElementById("toastBanner");
+  const btnClearMessage = document.getElementById("btnClearMessage");
+  const connectionNotice = document.getElementById("connectionNotice");
+  const replayResultCard = document.getElementById("replayResultCard");
+  const replayResultTitle = document.getElementById("replayResultTitle");
+  const replayResultHint = document.getElementById("replayResultHint");
+  const authoringTools = document.getElementById("authoringTools");
+  const scriptPreconditions = document.getElementById("scriptPreconditions");
+  let lastRecording = false;
+  let failedRefreshes = 0;
+  let replayStarting = false;
 
   const vkbdPauseCard = document.getElementById("vkbdPauseCard");
   const vkbdPausePrompt = document.getElementById("vkbdPausePrompt");
@@ -4872,7 +4925,6 @@ _RPA_SHELL_HTML = """<!doctype html>
   let lastMetaSyncKey = "";
   let lastMetaPayloadSig = "";
   let metaDirty = false;
-  let toastTimer = null;
 
   const DEFAULT_VAR_BY_TYPE = {
     id: "USER_ID", pw: "USER_PW", token: "API_TOKEN",
@@ -4880,15 +4932,15 @@ _RPA_SHELL_HTML = """<!doctype html>
   };
 
   function showToast(msg) {
+    btnClearMessage.hidden = !msg;
     if (!msg) {
       toastBanner.classList.remove("show");
       return;
     }
     toastBanner.textContent = msg;
     toastBanner.classList.add("show");
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastBanner.classList.remove("show"), 4000);
   }
+  btnClearMessage.addEventListener("click", () => showToast(""));
 
   varNameEl.addEventListener("input", () => { varTouched = true; });
   credTypeEl.addEventListener("change", () => {
@@ -4903,16 +4955,22 @@ _RPA_SHELL_HTML = """<!doctype html>
   });
 
   async function postJson(url, body) {
-    const r = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body || {})
-    });
-    const data = await r.json();
-    if (!r.ok || data.ok === false) {
-      showToast(data.error || `Request failed (${r.status})`);
+    try {
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body || {})
+      });
+      const data = await r.json();
+      if (!r.ok || data.ok === false) {
+        showToast(data.error || `Request failed (${r.status}). Check the session and try again.`);
+      }
+      return data;
+    } catch (_) {
+      const error = "The local session could not be reached. Keep RPA Sandbox open and check its connection before retrying. If you had started a run, check the screen before submitting it again.";
+      showToast(error);
+      return { ok: false, error };
     }
-    return data;
   }
 
   function getCanvasRect() {
@@ -5061,13 +5119,20 @@ _RPA_SHELL_HTML = """<!doctype html>
         scriptSelect.appendChild(opt);
       } else {
         let found = false;
+        const titleCounts = new Map();
+        for (const s of list) titleCounts.set(s.title, (titleCounts.get(s.title) || 0) + 1);
+        if (!sel) {
+          const placeholder = document.createElement("option");
+          placeholder.value = "";
+          placeholder.textContent = "Choose a workflow…";
+          scriptSelect.appendChild(placeholder);
+        }
         for (const s of list) {
           const opt = document.createElement("option");
           opt.value = s.path;
-          const res = s.resolution ? ` [${s.resolution}]` : "";
-          const evs = s.events != null ? ` (${s.events} ev)` : "";
-          const ttl = (s.title && s.title_source === "user") ? `${s.title} — ` : "";
-          opt.textContent = `${ttl}${s.label}${res}${evs}`;
+          const duplicate = s.title && titleCounts.get(s.title) > 1 ? ` (${s.name})` : "";
+          opt.textContent = s.title ? `${s.title}${duplicate}` : s.label;
+          opt.title = s.label;
           if (s.path === sel) { opt.selected = true; found = true; }
           scriptSelect.appendChild(opt);
         }
@@ -5086,33 +5151,40 @@ _RPA_SHELL_HTML = """<!doctype html>
 
     const info = state.selected_script_info;
     if (info) {
-      const creds = (info.credentials || []).length;
-      const vkbds = (info.virtual_keyboards || []).length;
-      const ocrs = (info.ocr_regions || []).length;
-      const titleLine = info.title ? `${info.title} · ` : "";
-      const descLine = info.description ? ` — ${info.description}` : "";
-      scriptMeta.textContent = `${titleLine}${info.name}${info.resolution ? " · " + info.resolution : ""} · ${creds} creds · ${vkbds} vkbd · ${ocrs} ocr${descLine}`;
+      const description = info.description || info.title || info.name;
+      scriptMeta.textContent = `${description}${info.resolution ? " · Recorded at " + info.resolution : ""}`;
     } else if (sel) {
       scriptMeta.textContent = sel;
     } else {
-      scriptMeta.textContent = "No .py script selected";
+      scriptMeta.textContent = "No workflow selected";
     }
+    const rawPreconditions = (info && info.preconditions) || [];
+    const preconditions = Array.isArray(rawPreconditions) ? rawPreconditions : [rawPreconditions];
+    scriptPreconditions.hidden = !preconditions.length;
+    scriptPreconditions.textContent = preconditions.length ? `Before running: ${preconditions.join(" · ")}` : "";
 
     const reqCreds = (info && info.credentials) || [];
+    document.getElementById("replayInputHint").textContent = reqCreds.length
+      ? "Inputs apply to this run. Passwords are hidden. Values already set in the environment can be left blank."
+      : "This workflow does not declare any inputs.";
     const credSig = sel + "::" + JSON.stringify(reqCreds.map(c => `${c.var}:${Boolean(c.used_vkbd)}:${c.type || ""}`));
     if (credSig !== lastCredSig) {
       lastCredSig = credSig;
       replayVarsBox.innerHTML = "";
-      for (const c of reqCreds) {
+      for (const [index, c] of reqCreds.entries()) {
         const row = document.createElement("div");
         row.style.display = "flex";
         row.style.flexDirection = "column";
         row.style.gap = "2px";
         const lbl = document.createElement("label");
         const vkbdNote = c.used_vkbd ? " · optional (manual in noVNC)" : "";
-        lbl.textContent = `${c.var} (${c.type}${vkbdNote})`;
+        lbl.textContent = `${c.label || c.var}${vkbdNote}`;
+        lbl.htmlFor = `replay-input-${index}`;
         const inp = document.createElement("input");
+        inp.id = lbl.htmlFor;
         inp.type = c.type === "pw" || c.type === "pin" || c.type === "secret" || c.type === "token" || c.type === "ocr_expect" ? "password" : "text";
+        inp.autocomplete = inp.type === "password" ? "new-password" : "off";
+        inp.spellcheck = false;
         inp.dataset.varName = c.var;
         inp.dataset.usedVkbd = c.used_vkbd ? "1" : "0";
         inp.placeholder = c.used_vkbd
@@ -5123,12 +5195,15 @@ _RPA_SHELL_HTML = """<!doctype html>
         replayVarsBox.appendChild(row);
       }
     }
-    btnRunScript.disabled = state.recording || state.replaying || !(sel || list.length);
+    btnRunScript.disabled = replayStarting || state.recording || state.replaying || !sel;
     syncMetadataInputs();
     if (scriptsChanged && !collectionsPane.hidden) renderCollection();
   }
 
   function renderState() {
+    document.getElementById("targetLabel").textContent = state.target_vnc || "Not configured — check Welcome or VS Code Setup";
+    if (state.recording && !lastRecording) authoringTools.open = true;
+    lastRecording = Boolean(state.recording);
     if (state.novnc_port && Number(state.novnc_port) > 0 && Number(state.novnc_port) !== activeNoVncPort) {
       activeNoVncPort = Number(state.novnc_port);
       if (screenConnected) loadVncFrame(currentViewOnly);
@@ -5146,18 +5221,44 @@ _RPA_SHELL_HTML = """<!doctype html>
     } else if (isPaused) {
       recBadge.textContent = "⏸ Paused";
       recBadge.className = "badge paused";
-    } else if (state.replaying || isReplay) {
+    } else if (state.replaying) {
       recBadge.textContent = "▶ Replaying";
       recBadge.className = "badge play";
     } else {
       recBadge.textContent = "Idle";
       recBadge.className = "badge";
     }
+    const result = state.replay_result;
+    replayResultCard.dataset.status = result?.status || "idle";
+    let resultTitle;
+    let resultHint;
+    if (isPaused) {
+      resultTitle = "Waiting for your input";
+      resultHint = vp.prompt || "Complete the input on the screen, then select Resume.";
+    } else if (state.recording) {
+      resultTitle = "Recording your workflow";
+      resultHint = "Perform the steps on the screen. Use the recording tools below for protected inputs and screen checks, then select Stop Rec to save.";
+    } else if (state.replaying || replayStarting) {
+      resultTitle = "Workflow is running";
+      resultHint = "Avoid changing the target window while the workflow runs. Pause if you need to inspect it.";
+    } else if (result) {
+      resultTitle = `Last run: ${result.title}`;
+      resultHint = result.hint;
+    } else {
+      resultTitle = state.selected_script ? "Ready to run" : "Choose a workflow to begin";
+      resultHint = state.selected_script ? "Review the starting screen and workflow inputs, then select Run Workflow." : "Import a collection in Welcome or choose a recordings folder in VS Code Setup.";
+    }
+    // Do not announce the same status again on every polling response.
+    if (replayResultTitle.textContent !== resultTitle) replayResultTitle.textContent = resultTitle;
+    if (replayResultHint.textContent !== resultHint) replayResultHint.textContent = resultHint;
 
     btnStopRec.disabled = !state.recording;
+    btnStopRec.hidden = !state.recording;
     btnCredToggle.disabled = !state.recording;
     btnReplayPause.disabled = !state.replaying || isPaused;
+    btnReplayPause.hidden = !state.replaying || isPaused;
     btnReplayResume.disabled = !isPaused;
+    btnReplayResume.hidden = !isPaused;
     if (!activeNoVncPort && screenConnected && !isPaused && currentViewOnly !== Boolean(state.replaying)) {
       loadVncFrame(Boolean(state.replaying));
     }
@@ -5219,8 +5320,15 @@ _RPA_SHELL_HTML = """<!doctype html>
     const ho = state.cua_handover;
     if (ho && ho.handover) {
       cuaHandoverBanner.style.display = "flex";
-      cuaHandoverMsg.textContent = ho.prompt || ho.detail || "OCR verification failed after retries. Control handed over to CUA.";
-      cuaHandoverJson.textContent = JSON.stringify(ho);
+      cuaHandoverMsg.textContent = `The screen did not match checkpoint '${ho.region_name || "screen check"}'. The workflow stopped at this step.`;
+      const visibleHandover = { ...ho };
+      if (ho.masked) {
+        delete visibleHandover.expected_text;
+        delete visibleHandover.prompt;
+        delete visibleHandover.detail;
+        visibleHandover.detected_text = "[hidden for protected check]";
+      }
+      cuaHandoverJson.textContent = JSON.stringify(visibleHandover);
     } else {
       cuaHandoverBanner.style.display = "none";
     }
@@ -5527,6 +5635,10 @@ _RPA_SHELL_HTML = """<!doctype html>
   });
 
   btnRunScript.addEventListener("click", async () => {
+    if (replayStarting || state.recording || state.replaying) return;
+    const path = scriptPathInput.value.trim() || scriptSelect.value || "";
+    if (!path) { showToast("Choose a saved workflow first."); return; }
+    if (!replayOcrRetries.reportValidity()) return;
     const vars = {};
     const missing = [];
     replayVarsBox.querySelectorAll("input[data-var-name]").forEach(inp => {
@@ -5541,14 +5653,21 @@ _RPA_SHELL_HTML = """<!doctype html>
     if (hasVkbd) {
       loadVncFrame(false);
     }
-    const path = scriptPathInput.value.trim() || scriptSelect.value || "";
     const ocrRetriesVal = readRetryCount(replayOcrRetries, 3);
-    const res = await postJson("/api/replay/start", { script: path, vars, ocr_retries: ocrRetriesVal });
-    if (res && res.ok === false && missing.length) {
-      const firstEmpty = replayVarsBox.querySelector(`input[data-var-name="${missing[0]}"]`);
-      if (firstEmpty) firstEmpty.focus();
+    replayStarting = true;
+    showToast("");
+    renderState();
+    try {
+      const res = await postJson("/api/replay/start", { script: path, vars, ocr_retries: ocrRetriesVal });
+      if (res && res.ok === false && missing.length) {
+        const firstEmpty = [...replayVarsBox.querySelectorAll("input[data-var-name]")].find(input => input.dataset.varName === missing[0]);
+        if (firstEmpty) firstEmpty.focus();
+      }
+    } finally {
+      replayStarting = false;
+      await refresh();
+      renderState();
     }
-    await refresh();
   });
 
   btnCredToggle.addEventListener("click", async () => {
@@ -6060,11 +6179,19 @@ _RPA_SHELL_HTML = """<!doctype html>
   async function refresh() {
     try {
       const r = await fetch("/api/state");
-      if (r.ok) {
-        state = await r.json();
-        renderState();
+      if (!r.ok) throw new Error("Session unavailable");
+      state = await r.json();
+      failedRefreshes = 0;
+      connectionNotice.classList.remove("show");
+      renderState();
+    } catch (_) {
+      failedRefreshes += 1;
+      if (failedRefreshes >= 3) {
+        connectionNotice.textContent = "Connection to the local session was lost. Keep RPA Sandbox open. Reopen the web console from Welcome or VS Code Setup if this message stays visible. Check the target screen before retrying a run.";
+        connectionNotice.classList.add("show");
+        btnRunScript.disabled = true;
       }
-    } catch (_) {}
+    }
   }
 
   refreshOcrHost();
@@ -6657,6 +6784,36 @@ def _find_novnc_cmd(web_port: int, target_host: str, target_port: int) -> list[s
     return None
 
 
+def _web_replay_result(exit_code: int | None, error: str = "") -> dict:
+    """Public run feedback without returning subprocess output or input values."""
+    if exit_code is None:
+        return {"status": "running", "title": "Workflow is running", "hint": "Leave the target window in place while the workflow runs.", "exit_code": None}
+    if exit_code == 0:
+        return {"status": "succeeded", "title": "Workflow completed", "hint": "All recorded steps finished. Review the target screen to confirm the expected outcome.", "exit_code": 0}
+    if exit_code == 3:
+        title = "Screen check needs attention"
+        hint = "The workflow stopped at a screen checkpoint. Connect the screen, check the page and popups, and review any submission before retrying."
+    elif exit_code == 2:
+        title = "Recording could not be started"
+        hint = "The recording rejected its run options. Check its compatibility with this version, or choose another workflow."
+    elif exit_code < 0 or "aborted by user" in error.lower():
+        title = "Workflow stopped"
+        hint = "The workflow may have completed some steps. Review the target screen before starting it again."
+    elif "modulenotfounderror" in error.lower() or "not installed" in error.lower():
+        title = "A required component is missing"
+        hint = "Run environment setup in Welcome or VS Code Setup. Re-import the complete collection if its supporting files are missing."
+    elif "missing value for credential" in error.lower():
+        title = "Workflow input is missing"
+        hint = "Fill in the workflow inputs or configure their environment values, then try again."
+    elif "connection" in error.lower() or "refused" in error.lower():
+        title = "Could not connect to the target"
+        hint = "Start the sandbox and check the VNC host, port and password in Welcome or VS Code Setup."
+    else:
+        title = "Workflow could not complete"
+        hint = "Check the target screen and the recording log. Confirm the starting page, inputs and VNC connection before retrying."
+    return {"status": "failed", "title": title, "hint": hint, "exit_code": exit_code}
+
+
 class RecorderGUI:
     def __init__(self, root: tk.Tk, *, base_dir=None, host=DEFAULT_HOST, port=DEFAULT_PORT,
                  password="", speed=DEFAULT_REPLAY_SPEED, scale=1.0, ocr_retries=DEFAULT_OCR_RETRIES, managed=False):
@@ -6890,6 +7047,7 @@ class RecorderGUI:
                 cur_port = DEFAULT_PORT
         base_extra = {
             "replaying": self.is_replaying,
+            "replay_result": getattr(self, "_last_replay_result", None),
             "vkbd_pause": self.web_get_vkbd_pause_state(),
             "cua_handover": dict(self._last_cua_handover) if self._last_cua_handover else None,
             "scripts": self._scripts_cache,
@@ -8017,6 +8175,7 @@ class RecorderGUI:
         if not script:
             script = self._find_latest_script() or ""
         if not script or not os.path.isfile(script) or not script.lower().endswith(".py"):
+            self._last_replay_result = _web_replay_result(2)
             messagebox.showwarning("Notice", "Select a valid .py replay script or record one first.")
             return
         info = self._set_selected_script(script) or inspect_rpa_script(script, base_dir=self.base_dir)
@@ -8030,6 +8189,7 @@ class RecorderGUI:
                         ent.focus_set()
                         break
                 msg = f"Please fill in variable value(s) before Replay: {', '.join(missing_vars)}"
+                self._last_replay_result = _web_replay_result(1, "Missing value for credential")
                 self.log_msg(f"{msg}")
                 messagebox.showwarning("Missing Variables", msg)
                 return
@@ -8040,6 +8200,7 @@ class RecorderGUI:
             host, port, password, speed, scale = self._get_target()
             eff_ocr_retries = max(0, int(ocr_retries)) if ocr_retries is not None else self._get_ocr_retries()
         except ValueError as e:
+            self._last_replay_result = _web_replay_result(2)
             messagebox.showerror("Configuration Error", str(e))
             return
 
@@ -8048,10 +8209,12 @@ class RecorderGUI:
             else (self.var_open_viewer.get() if open_browser is None else bool(open_browser))
         )
         if not self._ensure_target_vnc(host, port):
+            self._last_replay_result = _web_replay_result(1, "connection")
             return
         self.web_server.start()
         if has_vkbd or should_open_screen:
             if not self._restart_novnc(host, port, view_only=not has_vkbd):
+                self._last_replay_result = _web_replay_result(1)
                 return
             if should_open_screen:
                 url = self._sidebar_url(f"mode=replay{'&interactive=1' if has_vkbd else ''}&connect=1")
@@ -8059,6 +8222,7 @@ class RecorderGUI:
 
         self._reset_vkbd_pause_state()
         self._last_cua_handover = None
+        self._last_replay_result = _web_replay_result(None)
         self.is_replaying = True
         self.btn_replay.config(state=tk.DISABLED)
         self.btn_start.config(state=tk.DISABLED)
@@ -8087,10 +8251,6 @@ class RecorderGUI:
             "--scale", str(scale),
             "--ocr-retries", str(eff_ocr_retries),
         ]
-        for k, v in resolved_vars.items():
-            if k:
-                cmd.extend(["--var", f"{k}={v}"])
-
         def run_script() -> None:
             if should_open_screen:
                 time.sleep(2.5)
@@ -8101,6 +8261,7 @@ class RecorderGUI:
                 env["RPA_RECORDER_FILE"] = recorder_file
                 env["RPA_CONTROL_URL"] = self.web_server.control_url()
                 env["RPA_OCR_RETRIES"] = str(eff_ocr_retries)
+                env["RPA_REPLAY_VARS_JSON"] = json.dumps(resolved_vars)
                 extra_paths = [self.base_dir, os.path.dirname(script)]
                 prev_pp = env.get("PYTHONPATH", "")
                 if prev_pp:
@@ -8117,6 +8278,7 @@ class RecorderGUI:
                 )
                 out = (r.stdout or "").strip()
                 err = (r.stderr or "").strip()
+                self._last_replay_result = _web_replay_result(r.returncode, err)
                 if out:
                     self.root.after(0, lambda o=out: self.log_msg(o))
                 if r.returncode == 0:
@@ -8133,6 +8295,7 @@ class RecorderGUI:
                     tail = err[-2000:] if len(err) > 2000 else err
                     self.root.after(0, lambda t=tail: self.log_msg(f"Replay failed (rc={r.returncode}):\n{t}"))
             except Exception as e:
+                self._last_replay_result = _web_replay_result(1, str(e))
                 self.root.after(0, lambda e=e: self.log_msg(f"Replay error: {e}"))
             finally:
                 self.root.after(0, self._end_replay)

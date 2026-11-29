@@ -1,6 +1,7 @@
 ---
 name: rpa-sandbox
-description: Replay a GUI workflow that was already recorded with RPA-Sandbox instead of driving the screen step by step, and recover when the replay stops. Use when the target is a desktop or web app reached over VNC and `sample-rpa/<timestamp>/` holds a recorded `.py` macro: run it headlessly for free, read the exit code, and on exit 3 continue from the failed OCR check with computer use, or pause for a human on a virtual keyboard or captcha.
+description: >-
+  Replay a GUI workflow that was already recorded with RPA-Sandbox instead of driving the screen step by step, and recover when the replay stops. Use when the target is a desktop or web app reached over VNC and a timestamped folder under sample-rpa holds a recorded Python macro: run it headlessly, read the exit code, and on exit 3 continue from the failed OCR check with computer use, or pause for a human on a virtual keyboard or captcha.
 ---
 
 # RPA Sandbox: replay a saved macro first
@@ -28,6 +29,12 @@ Pick the folder whose name/step list matches the task. Note three things:
 - **Virtual keyboard regions** — those steps stop and wait for a human typing on the live screen.
 
 ## 2. Replay it (fast path)
+
+For web-page examples, prefer a **full-screen browser** to reduce layout differences. Set this
+state before recording and use the same state for replay; preserve an existing macro's recorded
+layout. Dismiss first-run dialogs and autocomplete popups, then wait for the toolbar and page to
+settle after navigation. If full-screen toolbar auto-hide moves the page, record and replay in a
+maximized window with a stable toolbar. Avoid changing the window state during the workflow.
 
 Start the recorder file as the replay driver; the recorded script must **not** be run directly.
 

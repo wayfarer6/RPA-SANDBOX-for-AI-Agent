@@ -2,7 +2,7 @@
 Documentation    Execute 2026-11-28-12-57-20.py via the RPA Sandbox recorder.
 ...              Resolution: 1920x1080 | Credentials: 1 | Virtual keyboards: 0 | OCR checks: 1
 Metadata         Title    Juice Shop | Open registration
-Metadata         Description    Open the registration form without submitting an account.
+Metadata         Description    Open registration in the existing Firefox window and verify the visible form controls.
 Metadata         Target App    OWASP Juice Shop
 Library          Process
 Library          OperatingSystem

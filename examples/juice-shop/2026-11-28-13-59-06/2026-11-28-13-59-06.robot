@@ -2,7 +2,7 @@
 Documentation    Execute 2026-11-28-13-59-06.py via the RPA Sandbox recorder.
 ...              Resolution: 1920x1080 | Credentials: 2 | Virtual keyboards: 0 | OCR checks: 3
 Metadata         Title    Juice\ Shop\ |\ Submit\ login\ form
-Metadata         Description    Check\ the\ login\ controls,\ fill\ email\ and\ password\ from\ runtime\ variables,\ and\ press\ Enter\ once\ from\ the\ password\ field.
+Metadata         Description    Fill runtime email and password, avoid Firefox autocomplete, submit once and verify All Products.
 Metadata         Target App    OWASP\ Juice\ Shop
 Library          Process
 Library          OperatingSystem

@@ -2,11 +2,11 @@
 # 녹화 해상도: 1920x1080 (다른 해상도 재생 시 자동 정규화 매핑)
 # AI/CUA 대체 실행 가능: replay(speed=1.0, vars={...})
 # Title: Juice Shop | Submit login form
-# Description: Check the login controls, fill email and password from runtime variables, and press Enter once from the password field.
+# Description: Fill runtime email and password, avoid Firefox autocomplete, submit once and verify All Products.
 # Target App: OWASP Juice Shop
 # Tags: juice-shop, login
-# Preconditions: Run Open login first. Keep the same Firefox window and English form layout., Supply JUICE_LOGIN_EMAIL and JUICE_LOGIN_PASSWORD at runtime.
-"Check the login controls, fill email and password from runtime variables, and press Enter once from the password field."
+# Preconditions: Firefox is installed in the VNC guest; use the English Juice Shop UI., Use a logged-out session before starting signup or password login., VNC guest 1920 x 1080 at 100% scaling; Display Scale 1.0.
+'Fill runtime email and password, avoid Firefox autocomplete, submit once and verify All Products.'
 import argparse
 import importlib.util
 import os
@@ -17,6 +17,8 @@ _here = os.path.dirname(os.path.abspath(__file__))
 for _p in (_here, os.path.dirname(_here), '/home/ssh1032007/Workspace/RPA-Sandbox/sample-rpa'):
     if _p and _p not in sys.path:
         sys.path.insert(0, _p)
+
+from juice_login import submit_login
 
 try:
     import gui_recorder as vnc
@@ -45,51 +47,21 @@ CREDENTIALS_SCHEMA = [{'var': 'JUICE_LOGIN_EMAIL',
 
 VIRTUAL_KEYBOARDS = {}
 
-OCR_REGIONS = {'login_email_field': {'name': 'login_email_field',
-                       'bbox': [770, 362, 350, 66],
-                       'norm_bbox': [0.401251, 0.335496, 0.182292, 0.061111],
-                       'resolution': [1920, 1080],
-                       'min_confidence': 0.9,
-                       'retries': 3,
-                       'languages': ['en'],
-                       'device': 'auto',
-                       'masked': False,
-                       'var_name': '',
-                       'expected_text': 'Email'},
- 'login_password_field': {'name': 'login_password_field',
-                          'bbox': [770, 455, 350, 66],
-                          'norm_bbox': [0.401251, 0.421687, 0.182292, 0.061111],
-                          'resolution': [1920, 1080],
-                          'min_confidence': 0.9,
-                          'retries': 3,
-                          'languages': ['en'],
-                          'device': 'auto',
-                          'masked': False,
-                          'var_name': '',
-                          'expected_text': 'Password'},
- 'login_submit_button': {'name': 'login_submit_button',
-                         'bbox': [847, 589, 230, 66],
-                         'norm_bbox': [0.441376, 0.545876, 0.119792, 0.061111],
-                         'resolution': [1920, 1080],
-                         'min_confidence': 0.9,
-                         'retries': 3,
-                         'languages': ['en'],
-                         'device': 'auto',
-                         'masked': False,
-                         'var_name': '',
-                         'expected_text': 'Log in'}}
+OCR_REGIONS = {}  # Regions are located from the live OCR screen by juice_login.py.
 
 AI_CUA_MANIFEST = {'schema': 'rpa.cua_replacement.v1',
  'script': '2026-11-28-13-59-06.py',
  'entrypoint': 'replay(speed=1.0, vars=dict, ocr_retries=None)',
  'metadata': {'title': 'Juice Shop | Submit login form',
-              'description': 'Check the login controls, fill email and password from runtime '
-                             'variables, and press Enter once from the password field.',
+              'description': 'Fill runtime email and password, avoid Firefox autocomplete, submit '
+                             'once and verify All Products.',
               'target_app': 'OWASP Juice Shop',
               'tags': ['juice-shop', 'login'],
-              'preconditions': ['Run Open login first. Keep the same Firefox window and English '
-                                'form layout.',
-                                'Supply JUICE_LOGIN_EMAIL and JUICE_LOGIN_PASSWORD at runtime.'],
+              'preconditions': ['Firefox is installed in the VNC guest; use the English Juice Shop '
+                                'UI.',
+                                'Use a logged-out session before starting signup or password '
+                                'login.',
+                                'VNC guest 1920 x 1080 at 100% scaling; Display Scale 1.0.'],
               'title_source': 'user'},
  'resolution': [1920, 1080],
  'credentials': [{'var': 'JUICE_LOGIN_EMAIL',
@@ -103,122 +75,25 @@ AI_CUA_MANIFEST = {'schema': 'rpa.cua_replacement.v1',
                   'env': 'RPA_VAR_JUICE_LOGIN_PASSWORD',
                   'used_vkbd': False}],
  'virtual_keyboards': [],
- 'ocr_regions': [{'name': 'login_email_field',
-                  'bbox': [770, 362, 350, 66],
-                  'norm_bbox': [0.401251, 0.335496, 0.182292, 0.061111],
-                  'resolution': [1920, 1080],
-                  'min_confidence': 0.9,
-                  'retries': 3,
-                  'languages': ['en'],
-                  'device': 'auto',
-                  'masked': False,
-                  'var_name': '',
-                  'expected_text': 'Email'},
-                 {'name': 'login_password_field',
-                  'bbox': [770, 455, 350, 66],
-                  'norm_bbox': [0.401251, 0.421687, 0.182292, 0.061111],
-                  'resolution': [1920, 1080],
-                  'min_confidence': 0.9,
-                  'retries': 3,
-                  'languages': ['en'],
-                  'device': 'auto',
-                  'masked': False,
-                  'var_name': '',
-                  'expected_text': 'Password'},
-                 {'name': 'login_submit_button',
-                  'bbox': [847, 589, 230, 66],
-                  'norm_bbox': [0.441376, 0.545876, 0.119792, 0.061111],
-                  'resolution': [1920, 1080],
-                  'min_confidence': 0.9,
-                  'retries': 3,
-                  'languages': ['en'],
-                  'device': 'auto',
-                  'masked': False,
-                  'var_name': '',
-                  'expected_text': 'Log in'}],
+ 'ocr_regions': [],
  'cua_handover_protocol': {'trigger': 'ocr_assert_failed_after_retries',
                            'default_ocr_retries': 3,
                            'exit_code': 3,
                            'stderr_prefix': '[CUA_HANDOVER] ',
                            'schema': 'rpa.cua_handover.v1'},
- 'key_actions': [{'t': 0.0,
-                  'action': 'ocr_assert',
-                  'region': 'login_email_field',
-                  'min_confidence': 0.9,
-                  'retries': 3,
-                  'masked': False,
-                  'on_fail': 'handover_to_cua'},
-                 {'t': 0.0001,
-                  'action': 'ocr_assert',
-                  'region': 'login_password_field',
-                  'min_confidence': 0.9,
-                  'retries': 3,
-                  'masked': False,
-                  'on_fail': 'handover_to_cua'},
-                 {'t': 0.0001,
-                  'action': 'ocr_assert',
-                  'region': 'login_submit_button',
-                  'min_confidence': 0.9,
-                  'retries': 3,
-                  'masked': False,
-                  'on_fail': 'handover_to_cua'},
-                 {'t': 0.0001,
-                  'action': 'pointer_down',
-                  'x': 895,
-                  'y': 392,
-                  'nx': 0.466389,
-                  'ny': 0.363299},
-                 {'t': 0.1707,
-                  'action': 'credential_input',
-                  'cred_type': 'email',
-                  'var': 'JUICE_LOGIN_EMAIL',
-                  'used_vkbd': False},
-                 {'t': 0.1708,
-                  'action': 'pointer_down',
-                  'x': 913,
-                  'y': 488,
-                  'nx': 0.475769,
-                  'ny': 0.452271},
-                 {'t': 0.3411,
-                  'action': 'credential_input',
-                  'cred_type': 'pw',
-                  'var': 'JUICE_LOGIN_PASSWORD',
-                  'used_vkbd': False}]}
+ 'key_actions': [],
+ 'description': 'Fill runtime email and password, avoid Firefox autocomplete, submit once and '
+                'verify All Products.',
+ 'replay_mode': 'ocr_guided',
+ 'preconditions': ['Firefox is installed in the VNC guest; use the English Juice Shop UI.',
+                   'Use a logged-out session before starting signup or password login.',
+                   'VNC guest 1920 x 1080 at 100% scaling; Display Scale 1.0.'],
+ 'source_notes': 'OCR-guided replay resolves live controls at runtime; historical pointer '
+                 'coordinates do not apply.'}
 
 
 def replay(speed=1.0, vars=None, ocr_retries=None):
-    def wait(sec):
-        d = sec / speed
-        if hasattr(vnc, 'wait_with_pause'):
-            vnc.wait_with_pause(d)
-        else:
-            time.sleep(d)
-    vars = dict(vars or {})
-    if hasattr(vnc, 'set_source_resolution'):
-        vnc.set_source_resolution(1920, 1080)
-
-    # [OCR ASSERT] region=login_email_field min_conf=0.90 retries=3
-    vnc.assert_ocr_text('login_email_field', expected='Email', min_confidence=0.9, languages=('en',), device='auto', retries=(ocr_retries if ocr_retries is not None else 3), regions=OCR_REGIONS)
-    # [OCR ASSERT] region=login_password_field min_conf=0.90 retries=3
-    vnc.assert_ocr_text('login_password_field', expected='Password', min_confidence=0.9, languages=('en',), device='auto', retries=(ocr_retries if ocr_retries is not None else 3), regions=OCR_REGIONS)
-    # [OCR ASSERT] region=login_submit_button min_conf=0.90 retries=3
-    vnc.assert_ocr_text('login_submit_button', expected='Log in', min_confidence=0.9, languages=('en',), device='auto', retries=(ocr_retries if ocr_retries is not None else 3), regions=OCR_REGIONS)
-    vnc.mouse_move(895, 392)
-    vnc.mouse_down(895, 392, 1)
-    wait(0.05)
-    vnc.mouse_up(895, 392, 1)
-    wait(0.12)
-    # [CREDENTIAL] type=email var=JUICE_LOGIN_EMAIL (Juice Shop account email)
-    vnc.type_credential('JUICE_LOGIN_EMAIL', cred_type='email', vars=vars)
-    vnc.mouse_move(913, 488)
-    vnc.mouse_down(913, 488, 1)
-    wait(0.05)
-    vnc.mouse_up(913, 488, 1)
-    wait(0.12)
-    # [CREDENTIAL] type=pw var=JUICE_LOGIN_PASSWORD (Juice Shop account password)
-    vnc.type_credential('JUICE_LOGIN_PASSWORD', cred_type='pw', vars=vars)
-    wait(0.20)
-    vnc.key_press(0xff0d)  # Return
+    submit_login(vnc, vars, ocr_retries)
 
 def _parse_vars(items):
     out = {}
@@ -248,10 +123,6 @@ def main():
         print(str(exc), file=sys.stderr)
         sys.exit(getattr(vnc, 'CUA_HANDOVER_EXIT_CODE', 3))
     finally:
-        try:
-            vnc.release_all()
-        except AttributeError:
-            pass
         vnc.disconnect_vnc()
 
 if __name__ == "__main__":

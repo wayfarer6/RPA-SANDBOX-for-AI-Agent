@@ -78,7 +78,7 @@ def tool_data(reply):
 class BrokerIntegration(unittest.TestCase):
     def test_sessions_grants_routing_and_protocol(self):
         with tempfile.TemporaryDirectory(prefix="rpa-broker-test-") as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             workspaces = [root / "one", root / "two"]
             for path in workspaces:
                 path.mkdir()

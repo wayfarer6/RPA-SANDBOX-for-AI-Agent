@@ -13,7 +13,14 @@ Open **Desktop → 5 View Sandbox → Open 2x2 Multi-View**, or **VS Code → RP
 [Multiple agents and workspaces](docs/multi-workspace.en.md)
 [한국어](README.ko.md)
 
-**Desktop app** · [Download the Windows x64 MSI, Linux x86-64 AppImage, or macOS DMG](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.10). Install Python 3.11 with Tkinter and venv first. On macOS, install Xcode Command Line Tools for Vision. On Linux, make the AppImage executable. Open Welcome to choose your workspace and recordings folder, install OCR, exchange collection ZIPs, and start the local MCP server. [Full window and noVNC sidebar guide](docs/desktop-app.en.md)
+**Desktop app** · [Download the Windows x64 MSI, Linux x86-64 AppImage, or macOS DMG](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.11). Install Python 3.11 with Tkinter and venv first. On macOS, install Xcode Command Line Tools for Vision. On Linux, make the AppImage executable. Open Welcome to choose your workspace and recordings folder, install OCR, exchange collection ZIPs, and start the local MCP server. [Full window and noVNC sidebar guide](docs/desktop-app.en.md)
+
+For a first run with the current source build:
+
+1. Start Docker Desktop or Podman Desktop. In Welcome, choose **Start with Ubuntu Sandbox**, select your engine, and use **CPU**. This prepares Python/OCR and opens a 1920 × 1080 test desktop. The first download can take several minutes.
+2. In **Collections**, use **Import Bundled Example** or import a collection ZIP. Shared Python helpers travel with new collection exports. If **Install Collection Packages** is enabled, install the collection's declared packages before running it.
+3. In **Recordings**, open the **Web UI**, choose a workflow, read its starting conditions, and fill its inputs. Juice Shop needs a running test site and its base URL as reachable from the guest; the example ZIP does not host the website. Prefer a full-screen browser with a stable toolbar and the same layout as the recording.
+4. Select **Run Workflow** and review the result. If a screen check fails, inspect the page before retrying a submission. **Open Latest Log** in Welcome helps diagnose setup failures. **MCP Server** is optional when replaying from the Web UI; start it after connecting the desktop to let an AI agent run workflows.
 
 [![▶ Sign in with a saved passkey](docs/media/passkey-play-en.jpg)](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4)
 

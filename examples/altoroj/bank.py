@@ -64,6 +64,22 @@ def setting(name, default=None):
     return recorder().resolve_credential("ALTORO_" + name, default=default)
 
 
+def demo_password():
+    password = setting("PASSWORD")
+    require(
+        1 <= len(password) <= 20
+        and password == password.strip()
+        and password == password.lower()
+        and all(character.isprintable() for character in password),
+        "Use a new disposable AltoroJ demo password of 1–20 characters, "
+        "without uppercase letters or surrounding whitespace. AltoroJ v3.4 "
+        "lowercases passwords at login but stores their original case when "
+        "creating users. Choose a lowercase test password; this script never "
+        "changes a supplied password.",
+    )
+    return password
+
+
 def ocr(element, expected, name):
     # Crop the actual browser pixels to the specific visible account cell or receipt.
     from io import BytesIO
@@ -122,7 +138,7 @@ class Bank:
         self.d.delete_all_cookies()
         self.page("login.jsp")
         user = "admin" if admin else self.user
-        password = setting("ADMIN_PASSWORD", "admin") if admin else setting("PASSWORD")
+        password = setting("ADMIN_PASSWORD", "admin") if admin else demo_password()
         self.css("#uid").send_keys(user)
         self.css("#passw").send_keys(password)
         self.css("#login input[type=submit]").click()
@@ -152,6 +168,7 @@ class Bank:
         )
 
     def provision(self):
+        password = demo_password()
         self.login(admin=True)
         self.page("admin/admin.jsp")
         users = Select(self.control("addAccount", "username"))
@@ -160,8 +177,8 @@ class Bank:
                 ("firstname", "RPA"),
                 ("lastname", "Demo"),
                 ("username", self.user),
-                ("password1", setting("PASSWORD")),
-                ("password2", setting("PASSWORD")),
+                ("password1", password),
+                ("password2", password),
             ):
                 self.control("addUser", name).send_keys(value)
             self.control("addUser", "add").click()
@@ -406,7 +423,7 @@ def coordinate_login(host=None, port=None):
         recorder(),
         BASE,
         setting("USER", "rpa_demo"),
-        setting("PASSWORD"),
+        demo_password(),
         host or os.environ.get("RPA_VNC_HOST", "127.0.0.1"),
         port or int(os.environ.get("RPA_VNC_PORT", "5905")),
         os.environ.get("VNC_PASSWORD", "secret"),
@@ -415,6 +432,10 @@ def coordinate_login(host=None, port=None):
 
 
 def run(stage, host=None, port=None):
+    # Validate before opening a browser or creating a customer. In particular,
+    # do not leave behind a newly created account that cannot authenticate.
+    if stage in ("provision", "login"):
+        demo_password()
     if stage == "login" and os.environ.get("ALTORO_OPEN_DESKTOP") == "1":
         coordinate_login(host, port)
         return

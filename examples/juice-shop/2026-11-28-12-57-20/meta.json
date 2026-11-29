@@ -1,14 +1,16 @@
 {
   "name": "2026-11-28-12-57-20",
   "title": "Juice Shop | Open registration",
-  "description": "Open the registration form without submitting an account.",
+  "description": "Open registration in the existing Firefox window and verify the visible form controls.",
   "target_app": "OWASP Juice Shop",
   "tags": [
     "juice-shop",
     "example"
   ],
   "preconditions": [
-    "Firefox is open and focused inside the VNC guest."
+    "Firefox is installed in the VNC guest; use the English Juice Shop UI.",
+    "Use a logged-out session before starting signup or password login.",
+    "VNC guest 1920 x 1080 at 100% scaling; Display Scale 1.0."
   ],
   "title_source": "user",
   "resolution": "1920x1080",
@@ -31,51 +33,23 @@
     }
   ],
   "virtual_keyboards": [],
-  "ocr_regions": [
-    {
-      "name": "register_visible",
-      "bbox": [
-        680,
-        218,
-        610,
-        650
-      ],
-      "norm_bbox": [
-        0.354351,
-        0.202039,
-        0.317708,
-        0.601852
-      ],
-      "resolution": [
-        1920,
-        1080
-      ],
-      "min_confidence": 0.9,
-      "retries": 3,
-      "languages": [
-        "ko",
-        "en"
-      ],
-      "device": "auto",
-      "masked": false,
-      "var_name": "",
-      "expected_text": "User Registration"
-    }
-  ],
+  "ocr_regions": [],
   "cua_manifest": {
     "schema": "rpa.cua_replacement.v1",
     "script": "2026-11-28-12-57-20.py",
     "entrypoint": "replay(speed=1.0, vars=dict, ocr_retries=None)",
     "metadata": {
       "title": "Juice Shop | Open registration",
-      "description": "Open the registration form without submitting an account.",
+      "description": "Open registration in the existing Firefox window and verify the visible form controls.",
       "target_app": "OWASP Juice Shop",
       "tags": [
         "juice-shop",
         "example"
       ],
       "preconditions": [
-        "Firefox is open and focused inside the VNC guest."
+        "Firefox is installed in the VNC guest; use the English Juice Shop UI.",
+        "Use a logged-out session before starting signup or password login.",
+        "VNC guest 1920 x 1080 at 100% scaling; Display Scale 1.0."
       ],
       "title_source": "user"
     },
@@ -93,37 +67,7 @@
       }
     ],
     "virtual_keyboards": [],
-    "ocr_regions": [
-      {
-        "name": "register_visible",
-        "bbox": [
-          680,
-          218,
-          610,
-          650
-        ],
-        "norm_bbox": [
-          0.354351,
-          0.202039,
-          0.317708,
-          0.601852
-        ],
-        "resolution": [
-          1920,
-          1080
-        ],
-        "min_confidence": 0.9,
-        "retries": 3,
-        "languages": [
-          "ko",
-          "en"
-        ],
-        "device": "auto",
-        "masked": false,
-        "var_name": "",
-        "expected_text": "User Registration"
-      }
-    ],
+    "ocr_regions": [],
     "cua_handover_protocol": {
       "trigger": "ocr_assert_failed_after_retries",
       "default_ocr_retries": 3,
@@ -131,24 +75,15 @@
       "stderr_prefix": "[CUA_HANDOVER] ",
       "schema": "rpa.cua_handover.v1"
     },
-    "key_actions": [
-      {
-        "t": 0.0256,
-        "action": "credential_input",
-        "cred_type": "url",
-        "var": "JUICE_SHOP_URL",
-        "used_vkbd": false
-      },
-      {
-        "t": 4.8514,
-        "action": "ocr_assert",
-        "region": "register_visible",
-        "min_confidence": 0.9,
-        "retries": 3,
-        "masked": false,
-        "on_fail": "handover_to_cua"
-      }
-    ]
+    "key_actions": [],
+    "description": "Open registration in the existing Firefox window and verify the visible form controls.",
+    "replay_mode": "ocr_guided",
+    "preconditions": [
+      "Firefox is installed in the VNC guest; use the English Juice Shop UI.",
+      "Use a logged-out session before starting signup or password login.",
+      "VNC guest 1920 x 1080 at 100% scaling; Display Scale 1.0."
+    ],
+    "source_notes": "OCR-guided replay resolves live controls at runtime; historical pointer coordinates do not apply."
   },
   "robot_script": "2026-11-28-12-57-20.robot",
   "resync": 0,

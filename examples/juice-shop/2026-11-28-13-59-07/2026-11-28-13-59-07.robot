@@ -2,7 +2,7 @@
 Documentation    Execute 2026-11-28-13-59-07.py via the RPA Sandbox recorder.
 ...              Resolution: 1920x1080 | Credentials: 0 | Virtual keyboards: 0 | OCR checks: 2
 Metadata         Title    Juice\ Shop\ |\ Verify\ signed-in\ account
-Metadata         Description    Open\ the\ Account\ menu\ and\ require\ the\ Logout\ control\ as\ evidence\ of\ a\ signed-in\ session.
+Metadata         Description    Open Account and verify the distinct signed-in Logout control. Email addresses may be truncated by the menu.
 Metadata         Target App    OWASP\ Juice\ Shop
 Library          Process
 Library          OperatingSystem

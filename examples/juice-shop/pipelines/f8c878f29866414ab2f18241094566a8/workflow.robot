@@ -8,8 +8,8 @@ ${START_STAGE}    %{RPA_START_STAGE=1}
 
 *** Test Cases ***
 Run RPA pipeline
-    # Stage 01 [2026-11-28-12-57-14] Launch Firefox and open login
-    # Open the browser from GNOME, navigate using JUICE_SHOP_URL and OCR-check email, password and submit controls.
+    # Stage 01 [2026-11-28-12-57-14] Open Firefox login form
+    # Reuse or restore Firefox, navigate using JUICE_SHOP_URL, and OCR-check email, password and submit controls.
     IF    int($START_STAGE) <= 1
         Run recorded stage    1
     END

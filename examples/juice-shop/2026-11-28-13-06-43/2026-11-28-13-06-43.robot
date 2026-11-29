@@ -2,7 +2,7 @@
 Documentation    Execute 2026-11-28-13-06-43.py via the RPA Sandbox recorder.
 ...              Resolution: 1920x1080 | Credentials: 4 | Virtual keyboards: 0 | OCR checks: 3
 Metadata         Title    Juice Shop | Register a user
-Metadata         Description    Register a Juice Shop user using email, password and first security-question answer.
+Metadata         Description    Create a new account using protected runtime inputs and verify the resulting Login form. A subsequent fresh-account login verifies account creation.
 Metadata         Target App    OWASP Juice Shop
 Library          Process
 Library          OperatingSystem

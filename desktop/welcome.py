@@ -64,13 +64,41 @@ def install(workspace, config, report):
 
 
 class Welcome:
+    @property
+    def busy(self):
+        return getattr(self, "_busy", False)
+
+    @busy.setter
+    def busy(self, value):
+        previous = getattr(self, "_busy", False)
+        self._busy = value
+        if previous == value:
+            return
+        if value:
+            self._busy_controls = []
+            def lock(parent):
+                for widget in parent.winfo_children():
+                    if isinstance(widget, (ttk.Entry, ttk.Combobox, ttk.Checkbutton, ttk.Button)):
+                        if not widget.instate(["disabled"]) and not (isinstance(widget, ttk.Button) and widget.cget("text") == "Open Latest Log"):
+                            self._busy_controls.append(widget)
+                            widget.state(["disabled"])
+                    lock(widget)
+            lock(self.root)
+        else:
+            for widget in getattr(self, "_busy_controls", []):
+                if widget.winfo_exists():
+                    widget.state(["!disabled"])
+            self._busy_controls = []
+            if hasattr(self, "dependency_button"):
+                self.show_members()
+
     def __init__(self, root):
         self.root = root
         root.tk.call("::msgcat::mclocale", "en")
         root.title("RPA Sandbox · Welcome")
-        root.geometry("840x580")
-        root.minsize(730, 490)
-        root.report_callback_exception = lambda typ, exc, tb: messagebox.showerror("RPA Sandbox", str(exc), parent=root)
+        root.geometry("920x720")
+        root.minsize(860, 680)
+        root.report_callback_exception = self.show_error
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.gateway = None
         self.recorders = {}
@@ -80,6 +108,8 @@ class Welcome:
         self.desktop_snapshot = []
         self.desktop_refreshing = False
         self.busy = False
+        self.target_checked = None
+        self.next_step = tk.StringVar()
         self.events = queue.Queue()
         self.status = tk.StringVar(value="Choose a workspace, then select Set Up Environment.")
         self.mcp_status = tk.StringVar(value="Off")
@@ -99,7 +129,9 @@ class Welcome:
         root.iconphoto(True, icon)
         self.header_icon = icon.subsample(4)
         ttk.Label(shell, text="  RPA Sandbox", image=self.header_icon, compound="left", font=("TkDefaultFont", 24, "bold")).pack(anchor="w", pady=(0, 12))
-        notebook = ttk.Notebook(shell)
+        ttk.Label(shell, text="Set up once, connect a desktop, then choose a workflow to replay.").pack(anchor="w")
+        ttk.Label(shell, textvariable=self.next_step, wraplength=780, foreground="#245b87").pack(anchor="w", pady=(5, 8))
+        notebook = self.notebook = ttk.Notebook(shell)
         notebook.pack(fill="both", expand=True)
         self.pages = []
         for title in ("1  Environment", "2  Recordings", "3  Collections", "4  MCP Server", "5  View Sandbox"):
@@ -111,6 +143,7 @@ class Welcome:
         self.workspace_picker = ttk.Combobox(a, state="readonly", width=80)
         self.workspace_picker.pack(fill="x", pady=(2, 5))
         self.workspace_picker.bind("<<ComboboxSelected>>", lambda event: self.select_workspace(self.workspace_picker.get()))
+        ttk.Label(a, text="New here? Start with Ubuntu Sandbox below.").pack(anchor="w", pady=(0, 5))
         self.field(a, "Workspace folder", self.path, self.choose_workspace)
         ttk.Label(a, text="Packages are installed in .venv. OCR assets are stored in .venv/models.").pack(anchor="w", pady=7)
         if os.name == "nt":
@@ -126,17 +159,32 @@ class Welcome:
         ttk.Checkbutton(a, text="Also set up the Ubuntu GUI container", variable=self.include_sandbox).pack(anchor="w")
         environment_actions = ttk.Frame(a)
         environment_actions.pack(anchor="w", pady=3)
+        ttk.Button(environment_actions, text="Start with Ubuntu Sandbox", command=self.begin_sandbox).pack(side="left", padx=(0, 6))
         ttk.Button(environment_actions, text="Set Up Environment", command=self.prepare).pack(side="left", padx=(0, 6))
         ttk.Button(environment_actions, text="Reuse Ready Environment…", command=self.reuse_environment).pack(side="left")
         self.field(b, "Recordings and collections folder", self.recordings, self.choose_recordings)
         self.field(b, "VNC host", self.host)
         self.field(b, "VNC port", self.vnc_port)
         self.field(b, "VNC password (optional, this session only)", self.vnc_password, masked=True)
+        ttk.Label(b, text="Using the bundled sandbox? Start it in View Sandbox; its connection is filled in automatically.",
+                  wraplength=780).pack(anchor="w", pady=(0, 5))
         actions = ttk.Frame(b)
         actions.pack(anchor="w", pady=(6, 0))
-        for label, action in (("Save Settings", self.save), ("Open Recorder GUI", self.open_recorder),
+        for label, action in (("Save Settings", self.save), ("Check Connection", self.check_target), ("Open Recorder GUI", self.open_recorder),
                               ("Open Web UI", lambda: self.open_recorder("web"))):
             ttk.Button(actions, text=label, command=action).pack(side="left", padx=(0, 6))
+        ttk.Label(b, text="To replay: open the Web UI, choose a script, enter its required inputs, and select Replay.\n"
+                  "For website examples, use full screen with a stable toolbar and dismiss browser popups first.",
+                  wraplength=780).pack(anchor="w", pady=(9, 0))
+        samples = ttk.Frame(c)
+        samples.pack(fill="x", pady=(0, 8))
+        ttk.Label(samples, text="Try an example:").pack(side="left")
+        self.sample = ttk.Combobox(samples, state="readonly", values=("juice-shop", "passkeys-eu"), width=18)
+        self.sample.current(0)
+        self.sample.pack(side="left", padx=8)
+        ttk.Button(samples, text="Import Bundled Example", command=self.load_sample).pack(side="left")
+        ttk.Label(c, text="Juice Shop needs a running test site and its base URL. Passkeys also need a pre-enrolled demo passkey.",
+                  wraplength=780).pack(anchor="w", pady=(0, 6))
         self.collection = ttk.Combobox(c, state="readonly", width=60)
         self.collection.pack(fill="x")
         self.collection.bind("<<ComboboxSelected>>", lambda event: self.show_members())
@@ -147,6 +195,13 @@ class Welcome:
         for title, action in (("New Collection", self.new_collection), ("Add Recording", self.add_member),
                               ("Export ZIP", self.export), ("Import ZIP", self.load_zip), ("Refresh", self.refresh)):
             ttk.Button(actions, text=title, command=action).pack(side="left", padx=(0, 4))
+        self.dependency_status = tk.StringVar()
+        ttk.Label(c, textvariable=self.dependency_status, wraplength=780).pack(anchor="w", pady=(6, 0))
+        self.dependency_button = ttk.Button(c, text="Install Collection Packages", command=self.install_collection_packages)
+        self.dependency_button.pack(anchor="w", pady=(4, 0))
+        ttk.Label(d, text="Optional: connect an AI agent after your desktop and collections are ready.\n"
+                  "Start the server, copy a configuration below, and add it to your MCP client.",
+                  wraplength=780).pack(anchor="w", pady=(0, 10))
         self.field(d, "Shared local MCP port", self.port)
         self.workspace_summary = ttk.Label(d, wraplength=680)
         self.workspace_summary.pack(anchor="w", pady=5)
@@ -187,7 +242,10 @@ class Welcome:
         self.button(e, "Open 2x2 Multi-View", self.open_multiview)
         self.desktop_status = ttk.Label(e, wraplength=660)
         self.desktop_status.pack(anchor="w", pady=(8, 0))
-        ttk.Label(shell, textvariable=self.status, wraplength=760).pack(anchor="w", pady=(10, 0))
+        self.progress = ttk.Progressbar(shell, mode="indeterminate")
+        self.progress.pack(fill="x", pady=(10, 0))
+        ttk.Label(shell, textvariable=self.status, wraplength=780).pack(anchor="w", pady=(6, 0))
+        self.button(shell, "Open Latest Log", self.open_log)
         self.populate()
         self.root.after(150, self.poll)
         self.root.after(5000, self.refresh_desktops)
@@ -202,6 +260,49 @@ class Welcome:
 
     def button(self, parent, title, action):
         ttk.Button(parent, text=title, command=action).pack(anchor="w", pady=3)
+
+    def show_error(self, typ, exc, tb):
+        self.status.set(str(exc))
+        messagebox.showerror("RPA Sandbox", str(exc), parent=self.root)
+
+    def begin_sandbox(self):
+        self.notebook.select(self.pages[4])
+        self.open_sandbox()
+
+    def open_log(self):
+        logs = [*self.workspace.glob("config/*.log"), *self.workspace.glob("sandbox/*.log")]
+        if not logs:
+            self.status.set("No logs yet. Start setup or check the desktop connection first.")
+            return
+        path = max(logs, key=lambda p: p.stat().st_mtime)
+        if os.name == "nt":
+            os.startfile(path)
+        else:
+            subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(path)])
+
+    def check_target(self):
+        if self.busy:
+            return
+        self.save()
+        target = (self.config["host"], self.config["vnc_port"])
+        self.busy = True
+        self.status.set("Checking the VNC desktop connection…")
+        def run():
+            try:
+                with socket.create_connection(target, timeout=4) as connection:
+                    connection.settimeout(4)
+                    banner = b""
+                    while len(banner) < 12:
+                        chunk = connection.recv(12 - len(banner))
+                        if not chunk:
+                            break
+                        banner += chunk
+                    if len(banner) != 12 or not banner.startswith(b"RFB "):
+                        raise ValueError("This port is not a VNC desktop. Check the VNC port and try again.")
+                self.events.put(("target_ok", target))
+            except (OSError, ValueError) as exc:
+                self.events.put(("target_error", f"Cannot reach the VNC desktop. Start it in View Sandbox or check the host and port. {exc}"))
+        threading.Thread(target=run, daemon=True).start()
 
     def populate(self):
         profile = read(PROFILE, {})
@@ -381,7 +482,8 @@ class Welcome:
 
     def require_ready(self):
         if not self.ready() or self.busy:
-            raise ValueError("Complete setup in the Environment tab first.")
+            self.notebook.select(self.pages[0])
+            raise ValueError("Set up Python and OCR in Environment first, or choose Start with Ubuntu Sandbox. Wait for any current setup to finish.")
 
     @property
     def recorder(self):
@@ -389,7 +491,7 @@ class Welcome:
 
     def editable(self):
         if self.busy or (self.recorder and self.recorder.poll() is None):
-            raise ValueError("Finish setup and close the current recorder before changing workspace settings.")
+            raise ValueError("Wait for setup and close this workspace recorder before changing its settings.")
 
     def choose_workspace(self):
         if self.busy:
@@ -427,7 +529,10 @@ class Welcome:
 
     def save(self):
         host = self.host.get().strip()
-        ports = (int(self.port.get()), int(self.vnc_port.get()))
+        try:
+            ports = (int(self.port.get()), int(self.vnc_port.get()))
+        except ValueError as exc:
+            raise ValueError("MCP port and VNC port must be whole numbers between 1 and 65535.") from exc
         if not host or any(p < 1 or p > 65535 for p in ports):
             raise ValueError("Enter a VNC host and port numbers from 1 to 65535.")
         profile = read(PROFILE, {})
@@ -439,6 +544,7 @@ class Welcome:
             new["environment_workspace"] = self.config["environment_workspace"]
         if self.config != new:
             self.editable()
+            self.target_checked = None
         Path(new["recordings"]).mkdir(parents=True, exist_ok=True)
         write(self.workspace / "config/desktop.json", new)
         profile = select(self.workspace)
@@ -463,10 +569,13 @@ class Welcome:
     def open_sandbox(self, stop=False):
         if self.busy:
             return
+        # Check before a potentially long image build, not after the target changes.
+        self.editable()
         if not stop:
             self.save()
         engine = "docker" if self.engine.get() == "Docker Desktop" else "podman"
         mode = {"CPU": "cpu", "Mesa GPU": "mesa", "NVIDIA GPU": "nvidia"}[self.graphics.get()]
+        self._sandbox_selection = (self.engine.get(), self.graphics.get())
         self.busy = True
         self.status.set("Stopping Ubuntu…" if stop else f"Preparing Ubuntu XFCE. Log: {self.workspace / 'sandbox' / (engine + '-' + mode + '.log')}")
         def run():
@@ -528,6 +637,40 @@ class Welcome:
         if self.collection.current() >= 0:
             for item in self.current()["recordings"]:
                 self.members.insert("end", f"{item['title']}  ·  {item['workflow']}")
+        if hasattr(self, "dependency_status"):
+            requirements = self.collection_requirements()
+            self.dependency_status.set("This collection declares extra packages. Install them here if they are not already in this environment."
+                                       if requirements else "This collection does not declare extra Python packages.")
+            self.dependency_button.configure(state="normal" if requirements and not self.busy else "disabled")
+
+    def collection_requirements(self):
+        if self.collection.current() < 0:
+            return None
+        path = Path(self.recordings.get()) / ".collection-requirements" / (self.current()["id"] + ".txt")
+        return path if path.is_file() else None
+
+    def install_collection_packages(self):
+        if self.gateway:
+            raise ValueError("Stop the server in MCP Server before installing packages in its Python environment.")
+        self.editable()
+        self.require_ready()
+        requirements = self.collection_requirements()
+        if not requirements:
+            return
+        self.busy = True
+        self.status.set("Installing the selected collection's extra packages…")
+        def run():
+            log = self.workspace / "config/collection-packages.log"
+            try:
+                with log.open("w", encoding="utf-8") as stream:
+                    result = subprocess.run([python(self.workspace), "-m", "pip", "install", "-r", requirements],
+                                            env=environment(self.workspace, self.config), stdout=stream, stderr=subprocess.STDOUT)
+                if result.returncode:
+                    raise RuntimeError("Collection package installation failed. Open Latest Log for the package error, then try again.")
+                self.events.put(("packages_done", "Collection packages installed. Open the Web UI to run a workflow."))
+            except Exception as exc:
+                self.events.put(("packages_error", str(exc)))
+        threading.Thread(target=run, daemon=True).start()
 
     def new_collection(self):
         title = simpledialog.askstring("New Collection", "Collection name", parent=self.root)
@@ -556,10 +699,22 @@ class Welcome:
         source = filedialog.askopenfilename(title="Import a collection", initialdir=HERE / "collections",
                                             filetypes=[("Collection ZIP", "*.zip")])
         if source:
-            self.save()
-            title = import_collection(self.recordings.get(), source)
-            self.refresh()
-            self.status.set(f"Imported collection · {title}")
+            self.import_archive(source)
+
+    def load_sample(self):
+        self.import_archive(HERE / "collections" / (self.sample.get() + ".zip"))
+
+    def import_archive(self, source):
+        self.save()
+        title = import_collection(self.recordings.get(), source)
+        self.refresh()
+        for index, collection in enumerate(self.collections):
+            if collection["title"] == title:
+                self.collection.current(index)
+                self.show_members()
+                break
+        self.status.set(f"Imported {title}. " + ("Install Collection Packages before the first run."
+                        if self.collection_requirements() else "Open the Web UI and choose a script to replay."))
 
     def start(self):
         if self.gateway:
@@ -623,8 +778,19 @@ class Welcome:
                 self.desktop_refreshing = False
                 self.show_desktops(value)
                 continue
+            if kind in ("target_ok", "target_error", "packages_done", "packages_error"):
+                self.busy = False
+                if kind == "target_ok":
+                    self.target_checked = value
+                    self.status.set("VNC desktop found. Open the Web UI to connect and choose a workflow.")
+                else:
+                    self.status.set(value)
+                self.show_members()
+                continue
             if kind in ("sandbox", "sandbox_error"):
                 self.busy = False
+                self.engine.set(self._sandbox_selection[0])
+                self.graphics.set(self._sandbox_selection[1])
                 self.env_status.configure(text="Ready" if self.ready() else "Setup required")
                 if kind == "sandbox_error":
                     self.status.set(value)
@@ -639,6 +805,8 @@ class Welcome:
                         self.vnc_port.set(str(port))
                         self.vnc_password.set(password)
                         self.open_recorder("web")
+                        self.target_checked = (host, port)
+                        self.status.set("Ubuntu desktop is ready. Import an example in Collections, then choose its script in the Web UI.")
                     except (OSError, ValueError) as exc:
                         self.status.set(f"Ubuntu is ready on {host}:{port}. {exc}")
                 continue
@@ -665,6 +833,23 @@ class Welcome:
                 self.status.set(f"Recorder for {name} exited with code {process.returncode}.")
                 if key == workspace_identifier(self.workspace):
                     self.refresh()
+        progressing = getattr(self, "_progressing", False)
+        if self.busy != progressing:
+            self.progress.start(12) if self.busy else self.progress.stop()
+            self._progressing = self.busy
+        if self.busy:
+            guidance = "Working… Keep this window open. Open Latest Log to see setup progress."
+        elif not self.ready():
+            guidance = "Next: choose Start with Ubuntu Sandbox, or Set Up Environment for an existing VNC desktop."
+        elif self.gateway:
+            guidance = "MCP server is running. Keep Welcome open while your AI agent is connected. Stop the server before changing the desktop connection."
+        elif self.target_checked != (self.config["host"], self.config["vnc_port"]):
+            guidance = "Next: start your desktop in View Sandbox, or Check Connection in Recordings."
+        elif not self.collections:
+            guidance = "Next: import a bundled example or a collection ZIP in Collections."
+        else:
+            guidance = "Ready: open the Web UI, choose a workflow, and fill in its inputs. MCP Server is optional for AI agents."
+        self.next_step.set(guidance)
         self.root.after(150, self.poll)
 
     def close(self):

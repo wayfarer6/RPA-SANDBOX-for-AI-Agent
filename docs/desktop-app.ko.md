@@ -8,7 +8,7 @@ Windows 환경 설정은 **Python 3.13 (64비트)**을 자동 검색하고 작�
 
 데스크톱 앱은 작업 폴더, 녹화 컬렉션, VNC 대상, 로컬 MCP 서버를 한 창에서 설정합니다. **Open Web UI**를 누르면 브라우저에 VNC 게스트 화면과 RPA Toolbar가 함께 열립니다. 아래 화면은 Linux AppImage `desktop-v0.1.2`에서 캡처했습니다.
 
-![Environment, Recordings, Collections, MCP Server, Sandbox Setup 탭이 있는 RPA Sandbox Welcome 창 전체](media/desktop-welcome.png)
+![Environment, Recordings, Collections, MCP Server, View Sandbox 탭이 있는 RPA Sandbox Welcome 창 전체](media/desktop-welcome.png)
 
 ## 설치와 첫 실행
 
@@ -23,7 +23,7 @@ chmod +x RPA-Sandbox-linux-x86_64.AppImage
 2. **Recordings**에서 녹화 폴더와 VNC 호스트·포트를 입력하고 **Save Settings**를 누릅니다. VNC 비밀번호는 현재 앱 세션에만 입력합니다. **Open Recorder GUI**는 Tkinter 레코더를, **Open Web UI**는 브라우저 화면을 엽니다.
 3. **Collections**에서 컬렉션 ZIP을 가져오거나 내보냅니다. 아래 화면은 동봉된 Juice Shop 컬렉션의 녹화 8개를 가져온 상태입니다.
 4. **MCP Server**에서 **Start Server**를 누른 뒤 **Copy Codex Configuration** 또는 **Copy MCP Client JSON**으로 연결 설정을 복사합니다. 앱이 열려 있고 서버가 켜져 있어야 MCP 클라이언트가 연결됩니다.
-5. **Sandbox Setup**에서 Docker 또는 Podman과 CPU·GPU 방식을 선택해 Ubuntu XFCE VNC 데스크톱을 시작하거나 중지할 수 있습니다. 외부 VM의 VNC 서버를 쓰는 경우에는 Recordings 탭에 그 접속점을 입력합니다.
+5. **View Sandbox**에서 Docker 또는 Podman과 CPU·GPU 방식을 선택해 Ubuntu XFCE VNC 데스크톱을 시작하거나 중지할 수 있습니다. 외부 VM의 VNC 서버를 쓰는 경우에는 Recordings 탭에 그 접속점을 입력합니다.
 
 ![Welcome 창의 Collections 탭에 Juice Shop 녹화 8개가 표시된 모습](media/desktop-collections.png)
 

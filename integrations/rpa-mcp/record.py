@@ -46,6 +46,7 @@ class WorkspaceToolbar(engine.RecorderGUI):
         self._scripts_cache = []
         self._scripts_cache_ts = 0.0
         self._last_cua_handover = None
+        self._last_replay_result = None
         self._vkbd_pause_lock = threading.Lock()
         self._reset_vkbd_pause_state()
         self.replay_lock = threading.Lock()
@@ -119,6 +120,7 @@ class WorkspaceToolbar(engine.RecorderGUI):
         self._set_selected_script(script_path)
         self._reset_vkbd_pause_state()
         self._last_cua_handover = None
+        self._last_replay_result = engine._web_replay_result(None)
         self.is_replaying = True
         args = [
             sys.executable, engine.__file__, "--exec-replay", script_path,
@@ -143,6 +145,7 @@ class WorkspaceToolbar(engine.RecorderGUI):
             )
         except (OSError, ValueError):
             self.is_replaying = False
+            self._last_replay_result = engine._web_replay_result(1)
             raise
 
         process = self.replay_process
@@ -150,6 +153,7 @@ class WorkspaceToolbar(engine.RecorderGUI):
         def wait_for_replay():
             code = process.wait()
             with self.replay_lock:
+                self._last_replay_result = engine._web_replay_result(code)
                 self.is_replaying = False
                 self.replay_process = None
             self.log_msg(f"Replay exit code: {code}")

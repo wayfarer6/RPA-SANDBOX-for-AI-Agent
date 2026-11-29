@@ -43,6 +43,8 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python desktop/packaging/check.py "$base/resources"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python desktop/packaging/check_welcome.py "$base/resources"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $remove = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart" -Wait -PassThru
           if ($remove.ExitCode -ne 0 -or (Test-Path "$base/RPA-Sandbox.exe")) { throw "MSI removal failed" }
       - if: runner.os == 'Linux'
@@ -57,6 +59,7 @@ jobs:
           python -m pip install -r "$resources/requirements.txt"
           docker context create desktop-linux --docker host=unix:///var/run/docker.sock
           RPA_CHECK_UBUNTU=docker APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a python desktop/packaging/check.py "$resources" "$image"
+          xvfb-run -a python desktop/packaging/check_welcome.py "$resources"
           python tests/test_multiworkspace_broker.py --package-dir "$resources"
           python -m pip install podman-compose
           PODMAN_COMPOSE_PROVIDER="$(command -v podman-compose)" RPA_CHECK_UBUNTU=podman xvfb-run -a python desktop/packaging/check.py "$resources"
@@ -68,6 +71,7 @@ jobs:
           app="$RUNNER_TEMP/dmg/RPA Sandbox.app/Contents"
           python -m pip install -r "$app/Resources/requirements.txt"
           RPA_DESKTOP_PYTHON="$(command -v python)" python desktop/packaging/check.py "$app/Resources" "$app/MacOS/rpa-sandbox"
+          python desktop/packaging/check_welcome.py "$app/Resources"
           hdiutil detach "$RUNNER_TEMP/dmg"
       - name: Check OCR readiness after static graph setup
         if: runner.os != 'macOS'

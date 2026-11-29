@@ -1,7 +1,7 @@
 {
   "name": "2026-11-28-13-06-43",
   "title": "Juice Shop | Register a user",
-  "description": "Register a Juice Shop user using email, password and first security-question answer.",
+  "description": "Create a new account using protected runtime inputs and verify the resulting Login form. A subsequent fresh-account login verifies account creation.",
   "target_app": "OWASP Juice Shop",
   "tags": [
     "juice-shop",
@@ -9,9 +9,9 @@
     "writes-account"
   ],
   "preconditions": [
-    "Firefox is open and focused in the original window; English Juice Shop; welcome dialog dismissed.",
-    "User authorized creating an account.",
-    "VNC guest 1920 × 1080 at 100% with replay scale 1.0."
+    "Firefox is installed in the VNC guest; use the English Juice Shop UI.",
+    "Use a logged-out session before starting signup or password login.",
+    "VNC guest 1920 x 1080 at 100% scaling; Display Scale 1.0."
   ],
   "title_source": "user",
   "resolution": "1920x1080",
@@ -35,121 +35,34 @@
     {
       "var": "JUICE_SIGNUP_EMAIL",
       "type": "email",
-      "label": "",
+      "label": "New Juice Shop account email",
       "env": "RPA_VAR_JUICE_SIGNUP_EMAIL",
       "used_vkbd": false
     },
     {
       "var": "JUICE_SIGNUP_PASSWORD",
       "type": "pw",
-      "label": "",
+      "label": "New Juice Shop account password",
       "env": "RPA_VAR_JUICE_SIGNUP_PASSWORD",
       "used_vkbd": false
     },
     {
       "var": "JUICE_SIGNUP_ANSWER",
       "type": "secret",
-      "label": "",
+      "label": "Answer to the first security question",
       "env": "RPA_VAR_JUICE_SIGNUP_ANSWER",
       "used_vkbd": false
     }
   ],
   "virtual_keyboards": [],
-  "ocr_regions": [
-    {
-      "name": "registration_form",
-      "bbox": [
-        748,
-        281,
-        405,
-        77
-      ],
-      "norm_bbox": [
-        0.389786,
-        0.260426,
-        0.210938,
-        0.071296
-      ],
-      "resolution": [
-        1920,
-        1080
-      ],
-      "min_confidence": 0.9,
-      "retries": 3,
-      "languages": [
-        "ko",
-        "en"
-      ],
-      "device": "auto",
-      "masked": false,
-      "var_name": "",
-      "expected_text": "User Registration"
-    },
-    {
-      "name": "security_question",
-      "bbox": [
-        764,
-        713,
-        392,
-        52
-      ],
-      "norm_bbox": [
-        0.398124,
-        0.660797,
-        0.204167,
-        0.048148
-      ],
-      "resolution": [
-        1920,
-        1080
-      ],
-      "min_confidence": 0.9,
-      "retries": 3,
-      "languages": [
-        "ko",
-        "en"
-      ],
-      "device": "auto",
-      "masked": false,
-      "var_name": "",
-      "expected_text": "eldest siblings middle name"
-    },
-    {
-      "name": "registration_success",
-      "bbox": [
-        520,
-        910,
-        880,
-        126
-      ],
-      "norm_bbox": [
-        0.270974,
-        0.843373,
-        0.458333,
-        0.116667
-      ],
-      "resolution": [
-        1920,
-        1080
-      ],
-      "min_confidence": 0.85,
-      "retries": 3,
-      "languages": [
-        "en"
-      ],
-      "device": "auto",
-      "masked": false,
-      "var_name": "",
-      "expected_text": "Registration completed successfully"
-    }
-  ],
+  "ocr_regions": [],
   "cua_manifest": {
     "schema": "rpa.cua_replacement.v1",
     "script": "2026-11-28-13-06-43.py",
     "entrypoint": "replay(speed=1.0, vars=dict, ocr_retries=None)",
     "metadata": {
       "title": "Juice Shop | Register a user",
-      "description": "Register a Juice Shop user using email, password and first security-question answer.",
+      "description": "Create a new account using protected runtime inputs and verify the resulting Login form. A subsequent fresh-account login verifies account creation.",
       "target_app": "OWASP Juice Shop",
       "tags": [
         "juice-shop",
@@ -157,9 +70,9 @@
         "writes-account"
       ],
       "preconditions": [
-        "Firefox is open and focused in the original window; English Juice Shop; welcome dialog dismissed.",
-        "User authorized creating an account.",
-        "VNC guest 1920 × 1080 at 100% with replay scale 1.0."
+        "Firefox is installed in the VNC guest; use the English Juice Shop UI.",
+        "Use a logged-out session before starting signup or password login.",
+        "VNC guest 1920 x 1080 at 100% scaling; Display Scale 1.0."
       ],
       "title_source": "user"
     },
@@ -178,114 +91,27 @@
       {
         "var": "JUICE_SIGNUP_EMAIL",
         "type": "email",
-        "label": "",
+        "label": "New Juice Shop account email",
         "env": "RPA_VAR_JUICE_SIGNUP_EMAIL",
         "used_vkbd": false
       },
       {
         "var": "JUICE_SIGNUP_PASSWORD",
         "type": "pw",
-        "label": "",
+        "label": "New Juice Shop account password",
         "env": "RPA_VAR_JUICE_SIGNUP_PASSWORD",
         "used_vkbd": false
       },
       {
         "var": "JUICE_SIGNUP_ANSWER",
         "type": "secret",
-        "label": "",
+        "label": "Answer to the first security question",
         "env": "RPA_VAR_JUICE_SIGNUP_ANSWER",
         "used_vkbd": false
       }
     ],
     "virtual_keyboards": [],
-    "ocr_regions": [
-      {
-        "name": "registration_form",
-        "bbox": [
-          748,
-          281,
-          405,
-          77
-        ],
-        "norm_bbox": [
-          0.389786,
-          0.260426,
-          0.210938,
-          0.071296
-        ],
-        "resolution": [
-          1920,
-          1080
-        ],
-        "min_confidence": 0.9,
-        "retries": 3,
-        "languages": [
-          "ko",
-          "en"
-        ],
-        "device": "auto",
-        "masked": false,
-        "var_name": "",
-        "expected_text": "User Registration"
-      },
-      {
-        "name": "security_question",
-        "bbox": [
-          764,
-          713,
-          392,
-          52
-        ],
-        "norm_bbox": [
-          0.398124,
-          0.660797,
-          0.204167,
-          0.048148
-        ],
-        "resolution": [
-          1920,
-          1080
-        ],
-        "min_confidence": 0.9,
-        "retries": 3,
-        "languages": [
-          "ko",
-          "en"
-        ],
-        "device": "auto",
-        "masked": false,
-        "var_name": "",
-        "expected_text": "eldest siblings middle name"
-      },
-      {
-        "name": "registration_success",
-        "bbox": [
-          520,
-          910,
-          880,
-          126
-        ],
-        "norm_bbox": [
-          0.270974,
-          0.843373,
-          0.458333,
-          0.116667
-        ],
-        "resolution": [
-          1920,
-          1080
-        ],
-        "min_confidence": 0.85,
-        "retries": 3,
-        "languages": [
-          "en"
-        ],
-        "device": "auto",
-        "masked": false,
-        "var_name": "",
-        "expected_text": "Registration completed successfully"
-      }
-    ],
+    "ocr_regions": [],
     "cua_handover_protocol": {
       "trigger": "ocr_assert_failed_after_retries",
       "default_ocr_retries": 3,
@@ -293,118 +119,15 @@
       "stderr_prefix": "[CUA_HANDOVER] ",
       "schema": "rpa.cua_handover.v1"
     },
-    "key_actions": [
-      {
-        "t": 0.0255,
-        "action": "credential_input",
-        "cred_type": "url",
-        "var": "JUICE_SHOP_URL",
-        "used_vkbd": false
-      },
-      {
-        "t": 4.8706,
-        "action": "ocr_assert",
-        "region": "registration_form",
-        "min_confidence": 0.9,
-        "retries": 3,
-        "masked": false,
-        "on_fail": "handover_to_cua"
-      },
-      {
-        "t": 4.8709,
-        "action": "pointer_down",
-        "x": 1133,
-        "y": 739,
-        "nx": 0.590412,
-        "ny": 0.684893
-      },
-      {
-        "t": 6.5387,
-        "action": "ocr_assert",
-        "region": "security_question",
-        "min_confidence": 0.9,
-        "retries": 3,
-        "masked": false,
-        "on_fail": "handover_to_cua"
-      },
-      {
-        "t": 6.5389,
-        "action": "pointer_down",
-        "x": 910,
-        "y": 407,
-        "nx": 0.474205,
-        "ny": 0.377201
-      },
-      {
-        "t": 6.5645,
-        "action": "credential_input",
-        "cred_type": "email",
-        "var": "JUICE_SIGNUP_EMAIL",
-        "used_vkbd": false
-      },
-      {
-        "t": 7.6149,
-        "action": "pointer_down",
-        "x": 910,
-        "y": 503,
-        "nx": 0.474205,
-        "ny": 0.466172
-      },
-      {
-        "t": 7.6404,
-        "action": "credential_input",
-        "cred_type": "pw",
-        "var": "JUICE_SIGNUP_PASSWORD",
-        "used_vkbd": false
-      },
-      {
-        "t": 8.0755,
-        "action": "pointer_down",
-        "x": 910,
-        "y": 598,
-        "nx": 0.474205,
-        "ny": 0.554217
-      },
-      {
-        "t": 8.101,
-        "action": "credential_input",
-        "cred_type": "pw",
-        "var": "JUICE_SIGNUP_PASSWORD",
-        "used_vkbd": false
-      },
-      {
-        "t": 8.5353,
-        "action": "pointer_down",
-        "x": 920,
-        "y": 833,
-        "nx": 0.479416,
-        "ny": 0.772011
-      },
-      {
-        "t": 8.5607,
-        "action": "credential_input",
-        "cred_type": "secret",
-        "var": "JUICE_SIGNUP_ANSWER",
-        "used_vkbd": false
-      },
-      {
-        "t": 8.8607,
-        "action": "pointer_down",
-        "x": 960,
-        "y": 935,
-        "nx": 0.500261,
-        "ny": 0.866543
-      },
-      {
-        "t": 9.3361,
-        "action": "ocr_assert",
-        "region": "registration_success",
-        "min_confidence": 0.85,
-        "retries": 3,
-        "masked": false,
-        "on_fail": "handover_to_cua"
-      }
-    ]
+    "key_actions": [],
+    "description": "Create a new account using protected runtime inputs and verify the resulting Login form. A subsequent fresh-account login verifies account creation.",
+    "replay_mode": "ocr_guided",
+    "preconditions": [
+      "Firefox is installed in the VNC guest; use the English Juice Shop UI.",
+      "Use a logged-out session before starting signup or password login.",
+      "VNC guest 1920 x 1080 at 100% scaling; Display Scale 1.0."
+    ],
+    "source_notes": "OCR-guided replay resolves live controls at runtime; historical pointer coordinates do not apply."
   },
   "robot_script": "2026-11-28-13-06-43.robot"
 }

@@ -14,6 +14,8 @@ description: Find, inspect, and replay a saved RPA Sandbox workflow on the confi
 
 **Before replay or capture.** Use a **1920 × 1080** VNC guest at **100% display scaling** and recorder **Display Scale 1.0**. Check the framebuffer dimensions and confirm scaling when it cannot be verified. Check recording preconditions and pause for any required manual virtual-keyboard step. Use the default speed and OCR retries unless the user's workflow calls for an override.
 
+**Browser window for web-page examples.** Prefer a **full-screen browser** to reduce layout differences. Set the window state before recording and reproduce that same state during replay; existing recordings must keep their recorded layout. Dismiss first-run dialogs and autocomplete popups before locating controls. After navigation, wait for the toolbar and page to settle. If full-screen toolbar auto-hide shifts the page, use a maximized window with a stable toolbar and record that layout. Avoid changing the window state during a workflow.
+
 ## Handle the result
 
 - Exit `0` means replay completed. Report the workflow and outcome. If the user asked for an output file or a specific result, verify it separately when a suitable tool is available.

@@ -5,8 +5,8 @@
     {
       "number": 1,
       "workflow": "2026-11-28-12-57-14",
-      "name": "Launch Firefox and open login",
-      "comment": "Open the browser from GNOME, navigate to Juice Shop and OCR-check email, password and submit controls."
+      "name": "Open Firefox login form",
+      "comment": "Reuse or restore Firefox; launch from a recognized XFCE/GNOME desktop when needed. Navigate with the runtime URL and OCR-check Email, Password and Log in."
     },
     {
       "number": 2,

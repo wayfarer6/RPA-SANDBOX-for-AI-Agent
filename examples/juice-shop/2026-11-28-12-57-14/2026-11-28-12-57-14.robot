@@ -2,7 +2,7 @@
 Documentation    Execute 2026-11-28-12-57-14.py via the RPA Sandbox recorder.
 ...              Resolution: 1920x1080 | Credentials: 1 | Virtual keyboards: 0 | OCR checks: 3
 Metadata         Title    Juice\ Shop\ |\ Open\ login
-Metadata         Description    Launch\ Firefox\ in\ the\ VNC\ guest,\ navigate\ to\ Juice\ Shop,\ and\ check\ the\ email,\ password\ and\ Log\ in\ controls.
+Metadata         Description    Open the Juice Shop login form in the existing Firefox window and verify Email, Password and Log in controls.
 Metadata         Target App    OWASP\ Juice\ Shop
 Library          Process
 Library          OperatingSystem

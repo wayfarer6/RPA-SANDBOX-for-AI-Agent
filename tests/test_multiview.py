@@ -261,6 +261,9 @@ class DesktopMultiView(unittest.TestCase):
         app.vnc_port = Variable("5901")
         app.vnc_password = Variable("first-password")
         app.status = Variable()
+        app.next_step = Variable()
+        app.target_checked = None
+        app.collections = []
         app.save = Mock()
         app.require_ready = Mock()
         return app

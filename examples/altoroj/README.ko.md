@@ -24,13 +24,15 @@ python -m pip install -r requirements.txt -r examples/altoroj/requirements.txt
 examples/altoroj/lab/start.sh
 export ALTORO_RUN_DIR="$HOME/.local/state/rpa-altoro"
 export RPA_VAR_ALTORO_USER=rpa_demo
-printf 'Choose a disposable demo password: '
+printf 'Choose a lowercase disposable demo password (up to 20 characters): '
 read -rs RPA_VAR_ALTORO_PASSWORD
 printf '\n'
 export RPA_VAR_ALTORO_PASSWORD
 ```
 
-새 데모 전용 비밀번호는 20자 이내로 지정합니다. 관리자 계정은 원본의 실습용 기본값을 사용합니다. 관리자 비밀번호를 변경했다면 `RPA_VAR_ALTORO_ADMIN_PASSWORD`로 전달하세요. VNC 뷰어의 주소는 `127.0.0.1:5905`, Selenium 이미지의 기본 VNC 비밀번호는 `secret`입니다. **게스트 브라우저**에서 은행 주소는 `http://127.0.0.1:8080/altoromutual/`입니다.
+새 데모 전용 비밀번호는 대문자와 앞뒤 공백 없이 1–20자로 지정합니다. 이 실습에는 영문 소문자와 숫자 조합을 사용하세요. **AltoroJ v3.4는 고객 생성 시 원문을 저장하지만 로그인 시 입력 비밀번호를 소문자로 바꿉니다.** 따라서 대문자가 포함되면 고객 생성은 성공해도 로그인하지 못할 수 있습니다. 예제는 브라우저를 열거나 고객을 만들기 전에 이를 검사하며, 입력값을 출력하거나 임의로 변환하지 않습니다. 새 테스트 고객에는 새 소문자 비밀번호를 선택하고 실제 계정 비밀번호는 재사용하지 마세요.
+
+관리자 계정은 원본의 실습용 기본값을 사용합니다. 관리자 비밀번호를 변경했다면 `RPA_VAR_ALTORO_ADMIN_PASSWORD`로 전달하세요. VNC 뷰어의 주소는 `127.0.0.1:5905`, Selenium 이미지의 기본 VNC 비밀번호는 `secret`입니다. **게스트 브라우저**에서 은행 주소는 `http://127.0.0.1:8080/altoromutual/`입니다.
 
 ## 레코더 웹 화면에서 로그인 재생
 

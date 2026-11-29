@@ -12,6 +12,6 @@ message="RPA Sandbox requires Python 3.10+ with Tkinter. Install Python from pyt
 if [ "${1:-}" = "--mcp" ]; then
     echo "$message" >&2
 else
-    /usr/bin/osascript -e 'display alert "RPA Sandbox" message "Install Python 3.10 or later with Tkinter from python.org, then reopen RPA Sandbox."'
+    /usr/bin/osascript -e 'if button returned of (display alert "Set up Python for RPA Sandbox" message "Install Python 3.10 or later from python.org. Choose the macOS installer to include Tkinter, then reopen RPA Sandbox. The app will guide you through the remaining setup." buttons {"Cancel", "Download Python"} default button "Download Python") is "Download Python" then open location "https://www.python.org/downloads/macos/"'
 fi
 exit 1

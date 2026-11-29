@@ -13,7 +13,14 @@
 [여러 에이전트와 workspace](docs/multi-workspace.ko.md)
 [English](README.md)
 
-**데스크톱 앱** · [Windows x64 MSI, Linux x86-64 AppImage, macOS DMG 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.10). Tkinter와 venv가 포함된 Python 3.11을 먼저 설치하세요. macOS에서는 Vision을 위해 Xcode Command Line Tools가 필요합니다. Linux에서는 AppImage에 실행 권한을 주세요. Welcome에서 작업 및 녹화 폴더를 선택하고 OCR 설치, 컬렉션 ZIP 교환, 로컬 MCP 서버 설정을 할 수 있습니다. [전체 창과 noVNC 사이드바 안내](docs/desktop-app.ko.md)
+**데스크톱 앱** · [Windows x64 MSI, Linux x86-64 AppImage, macOS DMG 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.11). Tkinter와 venv가 포함된 Python 3.11을 먼저 설치하세요. macOS에서는 Vision을 위해 Xcode Command Line Tools가 필요합니다. Linux에서는 AppImage에 실행 권한을 주세요. Welcome에서 작업 및 녹화 폴더를 선택하고 OCR 설치, 컬렉션 ZIP 교환, 로컬 MCP 서버 설정을 할 수 있습니다. [전체 창과 noVNC 사이드바 안내](docs/desktop-app.ko.md)
+
+현재 소스 빌드로 처음 실행할 때는 다음 순서로 진행하세요.
+
+1. Docker Desktop 또는 Podman Desktop을 먼저 켭니다. Welcome에서 **Start with Ubuntu Sandbox**를 누르고 사용할 엔진과 **CPU**를 선택합니다. Python·OCR과 1920 × 1080 테스트 데스크톱을 준비합니다. 첫 다운로드는 몇 분 걸릴 수 있습니다.
+2. **Collections → Import Bundled Example**로 예제를 가져오거나 컬렉션 ZIP을 선택합니다. 새로 내보낸 ZIP에는 참조하는 공용 Python 파일도 포함됩니다. **Install Collection Packages**가 활성화되면 실행 전에 해당 컬렉션의 추가 패키지를 설치하세요.
+3. **Recordings → Open Web UI**에서 워크플로를 선택하고 시작 조건과 필요한 입력을 확인합니다. Juice Shop 예제에는 별도로 실행 중인 테스트 사이트와 게스트에서 접속할 기본 URL이 필요합니다. ZIP이 웹사이트 서버를 시작해 주지는 않습니다. 브라우저는 가급적 전체화면으로 열고, 툴바가 고정된 상태에서 녹화와 같은 화면 배치를 사용하세요.
+4. **Run Workflow**를 누르고 결과를 확인합니다. 화면 검사가 실패하면 재제출하기 전에 현재 페이지를 먼저 확인하세요. 설치 오류는 Welcome의 **Open Latest Log**로 확인합니다. 웹 UI에서 직접 재생할 때 **MCP Server**는 선택 사항이며, AI 에이전트를 연결하려면 데스크톱 연결을 마친 뒤 시작합니다.
 
 [![▶ 저장된 패스키로 로그인](docs/media/passkey-play-ko.jpg)](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4)
 

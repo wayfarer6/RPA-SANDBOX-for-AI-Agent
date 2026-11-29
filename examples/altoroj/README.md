@@ -24,13 +24,15 @@ python -m pip install -r requirements.txt -r examples/altoroj/requirements.txt
 examples/altoroj/lab/start.sh
 export ALTORO_RUN_DIR="$HOME/.local/state/rpa-altoro"
 export RPA_VAR_ALTORO_USER=rpa_demo
-printf 'Choose a disposable demo password: '
+printf 'Choose a lowercase disposable demo password (up to 20 characters): '
 read -rs RPA_VAR_ALTORO_PASSWORD
 printf '\n'
 export RPA_VAR_ALTORO_PASSWORD
 ```
 
-Use a new lab password of up to 20 characters. Use the default upstream lab administrator; if you changed its password, provide `RPA_VAR_ALTORO_ADMIN_PASSWORD`. To watch, connect a VNC viewer to `127.0.0.1:5905` (the Selenium image's default VNC password is `secret`). In the **guest browser**, the bank is at `http://127.0.0.1:8080/altoromutual/`.
+Use a new disposable lab password of 1–20 characters, with no uppercase letters or surrounding whitespace. Lowercase letters and digits work well for this demo. **AltoroJ v3.4 lowercases the submitted login password but stores the original case when creating a customer.** A mixed-case password can therefore create an account that cannot log in. The example rejects it before opening a browser or creating a customer, without printing or changing the supplied value. Choose a different lowercase password for a new test customer; do not reuse a real account password.
+
+Use the default upstream lab administrator; if you changed its password, provide `RPA_VAR_ALTORO_ADMIN_PASSWORD`. To watch, connect a VNC viewer to `127.0.0.1:5905` (the Selenium image's default VNC password is `secret`). In the **guest browser**, the bank is at `http://127.0.0.1:8080/altoromutual/`.
 
 ## Replay login in the recorder web UI
 
