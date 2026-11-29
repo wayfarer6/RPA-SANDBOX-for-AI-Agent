@@ -1,0 +1,199 @@
+{
+  "name": "2026-11-30-01-22-26",
+  "title": "RPA strategy | Inspect eligible destination deposits",
+  "description": "Read the personal customer deposit products, rates, minimums and early-redemption rules before the move decision.",
+  "target_app": "RPA Bank",
+  "tags": [],
+  "preconditions": [
+    "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge F11 fullscreen."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 29,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 167.7735,
+  "released_stuck_buttons": false,
+  "credentials": [],
+  "virtual_keyboards": [],
+  "ocr_regions": [
+    {
+      "name": "best_eligible_rate",
+      "bbox": [
+        964,
+        688,
+        138,
+        52
+      ],
+      "norm_bbox": [
+        0.502345,
+        0.637627,
+        0.071875,
+        0.048148
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "3.2%"
+    },
+    {
+      "name": "eligible_term",
+      "bbox": [
+        968,
+        727,
+        274,
+        33
+      ],
+      "norm_bbox": [
+        0.504429,
+        0.673772,
+        0.142708,
+        0.030556
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "12 months"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-30-01-22-26.py",
+    "entrypoint": "replay(speed=0.8, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "RPA strategy | Inspect eligible destination deposits",
+      "description": "Read the personal customer deposit products, rates, minimums and early-redemption rules before the move decision.",
+      "target_app": "RPA Bank",
+      "tags": [],
+      "preconditions": [
+        "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge F11 fullscreen."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [],
+    "virtual_keyboards": [],
+    "ocr_regions": [
+      {
+        "name": "best_eligible_rate",
+        "bbox": [
+          964,
+          688,
+          138,
+          52
+        ],
+        "norm_bbox": [
+          0.502345,
+          0.637627,
+          0.071875,
+          0.048148
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "3.2%"
+      },
+      {
+        "name": "eligible_term",
+        "bbox": [
+          968,
+          727,
+          274,
+          33
+        ],
+        "norm_bbox": [
+          0.504429,
+          0.673772,
+          0.142708,
+          0.030556
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "12 months"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 2.2148,
+        "action": "pointer_down",
+        "x": 1372,
+        "y": 175,
+        "nx": 0.714956,
+        "ny": 0.162187
+      },
+      {
+        "t": 162.363,
+        "action": "ocr_assert",
+        "region": "best_eligible_rate",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 167.7735,
+        "action": "ocr_assert",
+        "region": "eligible_term",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-30-01-22-26.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

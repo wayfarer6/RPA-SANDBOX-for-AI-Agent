@@ -25,3 +25,9 @@ You can also start only one bank with `python3 examples/gildong-bank/rpa_server.
 `rpa_bank.sqlite` is created alongside the scripts on first startup and excluded from Git. To reset the demo, stop both servers and delete that file. This is a shared, unauthenticated simulation; use fictional data on a trusted lab network.
 
 This example supplies the target web apps. Record workflows against these URLs using RPA Sandbox to create reusable replay scripts.
+
+## Smart deposit migration
+
+[English scenario and video](../../docs/deposit-strategy.en.md) · [한국어 시나리오와 영상](../../docs/deposit-strategy.ko.md)
+
+The additional `/deposit_strategy.html` page explains MOVE and KEEP decisions with early-redemption loss and a fixed liquidity deadline. See `strategy/` for the transparent calculator and recorded VNC stages.

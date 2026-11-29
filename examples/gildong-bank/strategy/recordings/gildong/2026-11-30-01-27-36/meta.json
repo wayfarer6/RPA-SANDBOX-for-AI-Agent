@@ -1,0 +1,283 @@
+{
+  "name": "2026-11-30-01-27-36",
+  "title": "Deposit strategy | Redeem after positive benefit decision",
+  "description": "Redeem only deposit b3a69fef-20613a2a after the live same-owner decision confirms zero early interest and positive net benefit.",
+  "target_app": "Gildong Bank",
+  "tags": [],
+  "preconditions": [
+    "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge maximized with stable toolbar."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 21,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 19.9308,
+  "released_stuck_buttons": false,
+  "credentials": [
+    {
+      "var": "DEMO_OTP",
+      "type": "otp",
+      "label": "Public synthetic code on demo screen",
+      "env": "RPA_VAR_DEMO_OTP",
+      "used_vkbd": true
+    }
+  ],
+  "virtual_keyboards": [
+    {
+      "name": "demo_otp",
+      "bbox": [
+        724,
+        537,
+        273,
+        170
+      ],
+      "norm_bbox": [
+        0.37728,
+        0.497683,
+        0.142187,
+        0.157407
+      ],
+      "resolution": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "ocr_regions": [
+    {
+      "name": "source_deposit_redeemed",
+      "bbox": [
+        691,
+        475,
+        167,
+        46
+      ],
+      "norm_bbox": [
+        0.360083,
+        0.440222,
+        0.086979,
+        0.042593
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Deposit redeemed"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-30-01-27-36.py",
+    "entrypoint": "replay(speed=0.8, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "Deposit strategy | Redeem after positive benefit decision",
+      "description": "Redeem only deposit b3a69fef-20613a2a after the live same-owner decision confirms zero early interest and positive net benefit.",
+      "target_app": "Gildong Bank",
+      "tags": [],
+      "preconditions": [
+        "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge maximized with stable toolbar."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [
+      {
+        "var": "DEMO_OTP",
+        "type": "otp",
+        "label": "Public synthetic code on demo screen",
+        "env": "RPA_VAR_DEMO_OTP",
+        "used_vkbd": true
+      }
+    ],
+    "virtual_keyboards": [
+      {
+        "name": "demo_otp",
+        "bbox": [
+          724,
+          537,
+          273,
+          170
+        ],
+        "norm_bbox": [
+          0.37728,
+          0.497683,
+          0.142187,
+          0.157407
+        ],
+        "resolution": [
+          1920,
+          1080
+        ]
+      }
+    ],
+    "ocr_regions": [
+      {
+        "name": "source_deposit_redeemed",
+        "bbox": [
+          691,
+          475,
+          167,
+          46
+        ],
+        "norm_bbox": [
+          0.360083,
+          0.440222,
+          0.086979,
+          0.042593
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Deposit redeemed"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 3.6438,
+        "action": "pointer_down",
+        "x": 763,
+        "y": 716,
+        "nx": 0.397603,
+        "ny": 0.663577
+      },
+      {
+        "t": 12.0073,
+        "action": "pointer_down",
+        "x": 962,
+        "y": 646,
+        "nx": 0.501303,
+        "ny": 0.598703,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.875,
+          0.645
+        ]
+      },
+      {
+        "t": 12.1831,
+        "action": "pointer_down",
+        "x": 962,
+        "y": 556,
+        "nx": 0.501303,
+        "ny": 0.515292,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.875,
+          0.1124
+        ]
+      },
+      {
+        "t": 12.359,
+        "action": "pointer_down",
+        "x": 862,
+        "y": 555,
+        "nx": 0.449192,
+        "ny": 0.514365,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5074,
+          0.1065
+        ]
+      },
+      {
+        "t": 12.5348,
+        "action": "pointer_down",
+        "x": 962,
+        "y": 646,
+        "nx": 0.501303,
+        "ny": 0.598703,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.875,
+          0.645
+        ]
+      },
+      {
+        "t": 12.7106,
+        "action": "pointer_down",
+        "x": 862,
+        "y": 646,
+        "nx": 0.449192,
+        "ny": 0.598703,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5074,
+          0.645
+        ]
+      },
+      {
+        "t": 12.8865,
+        "action": "pointer_down",
+        "x": 962,
+        "y": 556,
+        "nx": 0.501303,
+        "ny": 0.515292,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.875,
+          0.1124
+        ]
+      },
+      {
+        "t": 12.0072,
+        "action": "credential_input",
+        "cred_type": "otp",
+        "var": "DEMO_OTP",
+        "used_vkbd": true
+      },
+      {
+        "t": 13.0625,
+        "action": "pointer_down",
+        "x": 803,
+        "y": 746,
+        "nx": 0.418447,
+        "ny": 0.691381
+      },
+      {
+        "t": 19.9308,
+        "action": "ocr_assert",
+        "region": "source_deposit_redeemed",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-30-01-27-36.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

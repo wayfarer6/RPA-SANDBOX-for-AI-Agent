@@ -1,0 +1,14 @@
+{"t": 0.0, "type": "pointer", "mask": 1, "x": 1435, "y": 13, "nx": 0.747785, "ny": 0.012048}
+{"t": 0.0253, "type": "pointer", "mask": 0, "x": 1435, "y": 13, "nx": 0.747785, "ny": 0.012048}
+{"t": 1.1269, "type": "key", "down": 1, "keysym": 65360}
+{"t": 1.1522, "type": "key", "down": 0, "keysym": 65360}
+{"t": 1.3043, "type": "key", "down": 1, "keysym": 65293}
+{"t": 1.3296, "type": "key", "down": 0, "keysym": 65293}
+{"t": 2.9574, "type": "pointer", "mask": 1, "x": 1370, "y": 175, "nx": 0.713913, "ny": 0.162187}
+{"t": 2.9827, "type": "pointer", "mask": 0, "x": 1370, "y": 175, "nx": 0.713913, "ny": 0.162187}
+{"t": 4.0839, "type": "pointer", "mask": 1, "x": 1550, "y": 400, "nx": 0.807712, "ny": 0.370714}
+{"t": 4.1092, "type": "pointer", "mask": 0, "x": 1550, "y": 400, "nx": 0.807712, "ny": 0.370714}
+{"t": 5.2104, "type": "key", "down": 1, "keysym": 65507}
+{"t": 5.2106, "type": "key", "down": 1, "keysym": 65367}
+{"t": 5.2358, "type": "key", "down": 0, "keysym": 65367}
+{"t": 5.2359, "type": "key", "down": 0, "keysym": 65507}

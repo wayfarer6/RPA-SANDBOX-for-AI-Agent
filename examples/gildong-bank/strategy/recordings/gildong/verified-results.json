@@ -1,0 +1,92 @@
+{
+  "schema": "rpa.deposit_source_results.v1",
+  "verified_on": "2026-11-30",
+  "vnc_port": 5900,
+  "owner": "Gildong Hong",
+  "source_account": "520-100-000121",
+  "destination_account": "210-100-000121",
+  "principal_krw": 1000000,
+  "setup": {
+    "deposit_id": "b3a69fef-20613a2a",
+    "start": "2026-11-30",
+    "maturity": "2027-11-30",
+    "annual_rate_percent": "2.9",
+    "clock_speed": 1,
+    "cash_after_krw": 4125000
+  },
+  "redemption": {
+    "transaction_id": "80b0c3bd-2181b11d",
+    "interest_krw": 0,
+    "payout_krw": 1000000,
+    "cash_after_krw": 5125000
+  },
+  "transfer": {
+    "transaction_id": "ac995d0c-e8b3b27a",
+    "amount_krw": 1000000,
+    "fee_krw": 0,
+    "cash_after_krw": 4125000
+  },
+  "source_contract_status": "Early redemption",
+  "recordings": [
+    "2026-11-30-01-32-42",
+    "2026-11-30-01-23-30",
+    "2026-11-30-01-26-05",
+    "2026-11-30-01-27-36",
+    "2026-11-30-01-29-04",
+    "2026-11-30-01-31-44"
+  ],
+  "evidence": [
+    {
+      "file": "screenshots/same-owner-transfer-complete.png",
+      "modified_at": "2026-11-29T16:30:41.342623+00:00"
+    },
+    {
+      "file": "screenshots/same-owner-transfer-review.png",
+      "modified_at": "2026-11-29T16:29:50.788363+00:00"
+    },
+    {
+      "file": "screenshots/source-active-deposit.png",
+      "modified_at": "2026-11-29T16:26:16.789680+00:00"
+    },
+    {
+      "file": "screenshots/source-deposit-opened.png",
+      "modified_at": "2026-11-29T16:25:15.484319+00:00"
+    },
+    {
+      "file": "screenshots/source-deposit-opening-ledger.png",
+      "modified_at": "2026-11-29T16:25:46.492901+00:00"
+    },
+    {
+      "file": "screenshots/source-deposit-redeemed.png",
+      "modified_at": "2026-11-29T16:28:01.800898+00:00"
+    },
+    {
+      "file": "screenshots/source-deposit-review.png",
+      "modified_at": "2026-11-29T16:24:32.012737+00:00"
+    },
+    {
+      "file": "screenshots/source-early-redemption-quote.png",
+      "modified_at": "2026-11-29T16:26:46.929436+00:00"
+    },
+    {
+      "file": "screenshots/source-final-ledger.png",
+      "modified_at": "2026-11-29T16:31:55.871746+00:00"
+    },
+    {
+      "file": "screenshots/source-initial-owner-and-balance.png",
+      "modified_at": "2026-11-29T16:32:40.813000+00:00"
+    },
+    {
+      "file": "screenshots/source-owner-and-balance.png",
+      "modified_at": "2026-11-29T16:23:28.936292+00:00"
+    },
+    {
+      "file": "screenshots/source-redeemed-contract.png",
+      "modified_at": "2026-11-29T16:32:05.103929+00:00"
+    }
+  ],
+  "validation": {
+    "live_ui_financial_stages": "passed with OCR and receipt checks",
+    "cli_composition": "guard tests and help validated; full CLI not rerun to avoid duplicate transactions"
+  }
+}

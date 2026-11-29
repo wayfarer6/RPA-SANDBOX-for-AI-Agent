@@ -1,0 +1,14 @@
+{"t": 0.0, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 4.0697, "type": "pointer", "mask": 1, "x": 932, "y": 655, "nx": 0.48567, "ny": 0.607044}
+{"t": 4.095, "type": "pointer", "mask": 0, "x": 932, "y": 655, "nx": 0.48567, "ny": 0.607044}
+{"t": 11.091, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 12.8547, "type": "pointer", "mask": 1, "x": 1365, "y": 256, "nx": 0.711308, "ny": 0.237257}
+{"t": 12.8799, "type": "pointer", "mask": 0, "x": 1365, "y": 256, "nx": 0.711308, "ny": 0.237257}
+{"t": 13.9802, "type": "pointer", "mask": 1, "x": 1550, "y": 400, "nx": 0.807712, "ny": 0.370714}
+{"t": 14.0055, "type": "pointer", "mask": 0, "x": 1550, "y": 400, "nx": 0.807712, "ny": 0.370714}
+{"t": 15.1058, "type": "key", "down": 1, "keysym": 65507}
+{"t": 15.1059, "type": "key", "down": 1, "keysym": 65367}
+{"t": 15.1311, "type": "key", "down": 0, "keysym": 65367}
+{"t": 15.1313, "type": "key", "down": 0, "keysym": 65507}
+{"t": 56.0232, "type": "ocr_region", "name": "old_deposit_closed", "bbox": [455, 862, 283, 41], "norm_bbox": [0.237103, 0.798888, 0.147396, 0.037963], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Early redemption"}
+{"t": 56.0232, "type": "ocr_assert", "region_name": "old_deposit_closed", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Early redemption"}

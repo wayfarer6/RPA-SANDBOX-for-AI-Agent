@@ -1,0 +1,75 @@
+[
+  {
+    "still": "multiview.png",
+    "duration": 8,
+    "caption": "[Screenshot] Two agents inspect fictional banks over VNC. RPA Sandbox records their UI actions."
+  },
+  {
+    "still": "destination-rates.png",
+    "duration": 10,
+    "caption": "[Screenshot] Screen evidence: RPA offers 3.2% for 12 months, versus Gildong’s 2.9%. Check more than the headline rate."
+  },
+  {
+    "start": 250,
+    "end": 310,
+    "speed": 3,
+    "caption": "Scenario setup: open one KRW 1,000,000 deposit at 2.9%, using the real-time clock."
+  },
+  {
+    "still": "source-early-redemption-quote.png",
+    "duration": 12,
+    "caption": "[Screenshot] Quote evidence: redeeming now pays KRW 0 interest. Compare that loss with the replacement’s projected return."
+  },
+  {
+    "still": "decision.en.png",
+    "duration": 16,
+    "caption": "[Screenshot] MOVE: 0 + 32,000 − 29,000 = KRW 3,000 projected benefit. Same owner, liquidity deadline and cash reserve verified."
+  },
+  {
+    "start": 460,
+    "end": 480,
+    "caption": "Redeem the verified existing contract once, then inspect its receipt. This returns principal, not new profit."
+  },
+  {
+    "start": 610,
+    "end": 637,
+    "speed": 1.5,
+    "caption": "Send exactly KRW 1,000,000 to the same owner’s RPA account. Verify the recipient before submitting once."
+  },
+  {
+    "still": "transfer-complete.png",
+    "duration": 10,
+    "caption": "[Screenshot] Receipt evidence: transfer ac995d0c-e8b3b27a succeeded. The source retains KRW 4,125,000 liquid cash."
+  },
+  {
+    "start": 704,
+    "end": 719,
+    "caption": "Independently verify the recipient: checking rose from KRW 3,250,000 to KRW 4,250,000."
+  },
+  {
+    "start": 780,
+    "end": 834,
+    "speed": 2,
+    "caption": "Verify principal, 3.2% rate, real-time clock and maturity. Submit the replacement deposit once and check its receipt."
+  },
+  {
+    "still": "new-deposit-opened.png",
+    "duration": 10,
+    "caption": "[Screenshot] Receipt evidence: the new deposit is open. KRW 32,000 is projected maturity interest, not money earned today."
+  },
+  {
+    "still": "new-contract.png",
+    "duration": 10,
+    "caption": "[Screenshot] Verify the active replacement contract and the balances. Principal is conserved; future interest remains a projection."
+  },
+  {
+    "still": "decision.en.png",
+    "duration": 18,
+    "caption": "[Screenshot] Counterexample: after 180 days, KEEP. A new 12-month term misses the deadline; the eligible 3-month option loses KRW 21,604."
+  },
+  {
+    "still": "final-balance.png",
+    "duration": 8,
+    "caption": "[Screenshot] The agent interprets screens and chooses actions; RPA Sandbox records inputs and OCR checks. All money is fictional."
+  }
+]

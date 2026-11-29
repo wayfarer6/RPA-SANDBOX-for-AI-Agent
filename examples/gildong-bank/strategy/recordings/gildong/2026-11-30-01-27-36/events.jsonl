@@ -1,0 +1,23 @@
+{"t": 0.0, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 3.6438, "type": "pointer", "mask": 1, "x": 763, "y": 716, "nx": 0.397603, "ny": 0.663577}
+{"t": 3.6691, "type": "pointer", "mask": 0, "x": 763, "y": 716, "nx": 0.397603, "ny": 0.663577}
+{"t": 5.7699, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 12.007, "type": "vkbd_region", "name": "demo_otp", "bbox": [724, 537, 273, 170], "norm_bbox": [0.37728, 0.497683, 0.142187, 0.157407], "resolution": [1920, 1080]}
+{"t": 12.0073, "type": "pointer", "mask": 1, "x": 962, "y": 646, "nx": 0.501303, "ny": 0.598703, "vkbd": "demo_otp", "vkbd_rx": 0.875, "vkbd_ry": 0.645}
+{"t": 12.0327, "type": "pointer", "mask": 0, "x": 962, "y": 646, "nx": 0.501303, "ny": 0.598703, "vkbd": "demo_otp", "vkbd_rx": 0.875, "vkbd_ry": 0.645}
+{"t": 12.1831, "type": "pointer", "mask": 1, "x": 962, "y": 556, "nx": 0.501303, "ny": 0.515292, "vkbd": "demo_otp", "vkbd_rx": 0.875, "vkbd_ry": 0.1124}
+{"t": 12.2086, "type": "pointer", "mask": 0, "x": 962, "y": 556, "nx": 0.501303, "ny": 0.515292, "vkbd": "demo_otp", "vkbd_rx": 0.875, "vkbd_ry": 0.1124}
+{"t": 12.359, "type": "pointer", "mask": 1, "x": 862, "y": 555, "nx": 0.449192, "ny": 0.514365, "vkbd": "demo_otp", "vkbd_rx": 0.5074, "vkbd_ry": 0.1065}
+{"t": 12.3845, "type": "pointer", "mask": 0, "x": 862, "y": 555, "nx": 0.449192, "ny": 0.514365, "vkbd": "demo_otp", "vkbd_rx": 0.5074, "vkbd_ry": 0.1065}
+{"t": 12.5348, "type": "pointer", "mask": 1, "x": 962, "y": 646, "nx": 0.501303, "ny": 0.598703, "vkbd": "demo_otp", "vkbd_rx": 0.875, "vkbd_ry": 0.645}
+{"t": 12.5602, "type": "pointer", "mask": 0, "x": 962, "y": 646, "nx": 0.501303, "ny": 0.598703, "vkbd": "demo_otp", "vkbd_rx": 0.875, "vkbd_ry": 0.645}
+{"t": 12.7106, "type": "pointer", "mask": 1, "x": 862, "y": 646, "nx": 0.449192, "ny": 0.598703, "vkbd": "demo_otp", "vkbd_rx": 0.5074, "vkbd_ry": 0.645}
+{"t": 12.736, "type": "pointer", "mask": 0, "x": 862, "y": 646, "nx": 0.449192, "ny": 0.598703, "vkbd": "demo_otp", "vkbd_rx": 0.5074, "vkbd_ry": 0.645}
+{"t": 12.8865, "type": "pointer", "mask": 1, "x": 962, "y": 556, "nx": 0.501303, "ny": 0.515292, "vkbd": "demo_otp", "vkbd_rx": 0.875, "vkbd_ry": 0.1124}
+{"t": 12.9118, "type": "pointer", "mask": 0, "x": 962, "y": 556, "nx": 0.501303, "ny": 0.515292, "vkbd": "demo_otp", "vkbd_rx": 0.875, "vkbd_ry": 0.1124}
+{"t": 12.0072, "t_end": 13.062, "type": "credential", "cred_type": "otp", "var_name": "DEMO_OTP", "label": "Public synthetic code on demo screen", "key_count": 0, "used_vkbd": true, "vkbd_taps": [{"vkbd": "demo_otp", "rx": 0.875, "ry": 0.645, "x": 962, "y": 646}, {"vkbd": "demo_otp", "rx": 0.875, "ry": 0.1124, "x": 962, "y": 556}, {"vkbd": "demo_otp", "rx": 0.5074, "ry": 0.1065, "x": 862, "y": 555}, {"vkbd": "demo_otp", "rx": 0.875, "ry": 0.645, "x": 962, "y": 646}, {"vkbd": "demo_otp", "rx": 0.5074, "ry": 0.645, "x": 862, "y": 646}, {"vkbd": "demo_otp", "rx": 0.875, "ry": 0.1124, "x": 962, "y": 556}]}
+{"t": 13.0625, "type": "pointer", "mask": 1, "x": 803, "y": 746, "nx": 0.418447, "ny": 0.691381}
+{"t": 13.0878, "type": "pointer", "mask": 0, "x": 803, "y": 746, "nx": 0.418447, "ny": 0.691381}
+{"t": 15.1883, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 19.9308, "type": "ocr_region", "name": "source_deposit_redeemed", "bbox": [691, 475, 167, 46], "norm_bbox": [0.360083, 0.440222, 0.086979, 0.042593], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Deposit redeemed"}
+{"t": 19.9308, "type": "ocr_assert", "region_name": "source_deposit_redeemed", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Deposit redeemed"}

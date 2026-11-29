@@ -113,6 +113,9 @@ VS Code 확장의 MCP 공급자나 MCPB 설치를 지원하는 별도 클라이�
 
 [한국어 은행 데모 영상](docs/media/gildong-bank/demo.ko.mp4) · [English video](docs/media/gildong-bank/demo.en.mp4) · [스크린샷으로 보는 전체 과정](docs/banking-agents.ko.md) · [Windows·VirtualBox 설정](docs/windows-virtualbox-vnc.ko.md)
 
+금리·해지 손실을 비교하고 유리할 때만 재예치하는 [스마트 예금 이동 시나리오](docs/deposit-strategy.ko.md).
+
+
 ![RPA Sandbox 멀티뷰로 관찰한 두 은행 데스크톱](docs/media/gildong-bank/multiview.png)
 
 **macOS 13 이상**에서는 Xcode Command Line Tools를 설치하세요. MCP 서버는 시작할 때 네이티브 Swift 도구를 빌드하고 **Apple Vision OCR**을 선택합니다. Apple Silicon에서는 Python이 Rosetta에서 실행 중이어도 OCR 도구는 ARM64로 실행됩니다. 장치 선택은 Vision이 맡으며, 지원 언어는 해당 macOS의 `--ocr-host-info` 결과에서 확인할 수 있습니다. Linux와 Windows는 PaddleOCR를 사용합니다.

@@ -114,6 +114,9 @@ The [RPA Bank / Gildong Bank example](examples/gildong-bank/README.md) provides 
 
 [Watch the English banking demo](docs/media/gildong-bank/demo.en.mp4) · [한국어 영상](docs/media/gildong-bank/demo.ko.mp4) · [Screenshot walkthrough](docs/banking-agents.en.md) · [Windows / VirtualBox setup](docs/windows-virtualbox-vnc.en.md)
 
+Compare net interest, redeem and reinvest: [smart deposit strategy](docs/deposit-strategy.en.md).
+
+
 ![Two bank desktops observed through RPA Sandbox Multi-View](docs/media/gildong-bank/multiview.png)
 
 On **macOS 13+**, install Xcode Command Line Tools. The MCP server builds a native Swift helper and selects **Apple Vision OCR** at startup. On Apple Silicon, the helper runs as ARM64 even when Python runs under Rosetta. Vision manages device selection. Use `--ocr-host-info` to see the languages supported by the current version of macOS. Linux and Windows use PaddleOCR.

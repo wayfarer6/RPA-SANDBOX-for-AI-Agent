@@ -1,0 +1,31 @@
+{"t": 0.0, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 2.2148, "type": "pointer", "mask": 1, "x": 1372, "y": 175, "nx": 0.714956, "ny": 0.162187}
+{"t": 2.241, "type": "pointer", "mask": 0, "x": 1372, "y": 175, "nx": 0.714956, "ny": 0.162187}
+{"t": 4.885, "type": "pointer", "mask": 16, "x": 1500, "y": 850, "nx": 0.781657, "ny": 0.787766}
+{"t": 4.8851, "type": "pointer", "mask": 0, "x": 1500, "y": 850, "nx": 0.781657, "ny": 0.787766}
+{"t": 4.8852, "type": "pointer", "mask": 16, "x": 1500, "y": 850, "nx": 0.781657, "ny": 0.787766}
+{"t": 4.8852, "type": "pointer", "mask": 0, "x": 1500, "y": 850, "nx": 0.781657, "ny": 0.787766}
+{"t": 4.8853, "type": "pointer", "mask": 16, "x": 1500, "y": 850, "nx": 0.781657, "ny": 0.787766}
+{"t": 4.8854, "type": "pointer", "mask": 0, "x": 1500, "y": 850, "nx": 0.781657, "ny": 0.787766}
+{"t": 4.8855, "type": "pointer", "mask": 16, "x": 1500, "y": 850, "nx": 0.781657, "ny": 0.787766}
+{"t": 4.8856, "type": "pointer", "mask": 0, "x": 1500, "y": 850, "nx": 0.781657, "ny": 0.787766}
+{"t": 4.8856, "type": "pointer", "mask": 16, "x": 1500, "y": 850, "nx": 0.781657, "ny": 0.787766}
+{"t": 4.8857, "type": "pointer", "mask": 0, "x": 1500, "y": 850, "nx": 0.781657, "ny": 0.787766}
+{"t": 36.9653, "type": "pointer", "mask": 16, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 36.9654, "type": "pointer", "mask": 0, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 36.9655, "type": "pointer", "mask": 16, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 36.9656, "type": "pointer", "mask": 0, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 36.9656, "type": "pointer", "mask": 16, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 36.9657, "type": "pointer", "mask": 0, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 36.9658, "type": "pointer", "mask": 16, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 36.9659, "type": "pointer", "mask": 0, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 36.9659, "type": "pointer", "mask": 16, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 36.966, "type": "pointer", "mask": 0, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 36.9661, "type": "pointer", "mask": 16, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 36.9661, "type": "pointer", "mask": 0, "x": 1400, "y": 850, "nx": 0.729547, "ny": 0.787766}
+{"t": 158.0122, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 162.363, "type": "ocr_region", "name": "best_eligible_rate", "bbox": [964, 688, 138, 52], "norm_bbox": [0.502345, 0.637627, 0.071875, 0.048148], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "3.2%"}
+{"t": 162.363, "type": "ocr_assert", "region_name": "best_eligible_rate", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "3.2%"}
+{"t": 162.3662, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 167.7735, "type": "ocr_region", "name": "eligible_term", "bbox": [968, 727, 274, 33], "norm_bbox": [0.504429, 0.673772, 0.142708, 0.030556], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "12 months"}
+{"t": 167.7735, "type": "ocr_assert", "region_name": "eligible_term", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "12 months"}

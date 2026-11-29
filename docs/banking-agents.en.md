@@ -4,6 +4,9 @@
 
 [Watch the English explainer (3:29)](media/gildong-bank/demo.en.mp4) · [English subtitles](media/gildong-bank/demo.en.srt) · [Full Multi-View capture (18:07)](media/gildong-bank/multiview-full.mp4)
 
+Continue with [the smart deposit strategy](deposit-strategy.en.md): compare net benefit, redeem, transfer and reinvest, or keep the original contract.
+
+
 The explainer trims setup and OCR waits and labels two genuine receipt screenshots as still evidence. The shared full recording preserves the complete observed session, including calibration and recovery. The Korean version uses the same verified run with translated captions.
 
 This example pairs an AI agent's screen interpretation with RPA Sandbox's recorded VNC inputs and OCR checkpoints. Two independent Windows desktops show the customer-facing UI of fictional banks. Both apps share a local SQLite ledger, so a transfer can be checked from the sender and recipient sides.

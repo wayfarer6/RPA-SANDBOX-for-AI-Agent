@@ -89,8 +89,11 @@ class Bank(BaseHTTPRequestHandler):
         if path in ("/", "/" + self.server.html.name):
             page = self.server.html.read_text(encoding="utf-8").replace('<html lang="ko">', '<html lang="ko" data-shared="yes">', 1)
             self.reply(200, page.encode(), "text/html")
-        elif path == "/financial_rates.html":
-            self.reply(200, (ROOT / "financial_rates.html").read_bytes(), "text/html")
+        elif path in ("/financial_rates.html", "/deposit_strategy.html"):
+            page = ROOT / path.lstrip("/")
+            if not page.is_file():
+                return self.reply(404, b"{}")
+            self.reply(200, page.read_bytes(), "text/html")
         elif path == "/state":
             with sqlite3.connect(DATABASE) as conn:
                 rev, data = conn.execute("SELECT rev, data FROM bank WHERE id=1").fetchone()

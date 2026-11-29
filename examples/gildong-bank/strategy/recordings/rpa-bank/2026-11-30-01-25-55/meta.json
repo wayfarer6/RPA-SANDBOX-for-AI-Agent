@@ -1,0 +1,329 @@
+{
+  "name": "2026-11-30-01-25-55",
+  "title": "RPA strategy | Inspect move and keep decisions",
+  "description": "Read the live gain and illustrative loss decisions in separate English and Korean report views.",
+  "target_app": "RPA Bank",
+  "tags": [],
+  "preconditions": [
+    "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge F11 fullscreen."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 268,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 61.414,
+  "released_stuck_buttons": false,
+  "credentials": [],
+  "virtual_keyboards": [],
+  "ocr_regions": [
+    {
+      "name": "move_decision",
+      "bbox": [
+        259,
+        279,
+        418,
+        45
+      ],
+      "norm_bbox": [
+        0.134966,
+        0.258573,
+        0.217708,
+        0.041667
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "MOVE"
+    },
+    {
+      "name": "positive_gain",
+      "bbox": [
+        808,
+        584,
+        132,
+        40
+      ],
+      "norm_bbox": [
+        0.421053,
+        0.541242,
+        0.06875,
+        0.037037
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "3,000 KRW"
+    },
+    {
+      "name": "keep_decision",
+      "bbox": [
+        995,
+        277,
+        280,
+        46
+      ],
+      "norm_bbox": [
+        0.518499,
+        0.256719,
+        0.145833,
+        0.042593
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "KEEP"
+    },
+    {
+      "name": "loss_prevents_move",
+      "bbox": [
+        1528,
+        585,
+        149,
+        38
+      ],
+      "norm_bbox": [
+        0.796248,
+        0.542169,
+        0.077604,
+        0.035185
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "-21,604 KRW"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-30-01-25-55.py",
+    "entrypoint": "replay(speed=0.8, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "RPA strategy | Inspect move and keep decisions",
+      "description": "Read the live gain and illustrative loss decisions in separate English and Korean report views.",
+      "target_app": "RPA Bank",
+      "tags": [],
+      "preconditions": [
+        "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge F11 fullscreen."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [],
+    "virtual_keyboards": [],
+    "ocr_regions": [
+      {
+        "name": "move_decision",
+        "bbox": [
+          259,
+          279,
+          418,
+          45
+        ],
+        "norm_bbox": [
+          0.134966,
+          0.258573,
+          0.217708,
+          0.041667
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "MOVE"
+      },
+      {
+        "name": "positive_gain",
+        "bbox": [
+          808,
+          584,
+          132,
+          40
+        ],
+        "norm_bbox": [
+          0.421053,
+          0.541242,
+          0.06875,
+          0.037037
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "3,000 KRW"
+      },
+      {
+        "name": "keep_decision",
+        "bbox": [
+          995,
+          277,
+          280,
+          46
+        ],
+        "norm_bbox": [
+          0.518499,
+          0.256719,
+          0.145833,
+          0.042593
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "KEEP"
+      },
+      {
+        "name": "loss_prevents_move",
+        "bbox": [
+          1528,
+          585,
+          149,
+          38
+        ],
+        "norm_bbox": [
+          0.796248,
+          0.542169,
+          0.077604,
+          0.035185
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "-21,604 KRW"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 46.0212,
+        "action": "ocr_assert",
+        "region": "move_decision",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 50.8812,
+        "action": "ocr_assert",
+        "region": "positive_gain",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 54.5884,
+        "action": "ocr_assert",
+        "region": "keep_decision",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 58.3896,
+        "action": "ocr_assert",
+        "region": "loss_prevents_move",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 58.3908,
+        "action": "pointer_down",
+        "x": 1646,
+        "y": 48,
+        "nx": 0.857738,
+        "ny": 0.044486
+      }
+    ]
+  },
+  "robot_script": "2026-11-30-01-25-55.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

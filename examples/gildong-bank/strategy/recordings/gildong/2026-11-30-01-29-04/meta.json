@@ -1,0 +1,339 @@
+{
+  "name": "2026-11-30-01-29-04",
+  "title": "Deposit strategy | Transfer redeemed principal to same owner",
+  "description": "Transfer exactly KRW1,000,000 to Gildong Hong personal RPA account210-100-000121 after verified redemption and recipient review.",
+  "target_app": "Gildong Bank",
+  "tags": [],
+  "preconditions": [
+    "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge maximized with stable toolbar."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 133,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 95.8632,
+  "released_stuck_buttons": false,
+  "credentials": [
+    {
+      "var": "DEMO_OTP",
+      "type": "otp",
+      "label": "Public synthetic code on demo screen",
+      "env": "RPA_VAR_DEMO_OTP",
+      "used_vkbd": true
+    }
+  ],
+  "virtual_keyboards": [
+    {
+      "name": "demo_otp",
+      "bbox": [
+        724,
+        537,
+        273,
+        170
+      ],
+      "norm_bbox": [
+        0.37728,
+        0.497683,
+        0.142187,
+        0.157407
+      ],
+      "resolution": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "ocr_regions": [
+    {
+      "name": "same_owner_transfer_complete",
+      "bbox": [
+        693,
+        416,
+        163,
+        42
+      ],
+      "norm_bbox": [
+        0.361126,
+        0.385542,
+        0.084896,
+        0.038889
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Transfer complete"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-30-01-29-04.py",
+    "entrypoint": "replay(speed=0.8, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "Deposit strategy | Transfer redeemed principal to same owner",
+      "description": "Transfer exactly KRW1,000,000 to Gildong Hong personal RPA account210-100-000121 after verified redemption and recipient review.",
+      "target_app": "Gildong Bank",
+      "tags": [],
+      "preconditions": [
+        "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge maximized with stable toolbar."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [
+      {
+        "var": "DEMO_OTP",
+        "type": "otp",
+        "label": "Public synthetic code on demo screen",
+        "env": "RPA_VAR_DEMO_OTP",
+        "used_vkbd": true
+      }
+    ],
+    "virtual_keyboards": [
+      {
+        "name": "demo_otp",
+        "bbox": [
+          724,
+          537,
+          273,
+          170
+        ],
+        "norm_bbox": [
+          0.37728,
+          0.497683,
+          0.142187,
+          0.157407
+        ],
+        "resolution": [
+          1920,
+          1080
+        ]
+      }
+    ],
+    "ocr_regions": [
+      {
+        "name": "same_owner_transfer_complete",
+        "bbox": [
+          693,
+          416,
+          163,
+          42
+        ],
+        "norm_bbox": [
+          0.361126,
+          0.385542,
+          0.084896,
+          0.038889
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Transfer complete"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 2.6885,
+        "action": "pointer_down",
+        "x": 754,
+        "y": 592,
+        "nx": 0.392913,
+        "ny": 0.548656
+      },
+      {
+        "t": 3.8141,
+        "action": "pointer_down",
+        "x": 1550,
+        "y": 400,
+        "nx": 0.807712,
+        "ny": 0.370714
+      },
+      {
+        "t": 7.8012,
+        "action": "pointer_down",
+        "x": 952,
+        "y": 208,
+        "nx": 0.496092,
+        "ny": 0.192771
+      },
+      {
+        "t": 15.6568,
+        "action": "pointer_down",
+        "x": 546,
+        "y": 652,
+        "nx": 0.284523,
+        "ny": 0.604263
+      },
+      {
+        "t": 24.9469,
+        "action": "pointer_down",
+        "x": 565,
+        "y": 792,
+        "nx": 0.294424,
+        "ny": 0.734013
+      },
+      {
+        "t": 33.0964,
+        "action": "pointer_down",
+        "x": 563,
+        "y": 880,
+        "nx": 0.293382,
+        "ny": 0.81557
+      },
+      {
+        "t": 41.2024,
+        "action": "pointer_down",
+        "x": 552,
+        "y": 929,
+        "nx": 0.28765,
+        "ny": 0.860982
+      },
+      {
+        "t": 81.132,
+        "action": "pointer_down",
+        "x": 762,
+        "y": 658,
+        "nx": 0.397082,
+        "ny": 0.609824
+      },
+      {
+        "t": 88.1485,
+        "action": "pointer_down",
+        "x": 862,
+        "y": 690,
+        "nx": 0.449192,
+        "ny": 0.639481,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5074,
+          0.9053
+        ]
+      },
+      {
+        "t": 88.3243,
+        "action": "pointer_down",
+        "x": 759,
+        "y": 600,
+        "nx": 0.395518,
+        "ny": 0.55607,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.1287,
+          0.3728
+        ]
+      },
+      {
+        "t": 88.5,
+        "action": "pointer_down",
+        "x": 862,
+        "y": 600,
+        "nx": 0.449192,
+        "ny": 0.55607,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5074,
+          0.3728
+        ]
+      },
+      {
+        "t": 88.6757,
+        "action": "pointer_down",
+        "x": 962,
+        "y": 600,
+        "nx": 0.501303,
+        "ny": 0.55607,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.875,
+          0.3728
+        ]
+      },
+      {
+        "t": 88.8514,
+        "action": "pointer_down",
+        "x": 759,
+        "y": 600,
+        "nx": 0.395518,
+        "ny": 0.55607,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.1287,
+          0.3728
+        ]
+      },
+      {
+        "t": 89.027,
+        "action": "pointer_down",
+        "x": 862,
+        "y": 690,
+        "nx": 0.449192,
+        "ny": 0.639481,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5074,
+          0.9053
+        ]
+      },
+      {
+        "t": 88.1484,
+        "action": "credential_input",
+        "cred_type": "otp",
+        "var": "DEMO_OTP",
+        "used_vkbd": true
+      },
+      {
+        "t": 89.2028,
+        "action": "pointer_down",
+        "x": 774,
+        "y": 746,
+        "nx": 0.403335,
+        "ny": 0.691381
+      },
+      {
+        "t": 95.8632,
+        "action": "ocr_assert",
+        "region": "same_owner_transfer_complete",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-30-01-29-04.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

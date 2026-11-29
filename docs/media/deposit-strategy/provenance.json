@@ -1,0 +1,40 @@
+{
+  "source": "Actual RPA Sandbox Multi-View recording of VNC5901 and5900",
+  "captured_at": {
+    "started": 1795969210.7755444,
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  "source_duration_seconds": 931.9,
+  "highlight_duration_seconds": 202,
+  "source_sha256": "fdcb96746d6032042496cd76e53df20d640922ad26617d90ad549bdb0e0aba4f",
+  "caption_style": {
+    "font_px": 22,
+    "bottom_band_px": 78,
+    "languages": [
+      "en",
+      "ko"
+    ],
+    "voice_narration": false
+  },
+  "scope": "Scenario A executed through VNC; scenario B is modeled only. Full capture excludes the preceding Windows update wait. Edited screenshots are labelled.",
+  "videos": {
+    "multiview-full.mp4": {
+      "bytes": 4335836,
+      "sha256": "bf43d42024dde3609385ee709243bfb3804142b2f32b05b00254bb24787425fd",
+      "duration_seconds": 931.9
+    },
+    "demo.en.mp4": {
+      "bytes": 2409236,
+      "sha256": "a19a852528e661b20ab02c9d476c847efd60c0dde2a9f4de1a4d38bc4b8751b7",
+      "duration_seconds": 202.0
+    },
+    "demo.ko.mp4": {
+      "bytes": 2255761,
+      "sha256": "f128bc323214a78a1ff4c0641a6580cdf2b2166f628499c96c62030c60879ed8",
+      "duration_seconds": 202.0
+    }
+  }
+}

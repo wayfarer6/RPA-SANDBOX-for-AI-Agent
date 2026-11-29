@@ -1,0 +1,14 @@
+{"t": 0.0, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 1.8655, "type": "pointer", "mask": 1, "x": 1372, "y": 256, "nx": 0.714956, "ny": 0.237257}
+{"t": 1.8908, "type": "pointer", "mask": 0, "x": 1372, "y": 256, "nx": 0.714956, "ny": 0.237257}
+{"t": 2.9915, "type": "pointer", "mask": 1, "x": 1550, "y": 400, "nx": 0.807712, "ny": 0.370714}
+{"t": 3.0168, "type": "pointer", "mask": 0, "x": 1550, "y": 400, "nx": 0.807712, "ny": 0.370714}
+{"t": 4.1172, "type": "key", "down": 1, "keysym": 65507}
+{"t": 4.1174, "type": "key", "down": 1, "keysym": 65367}
+{"t": 4.1427, "type": "key", "down": 0, "keysym": 65367}
+{"t": 4.1428, "type": "key", "down": 0, "keysym": 65507}
+{"t": 28.722, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 33.4424, "type": "pointer", "mask": 1, "x": 1372, "y": 858, "nx": 0.714956, "ny": 0.795181}
+{"t": 33.4677, "type": "pointer", "mask": 0, "x": 1372, "y": 858, "nx": 0.714956, "ny": 0.795181}
+{"t": 89.5936, "type": "ocr_region", "name": "early_redemption_interest_zero", "bbox": [930, 548, 76, 45], "norm_bbox": [0.484627, 0.507878, 0.039583, 0.041667], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "KRW 0"}
+{"t": 89.5936, "type": "ocr_assert", "region_name": "early_redemption_interest_zero", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "KRW 0"}

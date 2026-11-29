@@ -25,3 +25,9 @@ python3 examples/gildong-bank/start_banks.py
 최초 실행 시 예제 폴더에 `rpa_bank.sqlite`가 생성되며 Git에서는 제외됩니다. 초기화하려면 두 서버를 종료한 뒤 이 파일을 삭제하세요. 인증 없이 상태를 공유하는 실습용 앱이므로 신뢰할 수 있는 실습 네트워크에서 가상 데이터로 사용하세요.
 
 이 예제는 녹화 대상 웹 앱을 제공합니다. RPA Sandbox에서 해당 주소의 작업을 녹화해 재사용 가능한 리플레이 스크립트를 만들 수 있습니다.
+
+## 스마트 예금 이동
+
+[한국어 시나리오와 영상](../../docs/deposit-strategy.ko.md) · [English scenario and video](../../docs/deposit-strategy.en.md)
+
+추가된 `/deposit_strategy.html` 페이지는 중도해지 손실과 자금 필요일을 반영하여 이동·유지 판단을 설명합니다. 계산기와 실제 VNC 녹화 단계는 `strategy/`에 있습니다.

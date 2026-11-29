@@ -1,0 +1,22 @@
+{
+  "schema": "rpa.deposit_strategy_result.v1",
+  "observed_on": "2026-11-30",
+  "verification": "VNC UI receipts and OCR followed by read-only SQLite reconciliation; no API or database transaction writes",
+  "setup_deposit_id": "b3a69fef-20613a2a",
+  "redemption_id": "80b0c3bd-2181b11d",
+  "redemption_interest_krw": 0,
+  "transfer_id": "ac995d0c-e8b3b27a",
+  "replacement_deposit_id": "44a91adb-d3f374c9",
+  "replacement_principal_krw": 1000000,
+  "replacement_annual_rate_percent": "3.2",
+  "replacement_maturity": "2027-11-30",
+  "replacement_interest_clock": "real_time",
+  "replacement_projected_maturity_interest_krw": 32000,
+  "projected_improvement_krw": 3000,
+  "source_checking_krw": 4125000,
+  "destination_checking_krw": 3250000,
+  "principal_conservation_verified": true,
+  "transfer_verified_once_each_side": true,
+  "hold_case": "modeled only; no transaction",
+  "interest_note": "Projected maturity interest is not realized profit."
+}

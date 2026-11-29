@@ -1,0 +1,483 @@
+{
+  "name": "2026-11-30-01-34-12",
+  "title": "RPA strategy | Verify replacement contract and reserve",
+  "description": "From the Deposit opened receipt, verify the active personal contract, calendar maturity and remaining checking balance.",
+  "target_app": "RPA Bank",
+  "tags": [],
+  "preconditions": [
+    "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge F11 fullscreen."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 30,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 35.7037,
+  "released_stuck_buttons": false,
+  "credentials": [],
+  "virtual_keyboards": [],
+  "ocr_regions": [
+    {
+      "name": "replacement_contract",
+      "bbox": [
+        453,
+        865,
+        278,
+        40
+      ],
+      "norm_bbox": [
+        0.23606,
+        0.801668,
+        0.144792,
+        0.037037
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "RPA Term deposit"
+    },
+    {
+      "name": "replacement_principal",
+      "bbox": [
+        453,
+        865,
+        278,
+        40
+      ],
+      "norm_bbox": [
+        0.23606,
+        0.801668,
+        0.144792,
+        0.037037
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "KRW 1,000,000"
+    },
+    {
+      "name": "replacement_maturity",
+      "bbox": [
+        453,
+        892,
+        228,
+        36
+      ],
+      "norm_bbox": [
+        0.23606,
+        0.826691,
+        0.11875,
+        0.033333
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "2027-11-30"
+    },
+    {
+      "name": "replacement_active",
+      "bbox": [
+        453,
+        892,
+        228,
+        36
+      ],
+      "norm_bbox": [
+        0.23606,
+        0.826691,
+        0.11875,
+        0.033333
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Active"
+    },
+    {
+      "name": "final_personal_checking",
+      "bbox": [
+        452,
+        614,
+        184,
+        30
+      ],
+      "norm_bbox": [
+        0.235539,
+        0.569045,
+        0.095833,
+        0.027778
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "210-100-000121"
+    },
+    {
+      "name": "remaining_liquid_balance",
+      "bbox": [
+        809,
+        647,
+        136,
+        33
+      ],
+      "norm_bbox": [
+        0.421574,
+        0.599629,
+        0.070833,
+        0.030556
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "KRW 3,250,000"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-30-01-34-12.py",
+    "entrypoint": "replay(speed=0.8, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "RPA strategy | Verify replacement contract and reserve",
+      "description": "From the Deposit opened receipt, verify the active personal contract, calendar maturity and remaining checking balance.",
+      "target_app": "RPA Bank",
+      "tags": [],
+      "preconditions": [
+        "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge F11 fullscreen."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [],
+    "virtual_keyboards": [],
+    "ocr_regions": [
+      {
+        "name": "replacement_contract",
+        "bbox": [
+          453,
+          865,
+          278,
+          40
+        ],
+        "norm_bbox": [
+          0.23606,
+          0.801668,
+          0.144792,
+          0.037037
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "RPA Term deposit"
+      },
+      {
+        "name": "replacement_principal",
+        "bbox": [
+          453,
+          865,
+          278,
+          40
+        ],
+        "norm_bbox": [
+          0.23606,
+          0.801668,
+          0.144792,
+          0.037037
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "KRW 1,000,000"
+      },
+      {
+        "name": "replacement_maturity",
+        "bbox": [
+          453,
+          892,
+          228,
+          36
+        ],
+        "norm_bbox": [
+          0.23606,
+          0.826691,
+          0.11875,
+          0.033333
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "2027-11-30"
+      },
+      {
+        "name": "replacement_active",
+        "bbox": [
+          453,
+          892,
+          228,
+          36
+        ],
+        "norm_bbox": [
+          0.23606,
+          0.826691,
+          0.11875,
+          0.033333
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Active"
+      },
+      {
+        "name": "final_personal_checking",
+        "bbox": [
+          452,
+          614,
+          184,
+          30
+        ],
+        "norm_bbox": [
+          0.235539,
+          0.569045,
+          0.095833,
+          0.027778
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "210-100-000121"
+      },
+      {
+        "name": "remaining_liquid_balance",
+        "bbox": [
+          809,
+          647,
+          136,
+          33
+        ],
+        "norm_bbox": [
+          0.421574,
+          0.599629,
+          0.070833,
+          0.030556
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "KRW 3,250,000"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 2.6239,
+        "action": "pointer_down",
+        "x": 754,
+        "y": 580,
+        "nx": 0.392913,
+        "ny": 0.537535
+      },
+      {
+        "t": 3.7495,
+        "action": "pointer_down",
+        "x": 1550,
+        "y": 400,
+        "nx": 0.807712,
+        "ny": 0.370714
+      },
+      {
+        "t": 10.2789,
+        "action": "ocr_assert",
+        "region": "replacement_contract",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 14.4971,
+        "action": "ocr_assert",
+        "region": "replacement_principal",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 18.9308,
+        "action": "ocr_assert",
+        "region": "replacement_maturity",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 23.1602,
+        "action": "ocr_assert",
+        "region": "replacement_active",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 24.5095,
+        "action": "pointer_down",
+        "x": 1550,
+        "y": 400,
+        "nx": 0.807712,
+        "ny": 0.370714
+      },
+      {
+        "t": 27.9599,
+        "action": "pointer_down",
+        "x": 746,
+        "y": 128,
+        "nx": 0.388744,
+        "ny": 0.118628
+      },
+      {
+        "t": 32.3771,
+        "action": "ocr_assert",
+        "region": "final_personal_checking",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 35.7037,
+        "action": "ocr_assert",
+        "region": "remaining_liquid_balance",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-30-01-34-12.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

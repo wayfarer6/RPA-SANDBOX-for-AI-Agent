@@ -1,0 +1,135 @@
+{"t": 0.0, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 2.6885, "type": "pointer", "mask": 1, "x": 754, "y": 592, "nx": 0.392913, "ny": 0.548656}
+{"t": 2.7138, "type": "pointer", "mask": 0, "x": 754, "y": 592, "nx": 0.392913, "ny": 0.548656}
+{"t": 3.8141, "type": "pointer", "mask": 1, "x": 1550, "y": 400, "nx": 0.807712, "ny": 0.370714}
+{"t": 3.8394, "type": "pointer", "mask": 0, "x": 1550, "y": 400, "nx": 0.807712, "ny": 0.370714}
+{"t": 4.9397, "type": "key", "down": 1, "keysym": 65507}
+{"t": 4.9399, "type": "key", "down": 1, "keysym": 65360}
+{"t": 4.9651, "type": "key", "down": 0, "keysym": 65360}
+{"t": 4.9652, "type": "key", "down": 0, "keysym": 65507}
+{"t": 6.1155, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 7.8012, "type": "pointer", "mask": 1, "x": 952, "y": 208, "nx": 0.496092, "ny": 0.192771}
+{"t": 7.8264, "type": "pointer", "mask": 0, "x": 952, "y": 208, "nx": 0.496092, "ny": 0.192771}
+{"t": 8.9268, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 15.6568, "type": "pointer", "mask": 1, "x": 546, "y": 652, "nx": 0.284523, "ny": 0.604263}
+{"t": 15.6821, "type": "pointer", "mask": 0, "x": 546, "y": 652, "nx": 0.284523, "ny": 0.604263}
+{"t": 16.7824, "type": "key", "down": 1, "keysym": 65360}
+{"t": 16.8077, "type": "key", "down": 0, "keysym": 65360}
+{"t": 16.958, "type": "key", "down": 1, "keysym": 65364}
+{"t": 16.9832, "type": "key", "down": 0, "keysym": 65364}
+{"t": 17.1336, "type": "key", "down": 1, "keysym": 65293}
+{"t": 17.159, "type": "key", "down": 0, "keysym": 65293}
+{"t": 17.3094, "type": "key", "down": 1, "keysym": 65289}
+{"t": 17.3347, "type": "key", "down": 0, "keysym": 65289}
+{"t": 17.485, "type": "key", "down": 1, "keysym": 50}
+{"t": 17.5004, "type": "key", "down": 0, "keysym": 50}
+{"t": 17.5156, "type": "key", "down": 1, "keysym": 49}
+{"t": 17.5308, "type": "key", "down": 0, "keysym": 49}
+{"t": 17.5461, "type": "key", "down": 1, "keysym": 48}
+{"t": 17.5614, "type": "key", "down": 0, "keysym": 48}
+{"t": 17.5768, "type": "key", "down": 1, "keysym": 45}
+{"t": 17.5921, "type": "key", "down": 0, "keysym": 45}
+{"t": 17.6073, "type": "key", "down": 1, "keysym": 49}
+{"t": 17.6226, "type": "key", "down": 0, "keysym": 49}
+{"t": 17.638, "type": "key", "down": 1, "keysym": 48}
+{"t": 17.6534, "type": "key", "down": 0, "keysym": 48}
+{"t": 17.6687, "type": "key", "down": 1, "keysym": 48}
+{"t": 17.6841, "type": "key", "down": 0, "keysym": 48}
+{"t": 17.6996, "type": "key", "down": 1, "keysym": 45}
+{"t": 17.715, "type": "key", "down": 0, "keysym": 45}
+{"t": 17.7303, "type": "key", "down": 1, "keysym": 48}
+{"t": 17.7456, "type": "key", "down": 0, "keysym": 48}
+{"t": 17.7608, "type": "key", "down": 1, "keysym": 48}
+{"t": 17.7761, "type": "key", "down": 0, "keysym": 48}
+{"t": 17.7914, "type": "key", "down": 1, "keysym": 48}
+{"t": 17.8067, "type": "key", "down": 0, "keysym": 48}
+{"t": 17.822, "type": "key", "down": 1, "keysym": 49}
+{"t": 17.8372, "type": "key", "down": 0, "keysym": 49}
+{"t": 17.8525, "type": "key", "down": 1, "keysym": 50}
+{"t": 17.8678, "type": "key", "down": 0, "keysym": 50}
+{"t": 17.8831, "type": "key", "down": 1, "keysym": 49}
+{"t": 17.8984, "type": "key", "down": 0, "keysym": 49}
+{"t": 17.9138, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 24.9469, "type": "pointer", "mask": 1, "x": 565, "y": 792, "nx": 0.294424, "ny": 0.734013}
+{"t": 24.9722, "type": "pointer", "mask": 0, "x": 565, "y": 792, "nx": 0.294424, "ny": 0.734013}
+{"t": 25.1725, "type": "key", "down": 1, "keysym": 65507}
+{"t": 25.1726, "type": "key", "down": 1, "keysym": 97}
+{"t": 25.1979, "type": "key", "down": 0, "keysym": 97}
+{"t": 25.198, "type": "key", "down": 0, "keysym": 65507}
+{"t": 25.3483, "type": "key", "down": 1, "keysym": 49}
+{"t": 25.3637, "type": "key", "down": 0, "keysym": 49}
+{"t": 25.3791, "type": "key", "down": 1, "keysym": 48}
+{"t": 25.3943, "type": "key", "down": 0, "keysym": 48}
+{"t": 25.4096, "type": "key", "down": 1, "keysym": 48}
+{"t": 25.4249, "type": "key", "down": 0, "keysym": 48}
+{"t": 25.4402, "type": "key", "down": 1, "keysym": 48}
+{"t": 25.4555, "type": "key", "down": 0, "keysym": 48}
+{"t": 25.4708, "type": "key", "down": 1, "keysym": 48}
+{"t": 25.4862, "type": "key", "down": 0, "keysym": 48}
+{"t": 25.5015, "type": "key", "down": 1, "keysym": 48}
+{"t": 25.5169, "type": "key", "down": 0, "keysym": 48}
+{"t": 25.5322, "type": "key", "down": 1, "keysym": 48}
+{"t": 25.5474, "type": "key", "down": 0, "keysym": 48}
+{"t": 25.5629, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 33.0964, "type": "pointer", "mask": 1, "x": 563, "y": 880, "nx": 0.293382, "ny": 0.81557}
+{"t": 33.1217, "type": "pointer", "mask": 0, "x": 563, "y": 880, "nx": 0.293382, "ny": 0.81557}
+{"t": 33.3221, "type": "key", "down": 1, "keysym": 65507}
+{"t": 33.3222, "type": "key", "down": 1, "keysym": 97}
+{"t": 33.3474, "type": "key", "down": 0, "keysym": 97}
+{"t": 33.3476, "type": "key", "down": 0, "keysym": 65507}
+{"t": 33.498, "type": "key", "down": 1, "keysym": 65505}
+{"t": 33.5082, "type": "key", "down": 1, "keysym": 82}
+{"t": 33.5235, "type": "key", "down": 0, "keysym": 82}
+{"t": 33.5387, "type": "key", "down": 0, "keysym": 65505}
+{"t": 33.549, "type": "key", "down": 1, "keysym": 97}
+{"t": 33.5642, "type": "key", "down": 0, "keysym": 97}
+{"t": 33.5795, "type": "key", "down": 1, "keysym": 116}
+{"t": 33.5947, "type": "key", "down": 0, "keysym": 116}
+{"t": 33.6103, "type": "key", "down": 1, "keysym": 101}
+{"t": 33.6258, "type": "key", "down": 0, "keysym": 101}
+{"t": 33.6413, "type": "key", "down": 1, "keysym": 32}
+{"t": 33.6568, "type": "key", "down": 0, "keysym": 32}
+{"t": 33.6723, "type": "key", "down": 1, "keysym": 109}
+{"t": 33.6877, "type": "key", "down": 0, "keysym": 109}
+{"t": 33.703, "type": "key", "down": 1, "keysym": 105}
+{"t": 33.7183, "type": "key", "down": 0, "keysym": 105}
+{"t": 33.7338, "type": "key", "down": 1, "keysym": 103}
+{"t": 33.7492, "type": "key", "down": 0, "keysym": 103}
+{"t": 33.7646, "type": "key", "down": 1, "keysym": 114}
+{"t": 33.7799, "type": "key", "down": 0, "keysym": 114}
+{"t": 33.7966, "type": "key", "down": 1, "keysym": 97}
+{"t": 33.8119, "type": "key", "down": 0, "keysym": 97}
+{"t": 33.8273, "type": "key", "down": 1, "keysym": 116}
+{"t": 33.8425, "type": "key", "down": 0, "keysym": 116}
+{"t": 33.8578, "type": "key", "down": 1, "keysym": 105}
+{"t": 33.8731, "type": "key", "down": 0, "keysym": 105}
+{"t": 33.8884, "type": "key", "down": 1, "keysym": 111}
+{"t": 33.9037, "type": "key", "down": 0, "keysym": 111}
+{"t": 33.919, "type": "key", "down": 1, "keysym": 110}
+{"t": 33.9344, "type": "key", "down": 0, "keysym": 110}
+{"t": 33.9498, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 41.2024, "type": "pointer", "mask": 1, "x": 552, "y": 929, "nx": 0.28765, "ny": 0.860982}
+{"t": 41.2276, "type": "pointer", "mask": 0, "x": 552, "y": 929, "nx": 0.28765, "ny": 0.860982}
+{"t": 77.8722, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 81.132, "type": "pointer", "mask": 1, "x": 762, "y": 658, "nx": 0.397082, "ny": 0.609824}
+{"t": 81.1573, "type": "pointer", "mask": 0, "x": 762, "y": 658, "nx": 0.397082, "ny": 0.609824}
+{"t": 83.2579, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 88.1483, "type": "vkbd_region", "name": "demo_otp", "bbox": [724, 537, 273, 170], "norm_bbox": [0.37728, 0.497683, 0.142187, 0.157407], "resolution": [1920, 1080]}
+{"t": 88.1485, "type": "pointer", "mask": 1, "x": 862, "y": 690, "nx": 0.449192, "ny": 0.639481, "vkbd": "demo_otp", "vkbd_rx": 0.5074, "vkbd_ry": 0.9053}
+{"t": 88.1738, "type": "pointer", "mask": 0, "x": 862, "y": 690, "nx": 0.449192, "ny": 0.639481, "vkbd": "demo_otp", "vkbd_rx": 0.5074, "vkbd_ry": 0.9053}
+{"t": 88.3243, "type": "pointer", "mask": 1, "x": 759, "y": 600, "nx": 0.395518, "ny": 0.55607, "vkbd": "demo_otp", "vkbd_rx": 0.1287, "vkbd_ry": 0.3728}
+{"t": 88.3496, "type": "pointer", "mask": 0, "x": 759, "y": 600, "nx": 0.395518, "ny": 0.55607, "vkbd": "demo_otp", "vkbd_rx": 0.1287, "vkbd_ry": 0.3728}
+{"t": 88.5, "type": "pointer", "mask": 1, "x": 862, "y": 600, "nx": 0.449192, "ny": 0.55607, "vkbd": "demo_otp", "vkbd_rx": 0.5074, "vkbd_ry": 0.3728}
+{"t": 88.5254, "type": "pointer", "mask": 0, "x": 862, "y": 600, "nx": 0.449192, "ny": 0.55607, "vkbd": "demo_otp", "vkbd_rx": 0.5074, "vkbd_ry": 0.3728}
+{"t": 88.6757, "type": "pointer", "mask": 1, "x": 962, "y": 600, "nx": 0.501303, "ny": 0.55607, "vkbd": "demo_otp", "vkbd_rx": 0.875, "vkbd_ry": 0.3728}
+{"t": 88.701, "type": "pointer", "mask": 0, "x": 962, "y": 600, "nx": 0.501303, "ny": 0.55607, "vkbd": "demo_otp", "vkbd_rx": 0.875, "vkbd_ry": 0.3728}
+{"t": 88.8514, "type": "pointer", "mask": 1, "x": 759, "y": 600, "nx": 0.395518, "ny": 0.55607, "vkbd": "demo_otp", "vkbd_rx": 0.1287, "vkbd_ry": 0.3728}
+{"t": 88.8767, "type": "pointer", "mask": 0, "x": 759, "y": 600, "nx": 0.395518, "ny": 0.55607, "vkbd": "demo_otp", "vkbd_rx": 0.1287, "vkbd_ry": 0.3728}
+{"t": 89.027, "type": "pointer", "mask": 1, "x": 862, "y": 690, "nx": 0.449192, "ny": 0.639481, "vkbd": "demo_otp", "vkbd_rx": 0.5074, "vkbd_ry": 0.9053}
+{"t": 89.0523, "type": "pointer", "mask": 0, "x": 862, "y": 690, "nx": 0.449192, "ny": 0.639481, "vkbd": "demo_otp", "vkbd_rx": 0.5074, "vkbd_ry": 0.9053}
+{"t": 88.1484, "t_end": 89.2025, "type": "credential", "cred_type": "otp", "var_name": "DEMO_OTP", "label": "Public synthetic code on demo screen", "key_count": 0, "used_vkbd": true, "vkbd_taps": [{"vkbd": "demo_otp", "rx": 0.5074, "ry": 0.9053, "x": 862, "y": 690}, {"vkbd": "demo_otp", "rx": 0.1287, "ry": 0.3728, "x": 759, "y": 600}, {"vkbd": "demo_otp", "rx": 0.5074, "ry": 0.3728, "x": 862, "y": 600}, {"vkbd": "demo_otp", "rx": 0.875, "ry": 0.3728, "x": 962, "y": 600}, {"vkbd": "demo_otp", "rx": 0.1287, "ry": 0.3728, "x": 759, "y": 600}, {"vkbd": "demo_otp", "rx": 0.5074, "ry": 0.9053, "x": 862, "y": 690}]}
+{"t": 89.2028, "type": "pointer", "mask": 1, "x": 774, "y": 746, "nx": 0.403335, "ny": 0.691381}
+{"t": 89.2281, "type": "pointer", "mask": 0, "x": 774, "y": 746, "nx": 0.403335, "ny": 0.691381}
+{"t": 91.3285, "type": "pointer", "mask": 0, "x": 1600, "y": 900, "nx": 0.833768, "ny": 0.834106}
+{"t": 95.8632, "type": "ocr_region", "name": "same_owner_transfer_complete", "bbox": [693, 416, 163, 42], "norm_bbox": [0.361126, 0.385542, 0.084896, 0.038889], "resolution": [1920, 1080], "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "var_name": "", "expected_text": "Transfer complete"}
+{"t": 95.8632, "type": "ocr_assert", "region_name": "same_owner_transfer_complete", "min_confidence": 0.9, "retries": 3, "languages": ["en"], "device": "auto", "masked": false, "expected_text": "Transfer complete"}

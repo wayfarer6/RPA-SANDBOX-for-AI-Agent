@@ -22,6 +22,7 @@
 <section class="rate" id="deposit" aria-labelledby="dh"><div class="sectionhead"><h2 id="dh" data-en="Term deposit rates">정기예금 금리</h2><span data-en="Higher rates earn more interest">금리가 높을수록 받는 이자가 많습니다.</span></div><div class="frame" id="dt"></div><p class="note" data-en="For comparison, a 3-month term is one quarter of a year and a 12-month term is one year. Figures are before tax.">비교를 위해 3개월은 0.25년, 12개월은 1년으로 환산한 세전 이자입니다.</p></section>
 <section class="rate" id="loan" aria-labelledby="lh"><div class="sectionhead"><h2 id="lh" data-en="Loan rates">대출 금리</h2><span data-en="Lower rates reduce interest costs">금리가 낮을수록 내는 이자가 적습니다.</span></div><div class="frame" id="lt"></div><p class="note" data-en="Annual interest assumes a constant principal for one year with no fees.">1년간 대출원금이 일정하고 수수료가 없는 경우의 연간 이자입니다.</p></section>
 <details class="method" id="method"><summary data-en="How to read the tables">비교 기준 및 표 읽는 법</summary><p data-en="Figures use the two fictional banks’ demo deposit rates and advertised loan rates. Green cells identify the higher deposit rate or lower loan rate in each row. A percentage-point gap is the difference between two annual rates.">두 가상 은행의 예금 약정금리와 대출 광고금리를 사용합니다. 연녹색 칸은 각 행에서 예금은 높은 금리, 대출은 낮은 금리를 뜻합니다. 금리 차이(%p)는 두 연 금리를 뺀 값입니다.</p><p data-en="Estimated interest equals principal × annual rate × term in years, rounded down to whole won. The banking demo calculates deposit interest using actual elapsed time, so the settlement may differ.">예시 이자는 원금 × 연 금리 × 예치·대출 기간(연)으로 계산하고 원 미만은 버립니다. 은행 실습 화면은 실제 경과시간으로 예금이자를 계산하므로 정산액과 차이가 날 수 있습니다.</p></details>
+<p><a id="strategy-link" href="deposit_strategy.html" data-en="Should I switch? Compare early-redemption loss and net benefit.">옮기는 것이 유리할까요? 중도해지 손실과 순이익을 비교하세요.</a></p>
 </main><footer><div class="wrap" data-en="RPA Sandbox · Rates on this page are fictional and provided for banking simulations.">RPA Sandbox · 이 페이지의 금리는 금융 업무 실습을 위해 설정한 가상 수치입니다.</div></footer>
 <script>
 'use strict';
@@ -53,6 +54,7 @@ function render(){
  labels.forEach(({el,ko})=>el.textContent=en?el.dataset.en:ko);
  document.title=document.querySelector('.site').textContent;
  byId('lang').textContent=en?'한국어':'English';
+ byId('strategy-link').href='deposit_strategy.html?lang='+(en?'en':'ko');
  byId('deposit').hidden=group==='loan';byId('loan').hidden=group==='deposit';
  byId('dt').innerHTML=table('deposit',principal);byId('lt').innerHTML=table('loan',principal);
  const n=group==='all'?6:data[group].length;

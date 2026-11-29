@@ -1,0 +1,190 @@
+{
+  "name": "2026-11-30-01-32-42",
+  "title": "Deposit strategy | Gildong personal sign-in",
+  "description": "Verify the Gildong Hong personal certificate and source account before setting up the deposit scenario.",
+  "target_app": "Gildong Bank",
+  "tags": [],
+  "preconditions": [
+    "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge maximized with stable toolbar."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 97,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 26.084,
+  "released_stuck_buttons": false,
+  "credentials": [
+    {
+      "var": "DEMO_PIN",
+      "type": "pin",
+      "label": "Public synthetic code on demo screen",
+      "env": "RPA_VAR_DEMO_PIN",
+      "used_vkbd": true
+    }
+  ],
+  "virtual_keyboards": [
+    {
+      "name": "demo_pin",
+      "bbox": [
+        730,
+        570,
+        275,
+        173
+      ],
+      "norm_bbox": [
+        0.380406,
+        0.528267,
+        0.143229,
+        0.160185
+      ],
+      "resolution": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "ocr_regions": [],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-30-01-32-42.py",
+    "entrypoint": "replay(speed=0.8, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "Deposit strategy | Gildong personal sign-in",
+      "description": "Verify the Gildong Hong personal certificate and source account before setting up the deposit scenario.",
+      "target_app": "Gildong Bank",
+      "tags": [],
+      "preconditions": [
+        "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge maximized with stable toolbar."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [
+      {
+        "var": "DEMO_PIN",
+        "type": "pin",
+        "label": "Public synthetic code on demo screen",
+        "env": "RPA_VAR_DEMO_PIN",
+        "used_vkbd": true
+      }
+    ],
+    "virtual_keyboards": [
+      {
+        "name": "demo_pin",
+        "bbox": [
+          730,
+          570,
+          275,
+          173
+        ],
+        "norm_bbox": [
+          0.380406,
+          0.528267,
+          0.143229,
+          0.160185
+        ],
+        "resolution": [
+          1920,
+          1080
+        ]
+      }
+    ],
+    "ocr_regions": [],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 13.7524,
+        "action": "pointer_down",
+        "x": 554,
+        "y": 522,
+        "nx": 0.288692,
+        "ny": 0.483781
+      },
+      {
+        "t": 23.2554,
+        "action": "pointer_down",
+        "x": 766,
+        "y": 588,
+        "nx": 0.399166,
+        "ny": 0.544949,
+        "vkbd": "demo_pin",
+        "vkbd_rel": [
+          0.1314,
+          0.1047
+        ]
+      },
+      {
+        "t": 23.4312,
+        "action": "pointer_down",
+        "x": 970,
+        "y": 635,
+        "nx": 0.505472,
+        "ny": 0.588508,
+        "vkbd": "demo_pin",
+        "vkbd_rel": [
+          0.8759,
+          0.3779
+        ]
+      },
+      {
+        "t": 23.6069,
+        "action": "pointer_down",
+        "x": 869,
+        "y": 634,
+        "nx": 0.45284,
+        "ny": 0.587581,
+        "vkbd": "demo_pin",
+        "vkbd_rel": [
+          0.5073,
+          0.3721
+        ]
+      },
+      {
+        "t": 23.7826,
+        "action": "pointer_down",
+        "x": 970,
+        "y": 679,
+        "nx": 0.505472,
+        "ny": 0.629286,
+        "vkbd": "demo_pin",
+        "vkbd_rel": [
+          0.8759,
+          0.6337
+        ]
+      },
+      {
+        "t": 23.2553,
+        "action": "credential_input",
+        "cred_type": "pin",
+        "var": "DEMO_PIN",
+        "used_vkbd": true
+      },
+      {
+        "t": 23.9584,
+        "action": "pointer_down",
+        "x": 758,
+        "y": 782,
+        "nx": 0.394997,
+        "ny": 0.724745
+      }
+    ]
+  },
+  "robot_script": "2026-11-30-01-32-42.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}

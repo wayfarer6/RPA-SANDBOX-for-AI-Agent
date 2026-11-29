@@ -1,0 +1,56 @@
+1
+00:00:00,000 --> 00:00:08,000
+[Screenshot] Two agents inspect fictional banks over VNC. RPA Sandbox records their UI actions.
+
+2
+00:00:08,000 --> 00:00:18,000
+[Screenshot] Screen evidence: RPA offers 3.2% for 12 months, versus Gildong’s 2.9%. Check more than the headline rate.
+
+3
+00:00:18,000 --> 00:00:38,000
+Scenario setup: open one KRW 1,000,000 deposit at 2.9%, using the real-time clock. [3x playback]
+
+4
+00:00:38,000 --> 00:00:50,000
+[Screenshot] Quote evidence: redeeming now pays KRW 0 interest. Compare that loss with the replacement’s projected return.
+
+5
+00:00:50,000 --> 00:01:06,000
+[Screenshot] MOVE: 0 + 32,000 − 29,000 = KRW 3,000 projected benefit. Same owner, liquidity deadline and cash reserve verified.
+
+6
+00:01:06,000 --> 00:01:26,000
+Redeem the verified existing contract once, then inspect its receipt. This returns principal, not new profit.
+
+7
+00:01:26,000 --> 00:01:44,000
+Send exactly KRW 1,000,000 to the same owner’s RPA account. Verify the recipient before submitting once. [1.5x playback]
+
+8
+00:01:44,000 --> 00:01:54,000
+[Screenshot] Receipt evidence: transfer ac995d0c-e8b3b27a succeeded. The source retains KRW 4,125,000 liquid cash.
+
+9
+00:01:54,000 --> 00:02:09,000
+Independently verify the recipient: checking rose from KRW 3,250,000 to KRW 4,250,000.
+
+10
+00:02:09,000 --> 00:02:36,000
+Verify principal, 3.2% rate, real-time clock and maturity. Submit the replacement deposit once and check its receipt. [2x playback]
+
+11
+00:02:36,000 --> 00:02:46,000
+[Screenshot] Receipt evidence: the new deposit is open. KRW 32,000 is projected maturity interest, not money earned today.
+
+12
+00:02:46,000 --> 00:02:56,000
+[Screenshot] Verify the active replacement contract and the balances. Principal is conserved; future interest remains a projection.
+
+13
+00:02:56,000 --> 00:03:14,000
+[Screenshot] Counterexample: after 180 days, KEEP. A new 12-month term misses the deadline; the eligible 3-month option loses KRW
+21,604.
+
+14
+00:03:14,000 --> 00:03:22,000
+[Screenshot] The agent interprets screens and chooses actions; RPA Sandbox records inputs and OCR checks. All money is fictional.

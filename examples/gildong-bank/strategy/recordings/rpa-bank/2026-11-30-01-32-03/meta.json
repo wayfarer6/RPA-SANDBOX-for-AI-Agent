@@ -1,0 +1,843 @@
+{
+  "name": "2026-11-30-01-32-03",
+  "title": "RPA strategy | Open verified higher-rate deposit",
+  "description": "Verify and open one KRW1,000,000 12-month 3.2% real-time deposit for Gildong Hong; confirm the successful receipt. Financial execution evidence; do not repeat against the completed state.",
+  "target_app": "RPA Bank",
+  "tags": [],
+  "preconditions": [
+    "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge F11 fullscreen."
+  ],
+  "title_source": "user",
+  "resolution": "1920x1080",
+  "resolution_detected": true,
+  "scale": "100%",
+  "display_scale": 1.0,
+  "events": 74,
+  "dropped": 0,
+  "clamped": 0,
+  "oob": 0,
+  "duration": 112.7741,
+  "released_stuck_buttons": false,
+  "credentials": [
+    {
+      "var": "DEMO_OTP",
+      "type": "otp",
+      "label": "Public synthetic code on demo screen",
+      "env": "RPA_VAR_DEMO_OTP",
+      "used_vkbd": true
+    }
+  ],
+  "virtual_keyboards": [
+    {
+      "name": "demo_otp",
+      "bbox": [
+        724,
+        523,
+        273,
+        170
+      ],
+      "norm_bbox": [
+        0.37728,
+        0.484708,
+        0.142187,
+        0.157407
+      ],
+      "resolution": [
+        1920,
+        1080
+      ]
+    }
+  ],
+  "ocr_regions": [
+    {
+      "name": "destination_rate",
+      "bbox": [
+        961,
+        685,
+        144,
+        57
+      ],
+      "norm_bbox": [
+        0.500782,
+        0.634847,
+        0.075,
+        0.052778
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "3.2%"
+    },
+    {
+      "name": "destination_term",
+      "bbox": [
+        964,
+        720,
+        282,
+        44
+      ],
+      "norm_bbox": [
+        0.502345,
+        0.667285,
+        0.146875,
+        0.040741
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "12 months"
+    },
+    {
+      "name": "destination_minimum",
+      "bbox": [
+        964,
+        720,
+        282,
+        44
+      ],
+      "norm_bbox": [
+        0.502345,
+        0.667285,
+        0.146875,
+        0.040741
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "500,000"
+    },
+    {
+      "name": "deposit_payout_account",
+      "bbox": [
+        995,
+        492,
+        135,
+        39
+      ],
+      "norm_bbox": [
+        0.518499,
+        0.455978,
+        0.070312,
+        0.036111
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "210-100-000121"
+    },
+    {
+      "name": "deposit_principal",
+      "bbox": [
+        994,
+        447,
+        131,
+        43
+      ],
+      "norm_bbox": [
+        0.517978,
+        0.414272,
+        0.068229,
+        0.039815
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "KRW 1,000,000"
+    },
+    {
+      "name": "real_time_clock",
+      "bbox": [
+        993,
+        577,
+        98,
+        44
+      ],
+      "norm_bbox": [
+        0.517457,
+        0.534754,
+        0.051042,
+        0.040741
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Real time"
+    },
+    {
+      "name": "deposit_maturity",
+      "bbox": [
+        994,
+        534,
+        110,
+        43
+      ],
+      "norm_bbox": [
+        0.517978,
+        0.494903,
+        0.057292,
+        0.039815
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "2027-11-30"
+    },
+    {
+      "name": "maturity_interest",
+      "bbox": [
+        995,
+        622,
+        111,
+        39
+      ],
+      "norm_bbox": [
+        0.518499,
+        0.57646,
+        0.057813,
+        0.036111
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "KRW 32,000"
+    },
+    {
+      "name": "deposit_opened",
+      "bbox": [
+        692,
+        463,
+        147,
+        42
+      ],
+      "norm_bbox": [
+        0.360604,
+        0.429101,
+        0.076563,
+        0.038889
+      ],
+      "resolution": [
+        1920,
+        1080
+      ],
+      "min_confidence": 0.9,
+      "retries": 3,
+      "languages": [
+        "en"
+      ],
+      "device": "auto",
+      "masked": false,
+      "var_name": "",
+      "expected_text": "Deposit opened"
+    }
+  ],
+  "cua_manifest": {
+    "schema": "rpa.cua_replacement.v1",
+    "script": "2026-11-30-01-32-03.py",
+    "entrypoint": "replay(speed=0.8, vars=dict, ocr_retries=None)",
+    "metadata": {
+      "title": "RPA strategy | Open verified higher-rate deposit",
+      "description": "Verify and open one KRW1,000,000 12-month 3.2% real-time deposit for Gildong Hong; confirm the successful receipt. Financial execution evidence; do not repeat against the completed state.",
+      "target_app": "RPA Bank",
+      "tags": [],
+      "preconditions": [
+        "1920x1080 desktop; 100% scaling and browser zoom; English demo UI; Edge F11 fullscreen."
+      ],
+      "title_source": "user"
+    },
+    "resolution": [
+      1920,
+      1080
+    ],
+    "credentials": [
+      {
+        "var": "DEMO_OTP",
+        "type": "otp",
+        "label": "Public synthetic code on demo screen",
+        "env": "RPA_VAR_DEMO_OTP",
+        "used_vkbd": true
+      }
+    ],
+    "virtual_keyboards": [
+      {
+        "name": "demo_otp",
+        "bbox": [
+          724,
+          523,
+          273,
+          170
+        ],
+        "norm_bbox": [
+          0.37728,
+          0.484708,
+          0.142187,
+          0.157407
+        ],
+        "resolution": [
+          1920,
+          1080
+        ]
+      }
+    ],
+    "ocr_regions": [
+      {
+        "name": "destination_rate",
+        "bbox": [
+          961,
+          685,
+          144,
+          57
+        ],
+        "norm_bbox": [
+          0.500782,
+          0.634847,
+          0.075,
+          0.052778
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "3.2%"
+      },
+      {
+        "name": "destination_term",
+        "bbox": [
+          964,
+          720,
+          282,
+          44
+        ],
+        "norm_bbox": [
+          0.502345,
+          0.667285,
+          0.146875,
+          0.040741
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "12 months"
+      },
+      {
+        "name": "destination_minimum",
+        "bbox": [
+          964,
+          720,
+          282,
+          44
+        ],
+        "norm_bbox": [
+          0.502345,
+          0.667285,
+          0.146875,
+          0.040741
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "500,000"
+      },
+      {
+        "name": "deposit_payout_account",
+        "bbox": [
+          995,
+          492,
+          135,
+          39
+        ],
+        "norm_bbox": [
+          0.518499,
+          0.455978,
+          0.070312,
+          0.036111
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "210-100-000121"
+      },
+      {
+        "name": "deposit_principal",
+        "bbox": [
+          994,
+          447,
+          131,
+          43
+        ],
+        "norm_bbox": [
+          0.517978,
+          0.414272,
+          0.068229,
+          0.039815
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "KRW 1,000,000"
+      },
+      {
+        "name": "real_time_clock",
+        "bbox": [
+          993,
+          577,
+          98,
+          44
+        ],
+        "norm_bbox": [
+          0.517457,
+          0.534754,
+          0.051042,
+          0.040741
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Real time"
+      },
+      {
+        "name": "deposit_maturity",
+        "bbox": [
+          994,
+          534,
+          110,
+          43
+        ],
+        "norm_bbox": [
+          0.517978,
+          0.494903,
+          0.057292,
+          0.039815
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "2027-11-30"
+      },
+      {
+        "name": "maturity_interest",
+        "bbox": [
+          995,
+          622,
+          111,
+          39
+        ],
+        "norm_bbox": [
+          0.518499,
+          0.57646,
+          0.057813,
+          0.036111
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "KRW 32,000"
+      },
+      {
+        "name": "deposit_opened",
+        "bbox": [
+          692,
+          463,
+          147,
+          42
+        ],
+        "norm_bbox": [
+          0.360604,
+          0.429101,
+          0.076563,
+          0.038889
+        ],
+        "resolution": [
+          1920,
+          1080
+        ],
+        "min_confidence": 0.9,
+        "retries": 3,
+        "languages": [
+          "en"
+        ],
+        "device": "auto",
+        "masked": false,
+        "var_name": "",
+        "expected_text": "Deposit opened"
+      }
+    ],
+    "cua_handover_protocol": {
+      "trigger": "ocr_assert_failed_after_retries",
+      "default_ocr_retries": 3,
+      "exit_code": 3,
+      "stderr_prefix": "[CUA_HANDOVER] ",
+      "schema": "rpa.cua_handover.v1"
+    },
+    "key_actions": [
+      {
+        "t": 1.7385,
+        "action": "pointer_down",
+        "x": 1372,
+        "y": 175,
+        "nx": 0.714956,
+        "ny": 0.162187
+      },
+      {
+        "t": 2.8641,
+        "action": "pointer_down",
+        "x": 1550,
+        "y": 400,
+        "nx": 0.807712,
+        "ny": 0.370714
+      },
+      {
+        "t": 13.4119,
+        "action": "ocr_assert",
+        "region": "destination_rate",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 18.0943,
+        "action": "ocr_assert",
+        "region": "destination_term",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 22.6873,
+        "action": "ocr_assert",
+        "region": "destination_minimum",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 26.1197,
+        "action": "pointer_down",
+        "x": 1046,
+        "y": 812,
+        "nx": 0.545076,
+        "ny": 0.752549
+      },
+      {
+        "t": 30.8281,
+        "action": "pointer_down",
+        "x": 807,
+        "y": 632,
+        "nx": 0.420532,
+        "ny": 0.585728
+      },
+      {
+        "t": 35.8266,
+        "action": "pointer_down",
+        "x": 846,
+        "y": 707,
+        "nx": 0.440855,
+        "ny": 0.655236
+      },
+      {
+        "t": 43.2514,
+        "action": "ocr_assert",
+        "region": "deposit_payout_account",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 50.1109,
+        "action": "ocr_assert",
+        "region": "deposit_principal",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 56.9223,
+        "action": "ocr_assert",
+        "region": "real_time_clock",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 63.5916,
+        "action": "ocr_assert",
+        "region": "deposit_maturity",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 70.1707,
+        "action": "ocr_assert",
+        "region": "maturity_interest",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      },
+      {
+        "t": 98.083,
+        "action": "pointer_down",
+        "x": 762,
+        "y": 700,
+        "nx": 0.397082,
+        "ny": 0.648749
+      },
+      {
+        "t": 105.215,
+        "action": "pointer_down",
+        "x": 862,
+        "y": 587,
+        "nx": 0.449192,
+        "ny": 0.544022,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5074,
+          0.3787
+        ]
+      },
+      {
+        "t": 105.3908,
+        "action": "pointer_down",
+        "x": 862,
+        "y": 676,
+        "nx": 0.449192,
+        "ny": 0.626506,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5074,
+          0.9053
+        ]
+      },
+      {
+        "t": 105.5665,
+        "action": "pointer_down",
+        "x": 862,
+        "y": 676,
+        "nx": 0.449192,
+        "ny": 0.626506,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5074,
+          0.9053
+        ]
+      },
+      {
+        "t": 105.7422,
+        "action": "pointer_down",
+        "x": 760,
+        "y": 542,
+        "nx": 0.39604,
+        "ny": 0.502317,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.1324,
+          0.1124
+        ]
+      },
+      {
+        "t": 105.9179,
+        "action": "pointer_down",
+        "x": 861,
+        "y": 541,
+        "nx": 0.448671,
+        "ny": 0.50139,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5037,
+          0.1065
+        ]
+      },
+      {
+        "t": 106.0935,
+        "action": "pointer_down",
+        "x": 861,
+        "y": 541,
+        "nx": 0.448671,
+        "ny": 0.50139,
+        "vkbd": "demo_otp",
+        "vkbd_rel": [
+          0.5037,
+          0.1065
+        ]
+      },
+      {
+        "t": 105.2149,
+        "action": "credential_input",
+        "cred_type": "otp",
+        "var": "DEMO_OTP",
+        "used_vkbd": true
+      },
+      {
+        "t": 106.2693,
+        "action": "pointer_down",
+        "x": 794,
+        "y": 732,
+        "nx": 0.413757,
+        "ny": 0.678406
+      },
+      {
+        "t": 112.7741,
+        "action": "ocr_assert",
+        "region": "deposit_opened",
+        "min_confidence": 0.9,
+        "retries": 3,
+        "masked": false,
+        "on_fail": "handover_to_cua"
+      }
+    ]
+  },
+  "robot_script": "2026-11-30-01-32-03.robot",
+  "resync": 0,
+  "pending_bytes_at_stop": 0,
+  "unsupported": false
+}
