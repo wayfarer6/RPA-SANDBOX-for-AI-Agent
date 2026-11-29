@@ -3,12 +3,13 @@ import json
 import os
 from pathlib import Path
 import queue
+import socket
 import subprocess
 import sys
 import threading
 import webbrowser
 
-from runtime import HERE, PROFILE, SERVER, environment, launcher_command, python, read, select, settings, write, prepare_windows_venv, workspace_catalog
+from runtime import HERE, PROFILE, SERVER, environment, launcher_command, python, read, select, settings, write, prepare_windows_venv, workspace_catalog, workspace_identifier, desktop_entries, environment_workspace, environment_ready
 
 if __name__ == "__main__" and sys.argv[1:] == ["--mcp"]:
     from gateway import stdio
@@ -29,6 +30,12 @@ from collection_store import WORKFLOW_ID, create_collection, list_collections, s
 
 
 def install(workspace, config, report):
+    owner = environment_workspace(workspace)
+    if owner != Path(workspace).resolve():
+        if not environment_ready(owner):
+            raise ValueError(f"The shared environment is not ready. Set it up in {owner} first.")
+        report(f"Using the ready environment from {owner}")
+        return
     interpreter = python(workspace)
     env = environment(workspace, config)
     marker = workspace / ".venv" / ".rpa-ready.json"
@@ -66,7 +73,12 @@ class Welcome:
         root.report_callback_exception = lambda typ, exc, tb: messagebox.showerror("RPA Sandbox", str(exc), parent=root)
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.gateway = None
-        self.recorder = None
+        self.recorders = {}
+        self.session_passwords = {}
+        self.multiview = None
+        self.multiview_url = ""
+        self.desktop_snapshot = []
+        self.desktop_refreshing = False
         self.busy = False
         self.events = queue.Queue()
         self.status = tk.StringVar(value="Choose a workspace, then select Set Up Environment.")
@@ -90,7 +102,7 @@ class Welcome:
         notebook = ttk.Notebook(shell)
         notebook.pack(fill="both", expand=True)
         self.pages = []
-        for title in ("1  Environment", "2  Recordings", "3  Collections", "4  MCP Server", "5  Sandbox Setup"):
+        for title in ("1  Environment", "2  Recordings", "3  Collections", "4  MCP Server", "5  View Sandbox"):
             page = ttk.Frame(notebook, padding=18)
             notebook.add(page, text=title)
             self.pages.append(page)
@@ -112,7 +124,10 @@ class Welcome:
         self.env_status.pack(anchor="w")
         self.include_sandbox = tk.BooleanVar(value=False)
         ttk.Checkbutton(a, text="Also set up the Ubuntu GUI container", variable=self.include_sandbox).pack(anchor="w")
-        self.button(a, "Set Up Environment", self.prepare)
+        environment_actions = ttk.Frame(a)
+        environment_actions.pack(anchor="w", pady=3)
+        ttk.Button(environment_actions, text="Set Up Environment", command=self.prepare).pack(side="left", padx=(0, 6))
+        ttk.Button(environment_actions, text="Reuse Ready Environment…", command=self.reuse_environment).pack(side="left")
         self.field(b, "Recordings and collections folder", self.recordings, self.choose_recordings)
         self.field(b, "VNC host", self.host)
         self.field(b, "VNC port", self.vnc_port)
@@ -144,21 +159,38 @@ class Welcome:
         self.button(d, "Copy MCP Client JSON", lambda: self.copy_config(False))
         self.engine = tk.StringVar(value=self.config.get("sandbox_engine", "Docker Desktop"))
         self.graphics = tk.StringVar(value=self.config.get("sandbox_graphics", "CPU"))
-        ttk.Label(e, text="Ubuntu 24.04 · XFCE desktop · Firefox · 1920 × 1080").pack(anchor="w", pady=(0, 10))
-        ttk.Label(e, text="Install and start Docker Desktop or Podman Desktop before setting up the sandbox.",
-                  wraplength=660).pack(anchor="w", pady=(0, 4))
-        ttk.Label(e, text="Windows GPU workloads require the WSL 2 backend, Linux containers, and a compatible GPU driver.",
-                  wraplength=660).pack(anchor="w", pady=(0, 10))
+        ttk.Label(e, text="Active Desktop").pack(anchor="w")
+        self.desktop_picker = ttk.Combobox(e, state="readonly")
+        self.desktop_picker.pack(fill="x", pady=(2, 10))
+        self.desktop_picker.bind("<<ComboboxSelected>>", self.select_desktop)
+        ttk.Label(e, text="Desktop Preset").pack(anchor="w")
+        preset = ttk.Combobox(e, state="readonly", values=("Ubuntu 24.04 XFCE (Default)",), width=35)
+        preset.current(0)
+        preset.pack(anchor="w", pady=(2, 10))
+        ttk.Label(e, text="Install and start Docker Desktop or Podman Desktop before starting a sandbox.",
+                  wraplength=660).pack(anchor="w", pady=(0, 8))
+        modes = ttk.Frame(e)
+        modes.pack(fill="x")
         for label, var, choices in (("Container engine", self.engine, ("Docker Desktop", "Podman Desktop")),
                                     ("Graphics", self.graphics, ("CPU", "Mesa GPU", "NVIDIA GPU"))):
-            ttk.Label(e, text=label).pack(anchor="w")
-            ttk.Combobox(e, state="readonly", textvariable=var, values=choices).pack(anchor="w", pady=(0, 7))
-        ttk.Label(e, text="Ubuntu home files are saved under sandbox/volumes in your workspace.").pack(anchor="w", pady=6)
-        self.button(e, "Set Up & Open Ubuntu Desktop", self.open_sandbox)
-        self.button(e, "Stop Ubuntu Desktop", lambda: self.open_sandbox(stop=True))
+            column = ttk.Frame(modes)
+            column.pack(side="left", padx=(0, 18))
+            ttk.Label(column, text=label).pack(anchor="w")
+            ttk.Combobox(column, state="readonly", textvariable=var, values=choices).pack(anchor="w", pady=(0, 7))
+        ttk.Label(e, text="Ubuntu home files are saved under sandbox/volumes in each workspace.").pack(anchor="w", pady=6)
+        actions = ttk.Frame(e)
+        actions.pack(fill="x", pady=4)
+        for label, action in (("Start Sandbox", self.open_sandbox),
+                              ("Stop", lambda: self.open_sandbox(stop=True)),
+                              ("Open Web UI (noVNC)", lambda: self.open_recorder("web"))):
+            ttk.Button(actions, text=label, command=action).pack(side="left", padx=(0, 6))
+        self.button(e, "Open 2x2 Multi-View", self.open_multiview)
+        self.desktop_status = ttk.Label(e, wraplength=660)
+        self.desktop_status.pack(anchor="w", pady=(8, 0))
         ttk.Label(shell, textvariable=self.status, wraplength=760).pack(anchor="w", pady=(10, 0))
         self.populate()
         self.root.after(150, self.poll)
+        self.root.after(5000, self.refresh_desktops)
 
     def field(self, parent, label, variable, chooser=None, *, masked=False):
         ttk.Label(parent, text=label).pack(anchor="w")
@@ -183,31 +215,175 @@ class Welcome:
                               (self.port, "port"), (self.recordings, "recordings")):
             variable.set(profile.get("mcp_port", self.config[key]) if key == "port" else self.config[key])
         self.refresh()
-        self.env_status.configure(text="Ready" if self.ready() else "Setup required")
+        owner = environment_workspace(self.workspace)
+        self.env_status.configure(text=(f"Ready · shared environment: {owner}" if owner != self.workspace.resolve() else "Ready")
+                                  if self.ready() else "Setup required")
+        self.refresh_desktops(schedule=False)
+
+    def select_desktop(self, event=None):
+        index = self.desktop_picker.current()
+        if 0 <= index < len(self.desktop_snapshot):
+            self.select_workspace(self.desktop_snapshot[index]["path"])
+
+    def refresh_desktops(self, schedule=True):
+        if schedule:
+            self.root.after(5000, self.refresh_desktops)
+        if self.desktop_refreshing:
+            return
+        self.remember_password()
+        profile = read(PROFILE, {})
+        paths = list(profile.get("workspaces") or [])
+        if str(self.workspace) not in paths:
+            paths.append(str(self.workspace))
+        entries = desktop_entries({**profile, "workspaces": paths})
+        passwords = dict(self.session_passwords)
+        for entry in entries:
+            process = self.recorders.get(entry["id"])
+            if process is not None and process.poll() is None:
+                endpoint = read(Path(entry["path"]) / "config/recorder-endpoint.json", {})
+                if (endpoint.get("schema") == "rpa.recorder.endpoint.v1"
+                        and Path(endpoint.get("base_dir", "")).resolve() == Path(entry["recordings"]).resolve()
+                        and (endpoint.get("host"), endpoint.get("port")) == (entry["host"], entry["port"])):
+                    for field in ("web_url", "control_url"):
+                        if endpoint.get(field):
+                            entry[field] = endpoint[field]
+            saved = passwords.get(entry["id"])
+            if saved and saved[:2] == (entry["host"], str(entry["port"])):
+                entry["password"] = saved[2]
+        self.desktop_refreshing = True
+        def probe():
+            for entry in entries:
+                try:
+                    with socket.create_connection((entry["host"], entry["port"]), timeout=0.25):
+                        entry["state"] = "Running"
+                except OSError:
+                    if entry["state"] != "Stopped":
+                        entry["state"] = "Offline"
+            self.events.put(("desktops", entries))
+        threading.Thread(target=probe, daemon=True).start()
+
+    def show_desktops(self, entries):
+        self.desktop_snapshot = entries
+        labels = [f"#{item['number']} {item['name']} · {item['host']}:{item['port']} ({item['state']})" for item in entries]
+        self.desktop_picker.configure(values=labels)
+        active = workspace_identifier(self.workspace)
+        index = next((i for i, item in enumerate(entries) if item["id"] == active), -1)
+        if index >= 0:
+            self.desktop_picker.current(index)
+        count = sum(item["state"] == "Running" for item in entries)
+        self.desktop_status.configure(text=f"{count} desktop(s) reachable. Multi-View shows four desktops per page; select a tile to control it.")
+        self.send_multiview_entries()
+
+    def multiview_entries(self):
+        # HTTP request threads read this snapshot without calling Tk variables.
+        return [dict(item) for item in self.desktop_snapshot]
+
+    def send_multiview_entries(self):
+        if self.multiview is not None and self.multiview.poll() is None:
+            try:
+                self.multiview.stdin.write(json.dumps(self.multiview_entries()) + "\n")
+                self.multiview.stdin.flush()
+            except (BrokenPipeError, OSError):
+                self.status.set("Multi-View disconnected. Open it again to reconnect.")
+
+    def open_multiview(self):
+        self.save()
+        self.remember_password()
+        # Include recent password edits immediately, before the next health poll.
+        for entry in self.desktop_snapshot:
+            saved = self.session_passwords.get(entry["id"])
+            if saved and saved[:2] == (entry["host"], str(entry["port"])):
+                entry["password"] = saved[2]
+        if self.multiview is not None and self.multiview.poll() is None:
+            self.send_multiview_entries()
+            if self.multiview_url:
+                webbrowser.open(self.multiview_url)
+            return
+        if self.multiview is not None:
+            for pipe in (self.multiview.stdin, self.multiview.stdout):
+                if pipe:
+                    pipe.close()
+        candidates = [self.workspace, *(Path(item["path"]) for item in self.desktop_snapshot)]
+        workspace = next((path for path in candidates if environment_ready(path)), None)
+        if workspace is None:
+            raise ValueError("Set Up Environment in at least one workspace before opening Multi-View.")
+        log = workspace / "config/multiview.log"
+        with log.open("a", encoding="utf-8") as stream:
+            self.multiview = subprocess.Popen(
+                [python(workspace), SERVER / "multiview.py", "--catalog-stdin"],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stream,
+                text=True, encoding="utf-8", env=environment(workspace, settings(workspace)))
+        process = self.multiview
+        self.multiview_url = ""
+        self.send_multiview_entries()
+        self.status.set("Opening 2x2 Multi-View. Use Previous and Next to see more desktops.")
+        def ready():
+            try:
+                response = json.loads(process.stdout.readline())
+                self.events.put(("multiview_ready", (process, response["url"])))
+            except (OSError, ValueError, KeyError):
+                self.events.put(("multiview_error", f"Multi-View could not start. See {log}"))
+        threading.Thread(target=ready, daemon=True).start()
 
     def ready(self):
-        return python(self.workspace).is_file() and (self.workspace / ".venv/.rpa-ready.json").is_file()
+        return environment_ready(self.workspace)
+
+    def reuse_environment(self):
+        self.editable()
+        source = filedialog.askdirectory(title="Choose a workspace whose environment is already Ready",
+                                         initialdir=self.workspace.parent)
+        if not source:
+            return
+        owner = environment_workspace(Path(source))
+        if owner == self.workspace.resolve():
+            raise ValueError("Choose another workspace with a ready environment.")
+        if not environment_ready(owner):
+            raise ValueError("That workspace is not Ready. Complete Set Up Environment there first.")
+        previous = self.config
+        self.config = {**self.config, "environment_workspace": str(owner)}
+        try:
+            self.save()
+        except Exception:
+            self.config = previous
+            raise
+        self.env_status.configure(text=f"Ready · shared environment: {owner}")
+        self.status.set("Python and OCR reuse the selected environment. Recordings and sandbox files remain in this workspace.")
 
     def require_ready(self):
         if not self.ready() or self.busy:
             raise ValueError("Complete setup in the Environment tab first.")
+
+    @property
+    def recorder(self):
+        return self.recorders.get(workspace_identifier(self.workspace))
 
     def editable(self):
         if self.busy or (self.recorder and self.recorder.poll() is None):
             raise ValueError("Finish setup and close the current recorder before changing workspace settings.")
 
     def choose_workspace(self):
-        self.editable()
+        if self.busy:
+            raise ValueError("Wait for setup to finish before changing workspace.")
         path = filedialog.askdirectory(title="Choose a workspace folder", initialdir=self.workspace.parent)
         if path:
             self.select_workspace(path)
 
+    def remember_password(self):
+        key = workspace_identifier(self.workspace)
+        self.session_passwords[key] = (self.host.get().strip(), self.vnc_port.get(), self.vnc_password.get())
+
     def select_workspace(self, path):
-        self.editable()
+        if self.busy:
+            raise ValueError("Wait for setup to finish before changing workspace.")
+        self.remember_password()
         self.workspace = Path(path).resolve()
         select(self.workspace)
         self.config = settings(self.workspace)
+        saved = self.session_passwords.get(workspace_identifier(self.workspace))
         self.populate()
+        if saved and saved[:2] == (self.host.get().strip(), self.vnc_port.get()):
+            self.vnc_password.set(saved[2])
+            self.remember_password()
         self.save()
         self.status.set("Workspace selected. Existing agent sessions keep their own workspace; reconnect to see newly registered folders.")
 
@@ -229,6 +405,8 @@ class Welcome:
             raise ValueError("Stop the server before changing the shared MCP port.")
         new = dict(recordings=self.recordings.get(), port=ports[0], host=host, vnc_port=ports[1],
                    sandbox_engine=self.engine.get(), sandbox_graphics=self.graphics.get())
+        if self.config.get("environment_workspace"):
+            new["environment_workspace"] = self.config["environment_workspace"]
         if self.config != new:
             self.editable()
         Path(new["recordings"]).mkdir(parents=True, exist_ok=True)
@@ -274,12 +452,22 @@ class Welcome:
     def open_recorder(self, view="gui"):
         self.require_ready()
         self.save()
+        if not self.vnc_password.get():
+            state = read(self.workspace / "config/sandbox.json", {})
+            if state.get("status") == "running" and (state.get("host"), state.get("port")) == (self.config["host"], self.config["vnc_port"]):
+                from sandbox_runtime import connection_info
+                self.vnc_password.set(connection_info(self.workspace)["password"])
+        self.remember_password()
+        key = workspace_identifier(self.workspace)
         if self.recorder is None or self.recorder.poll() is not None:
+            endpoint_file = self.workspace / "config/recorder-endpoint.json"
+            endpoint_file.unlink(missing_ok=True)
             # The Windows launcher uses pythonw, whose inherited console handles
             # cannot reliably carry recorder diagnostics. Keep a real log handle.
             with (self.workspace / "config/recorder.log").open("a", encoding="utf-8") as stream:
-                self.recorder = subprocess.Popen([
+                self.recorders[key] = subprocess.Popen([
                     python(self.workspace), SERVER / "gui_recorder-v7.py", "--gui", "--desktop-controls",
+                    "--endpoint-file", str(endpoint_file),
                     "--base-dir", self.config["recordings"], "--host", self.config["host"],
                     "--port", str(self.config["vnc_port"])], stdin=subprocess.PIPE, text=True, encoding="utf-8",
                     stdout=stream, stderr=subprocess.STDOUT,
@@ -388,6 +576,19 @@ class Welcome:
     def poll(self):
         while not self.events.empty():
             kind, value = self.events.get()
+            if kind == "multiview_ready":
+                process, url = value
+                if process is self.multiview:
+                    self.multiview_url = url
+                    webbrowser.open(url)
+                continue
+            if kind == "multiview_error":
+                self.status.set(value)
+                continue
+            if kind == "desktops":
+                self.desktop_refreshing = False
+                self.show_desktops(value)
+                continue
             if kind in ("sandbox", "sandbox_error"):
                 self.busy = False
                 self.env_status.configure(text="Ready" if self.ready() else "Setup required")
@@ -420,12 +621,16 @@ class Welcome:
         if self.gateway and self.gateway.poll() is not None:
             self.stop()
             self.status.set(f"MCP server stopped unexpectedly. See {self.workspace / 'config/mcp.log'}")
-        if self.recorder and self.recorder.poll() is not None:
-            code = self.recorder.returncode
-            self.recorder.stdin.close()
-            self.recorder = None
-            self.status.set(f"Recorder exited with code {code}. See {self.workspace / 'config/recorder.log'}")
-            self.refresh()
+        for key, process in list(self.recorders.items()):
+            if process.poll() is not None:
+                if process.stdin:
+                    process.stdin.close()
+                del self.recorders[key]
+                entry = next((item for item in self.desktop_snapshot if item["id"] == key), None)
+                name = entry["name"] if entry else key
+                self.status.set(f"Recorder for {name} exited with code {process.returncode}.")
+                if key == workspace_identifier(self.workspace):
+                    self.refresh()
         self.root.after(150, self.poll)
 
     def close(self):
@@ -433,8 +638,17 @@ class Welcome:
             self.status.set("Wait for setup to finish before closing the window.")
             return
         self.stop()
-        if self.recorder:
-            self.recorder.stdin.close()
+        if self.multiview:
+            self.multiview.stdin.close()
+            try:
+                self.multiview.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                self.multiview.terminate()
+            if self.multiview.stdout:
+                self.multiview.stdout.close()
+        for process in self.recorders.values():
+            if process.stdin:
+                process.stdin.close()
         self.root.destroy()
 
 

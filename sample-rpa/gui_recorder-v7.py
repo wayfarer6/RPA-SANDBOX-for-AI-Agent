@@ -6163,7 +6163,8 @@ class RpaWebServer:
                 parts = path.split("/", 3)
                 if (len(parts) == 4 and parts[1] == "control"
                         and hmac.compare_digest(parts[2], server_ref.web_token)
-                        and parts[3] in ("api/replay/vkbd/state", "api/replay/vkbd/pause", "api/cua/handover")):
+                        and parts[3] in ("api/state", "api/replay/vkbd/state", "api/replay/vkbd/pause",
+                                         "api/replay/vkbd/resume", "api/cua/handover")):
                     self.path = "/" + parts[3]
                     return True
                 return self._browser_allowed() and self._same_origin()
@@ -8213,6 +8214,39 @@ def _exec_replay_cli(argv: list[str]) -> int:
     return 0
 
 
+def _write_desktop_endpoint(path, gui):
+    """Publish the owned recorder endpoint to its desktop launcher only."""
+    if not path:
+        return
+    filename = os.path.abspath(path)
+    os.makedirs(os.path.dirname(filename), exist_ok=True)
+    payload = {"schema": "rpa.recorder.endpoint.v1", "pid": os.getpid(),
+               "base_dir": os.path.abspath(gui.base_dir),
+               "host": gui.var_host.get().strip(), "port": int(gui.var_port.get()),
+               "web_url": gui.web_server.browser_url("mode=idle&connect=1"),
+               "control_url": gui.web_server.control_url()}
+    fd, temporary = tempfile.mkstemp(prefix=".recorder-endpoint-", dir=os.path.dirname(filename))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(payload, stream)
+        os.replace(temporary, filename)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def _remove_desktop_endpoint(path):
+    if not path:
+        return
+    try:
+        with open(path, encoding="utf-8") as stream:
+            owned = json.load(stream).get("pid") == os.getpid()
+        if owned:
+            os.unlink(path)
+    except (OSError, ValueError):
+        pass
+
+
 def open_recorder_gui(options=None) -> int:
     if options is not None and find_spec("ocr_runtime") is not None:
         from ocr_runtime import require_ocr
@@ -8246,6 +8280,7 @@ def open_recorder_gui(options=None) -> int:
                           password=os.environ.get("VNC_PASSWORD", ""), speed=options.speed, scale=options.scale,
                           ocr_retries=options.ocr_retries, managed=True)
         if controlled:
+            _write_desktop_endpoint(getattr(options, "endpoint_file", None), gui)
             last_welcome_password = None
 
             def show_view(command):
@@ -8255,6 +8290,7 @@ def open_recorder_gui(options=None) -> int:
                     gui.var_pass.set(command["password"])
                     gui.web_server.web_password = command["password"]
                     last_welcome_password = command["password"]
+                _write_desktop_endpoint(getattr(options, "endpoint_file", None), gui)
                 if command["view"] == "gui":
                     root.deiconify()
                     root.lift()
@@ -8281,7 +8317,10 @@ def open_recorder_gui(options=None) -> int:
                 root.after(0, root.deiconify)
 
             threading.Thread(target=receive_views, daemon=True).start()
-    root.mainloop()
+    try:
+        root.mainloop()
+    finally:
+        _remove_desktop_endpoint(getattr(options, "endpoint_file", None))
     return 0
 
 
@@ -8292,6 +8331,7 @@ def main() -> None:
     if len(sys.argv) >= 2 and sys.argv[1] == "--gui":
         ap = argparse.ArgumentParser(description="Open Recorder GUI")
         ap.add_argument("--desktop-controls", action="store_true", help=argparse.SUPPRESS)
+        ap.add_argument("--endpoint-file", default="", help=argparse.SUPPRESS)
         ap.add_argument("--base-dir", required=True)
         ap.add_argument("--host", default=DEFAULT_HOST)
         ap.add_argument("--port", type=int, default=DEFAULT_PORT)

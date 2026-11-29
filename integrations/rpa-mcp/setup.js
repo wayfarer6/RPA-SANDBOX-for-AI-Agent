@@ -12,6 +12,7 @@ const passwordKey = "vncPassword";
 let preferredWorkspacePath;
 const commands = {
     workspaceConnections: ["Workspace Connections", "folder-library"],
+    openMultiView: ["Open 2x2 Multi-View", "layout"],
     addWorkspace: ["Add Workspace Folder", "new-folder"],
     sandboxStart: ["Start Workspace Container", "vm"],
     sandboxStop: ["Stop Workspace Container", "debug-stop"],

@@ -1,5 +1,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const vscode = require('vscode');
 const { pythonCommand, workspaceVncConfig, selectWorkspace } = require('./setup');
 
@@ -8,7 +9,10 @@ async function workspaceCatalog() {
         const config = vscode.workspace.getConfiguration('rpaSandbox', folder.uri);
         const target = await workspaceVncConfig(folder.uri);
         const root = path.resolve(folder.uri.fsPath);
+        const canonicalRoot = await fs.realpath(root).catch(() => root);
         return {
+            id: createHash('sha256').update(canonicalRoot).digest('hex').slice(0, 16),
+            name: folder.name || path.basename(root),
             path: root,
             recordings: config.get('recordingsDirectory') || path.join(root, 'sample-rpa'),
             python: pythonCommand(folder.uri),
@@ -34,16 +38,17 @@ function registerWorkspaces(context) {
         if (!panel) return;
         const currentPanel = panel;
         const catalog = await workspaceCatalog();
-        const cards = await Promise.all(catalog.map(async item => {
+        const cards = await Promise.all(catalog.map(async (item, index) => {
             let state = 'External VNC target';
             try {
                 const saved = JSON.parse(await fs.readFile(path.join(item.path, 'config', 'sandbox.json'), 'utf8'));
-                state = `${saved.engine || 'Container'} · ${saved.status || 'unknown'}`;
+                state = `${saved.engine || 'Container'} · ${saved.status || 'unknown'} (last known)`;
             } catch { /* No workspace container has been configured. */ }
-            return `<article><header><h2>${escape(path.basename(item.path))}</h2><span>${escape(state)}</span></header>
+            return `<article><header><h2>#${index + 1} ${escape(item.name)}</h2><span>${escape(state)}</span></header>
                 <dl><dt>Workspace</dt><dd>${escape(item.path)}</dd><dt>Python interpreter</dt><dd>${escape(item.python)}</dd>
                 <dt>Recordings</dt><dd>${escape(item.recordings)}</dd><dt>VNC target</dt><dd>${escape(item.env.RPA_VNC_HOST)}:${escape(item.env.RPA_VNC_PORT)}</dd></dl>
-                <nav><a href="${commandLink('rpaSandbox.workspaceAction', [item.path, 'select'])}">Select workspace</a>
+                <nav><a href="${commandLink('rpaSandbox.openMultiView', [item.path])}">Open Web UI</a>
+                <a href="${commandLink('rpaSandbox.workspaceAction', [item.path, 'select'])}">Select workspace</a>
                 <a href="${commandLink('rpaSandbox.workspaceAction', [item.path, 'setup'])}">Set up environment</a>
                 <a href="${commandLink('rpaSandbox.workspaceAction', [item.path, 'start'])}">Start container</a></nav></article>`;
         }));
@@ -58,7 +63,7 @@ function registerWorkspaces(context) {
             code{font-family:var(--vscode-editor-font-family)}
             nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}a{color:var(--vscode-textLink-foreground)}
             .button{display:inline-block;padding:8px 12px;border-radius:4px;background:var(--vscode-button-background);color:var(--vscode-button-foreground);text-decoration:none}
-        </style></head><body><h1>Workspace Connections</h1><p>One MCP connection for all open workspace folders.</p><a class="button" href="${commandLink('rpaSandbox.addWorkspace')}">Add workspace folder</a>
+        </style></head><body><h1>Workspace Connections</h1><p>One MCP connection for all open workspace folders.</p><a class="button" href="${commandLink('rpaSandbox.addWorkspace')}">Add workspace folder</a> <a class="button" href="${commandLink('rpaSandbox.openMultiView')}">Open 2x2 Multi-View</a>
             <div class="summary"><strong>${catalog.length} workspace${catalog.length === 1 ? '' : 's'} · 1 MCP connection · shared OCR service</strong>
             <p>Agents use <code>rpa_workspace_list</code> to find workspace IDs, then attach their session or include <code>workspace_id</code> in each tool call. Each workspace has an independent worker and container; OCR models are shared.</p></div>
             <section class="grid">${cards.join('') || '<p>Open a workspace folder to register its Python environment and VNC target.</p>'}</section>
@@ -66,7 +71,7 @@ function registerWorkspaces(context) {
     }
     context.subscriptions.push(vscode.commands.registerCommand('rpaSandbox.workspaceConnections', async () => {
         if (!panel) {
-            panel = vscode.window.createWebviewPanel('rpaSandbox.workspaces', 'RPA Sandbox · Workspaces', vscode.ViewColumn.One, { enableScripts: false, enableCommandUris: ['rpaSandbox.addWorkspace', 'rpaSandbox.workspaceAction', 'rpaSandbox.workspaceConnections'] });
+            panel = vscode.window.createWebviewPanel('rpaSandbox.workspaces', 'RPA Sandbox · Workspaces', vscode.ViewColumn.One, { enableScripts: false, enableCommandUris: ['rpaSandbox.addWorkspace', 'rpaSandbox.workspaceAction', 'rpaSandbox.workspaceConnections', 'rpaSandbox.openMultiView'] });
             panel.onDidDispose(() => { panel = undefined; }, null, context.subscriptions);
         } else panel.reveal();
         await render();

@@ -33,7 +33,9 @@
     "skills/rpa-sandbox/SKILL.md",
     "sandbox.js",
     "server/sandbox/*",
-    "workspaces.js"
+    "workspaces.js",
+    "multiview.js",
+    "server/multiview_assets/**"
   ],
   "main": "./extension.js",
   "activationEvents": [],
@@ -148,6 +150,13 @@
           "command": "rpaSandbox.workspaceAction",
           "when": "false"
         }
+      ],
+      "view/title": [
+        {
+          "command": "rpaSandbox.openMultiView",
+          "when": "view == rpaSandbox.setup",
+          "group": "navigation"
+        }
       ]
     },
     "commands": [
@@ -155,6 +164,12 @@
         "command": "rpaSandbox.workspaceConnections",
         "title": "Workspace Connections",
         "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.openMultiView",
+        "title": "Open 2x2 Multi-View",
+        "category": "RPA Sandbox",
+        "icon": "$(layout)"
       },
       {
         "command": "rpaSandbox.addWorkspace",
@@ -358,7 +373,7 @@
           {
             "id": "sandbox",
             "title": "Start a workspace sandbox container",
-            "description": "Select your workspace, then choose Docker or Podman. [Start Workspace Container](command:rpaSandbox.sandboxStart) \u00b7 [Container Status](command:rpaSandbox.sandboxStatus) \u00b7 [Stop Container](command:rpaSandbox.sandboxStop)",
+            "description": "Select your workspace, then choose Docker or Podman. [Start Workspace Container](command:rpaSandbox.sandboxStart) · [Container Status](command:rpaSandbox.sandboxStatus) · [Stop Container](command:rpaSandbox.sandboxStop)",
             "media": {
               "markdown": "media/welcome-sandbox.md"
             },

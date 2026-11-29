@@ -4,6 +4,7 @@ const { registerRecording } = require("./recording");
 
 const { registerSandbox } = require("./sandbox");
 const { workspaceCatalog, registerWorkspaces } = require("./workspaces");
+const { registerMultiView } = require("./multiview");
 let stopRecording;
 
 async function recordingDirectories() {
@@ -31,6 +32,7 @@ function activate(context) {
     const changes = new vscode.EventEmitter();
     registerSandbox(context);
     registerWorkspaces(context);
+    registerMultiView(context);
     const ensureOcr = registerSetup(context, recordingDirectories);
     stopRecording = registerRecording(context, recordingDirectories, ensureOcr);
 
