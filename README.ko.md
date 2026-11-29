@@ -14,6 +14,14 @@
 
 RPA Sandbox는 VNC로 데스크톱 작업을 녹화하고 Python과 Robot Framework로 재생합니다. AI 에이전트는 MCP를 통해 녹화를 찾고, 실행에 필요한 입력을 확인하고, 단계별 자동화를 실행할 수 있습니다. OCR 확인에 실패하면 현재 화면과 실패 단계를 확인해 이어서 처리할 수 있습니다.
 
+## 네 데스크톱을 한 화면에서 보기
+
+**Desktop → 5 View Sandbox → Open 2x2 Multi-View** 또는 **VS Code → RPA Sandbox → Setup → Open 2x2 Multi-View**를 누르세요. **Focus & control**로 원하는 화면을 조작하고 **Back to 2×2**로 돌아옵니다. 다섯 개부터는 **Previous / Next**로 넘깁니다. 먼저 워크스페이스마다 별도의 VNC 데스크톱을 준비하세요.
+
+![실제 데스크톱 네 개를 동시에 연결한 멀티뷰](docs/media/multiview-independent-input.png)
+
+[메뉴·준비·직접 조작·페이지 전환을 캡처로 따라 하기](docs/guide.ko.md#여러-가상-데스크톱을-22로-보기) · [English guide](docs/guide.en.md#multi-view)
+
 ## VSIX Welcome에서 컨테이너 샌드박스 시작
 
 **RPA Sandbox → How to Use → Start a workspace sandbox container**에서 workspace와 Docker/Podman을 선택합니다. Ubuntu XFCE와 Firefox가 준비되면 VNC 주소를 자동으로 연결합니다. 사이드바에서 시작·중지·상태 조회를 할 수 있으며, 게스트 홈은 workspace에 보존됩니다. 데스크톱 앱과 MCP도 같은 workspace 설정을 사용합니다.

@@ -47,6 +47,81 @@ The [Juice Shop demo](media/juice-shop-demo.mp4) uses Firefox in a **Debian 13 g
 
 On **macOS 13+**, install Xcode Command Line Tools before starting MCP. The server compiles the native Apple Vision helper on first use. On Apple Silicon, the helper runs as ARM64. Use `--ocr-host-info` for the languages available on the current macOS version.
 
+<a id="multi-view"></a>
+
+## View multiple desktops in a 2×2 grid
+
+This section covers **Desktop 0.1.8 / VSIX 0.5.26**. The screenshots show actual Windows 11 interactions with five Podman CPU containers. Multi-View displays up to four registered VNC desktops per page. Start each desktop before opening the viewer; use different VNC targets for independent desktops.
+
+### Desktop app
+
+1. Open **1 Environment → Workspace folder → Browse…** and select a workspace. Selected folders remain in the registered list.
+2. Run **Set Up Environment** for the first workspace.
+3. Open **5 View Sandbox** and select the workspace under **Active Desktop**. Each entry shows its name, host, port, and status.
+4. Choose **Container engine** and **Graphics**, then click **Start Sandbox** to prepare Ubuntu 24.04 XFCE.
+5. **Open Web UI (noVNC)** opens the selected desktop. **Open 2x2 Multi-View** opens the registered desktops together.
+
+The first desktop is ready in this screenshot. Find the viewer button under **5 View Sandbox**.
+
+![Desktop app View Sandbox tab and Open 2x2 Multi-View button](media/multiview-desktop-menu.png)
+
+To prepare additional workspaces without reinstalling Python packages and OCR models:
+
+1. Under **1 Environment → Workspace folder → Browse…**, select or create another folder, such as `C:\Users\USER\RPA-Sandbox-2`.
+2. Click **Reuse Ready Environment…** and select the first workspace whose environment is **Ready**.
+3. Confirm that the shared environment is Ready, then select **5 View Sandbox → Podman Desktop → CPU → Start Sandbox**.
+4. Repeat for the third and fourth workspaces, then click **Open 2x2 Multi-View**.
+
+Only the Python environment and OCR models are shared. Recordings, containers, and desktop files remain separate. Keep the original workspace's `.venv` in place. Each container still uses its own CPU and memory. Switching workspaces leaves other recorder windows open; **Stop** stops only the selected workspace's container.
+
+Check **Connected** on each tile and the different target names and ports. `5 desktops` is the total registered count; `Page 1 of 2` is the current page.
+
+![Four independent VNC desktops connected on the first page](media/multiview-four-desktops.png)
+
+### VS Code extension
+
+1. Add the required folders to the VS Code workspace using **RPA Sandbox → Workspace Connections → Add Workspace Folder**.
+2. Prepare each folder's Python environment and VNC target. Start its container if applicable.
+3. Click **RPA Sandbox → Setup → Open 2x2 Multi-View**, shown below. You can also use the Setup title bar button or **RPA Sandbox: Open 2x2 Multi-View** in the Command Palette.
+4. **Open Web UI** on a Workspace Connections card opens the viewer focused on that desktop.
+
+![VS Code sidebar Open 2x2 Multi-View menu](media/multiview-vsix-menu.png)
+
+The Desktop app uses its registered folders; the extension uses folders in the VS Code workspace. Add all the folders you want to view in the entry point you use.
+
+### Control a desktop and change pages
+
+The grid previews are view-only. Clicking a tile selects it; that click is not forwarded to the guest application.
+
+1. Click **Focus & control** on tile #2. When **Control enabled** appears, open **Home** in the guest desktop to use the file manager.
+
+![Second desktop focused with its Home file manager open](media/multiview-focus-control.png)
+
+2. Click **Back to 2×2** at the top right. Focus #3 to open and type in a terminal, then focus #4 to open Firefox. Each desktop keeps its own application state: Juice Shop in #1, a file manager in #2, a terminal in #3, and Firefox in #4.
+
+![Four desktops retaining independent applications and input](media/multiview-independent-input.png)
+
+3. Click **Next** at the bottom to reach `Page 2 of 2`. Confirm that #5 is **Connected**, then click **Focus & control** to interact with it. Return with **Back to 2×2**, then click **Previous** to revisit the first four desktops. **Refresh** reloads the registered list.
+
+![Fifth desktop connected on the second page with Previous navigation](media/multiview-second-page.png)
+
+Changing pages disconnects off-page VNC previews. It does not stop containers or active recordings and replays.
+
+Connection, focus, independent input, and page navigation were checked by clicking the actual Windows UI. macOS automated package checks passed; these screenshots do not represent a macOS GUI test.
+
+### Understand status labels
+
+| Label | Meaning |
+| --- | --- |
+| `Connected` | VNC is connected; this does not imply that automation is running. |
+| `Control enabled` | The focused desktop accepts mouse and keyboard input. |
+| `Connecting` | The VNC connection is being established. |
+| `Password required` / `Needs credentials` | VNC credentials are needed. |
+| `Authentication failed` | VNC authentication failed. |
+| `Disconnected` / `Unavailable` | The desktop is not connected. |
+
+When a recorder control connection is available, the viewer also shows **Idle**, **Recording**, **Replaying**, **Replay paused**, or **OCR needs intervention**. An OCR mismatch requests intervention; an unchanged screen while CPU OCR runs does not by itself indicate a stalled replay. **Pause**, **Resume**, and **Stop replay** appear as appropriate for the focused recorder. **Open toolbar** opens its noVNC toolbar.
+
 ## 3. Capture a workflow
 
 1. In the sidebar, choose **Create Recording**. Enter a descriptive title, purpose, target app and prerequisites. Select a collection if you want to group it with other workflows. Create a new group from **Collections → Create Collection**.

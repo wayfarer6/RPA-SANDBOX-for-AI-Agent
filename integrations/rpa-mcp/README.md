@@ -12,6 +12,25 @@ Setup, recording collections, and recent agent runs are available from the RPA S
 
 ![RPA Sandbox sidebar in VS Code with Setup, Collections and AI Agent views](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/vscode-sidebar.png)
 
+### Live 2×2 Multi-View
+
+Watch four workspace desktops together and select one to control. These screenshots show the running Windows installation with five workspace desktops.
+
+1. Open your first workspace folder in VS Code. Use **RPA Sandbox → Setup → Add Workspace Folder** to add each additional folder, then prepare its Python environment and start its workspace container. For an existing VNC desktop, configure that folder's VNC target instead.
+2. Choose **RPA Sandbox → Setup → Open 2x2 Multi-View**. The browser viewer uses the folders open in this VS Code window. **Workspace Connections → Open Web UI** opens a particular workspace directly.
+
+![VS Code RPA Sandbox Setup menu with Open 2x2 Multi-View selected](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/multiview-vsix-menu.png)
+
+3. Check the workspace name, VNC endpoint, and connection status above each live preview. Click **Focus & control** to enlarge one desktop and send mouse and keyboard input to it. Choose **Back to 2×2** to return to the grid. Grid previews are view-only.
+
+![Four connected workspace desktops displayed together in the 2×2 Multi-View grid](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/multiview-four-desktops.png)
+
+4. With more than four desktops, use **Next** and **Previous** below the grid to move between pages. This second page contains the fifth connected desktop; unused slots stay empty.
+
+![Second Multi-View page showing the fifth connected workspace desktop and pagination controls](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/multiview-second-page.png)
+
+The desktop app opens the same viewer from **5 View Sandbox → Open 2x2 Multi-View**. See the [English illustrated guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.en.md) or [한국어 그림 가이드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.ko.md) for the desktop menu and individual control screenshots.
+
 ### Recorder GUI
 
 Configure your VNC target, select a recording, review its metadata, and supply runtime inputs before replaying.

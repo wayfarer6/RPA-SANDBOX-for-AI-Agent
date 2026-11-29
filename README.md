@@ -14,6 +14,14 @@
 
 RPA Sandbox records desktop workflows over VNC and replays them through Python and Robot Framework. The MCP server lets an AI agent find recordings, inspect inputs, run ordered stages, and review OCR failures. Agents can reuse verified steps and inspect the live screen when a checkpoint fails.
 
+## View four desktops at once
+
+Open **Desktop → 5 View Sandbox → Open 2x2 Multi-View**, or **VS Code → RPA Sandbox → Setup → Open 2x2 Multi-View**. Choose **Focus & control** to operate one desktop, then **Back to 2×2** to return. With five or more desktops, use **Previous / Next**. Prepare a separate VNC target for each workspace first.
+
+![Four live desktops in Multi-View](docs/media/multiview-independent-input.png)
+
+[Step-by-step screenshots: menus, setup, control, and page navigation](docs/guide.en.md#multi-view) · [한국어 안내](docs/guide.ko.md#여러-가상-데스크톱을-22로-보기)
+
 ## Start a container sandbox from VSIX Welcome
 
 Open **RPA Sandbox → How to Use → Start a workspace sandbox container**, then select a workspace and Docker or Podman. Once Ubuntu XFCE with Firefox is ready, the VNC endpoint is connected automatically. Start, stop, and inspect the container from the sidebar; its guest home is preserved in the workspace. The desktop app and MCP use the same workspace settings.
