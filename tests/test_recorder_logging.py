@@ -14,6 +14,11 @@ spec.loader.exec_module(recorder)
 
 
 class RecorderLogging(unittest.TestCase):
+    def setUp(self):
+        tk_patch = patch.object(recorder, "tk", Mock(NORMAL="normal", END="end", DISABLED="disabled"))
+        tk_patch.start()
+        self.addCleanup(tk_patch.stop)
+
     def test_gui_keeps_unicode_and_legacy_stdout_cannot_interrupt_save(self):
         gui = Mock()
         message = "Saved: C:/작업/고객😀/recording"
