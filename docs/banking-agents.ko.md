@@ -2,6 +2,8 @@
 
 [English](banking-agents.en.md)
 
+[한국어 상황극 영상 (1분 19초)](media/gildong-bank/roleplay.ko.mp4): 사용자 요청에 따라 RPA Sandbox MCP가 두 가상 은행 화면을 조작하고, 모의 이체를 양쪽에서 확인합니다. 실제 VNC 녹화에 한국어 합성 내레이션을 더했습니다.
+
 [한국어 설명 영상 보기 (3분 29초)](media/gildong-bank/demo.ko.mp4) · [한국어 자막](media/gildong-bank/demo.ko.srt) · [전체 멀티뷰 녹화 (18분 7초)](media/gildong-bank/multiview-full.mp4)
 
 [스마트 예금 이동 시나리오](deposit-strategy.ko.md)에서는 순이익을 비교한 뒤 해지·이체·재예치하거나 기존 예금을 유지합니다.

@@ -2,6 +2,8 @@
 
 [English](README.md) · [에이전트 데모 안내](../../docs/banking-agents.ko.md) · [Windows·VirtualBox·VNC 설정](../../docs/windows-virtualbox-vnc.ko.md)
 
+[한국어 상황극 영상 (1분 19초)](../../docs/media/gildong-bank/roleplay.ko.mp4): 사용자 요청에 따라 RPA Sandbox MCP가 두 가상 은행 화면을 조작하고, 모의 이체를 양쪽에서 확인합니다. 실제 VNC 녹화에 한국어 합성 내레이션을 더했습니다.
+
 한국어/영어 전환을 지원하는 가상 은행 두 곳과 금융상품 금리 비교 페이지입니다. 두 은행은 잔액, 거래 내역, 자동이체 등을 하나의 SQLite DB로 공유합니다. Python 3 표준 라이브러리만 사용하므로 추가 패키지 설치가 필요 없습니다.
 
 저장소 루트에서 실행합니다.
