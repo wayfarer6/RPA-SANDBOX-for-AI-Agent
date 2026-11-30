@@ -10,7 +10,7 @@ import sys
 import threading
 import webbrowser
 
-from runtime import HERE, PROFILE, SERVER, environment, launcher_command, python, read, select, settings, write, prepare_windows_venv, workspace_catalog, workspace_identifier, desktop_entries, environment_workspace, environment_ready, isolated_engine, isolated_root
+from runtime import HERE, PROFILE, SERVER, environment, launcher_command, python, read, select, settings, write, prepare_windows_venv, workspace_catalog, workspace_identifier, desktop_entries, environment_workspace, environment_ready, isolated_engine, isolated_root, mcp_mode
 
 if __name__ == "__main__" and sys.argv[1:] == ["--mcp"]:
     from gateway import stdio
@@ -132,7 +132,7 @@ class Welcome:
         for target_field in (self.host, self.vnc_port):
             target_field.trace_add("write", lambda *_: self.vnc_password.set(""))
         self.port = tk.StringVar()
-        self.private_sandboxes = tk.BooleanVar(value=os.name == "posix" and read(PROFILE, {}).get("mcp_mode") == "isolated")
+        self.private_sandboxes = tk.BooleanVar(value=mcp_mode(read(PROFILE, {})) == "isolated")
         shell = ttk.Frame(root, padding=20)
         shell.pack(fill="both", expand=True)
         icon = tk.PhotoImage(master=root, file=str(HERE / "icon.png"))
@@ -149,7 +149,7 @@ class Welcome:
             notebook.add(page, text=title)
             self.pages.append(page)
         a, b, c, d, e = self.pages
-        ttk.Label(a, text="Registered workspaces · one MCP server · shared OCR").pack(anchor="w")
+        ttk.Label(a, text="Personal workspaces · shared OCR").pack(anchor="w")
         self.workspace_picker = ttk.Combobox(a, state="readonly", width=80)
         self.workspace_picker.pack(fill="x", pady=(2, 5))
         self.workspace_picker.bind("<<ComboboxSelected>>", lambda event: self.select_workspace(self.workspace_picker.get()))
@@ -225,7 +225,7 @@ class Welcome:
         self.dependency_button = ttk.Button(c, text="Install Collection Packages", command=self.install_collection_packages)
         self.dependency_button.pack(anchor="w", pady=(4, 0))
         ttk.Label(d, text="Choose how your AI app connects.", wraplength=740).pack(anchor="w", pady=(0, 8))
-        self.isolation_toggle = ttk.Checkbutton(d, text="Private sandbox per agent (UUID + token)",
+        self.isolation_toggle = ttk.Checkbutton(d, text="Private sandboxes for agents (UUID + token)",
                                                 variable=self.private_sandboxes, command=self.set_private_sandboxes)
         if os.name == "posix":
             self.isolation_toggle.pack(anchor="w", pady=(0, 6))
@@ -235,7 +235,7 @@ class Welcome:
         remote = ttk.Frame(self.connection_tabs, padding=10)
         self.connection_tabs.add(local, text="On this computer")
         self.connection_tabs.add(remote, text="Connect by URL")
-        ttk.Label(local, text="Default · local stdio. No network port is shared.", wraplength=700).pack(anchor="w", pady=(0, 7))
+        ttk.Label(local, text="Local stdio. No network port is shared.", wraplength=700).pack(anchor="w", pady=(0, 7))
         self.field(local, "Shared local MCP port", self.port)
         self.workspace_summary = ttk.Label(local, wraplength=680)
         self.workspace_summary.pack(anchor="w", pady=5)
@@ -277,7 +277,7 @@ class Welcome:
         self.desktop_picker.pack(fill="x", pady=(2, 10))
         self.desktop_picker.bind("<<ComboboxSelected>>", self.select_desktop)
         ttk.Label(e, text="Desktop Preset").pack(anchor="w")
-        preset = ttk.Combobox(e, state="readonly", values=("Ubuntu 24.04 XFCE (Default)",), width=35)
+        preset = ttk.Combobox(e, state="readonly", values=("Ubuntu 24.04 XFCE",), width=35)
         preset.current(0)
         preset.pack(anchor="w", pady=(2, 10))
         ttk.Label(e, text="Install and start Docker Desktop or Podman Desktop before starting a sandbox.",
@@ -837,7 +837,8 @@ class Welcome:
             "Agents create a private sandbox once and save its UUID and token in their own secret store. "
             "Keep these credentials private and reuse them after reconnecting."
             if self.private_sandboxes.get() else
-            "Agents can select any registered workspace. Reconnect clients after adding workspaces."
+            "Personal mode: only connect trusted clients that may access your registered workspaces. "
+            "Reconnect after adding workspaces."
         ))
 
     def set_private_sandboxes(self):

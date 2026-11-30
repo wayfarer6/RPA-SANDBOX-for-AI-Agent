@@ -94,6 +94,16 @@ def environment(workspace, config):
     return env
 
 
+def mcp_mode(profile):
+    """Never infer access to a personal workspace on macOS or Linux."""
+    mode = profile.get("mcp_mode", "isolated" if os.name == "posix" else "workspace")
+    if mode not in {"workspace", "isolated"}:
+        raise ValueError("Choose private agent or personal workspace access in MCP Server.")
+    if mode == "isolated" and os.name != "posix":
+        raise ValueError("Private agent sandboxes require macOS or Linux.")
+    return mode
+
+
 def isolated_root():
     """Keep sandbox ownership independent of the active personal workspace."""
     if os.name != "posix":

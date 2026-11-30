@@ -25,7 +25,8 @@ with tempfile.TemporaryDirectory() as temp:
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         profile["mcp_port"] = probe.getsockname()[1]
-    profile.update(mcp_mode="isolated", mcp_isolated_token=secrets.token_hex(32))
+    # Do not provide mcp_mode; private is the default for fresh POSIX profiles.
+    profile.update(mcp_isolated_token=secrets.token_hex(32))
     write(PROFILE, profile)
     private_env = dict(env, RPA_DESKTOP_MCP_MODE="isolated")
     root_dir = isolated_root()

@@ -8,7 +8,7 @@ import subprocess
 import sys
 import threading
 
-from runtime import PROFILE, SERVER, isolated_root, read, settings, workspace_catalog
+from runtime import PROFILE, SERVER, isolated_root, mcp_mode, read, settings, workspace_catalog
 from pathlib import Path
 
 
@@ -88,7 +88,7 @@ def serve():
     profile = read(PROFILE, {})
     config = settings(Path(profile["workspace"]))
     isolation = None
-    if profile.get("mcp_mode") == "isolated":
+    if mcp_mode(profile) == "isolated":
         engine = profile.get("mcp_isolated_engine", "docker")
         if engine not in {"docker", "podman"}:
             raise ValueError("The isolated MCP engine must be Docker or Podman.")
@@ -110,9 +110,9 @@ def stdio():
     if not profile:
         raise ValueError("Choose a workspace and start the MCP server in Welcome.")
     requested = os.environ.get("RPA_DESKTOP_MCP_MODE", "workspace")
-    running = profile.get("mcp_mode", "workspace")
+    running = mcp_mode(profile)
     if requested not in {"workspace", "isolated"} or requested != running:
-        raise ValueError("Start the matching workspace or private sandbox mode in Welcome.")
+        raise ValueError("This configuration does not match the MCP mode in Welcome. Copy the current configuration before connecting.")
     token_field = "mcp_isolated_token" if requested == "isolated" else "token"
     port = profile.get("mcp_port", settings(Path(profile["workspace"]))["port"])
     with socket.create_connection(("127.0.0.1", port), timeout=15) as client:

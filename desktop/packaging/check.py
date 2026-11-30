@@ -51,8 +51,7 @@ with tempfile.TemporaryDirectory() as temp:
         window.notebook.select(window.pages[3])
         root.update()
         assert window.isolation_toggle.winfo_ismapped()
-        window.isolation_toggle.invoke()
-        assert read(PROFILE, {})["mcp_mode"] == "isolated"
+        assert window.private_sandboxes.get(), "New POSIX desktop MCP connections must be private."
         window.copy_config(False)
         copied = json.loads(root.clipboard_get())["mcpServers"]["rpa-sandbox-private"]
         assert copied["env"]["RPA_DESKTOP_MCP_MODE"] == "isolated"
