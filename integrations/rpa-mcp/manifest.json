@@ -124,36 +124,44 @@
       "description": "List pipeline and recording results with stage statuses."
     },
     {
+      "name": "rpa_sandbox_create",
+      "description": "Private mode: allocate a workspace and return its UUID and token once."
+    },
+    {
       "name": "rpa_sandbox_start",
-      "description": "Start the workspace Docker/Podman sandbox."
+      "description": "Private mode: start your sandbox using its UUID and token."
     },
     {
       "name": "rpa_sandbox_stop",
-      "description": "Stop the workspace Docker/Podman sandbox."
+      "description": "Private mode: stop your sandbox while preserving its data."
     },
     {
       "name": "rpa_sandbox_status",
-      "description": "Status the workspace Docker/Podman sandbox."
+      "description": "Private mode: check your sandbox using its UUID and token."
+    },
+    {
+      "name": "rpa_sandbox_dispose",
+      "description": "Private mode: permanently dispose of your sandbox and revoke its token after explicit confirmation."
     },
     {
       "name": "rpa_workspace_list",
-      "description": "List workspaces available to this connection."
+      "description": "Personal mode: list explicitly configured workspaces for this connection."
     },
     {
       "name": "rpa_workspace_create",
-      "description": "Create a child workspace under the configured root."
+      "description": "Personal mode: create a workspace only if the operator manually configured an allowed workspace root. Not for agent sandbox provisioning."
     },
     {
       "name": "rpa_workspace_attach",
-      "description": "Attach this connection to its default workspace."
+      "description": "Personal mode: attach this connection to an explicitly configured workspace."
     },
     {
       "name": "rpa_workspace_detach",
-      "description": "Clear the default workspace without stopping other agents."
+      "description": "Personal mode: clear the selected workspace without stopping other agents."
     },
     {
       "name": "rpa_workspace_status",
-      "description": "Inspect the workspace worker and shared OCR process."
+      "description": "Personal mode: inspect an explicitly configured workspace worker and shared OCR process."
     }
   ],
   "user_config": {
@@ -166,8 +174,9 @@
     "recordings_dir": {
       "type": "directory",
       "title": "Recordings directory",
-      "description": "Select the sample-rpa directory containing timestamped recording folders.",
-      "required": true
+      "description": "Optional personal recordings directory containing timestamped recording folders. Leave blank when using private agent sandboxes.",
+      "default": "",
+      "required": false
     },
     "vnc_host": {
       "type": "string",
