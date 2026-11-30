@@ -37,6 +37,11 @@ exec /absolute/path/to/python /absolute/path/to/unpacked/bundle/server/server.py
 
 UUID는 식별자이며 소유권을 증명하지 않습니다. 맞는 토큰이 없거나 다른 UUID의 토큰이면 요청이 거부되고, 서버는 다른 에이전트의 워크스페이스 목록을 제공하지 않습니다. 이 기능은 MCP 도구 요청과 데이터를 분리하지만 권한이 높은 서비스가 침해됐을 때까지 호스트를 보호하지는 않습니다. Docker 소켓을 연결한 MCP를 신뢰하지 않는 클라이언트에 공개하지 마세요. 격리 모드는 별도 브라우저 녹화 리스너와 공유 프로세스 환경에 저장된 자격 증명 입력을 제공하지 않습니다.
 
+## 같은 머신의 소유자로 샌드박스 만들고 확인하기
+
+- Mac·Linux용 **RPA Sandbox Desktop**에서 **6 Agent Sandboxes** 탭을 열면 이름을 지정해 샌드박스를 만들고, 전체 UUID를 복사하고, 필요할 때만 토큰을 표시하거나 복사할 수 있습니다. 만들기만 해서는 데스크톱이 시작되지 않으며 목록에 토큰은 표시하지 않습니다.
+- 자체 운영 VPS에서는 서버를 실행하는 OS 계정에서 `rpa-sandbox sandbox list`, `rpa-sandbox sandbox create Sage`, `rpa-sandbox sandbox show YOUR_SANDBOX_UUID`를 사용하세요. 기본 출력에는 토큰이 없습니다. 꼭 필요한 경우에만 비공개 터미널에서 `--include-token`을 지정하세요. 프로필 선택과 예시는 [VPS 가이드](../vps/README.ko.md)에 있습니다.
+
 ## 선택 사항: VS Code에서 로컬 샌드박스 만들고 확인하기
 
 MCP를 실행하는 Mac 또는 Linux의 같은 계정에서 VS Code의 RPA Sandbox 사이드바를 열고 **Agent Sandboxes → Choose Local Isolated Sandbox Directory**를 선택하세요. 기존 `RPA_ISOLATED_ROOT` 폴더를 지정합니다. 그 아래 `sandboxes` 폴더가 아닙니다. 사용자 설정의 `rpaSandbox.isolatedSandboxRoot`에 직접 넣어도 됩니다.

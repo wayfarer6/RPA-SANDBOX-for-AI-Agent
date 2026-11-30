@@ -37,6 +37,11 @@ The agent name is a display label (1–80 characters), not a verified identity o
 
 A UUID is an identifier, not proof of ownership. Each request must present the corresponding token; a token for a different UUID is denied. The server does not offer a list of other agents' workspaces. These controls isolate MCP tool routing and data, not the underlying host from a compromised privileged service. Do not expose a Docker-socket-backed MCP to untrusted clients. The isolated mode does not offer recording via a separate browser listener or credentials from the shared process environment.
 
+## Create or inspect a sandbox as its local owner
+
+- In **RPA Sandbox Desktop** on Mac or Linux, open **6 Agent Sandboxes** to create a named sandbox, copy its full UUID, or deliberately reveal or copy its token. Its desktop is not started by creation, and tokens are not shown in the list.
+- On a trusted, self-hosted VPS under the server's OS account, use `rpa-sandbox sandbox list`, `rpa-sandbox sandbox create Sage`, or `rpa-sandbox sandbox show YOUR_SANDBOX_UUID`. The default output excludes tokens. Only request `--include-token` on a private terminal when necessary. See the [VPS guide](../vps/README.md) for profile selection and examples.
+
 ## Optional: create or inspect local sandboxes in VS Code
 
 On the same Mac or Linux machine, as the account that runs MCP, open the RPA Sandbox sidebar and select **Agent Sandboxes → Choose Local Isolated Sandbox Directory**. Pick the existing `RPA_ISOLATED_ROOT` directory (not its `sandboxes` subdirectory), or set `rpaSandbox.isolatedSandboxRoot` in User Settings.
