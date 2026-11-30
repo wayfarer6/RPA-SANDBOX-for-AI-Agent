@@ -6,6 +6,7 @@
 
 ## 호스트 설정
 
+- **RPA Sandbox Desktop:** macOS와 Linux에서는 **MCP Server → Private sandboxes for agents (UUID + token)**가 기본으로 선택됩니다. STDIO는 **On this computer**, 인증이 필요한 로컬 HTTP는 **Connect by URL**을 사용하세요. 일반 프로필에서 로컬 메타데이터 폴더는 `~/.rpa-sandbox/agent-sandboxes`입니다.
 - **MCPB:** 번들을 설치한 뒤 **Isolated sandbox directory (optional, macOS/Linux)**에서 새 비공개 폴더를 선택하세요. 개인 전용 VNC와 녹화 폴더를 직접 지정해 연결할 때만 이 항목을 비워 두세요.
 - **압축을 푼 번들이나 데스크톱 앱 리소스:** `RPA_ISOLATED_ROOT`에 샌드박스 전용 비공개 폴더의 절대 경로를 지정하고, 기존 MCP용 Python으로 `server/server.py`를 실행하세요. 관리자는 시작 전에 `RPA_ISOLATED_ENGINE`을 `docker`(기본값) 또는 `podman`으로 설정할 수 있고, 필요하면 `RPA_ISOLATED_LIMIT`(기본 8개)을 조정할 수 있습니다. 엔진은 관리자가 선택하며 에이전트는 CPU 프로필을 사용합니다.
 - **Linux 서버·컨테이너:** [Compose 설정](../integrations/rpa-mcp/container/README.ko.md#에이전트마다-샌드박스-만들기)을 사용하세요. 포트를 공개하지 않고 같은 호스트에서 STDIO 릴레이를 MCP 앱에 등록한 뒤 지정한 에이전트에게만 허용하세요.
