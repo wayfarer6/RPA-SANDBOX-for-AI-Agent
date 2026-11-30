@@ -100,3 +100,36 @@ Linux 게스트에 `libreoffice-writer`, `libreoffice-calc`, `libreoffice-impres
 ```
 
 CLI는 외부 포트 대신 전용 로컬 UNO 파이프와 버리는 LibreOffice 프로필을 쓴다. 합성 원본을 만들고 다시 연 뒤 복사본을 수정·저장·재열기하며, 원본 체크섬과 각 파일의 내용을 별도로 검사한다. 매크로와 외부 링크 갱신은 끈다. CLI 실행은 화면 조작이나 RPA 리플레이 녹화로 집계하지 않는다. 기존 LibreOffice MCP가 연결돼 있으면 해당 도구로 지원되는 파일 작업을 호출할 수 있지만, 이 예제는 MCP가 없어도 실행된다. RPA Sandbox MCP는 GUI 단계에만 필요하다.
+
+## Microsoft Office 형식으로 저장: DOCX · XLSX · PPTX
+
+앞 단계에서 만든 합성 편집본 `writer-edited.odt`, `calc-edited.ods`, `impress-edited.odp`를 사용한다. 확장자만 바꾸는 대신 [LibreOffice OOXML 내보내기 필터](https://help.libreoffice.org/latest/en-US/text/shared/guide/convertfilters.html)를 선택한다.
+
+| 원본 | Microsoft Office 출력 | 재열기 검증 |
+|---|---|---|
+| Writer ODT | `word-demo.docx` | 두 문단 보존 |
+| Calc ODS | `excel-demo.xlsx` | B5에 `SUM(B2:B4)`와 계산값 1640이 보존 |
+| Impress ODP | `powerpoint-demo.pptx` | 두 슬라이드의 제목과 순서 보존 |
+
+### LibreOffice UNO CLI (no MCP)
+
+```sh
+/usr/bin/python3 office_ooxml_flows.py all \
+  --source-dir /absolute/path/to/cli-demo \
+  --output-dir /absolute/path/to/new-office-exports
+```
+
+`all` 대신 `writer`, `calc`, `impress`를 지정할 수 있다. 실제 OOXML 패키지와 내용 검증 후 LibreOffice로 다시 연다. 원본의 수정 시간과 SHA-256은 바뀌지 않아야 하며, 같은 이름의 출력 파일을 덮어쓰지 않는다. 매크로 없는 DOCX/XLSX/PPTX만 포함하며, Microsoft Office 앱에서의 호환성 검증과는 별개다.
+
+### GUI: MCP-based · RPA Sandbox MCP (VNC + OCR)
+
+전용 1920×1080 영어 GTK 게스트에서 해당 LibreOffice 앱을 최대화해 둔다. 게스트에서도 접근 가능한 대응 경로를 넘긴다. Save As의 형식 목록에서 실제 확장자가 보이는 항목만 선택한다. 형식 보존 대화상자가 있으면 요청한 MS Office 형식만 유지하고, 저장 후 독립 파일 검증과 GUI 재열기를 모두 시도한다.
+
+```sh
+python gui_ooxml_flows.py writer \
+  --source-dir /host/share/cli-demo --output-dir /host/share/gui-exports \
+  --guest-source-dir /guest/share/cli-demo --guest-output-dir /guest/share/gui-exports \
+  --mcpb-dir "$BUNDLE" --port 5900
+```
+
+CLI와 GUI의 검증 결과는 따로 집계한다. GUI 형식 선택이나 재열기에 실패하면 부분 기록을 정상 녹화로 배포하지 않는다.
