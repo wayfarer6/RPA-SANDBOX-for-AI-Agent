@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [evolution]
+        suite: [browser, office, evolution]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults:
@@ -58,7 +58,7 @@ jobs:
           mkdir -p evidence
           sudo cp -R /home/rpadisplay/evidence/. evidence/
           sudo chown -R "$(id -u):$(id -g)" evidence
-          if [[ "$result" != 0 ]]; then tail -60 /tmp/demo-evolution.log || true; fi
+          if [[ "$result" != 0 ]]; then for log in /tmp/demo-{evolution,chrome,writer,calc}.log; do if test -f "$log"; then tail -25 "$log"; fi; done; fi
           exit "$result"
       - uses: actions/upload-artifact@v4
         if: always()

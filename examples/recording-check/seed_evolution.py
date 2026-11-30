@@ -65,8 +65,6 @@ Port=1
 root = data / "mail/local"
 root.parent.mkdir(parents=True, exist_ok=True)
 local = mailbox.Maildir(root)
-for label in ("Drafts", "Outbox", "Sent", "Templates"):
-    local.add_folder(label).close()
 inbox = local.add_folder("RPA Demo Inbox")
 fixture = mailbox.mbox(work / "demo-inbox.mbox")
 try:

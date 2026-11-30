@@ -368,7 +368,7 @@ def export_calendar(s, work, guest, filename):
     if path.exists():
         raise RuntimeError("Use a fresh export path")
     s.key(CTRL, "3")
-    s.click(TEST_CALENDAR, button=3, bbox=[0,80,520,H-80])
+    s.click("RPA Demo", button=3, bbox=[0,80,205,H-80], exact=False)
     s.click("Save As", exact=False, bbox=[0,80,850,H-80])
     s.wait("Save", exact=False)
     s.key(CTRL, "a")
