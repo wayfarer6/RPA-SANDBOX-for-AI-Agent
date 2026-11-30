@@ -20,6 +20,17 @@ cp "$root/desktop/rpa-sandbox" "$contents/MacOS/"
 ln -s /Applications "$stage/image/Applications"
 output="$root/dist/desktop/RPA-Sandbox-macOS.dmg"
 hdiutil create -quiet -volname 'RPA Sandbox' -srcfolder "$stage/image" -format UDZO "$stage/RPA-Sandbox.dmg"
-hdiutil verify "$stage/RPA-Sandbox.dmg" >/dev/null
+# macOS runners occasionally report a transient "Resource temporarily unavailable"
+# from hdiutil verify on a freshly written image, so retry before failing the build.
+for attempt in 1 2 3; do
+    if hdiutil verify "$stage/RPA-Sandbox.dmg" >/dev/null 2>&1; then
+        break
+    fi
+    if [ "$attempt" = 3 ]; then
+        hdiutil verify "$stage/RPA-Sandbox.dmg" >/dev/null
+        exit 1
+    fi
+    sleep $((attempt * 5))
+done
 mv "$stage/RPA-Sandbox.dmg" "$output"
 echo "$output"

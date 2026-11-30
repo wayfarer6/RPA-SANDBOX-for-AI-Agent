@@ -256,6 +256,7 @@ class DesktopMultiView(unittest.TestCase):
         app.config = runtime.settings(self.first)
         app.recorders = {}
         app.session_passwords = {}
+        app.http_server = None
         app.busy = False
         app.host = Variable("127.0.0.1")
         app.vnc_port = Variable("5901")
