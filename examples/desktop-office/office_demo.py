@@ -162,14 +162,14 @@ class Screen:
 
     def open_file(self, path):
         self.key(CTRL, "o")
-        self.wait("Open", bbox=[0,0,W,260])
+        self.wait("Open", bbox=[480,205,960,650], exact=False)
         self.key(CTRL, "l")
         self.text(path)
         self.key(ENTER)
 
     def save_file(self, path, *, copy=False):
         self.key(*(CTRL, SHIFT, "s") if copy else (CTRL, "s"))
-        self.wait("Save", bbox=[0,0,W,260], exact=False)
+        self.wait("Save", bbox=[480,205,960,650], exact=False)
         self.key(CTRL, "a")
         self.text(path)
         self.key(ENTER)
@@ -287,10 +287,12 @@ def calc(s, work, guest):
     s.wait("Calc", bbox=[0,0,W,64], exact=False)
     s.open_file(f"{guest}/{base.name}")
     s.check("RPA Monthly Demo", "calc-fixture")
-    # Show the normal macro selector through LibreOffice's command search.
-    s.key(SHIFT, ESC)
-    s.text("Run Macro")
-    s.click("Run Macro", exact=False)
+    # Open the native submenu to avoid matching both the command-search input
+    # and its result row. Move to the submenu label, then click the menu entry.
+    s.click("Tools", bbox=[0,20,720,105])
+    _, (x, y, w, h) = s.locate("Macros", bbox=[230,50,710,580])
+    s.do("move", x=x+w//2, y=y+h//2)
+    s.click("Run Macro", bbox=[250,65,1000,650], exact=False)
     # The demo's dedicated profile has a user macro named monthly_total.
     for label in ("My Macros", "monthly_total", "run_monthly_total"):
         s.click(label)

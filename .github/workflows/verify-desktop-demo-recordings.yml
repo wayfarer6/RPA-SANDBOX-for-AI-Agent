@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [evolution]
+        suite: [browser, office]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults:
@@ -37,15 +37,6 @@ jobs:
             evolution) extra=(evolution evolution-plugins adwaita-icon-theme hicolor-icon-theme) ;;
           esac
           apt-get -qy install --no-install-recommends "${common[@]}" "${extra[@]}"
-          if [[ "$SUITE" == browser ]]; then
-            curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /etc/apt/keyrings/mozilla.asc
-            test "$(gpg --show-keys --with-colons /etc/apt/keyrings/mozilla.asc | awk -F: '/^fpr:/ {print $10; exit}')" = 35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3
-            echo 'deb [signed-by=/etc/apt/keyrings/mozilla.asc] https://packages.mozilla.org/apt mozilla main' > /etc/apt/sources.list.d/mozilla.list
-            printf 'Package: firefox\nPin: origin packages.mozilla.org\nPin-Priority: 1001\n' > /etc/apt/preferences.d/firefox
-            apt-get -q update
-            apt-cache policy firefox
-            apt-get -qy install --no-install-recommends firefox
-          fi
           useradd -m -s /bin/bash rpadisplay
           mkdir -p /home/rpadisplay/demo /home/rpadisplay/evidence
           cp -R examples/{browser-search,desktop-office,recording-check} /home/rpadisplay/demo/

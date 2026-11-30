@@ -75,10 +75,11 @@ record() {
 office=("$py" "$base/desktop-office/office_demo.py")
 case "$SUITE" in
   browser)
-    mkdir -p "$HOME/firefox-demo"
-    printf 'user_pref("browser.aboutwelcome.enabled", false);\nuser_pref("browser.startup.homepage", "about:blank");\nuser_pref("browser.shell.checkDefaultBrowser", false);\n' > "$HOME/firefox-demo/user.js"
-    firefox --no-remote --profile "$HOME/firefox-demo" about:blank >/tmp/demo-firefox.log 2>&1 &
-    maximize 'firefox' || { cat /tmp/demo-firefox.log; exit 1; }
+    chrome="$(command -v google-chrome || command -v google-chrome-stable)"
+    mkdir -p "$HOME/chrome-demo"
+    "$chrome" --no-first-run --no-default-browser-check --user-data-dir="$HOME/chrome-demo" \
+      about:blank >/tmp/demo-chrome.log 2>&1 &
+    maximize 'chrome' || { cat /tmp/demo-chrome.log; exit 1; }
     record duckduckgo "$work/recordings" "$py" "$base/browser-search/duckduckgo_rpa.py" --mcpb-dir "$bundle" --out "$work"
     ;;
   office|evolution)
