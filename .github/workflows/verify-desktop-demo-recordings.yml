@@ -1,0 +1,65 @@
+name: Record synthetic desktop demos
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  record:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [browser, office, evolution]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare disposable Ubuntu desktop
+        env:
+          DEBIAN_FRONTEND: noninteractive
+          SUITE: ${{ matrix.suite }}
+        run: |
+          sudo env SUITE="$SUITE" DEBIAN_FRONTEND=noninteractive bash <<'PROVISION'
+          set -eu
+          apt-get -q update
+          common=(ca-certificates curl git gpg unzip python3 python3-venv xvfb x11vnc x11-utils dbus-x11 xfwm4 xdotool wmctrl fonts-liberation imagemagick ffmpeg libgomp1 libgl1 libglib2.0-0t64)
+          case "$SUITE" in
+            browser) extra=() ;;
+            office) extra=(libreoffice-writer libreoffice-calc libreoffice-gtk3 libreoffice-script-provider-python) ;;
+            evolution) extra=(evolution evolution-plugins adwaita-icon-theme hicolor-icon-theme) ;;
+          esac
+          apt-get -qy install --no-install-recommends "${common[@]}" "${extra[@]}"
+          useradd -m -s /bin/bash rpadisplay
+          mkdir -p /home/rpadisplay/demo /home/rpadisplay/evidence
+          cp -R examples/{browser-search,desktop-office,recording-check} /home/rpadisplay/demo/
+          chown -R rpadisplay:rpadisplay /home/rpadisplay
+          curl -fsSL --retry 3 https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.33/rpa-sandbox.mcpb -o /tmp/rpa.mcpb
+          echo 'ab86089aaedbea66944723db30298d7a46fea07f5dcb98168b603d8338b5be7b  /tmp/rpa.mcpb' | sha256sum -c
+          unzip -q /tmp/rpa.mcpb -d /opt/rpa-bundle
+          python3 -m venv /opt/rpa-venv
+          /opt/rpa-venv/bin/pip install --disable-pip-version-check             paddleocr==3.7.0 paddlepaddle==3.3.1 'Pillow>=10' 'icalendar>=6,<8'
+          PROVISION
+      - name: Record and verify synthetic workflows
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -uo pipefail
+          result=0
+          sudo -u rpadisplay install -d -m 0700 /home/rpadisplay/runtime
+          sudo -u rpadisplay -- env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/home/rpadisplay XDG_CONFIG_HOME=/home/rpadisplay/.config XDG_DATA_HOME=/home/rpadisplay/.local/share XDG_CACHE_HOME=/home/rpadisplay/.cache XDG_RUNTIME_DIR=/home/rpadisplay/runtime SUITE="$SUITE" dbus-run-session -- bash /home/rpadisplay/demo/recording-check/run.sh || result=$?
+          mkdir -p evidence
+          sudo cp -R /home/rpadisplay/evidence/. evidence/
+          sudo chown -R "$(id -u):$(id -g)" evidence
+          if [[ "$result" != 0 ]]; then for log in /tmp/demo-{evolution,chrome,writer,calc}.log; do if test -f "$log"; then tail -25 "$log"; fi; done; fi
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-rpa-evidence-${{ matrix.suite }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7

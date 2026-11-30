@@ -1,0 +1,25 @@
+name: Verify LibreOffice CLI workflows
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get -q update
+          sudo apt-get -qy install --no-install-recommends libreoffice-writer libreoffice-calc libreoffice-impress python3-uno
+          cd examples/desktop-office
+          /usr/bin/python3 cli_office_flows.py all --work "$RUNNER_TEMP/verified-office-cli"
+          ls -1 "$RUNNER_TEMP/verified-office-cli"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-synthetic-libreoffice-cli
+          path: ${{ runner.temp }}/verified-office-cli/
+          if-no-files-found: error
+          retention-days: 7
