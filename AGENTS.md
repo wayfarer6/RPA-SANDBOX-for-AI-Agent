@@ -64,6 +64,8 @@ recording ends.
 
 ## Isolated agent sandboxes
 
+In a shared Vault, save the token as `RPA_SANDBOX_TOKEN_<AGENT_KEY>` and its UUID as `RPA_SANDBOX_ID_<AGENT_KEY>` (for example, `RPA_SANDBOX_TOKEN_SAGE` and `RPA_SANDBOX_ID_SAGE`). Use the same stable, host- or operator-assigned key, unique within that Vault; do not derive it from a display name. Read and write only your own pair. Never use unscoped keys or overwrite an existing entry. If the pair is incomplete or invalid, or the key or ownership is unclear, ask the operator before writing or allocating.
+
 When you need a private sandbox and do not have credentials, call the existing `rpa_sandbox_start` with `{"action":"allocate","agent_name":"<display name>"}`. This reserves a workspace and returns its UUID and token once without starting the desktop. The name is not proof of identity. Keep the credentials in that agent's protected store and use the same pair for later tools and reconnects. Use `rpa_sandbox_stop` to stop without deleting. With explicit authorization to permanently delete the sandbox, call `rpa_sandbox_remove` with `confirm: true` and the pair. The owner may also manage credentials locally. Do not allocate again just because a credential is missing; check the protected store or ask the owner. Never put a token in chat, source files, recordings, or logs. There is no shared/default sandbox or fallback to shared recordings.
 
 ## Author login workflows

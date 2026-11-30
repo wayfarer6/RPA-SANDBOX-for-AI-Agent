@@ -27,19 +27,27 @@ START = "rpa_sandbox_start"
 REMOVE = "rpa_sandbox_remove"
 GUIDE = api.PROMPT_NAME
 DENIED = "Invalid or expired sandbox credentials."
+VAULT_INSTRUCTIONS = (
+    "In Vault, use RPA_SANDBOX_TOKEN_<AGENT_KEY> for your token and RPA_SANDBOX_ID_<AGENT_KEY> "
+    "for its UUID, with the same stable, host-assigned key unique within that Vault (for example "
+    "RPA_SANDBOX_TOKEN_SAGE and RPA_SANDBOX_ID_SAGE). Use an operator-assigned unique key if the host "
+    "does not supply one. Do not guess from a display name, normalize IDs into potentially colliding "
+    "keys, or fall back to shared keys. Read and write only your own pair. Reuse a complete pair on "
+    "reconnect; never overwrite either entry or allocate again if the pair is incomplete, invalid, "
+    "or existing ownership is unclear. Ask the operator to reconcile it. Keep values out of chat and logs."
+)
 INSTRUCTIONS = (
-    "Use a saved sandbox_id and sandbox_token for all sandbox operations after reconnecting. "
-    "To allocate your first sandbox, call rpa_sandbox_start with action=allocate and an agent_name; "
-    "you may also set sandbox_name. Save the returned pair in your host's protected agent credential "
-    "store, never in chat or logs. To start its desktop, call rpa_sandbox_start with the saved pair. "
-    "Stopping preserves data and the token. Use rpa_sandbox_remove with the correct pair and "
-    "confirm=true only when permanent deletion is authorized. "
-    "If protected storage is unavailable, ask the operator before allocating a sandbox."
+    VAULT_INSTRUCTIONS + " Only when neither of your entries exists and a new sandbox is needed, "
+    "call rpa_sandbox_start with action=allocate and an agent_name; sandbox_name is optional. "
+    "Save the returned pair in your protected Vault entries. If protected storage or your unique key "
+    "is unavailable, ask the operator before allocating. To start the desktop, use rpa_sandbox_start "
+    "with the saved pair. Stop preserves data and the token. Use rpa_sandbox_remove with the correct "
+    "pair and confirm=true only when permanent deletion is authorized."
 )
 AUTH = {
-    "sandbox_id": {"type": "string", "pattern": UUID.pattern, "description": "The sandbox UUID saved at creation."},
+    "sandbox_id": {"type": "string", "pattern": UUID.pattern, "description": "Read your UUID from RPA_SANDBOX_ID_<AGENT_KEY> in protected Vault storage."},
     "sandbox_token": {"type": "string", "pattern": TOKEN.pattern, "writeOnly": True,
-                      "description": "Retrieve this sandbox's private token from protected agent storage."},
+                      "description": "Read only your own RPA_SANDBOX_TOKEN_<AGENT_KEY> from protected Vault storage."},
 }
 
 

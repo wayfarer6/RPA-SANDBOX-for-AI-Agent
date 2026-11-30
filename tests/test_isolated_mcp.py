@@ -95,7 +95,13 @@ class IsolatedIntegration(unittest.TestCase):
         root = Path(self.tmp.name).resolve() / "state"
         a, b = self.run_client(root), self.run_client(root)
         for client in (a, b):
-            self.assertEqual(client.request("initialize", {})["result"]["serverInfo"]["name"], "rpa-sandbox-isolated")
+            initialized = client.request("initialize", {})["result"]
+            self.assertEqual(initialized["serverInfo"]["name"], "rpa-sandbox-isolated")
+            for key in ("RPA_SANDBOX_TOKEN_<AGENT_KEY>", "RPA_SANDBOX_ID_<AGENT_KEY>"):
+                self.assertIn(key, initialized["instructions"])
+                guide = json.dumps(client.tool("rpa_workflow_guide"))
+                self.assertIn(key, guide)
+            self.assertIn("never overwrite", initialized["instructions"])
         tools = {tool["name"]: tool for tool in a.request("tools/list", {})["result"]["tools"]}
         self.assertIn("rpa_sandbox_remove", tools)
         self.assertNotIn("rpa_sandbox_create", tools)

@@ -40,6 +40,10 @@ def connection(path):
                 clientInfo={"name": "container-isolation-smoke", "version": "1"}, capabilities={},
             )
             assert initial["result"]["serverInfo"]["name"] == "rpa-sandbox-isolated"
+            instructions = initial["result"]["instructions"]
+            assert "RPA_SANDBOX_TOKEN_<AGENT_KEY>" in instructions
+            assert "RPA_SANDBOX_ID_<AGENT_KEY>" in instructions
+            assert "never overwrite" in instructions
             client.sendall(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
 
             def tool(name, arguments=None, *, allowed=True):
