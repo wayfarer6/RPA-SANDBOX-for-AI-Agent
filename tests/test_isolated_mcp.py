@@ -65,7 +65,7 @@ class IsolatedIntegration(unittest.TestCase):
 
         grants = []
         # Race two separate MCP processes on the same persistent allocation directory.
-        for invalid in ({}, {"agent_name": ""}, {"agent_name": " ‮"}, {"agent_name": "x" * 81}):
+        for invalid in ({}, {"agent_name": ""}, {"agent_name": " \u202e"}, {"agent_name": "x" * 81}):
             self.assertTrue(a.tool("rpa_sandbox_create", invalid)["result"]["isError"])
         labels = ("세이지", "Atlas")
         ids = [client.send("tools/call", {"name": "rpa_sandbox_create", "arguments": {"agent_name": label}})

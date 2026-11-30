@@ -116,19 +116,20 @@ class Isolated:
                 raise ValueError("Sandbox capacity reached. Dispose an unused sandbox or contact the operator.")
             identifier, token = str(uuid4()), secrets.token_urlsafe(32)
             root = self.workspaces / identifier
-            root.mkdir(mode=0o700)
+            staging = private_dir(self.workspaces / (".alloc-" + identifier))
             try:
-                (root / "recordings").mkdir(mode=0o700)
-                write_json(root / "capability.json", {"sha256": sha256(token.encode()).hexdigest(), "engine": self.engine})
-                write_json(root / "identity.json", {"sandbox_id": identifier, "agent_name": name})
-            except (OSError, ValueError):
-                shutil.rmtree(root)
-                raise
+                (staging / "recordings").mkdir(mode=0o700)
+                write_json(staging / "capability.json", {"sha256": sha256(token.encode()).hexdigest(), "engine": self.engine})
+                write_json(staging / "identity.json", {"sandbox_id": identifier, "agent_name": name})
+                staging.rename(root)
+            finally:
+                if staging.exists():
+                    shutil.rmtree(staging)
             return tool_result({"sandbox_id": identifier, "sandbox_token": token, "agent_name": name, "status": "not_created"})
 
     def authenticate(self, root, token):
         try:
-            with os.fdopen(os.open(root / "capability.json", os.O_RDONLY | os.O_NOFOLLOW), encoding="utf-8") as file:
+            with os.fdopen(os.open(root / "capability.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), encoding="utf-8") as file:
                 info = os.fstat(file.fileno())
                 if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
                     raise ValueError(DENIED)
