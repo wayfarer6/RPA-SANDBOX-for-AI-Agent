@@ -8,7 +8,7 @@ On a Linux VPS, save and review the script before running it as your normal user
 
 ```sh
 curl -fsSLo rpa-sandbox-install.sh \
-  https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/desktop-v0.1.14/vps/quick-install.sh
+  https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/desktop-v0.1.15/vps/quick-install.sh
 bash rpa-sandbox-install.sh --help
 bash rpa-sandbox-install.sh
 export PATH="$HOME/.local/bin:$PATH"

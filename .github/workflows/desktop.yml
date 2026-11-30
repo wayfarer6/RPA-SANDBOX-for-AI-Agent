@@ -134,6 +134,8 @@ jobs:
             if [ -f rpa-sandbox-for-vps.tar.gz ]; then sha256sum rpa-sandbox-for-vps.tar.gz >> SHA256SUMS; fi
           )
           cat > "$RUNNER_TEMP/desktop-release-notes.md" <<EOF
+          If the local OCR process fails, opted-in screenshots remain available and are explicitly marked unverified. The same GUI connection stays usable. Required OCR checkpoints are not bypassed.
+
           New macOS/Linux MCP connections support private agent sandboxes over local STDIO and authenticated URL connections. In **Agent Sandboxes** (tab 6), an operator can create one manually or inspect its UUID and explicitly reveal the token. Existing explicitly configured personal VNC can still be used. In **Collections**, use the file chooser to add a portable image icon.
 
           MCP guidance now specifies separate Vault keys for each agent's sandbox UUID and token. See the [OpenBot Vault setup](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/openbot-local.en.md#important-assign-each-agent-its-own-vault-uuid-and-token).
