@@ -1,0 +1,93 @@
+$ bash install.sh --home [QA sandbox] --port 50971
+       .--------------------.
+       |                    |
+       |        |\          |   Welcome to RPA Sandbox for VPS
+       |        | >         |   Self-hosted Agent Sandbox
+       |        |/          |
+       |                    |
+       '--------------------'
+                |  |
+             ---'  '---
+Install: /tmp/rpa-vps-qa.example/installed
+Bundle: v0.5.34 | OCR: none | Local port: 50971
+
+[1/5] Check Linux, container engine access, and prerequisites
+Container engine: Docker (works without sudo)
+
+[2/5] Download the pinned MCPB and verify its SHA-256
+/tmp/rpa-vps-qa.example/installed/releases/.install.4USQpC/bundle.mcpb: OK
+
+[3/5] Install the local gateway
+
+[4/5] Prepare private config and create the first agent credential
+Created the first bearer token in config/default-agent.token (not printed).
+
+[5/5] Start the user service by default and show the next steps
+User unit registered.
+Created symlink '/home/demo/.config/systemd/user/default.target.wants/rpa-sandbox-vps-qa.service' → '/home/demo/.config/systemd/user/rpa-sandbox-vps-qa.service'.
+MCP initialize and tools/list: OK (7 tools; no workflow executed)
+CLI: /tmp/rpa-vps-qa.example/installed/bin/rpa-sandbox help | status
+Local endpoint: http://127.0.0.1:50971/mcp/default
+First agent token file: /tmp/rpa-vps-qa.example/installed/config/default-agent.token
+
+Check existing Tailscale routes first:
+  tailscale serve status
+Optional; use an unused HTTPS port and keep this route tailnet-only:
+  sudo tailscale serve --bg --https=8443 http://127.0.0.1:50971
+Allow the printed .ts.net HTTPS origin in gateway settings before connecting. No Tailscale setting was changed.
+
+$ rpa-sandbox help
+Self-hosted Agent Sandbox · RPA Sandbox for VPS
+
+Usage: rpa-sandbox <command>
+  help                      Show CLI commands and installer options
+  status                    Show gateway, environment and service status
+  start                     Run the gateway in the foreground
+  doctor [URL TOKEN_FILE]   Verify MCP initialize and tools/list (no replay)
+  service install           Register the current install with systemd --user
+  service status            Show the user service status
+  manage ...                Add/revoke tokens or configure environments and origins
+
+Installer: bash install.sh [--home DIR] [--python PYTHON]
+                           [--ocr none|paddle] [--port PORT]
+                           [--no-start] [--install-deps] [--dry-run]
+Defaults: ~/rpa-sandbox, no OCR packages, 127.0.0.1:8787, start systemd user service.
+
+$ rpa-sandbox status
+Self-hosted Agent Sandbox
+  Install:       /tmp/rpa-vps-qa.example/installed
+  Gateway:       running (127.0.0.1:50971)
+  MCPB:          v0.5.34
+  Environments:  default (discovery only)
+  Agent tokens:  1 configured (values hidden)
+  systemd:       loaded / active / enabled
+  Tailscale:     no matching Serve route
+enabled
+active
+
+$ rpa-sandbox doctor
+MCP initialize and tools/list: OK (7 tools; no workflow executed)
+
+$ [check: container engines are installed but permission is denied]
+       .--------------------.
+       |                    |
+       |        |\          |   Welcome to RPA Sandbox for VPS
+       |        | >         |   Self-hosted Agent Sandbox
+       |        |/          |
+       |                    |
+       '--------------------'
+                |  |
+             ---'  '---
+Install: /tmp/rpa-vps-qa.example/should-not-exist
+Bundle: v0.5.34 | OCR: none | Local port: 8787
+
+[1/5] Check Linux, container engine access, and prerequisites
+
+No container engine is usable as this user. No RPA files were installed.
+Prefer a working rootless Podman setup, or on a trusted Docker host:
+  sudo usermod -aG docker "$USER"
+Sign out and back in, then verify: docker info
+The docker group grants root-equivalent access on the host.
+If the Docker daemon is not running, group membership alone will not fix it.
+
+PASS: the denied-engine precheck did not create the install directory.

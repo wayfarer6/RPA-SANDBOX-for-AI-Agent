@@ -1,0 +1,225 @@
+"""Integration tests with a disposable, benign line-oriented MCP child."""
+
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from unittest.mock import patch
+
+from gateway import Gateway, load_config
+
+VERSION = "2025-11-25"
+ORIGIN = "https://mcp.example.test"
+ALPHA = "a" * 43
+BRAVO = "b" * 43
+CHARLIE = "c" * 43
+FAKE_CHILD = '''
+import json, os, sys, time
+count = 0
+names = ("rpa_list_workflows", "rpa_read_screen", "rpa_replay_workflow", "rpa_workspace_create", "rpa_sandbox_start")
+for line in sys.stdin:
+    msg = json.loads(line)
+    if "id" not in msg:
+        continue
+    method = msg["method"]
+    if method == "initialize":
+        data = {"protocolVersion": "2025-11-25", "serverInfo": {"name": "mock", "version": "1"}, "capabilities": {"tools": {}}}
+    elif method == "tools/list":
+        data = {"tools": [{"name": n, "inputSchema": {"properties": {"workspace_id": {}}}} for n in names]}
+    else:
+        count += 1
+        if msg.get("params", {}).get("name") == "rpa_replay_workflow":
+            open(os.path.join(os.environ["RPA_WORKSPACE"], "active"), "w").close()
+            time.sleep(0.35)
+        data = {"pid": os.getpid(), "count": count, "workspace": os.environ["RPA_WORKSPACE"], "recordings": os.environ["RPA_RECORDINGS_DIR"]}
+    print(json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": data}), flush=True)
+'''
+
+
+def digest(value):
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def rpc(method, identifier=1, params=None):
+    value = {"jsonrpc": "2.0", "method": method}
+    if identifier is not None:
+        value["id"] = identifier
+    if params is not None:
+        value["params"] = params
+    return value
+
+
+class GatewayIntegration(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        folder = self.root / "bundle/server"
+        folder.mkdir(parents=True)
+        (folder / "server.py").write_text(FAKE_CHILD)
+        self.environments = {}
+        for name in ("alpha", "bravo"):
+            workspace = self.root / name / "workspace"
+            recordings = self.root / name / "recordings"
+            workspace.mkdir(parents=True)
+            recordings.mkdir(parents=True)
+            self.environments[name] = {
+                "workspace": str(workspace), "recordings": str(recordings),
+                "allow_replay": name == "bravo",
+            }
+        self.config = self.root / "gateway.json"
+        self.raw_config = {
+            "port": 8787, "allowed_origins": [ORIGIN], "python": sys.executable,
+            "bundle": str(self.root / "bundle"),
+            "tokens": {
+                "team-a": {"sha256": digest(ALPHA), "environments": ["alpha", "bravo"]},
+                "team-b": {"sha256": digest(BRAVO), "environments": ["alpha"]},
+                "team-c": {"sha256": digest(CHARLIE), "environments": ["bravo"]},
+            },
+            "environments": self.environments,
+        }
+        self.config.write_text(json.dumps(self.raw_config))
+        self.config.chmod(0o600)
+        _, origins, environments, grants = load_config(self.config)
+        self.server = Gateway(0, origins, environments, grants)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.addCleanup(self.clean_http)
+
+    def clean_http(self):
+        self.server.shutdown()
+        self.thread.join(timeout=2)
+        self.server.server_close()
+
+    def request(self, method="POST", token=ALPHA, environment="alpha", payload=None, session=None, **headers):
+        con = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=4)
+        try:
+            body = None if payload is None else json.dumps(payload)
+            if body is not None:
+                headers.setdefault("Content-Type", "application/json")
+                headers.setdefault("Accept", "application/json, text/event-stream")
+            if token:
+                headers["Authorization"] = "Bearer " + token
+            if session:
+                headers["MCP-Session-Id"] = session
+                headers.setdefault("MCP-Protocol-Version", VERSION)
+            con.request(method, f"/mcp/{environment}", body, headers)
+            result = con.getresponse()
+            raw = result.read()
+            return result.status, result.headers, json.loads(raw) if raw else None
+        finally:
+            con.close()
+
+    def initialize(self, token=ALPHA, environment="alpha", **headers):
+        return self.request(token=token, environment=environment, payload=rpc("initialize", params={
+            "protocolVersion": VERSION, "capabilities": {}, "clientInfo": {"name": "test", "version": "1"},
+        }), **headers)
+
+    def test_discovery_lifecycle_content_types(self):
+        status, headers, data = self.initialize(Origin=ORIGIN)
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["MCP-Protocol-Version"], VERSION)
+        self.assertEqual(data["result"]["serverInfo"]["name"], "mock")
+        session = headers["MCP-Session-Id"]
+        self.assertEqual(self.request(payload=rpc("notifications/initialized", None), session=session)[0], 202)
+        status, _, response = self.request(payload=rpc("tools/list"), session=session)
+        self.assertEqual(status, 200)
+        self.assertEqual([x["name"] for x in response["result"]["tools"]], ["rpa_list_workflows"])
+        self.assertNotIn("workspace_id", response["result"]["tools"][0]["inputSchema"]["properties"])
+        self.assertEqual(self.request("GET", session=session)[0], 405)
+        self.assertEqual(self.request("DELETE", session=session)[0], 204)
+        self.assertEqual(self.request(payload=rpc("tools/list"), session=session)[0], 404)
+
+    def test_missing_invalid_and_cross_environment_auth(self):
+        for credential in (None, "x" * 43, "short"):
+            self.assertEqual(self.initialize(credential)[0], 401)
+        self.assertEqual(self.initialize(BRAVO, "bravo")[0], 401)
+        self.assertEqual(self.initialize(ALPHA, "not-configured")[0], 401)
+        self.assertFalse(self.server.sessions)
+
+    def test_origin_and_host_rejection_before_spawning(self):
+        for untrusted in ("null", "http://mcp.example.test", ORIGIN + "/", "https://bad.example.test"):
+            with self.subTest(untrusted=untrusted):
+                self.assertEqual(self.initialize(Origin=untrusted)[0], 403)
+        self.assertEqual(self.initialize(Host="evil.example.test")[0], 403)
+        self.assertFalse(self.server.sessions)
+
+    def test_tokens_cannot_share_sessions_even_in_shared_environment(self):
+        session = self.initialize(ALPHA)[1]["MCP-Session-Id"]
+        self.assertEqual(self.request(token=BRAVO, session=session, payload=rpc("ping"))[0], 404)
+        self.assertEqual(self.request(token=ALPHA, environment="bravo", session=session, payload=rpc("ping"))[0], 404)
+        self.assertEqual(self.request("DELETE", token=BRAVO, session=session)[0], 404)
+        self.assertEqual(self.request(token=ALPHA, session=session, payload=rpc("ping"))[0], 200)
+
+    def test_independent_sessions_and_profile_roots(self):
+        one = self.initialize()[1]["MCP-Session-Id"]
+        two = self.initialize()[1]["MCP-Session-Id"]
+        bravo = self.initialize(environment="bravo")[1]["MCP-Session-Id"]
+        pids = set()
+        for session, env in ((one, "alpha"), (two, "alpha"), (bravo, "bravo")):
+            status, _, body = self.request(environment=env, session=session, payload=rpc("tools/call", params={
+                "name": "rpa_list_workflows",
+            }))
+            self.assertEqual(status, 200)
+            result = body["result"]
+            self.assertEqual(result["count"], 1)
+            self.assertEqual(result["workspace"], self.environments[env]["workspace"])
+            self.assertEqual(result["recordings"], self.environments[env]["recordings"])
+            pids.add(result["pid"])
+        self.assertEqual(len(pids), 3)
+
+    def test_default_refuses_capture_replay_workspace_and_lifecycle_tools(self):
+        session = self.initialize()[1]["MCP-Session-Id"]
+        for name, arguments in (
+            ("rpa_read_screen", {}), ("rpa_replay_workflow", {}), ("rpa_sandbox_start", {}),
+            ("rpa_workspace_create", {}), ("rpa_list_workflows", {"workspace_id": "foreign"}),
+        ):
+            result = self.request(session=session, payload=rpc("tools/call", params={"name": name, "arguments": arguments}))[2]
+            self.assertTrue(result["result"]["isError"])
+
+    def test_bad_protocol_and_session_limits(self):
+        session = self.initialize()[1]["MCP-Session-Id"]
+        self.assertEqual(self.request(session=session, payload=rpc("ping"), **{"MCP-Protocol-Version": "2025-03-26"})[0], 400)
+        with patch("gateway.MAX_PER_PROFILE", 1):
+            self.assertEqual(self.initialize()[0], 429)
+        with patch("gateway.MAX_CALLS_PER_SESSION", 1):
+            self.assertEqual(self.request(session=session, payload=rpc("ping"))[0], 200)
+            self.assertEqual(self.request(session=session, payload=rpc("ping"))[0], 404)
+
+    def test_replay_opt_in_and_mutual_exclusion(self):
+        a = self.initialize(environment="bravo")[1]["MCP-Session-Id"]
+        b = self.initialize(CHARLIE, "bravo")[1]["MCP-Session-Id"]
+        discovered = self.request(environment="bravo", session=a, payload=rpc("tools/list"))[2]
+        self.assertIn("rpa_replay_workflow", {entry["name"] for entry in discovered["result"]["tools"]})
+        request = rpc("tools/call", params={"name": "rpa_replay_workflow", "arguments": {"workflow": "example"}})
+        result = []
+        first = threading.Thread(target=lambda: result.append(self.request(environment="bravo", session=a, payload=request)[0]))
+        first.start()
+        deadline = time.monotonic() + 2
+        marker = Path(self.environments["bravo"]["workspace"], "active")
+        while not marker.exists() and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertTrue(marker.exists())
+        self.assertEqual(self.request(token=CHARLIE, environment="bravo", session=b, payload=request)[0], 409)
+        first.join(timeout=3)
+        self.assertEqual(result, [200])
+
+    def test_private_config_and_separate_directories(self):
+        self.config.chmod(0o644)
+        with self.assertRaisesRegex(ValueError, "owner-only"):
+            load_config(self.config)
+        self.config.chmod(0o600)
+        self.raw_config["environments"]["bravo"]["recordings"] = self.environments["alpha"]["recordings"]
+        self.config.write_text(json.dumps(self.raw_config))
+        with self.assertRaisesRegex(ValueError, "must not share"):
+            load_config(self.config)
+
+
+if __name__ == "__main__":
+    unittest.main()
