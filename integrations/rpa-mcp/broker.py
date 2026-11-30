@@ -68,6 +68,10 @@ def result(data):
     return {"result": {"content": [{"type": "text", "text": json.dumps(data, ensure_ascii=False)}], "isError": False}}
 
 
+class WorkspaceTransportError(RuntimeError):
+    """The workspace worker failed to deliver a valid response."""
+
+
 class WorkspaceConnection:
     def __init__(self, entry, env, version, ocr_python, broker):
         root = Path(entry["path"])
@@ -99,24 +103,35 @@ class WorkspaceConnection:
         self.socket = start_or_connect(path, interpreter=interpreter,
                                        environment={"RPA_SHARED_OCR": "1", "RPA_OCR_PYTHON": ocr_python or interpreter,
                                                     "RPA_WORKSPACE": str(root)})
-        self.socket.sendall(json.dumps({"env": process_env, "version": version}).encode() + b"\n")
-        if self.socket.recv(1) != b"R":
+        try:
+            self.socket.sendall(json.dumps({"env": process_env, "version": version}).encode() + b"\n")
+            if self.socket.recv(1) != b"R":
+                raise WorkspaceTransportError("Workspace worker rejected the connection.")
+            self.reader = self.socket.makefile("rb")
+        except (OSError, RuntimeError):
             self.socket.close()
-            raise RuntimeError("Workspace worker rejected the connection.")
-        self.reader = self.socket.makefile("rb")
+            raise
         self.lock = threading.Lock()
 
     def call(self, request):
         with self.lock:
-            self.socket.sendall(json.dumps(request, ensure_ascii=True).encode() + b"\n")
-            if "id" not in request:
-                return None
-            line = self.reader.readline(MAX_LINE + 1)
-            if not line or len(line) > MAX_LINE:
-                raise RuntimeError("Workspace worker disconnected.")
-            response = json.loads(line)
-            response.pop("jsonrpc", None)
-            response.pop("id", None)
+            try:
+                self.socket.sendall(json.dumps(request, ensure_ascii=True).encode() + b"\n")
+                if "id" not in request:
+                    return None
+                line = self.reader.readline(MAX_LINE + 1)
+                if len(line) > MAX_LINE:
+                    raise WorkspaceTransportError("Workspace worker response exceeded the limit.")
+                if not line or not line.endswith(b"\n"):
+                    raise WorkspaceTransportError("Workspace worker returned an incomplete response.")
+                response = json.loads(line)
+            except (OSError, ValueError) as exc:
+                raise WorkspaceTransportError("Workspace worker transport failed.") from exc
+            if (not isinstance(response, dict) or response.get("jsonrpc") != "2.0"
+                    or "id" not in response or response["id"] != request["id"]):
+                raise WorkspaceTransportError("Workspace worker returned an invalid response.")
+            response.pop("jsonrpc")
+            response.pop("id")
             return response
 
     def close(self):

@@ -1,5 +1,6 @@
 """Private, capability-scoped sandboxes on one POSIX MCP endpoint."""
 import argparse
+from contextlib import suppress
 from copy import deepcopy
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -17,7 +18,7 @@ import unicodedata
 from uuid import uuid4
 
 import server as api
-from broker import WorkspaceConnection
+from broker import WorkspaceConnection, WorkspaceTransportError
 from sandbox_runtime import manage, write_json
 from shared_worker import MAX_LINE, locked, request_environment
 
@@ -192,9 +193,25 @@ class Isolated:
             }, self.env, self.version, None, self)
         return self.clients[root]
 
+    def forward(self, root, engine, request):
+        try:
+            worker = self.client(root, engine)
+        except (OSError, RuntimeError) as exc:
+            raise WorkspaceTransportError("Could not open a workspace worker. Check server health.") from exc
+        try:
+            return worker.call(request)
+        except (OSError, WorkspaceTransportError) as exc:
+            self.clients.pop(root, None)
+            with suppress(OSError):
+                worker.close()
+            # The worker might already have applied the operation; never send it twice.
+            raise WorkspaceTransportError(
+                "Workspace worker connection lost. This action was not retried and may have run. "
+                "Check its outcome before retrying; the next request will open a new connection."
+            ) from exc
+
     def dispose(self, root, engine, request):
-        worker = self.client(root, engine)
-        busy = worker.call({"jsonrpc": "2.0", "id": request["id"], "method": "rpa/internal/recording"})
+        busy = self.forward(root, engine, {"jsonrpc": "2.0", "id": request["id"], "method": "rpa/internal/recording"})
         if busy.get("result", {}).get("active") is not False:
             raise ValueError("Stop the active recording before disposing of the sandbox.")
         with request_environment(self.env):
@@ -268,7 +285,7 @@ class Isolated:
                         if name == "rpa_record_start":
                             values["browser"] = False
                         forwarded = {**request, "params": {**params, "arguments": values}}
-                        response = self.client(root, engine).call(forwarded)
+                        response = self.forward(root, engine, forwarded)
                         if name != "rpa_sandbox_status" and response.get("result", {}).get("isError") is False:
                             # Metadata is ancillary. A successful action must not look failed if storage is full.
                             try:
@@ -278,6 +295,8 @@ class Isolated:
                             except (OSError, ValueError):
                                 pass
         except ValueError as exc:
+            response = tool_result({"error": str(exc)}, failed=True)
+        except WorkspaceTransportError as exc:
             response = tool_result({"error": str(exc)}, failed=True)
         except (OSError, RuntimeError):
             response = tool_result({"error": "Isolated sandbox operation failed. Check the server locally."}, failed=True)

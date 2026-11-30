@@ -39,6 +39,40 @@ class IsolatedIntegration(unittest.TestCase):
         self.addCleanup(client.close)
         return client
 
+    def test_worker_failure_does_not_replay_and_next_request_recovers(self):
+        from unittest.mock import Mock, patch
+        root = Path(self.tmp.name).resolve() / "worker-recovery"
+        with patch.object(sys, "path", [str(self.entrypoint.parent), *sys.path]):
+            import isolated
+
+        service = isolated.Isolated({"RPA_ISOLATED_ROOT": str(root)}, "test")
+        self.addCleanup(service.close)
+        issued = service.create("worker test")["result"]["content"][0]["text"]
+        saved = json.loads(issued)
+        arguments = {name: saved[name] for name in ("sandbox_id", "sandbox_token")}
+        bad = Mock()
+        bad.call.side_effect = isolated.WorkspaceTransportError("simulated EOF")
+        good = Mock()
+        good.call.return_value = isolated.tool_result({"status": "running"})
+
+        def request(number, name):
+            return {"jsonrpc": "2.0", "id": number, "method": "tools/call",
+                    "params": {"name": name, "arguments": arguments}}
+
+        with patch.object(isolated, "WorkspaceConnection", side_effect=[bad, good]) as factory:
+            failed = service.dispatch(request(1, "rpa_sandbox_stop"))["result"]
+            self.assertTrue(failed["isError"])
+            self.assertIn("was not retried", failed["content"][0]["text"])
+            self.assertEqual(factory.call_count, 1)
+            self.assertEqual(bad.call.call_count, 1)
+            bad.close.assert_called_once()
+            good.call.assert_not_called()
+
+            recovered = service.dispatch(request(2, "rpa_sandbox_status"))
+            self.assertEqual(tool_data(recovered)["status"], "running")
+            self.assertEqual(factory.call_count, 2)
+            self.assertEqual(good.call.call_args.args[0]["params"]["arguments"], {})
+
     def test_explicit_personal_workspace_has_no_unauthenticated_lifecycle(self):
         workspace = Path(self.tmp.name).resolve() / "personal"
         workspace.mkdir()

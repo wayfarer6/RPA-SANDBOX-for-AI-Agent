@@ -445,6 +445,9 @@ def call_tool(params):
     except subprocess.TimeoutExpired as exc:
         result = {"error": f"Replay exceeded {exc.timeout} seconds and was stopped."}
         failed = True
+    except subprocess.CalledProcessError:
+        result = {"error": "A sandbox or workflow subprocess failed. Check its state before retrying."}
+        failed = True
     except (OSError, TypeError, ValueError, OverflowError, RuntimeError, ImportError, sqlite3.Error) as exc:
         result = {"error": str(exc)}
         failed = True

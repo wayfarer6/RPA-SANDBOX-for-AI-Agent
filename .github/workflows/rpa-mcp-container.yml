@@ -45,6 +45,14 @@ jobs:
           image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/rpa-sandbox-mcp"
           echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io' EXIT
-          docker push "$image:sha-$GITHUB_SHA"
+          push_with_retry() {
+            local target=$1
+            for delay in 0 5 15; do
+              sleep "$delay"
+              if docker push "$target"; then return 0; fi
+            done
+            return 1
+          }
+          push_with_retry "$image:sha-$GITHUB_SHA"
           docker tag "$image:sha-$GITHUB_SHA" "$image:main"
-          docker push "$image:main"
+          push_with_retry "$image:main"
