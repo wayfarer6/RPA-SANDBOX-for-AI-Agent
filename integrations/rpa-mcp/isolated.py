@@ -1,4 +1,5 @@
 """Private, capability-scoped sandboxes on one POSIX MCP endpoint."""
+import argparse
 from copy import deepcopy
 from hashlib import sha256
 import hmac
@@ -75,6 +76,16 @@ def private_dir(path):
     return path
 
 
+def read_private_json(path, *, max_size=4096):
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(path, flags), encoding="utf-8") as file:
+        info = os.fstat(file.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid()
+                or info.st_mode & 0o077 or info.st_nlink != 1 or info.st_size > max_size):
+            raise ValueError("Sandbox file is not private or valid.")
+        return json.load(file)
+
+
 class Isolated:
     def __init__(self, env, version):
         if os.name != "posix":
@@ -91,6 +102,7 @@ class Isolated:
         self.root = private_dir(supplied)
         self.workspaces = private_dir(self.root / "sandboxes")
         self.locks = private_dir(self.root / "locks")
+        self.vault = private_dir(self.root / "operator-tokens")
         self.version = version
         # Do not inherit the operator's workspace, VNC target, or workflow secrets.
         self.env = {key: value for key, value in env.items() if key in (
@@ -121,7 +133,13 @@ class Isolated:
                 (staging / "recordings").mkdir(mode=0o700)
                 write_json(staging / "capability.json", {"sha256": sha256(token.encode()).hexdigest(), "engine": self.engine})
                 write_json(staging / "identity.json", {"sandbox_id": identifier, "agent_name": name})
-                staging.rename(root)
+                escrow = self.vault / (identifier + ".json")
+                write_json(escrow, {"sandbox_token": token})
+                try:
+                    staging.rename(root)
+                except OSError:
+                    escrow.unlink(missing_ok=True)
+                    raise
             finally:
                 if staging.exists():
                     shutil.rmtree(staging)
@@ -129,11 +147,7 @@ class Isolated:
 
     def authenticate(self, root, token):
         try:
-            with os.fdopen(os.open(root / "capability.json", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), encoding="utf-8") as file:
-                info = os.fstat(file.fileno())
-                if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
-                    raise ValueError(DENIED)
-                data = json.load(file)
+            data = read_private_json(root / "capability.json")
             digest, engine = data["sha256"], data["engine"]
             if engine not in ("docker", "podman") or not hmac.compare_digest(digest, sha256(token.encode()).hexdigest()):
                 raise ValueError(DENIED)
@@ -162,6 +176,7 @@ class Isolated:
         trash = self.root / (".disposed-" + root.name)
         root.rename(trash)
         try:
+            (self.vault / (root.name + ".json")).unlink(missing_ok=True)
             shutil.rmtree(trash)
         except OSError:
             return tool_result({"sandbox_id": root.name, "status": "disposed", "cleanup_pending": True})
@@ -230,6 +245,48 @@ class Isolated:
                 api.SERVER_INFO_KEY: {**api.SERVER_INFO, "name": "rpa-sandbox-isolated", "version": self.version}})
         return response
 
+    def identity(self, identifier):
+        if not UUID.fullmatch(identifier):
+            raise ValueError("Use the sandbox's full UUID.")
+        root = self.workspaces / identifier
+        info = root.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise ValueError("This sandbox directory is not private or valid.")
+        data = read_private_json(root / "identity.json")
+        if (not isinstance(data, dict) or set(data) != {"sandbox_id", "agent_name"}
+                or data["sandbox_id"] != identifier or not isinstance(data["agent_name"], str)):
+            raise ValueError("This sandbox has invalid identity metadata.")
+        return data
+
+    def operator_list(self):
+        found = []
+        for path in self.workspaces.iterdir():
+            if UUID.fullmatch(path.name):
+                try:
+                    found.append(self.identity(path.name))
+                except (OSError, ValueError):
+                    continue
+        return {"sandboxes": sorted(found, key=lambda entry: (entry["agent_name"].casefold(), entry["sandbox_id"]))}
+
+    def operator_show(self, identifier, include_token=False):
+        if not UUID.fullmatch(identifier):
+            raise ValueError("Use the sandbox's full UUID.")
+        with locked(self.locks / identifier[:3]):
+            try:
+                data = self.identity(identifier)
+            except FileNotFoundError:
+                raise ValueError("Sandbox not found.") from None
+            if include_token:
+                try:
+                    token = read_private_json(self.vault / (identifier + ".json"))["sandbox_token"]
+                    if not isinstance(token, str) or not TOKEN.fullmatch(token):
+                        raise ValueError(DENIED)
+                    self.authenticate(self.workspaces / identifier, token)
+                except (OSError, ValueError, KeyError, TypeError):
+                    raise ValueError("No recoverable token is stored for this sandbox.") from None
+                data["sandbox_token"] = token
+            return data
+
     def close(self):
         for worker in self.clients.values():
             worker.close()
@@ -255,3 +312,42 @@ def bridge(version):
     finally:
         service.close()
     return 0
+
+
+def operator_main():
+    parser = argparse.ArgumentParser(description="Local owner-only isolated sandbox administration.")
+    parser.add_argument("--root", required=True)
+    parser.add_argument("--engine", choices=("docker", "podman"))
+    parser.add_argument("--limit", type=int)
+    verbs = parser.add_subparsers(dest="verb", required=True)
+    verbs.add_parser("list")
+    create = verbs.add_parser("create")
+    create.add_argument("name")
+    create.add_argument("--include-token", action="store_true")
+    show = verbs.add_parser("show")
+    show.add_argument("uuid")
+    show.add_argument("--include-token", action="store_true")
+    args = parser.parse_args()
+    env = dict(os.environ, RPA_ISOLATED_ROOT=args.root)
+    if args.engine:
+        env["RPA_ISOLATED_ENGINE"] = args.engine
+    if args.limit is not None:
+        env["RPA_ISOLATED_LIMIT"] = str(args.limit)
+    os.umask(0o077)
+    try:
+        service = Isolated(env, api.VERSION)
+        if args.verb == "create":
+            data = json.loads(service.create(args.name)["result"]["content"][0]["text"])
+            if not args.include_token:
+                data.pop("sandbox_token")
+        elif args.verb == "show":
+            data = service.operator_show(args.uuid, args.include_token)
+        else:
+            data = service.operator_list()
+        print(json.dumps(data, ensure_ascii=True))
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"RPA Sandbox: {exc}\n")
+
+
+if __name__ == "__main__":
+    operator_main()
