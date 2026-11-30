@@ -136,8 +136,20 @@ def main():
         doc=json.loads((root/"config/gateway.json").read_text())
         if cmd==["status"]:
             return show_status(root,doc,args.unit)
-        settings=(cmd[1:] if len(cmd)==3 else
-                  [f"http://127.0.0.1:{doc['port']}/mcp/default",str(root/"config/default-agent.token")])
+        settings = cmd[1:]
+        if not settings:
+            # Prefer a configured isolated profile with a usable local gateway credential.
+            choices = sorted(doc["environments"], key=lambda name: "isolated_root" not in doc["environments"][name])
+            for profile in choices:
+                token_file = next((root/"config"/(label+".token") for label, item in doc["tokens"].items()
+                                   if profile in item["environments"] and (root/"config"/(label+".token")).is_file()), None)
+                if token_file is not None:
+                    settings = [f"http://127.0.0.1:{doc['port']}/mcp/{profile}", str(token_file)]
+                    if "isolated_root" in doc["environments"][profile]:
+                        settings.append("--isolated")
+                    break
+            if not settings:
+                p.error("No local gateway bearer was found. Supply doctor URL TOKEN_FILE explicitly.")
         return subprocess.call([sys.executable,str(root/"bin/smoke.py"),*settings])
     print(HELP,file=sys.stderr)
     return 2

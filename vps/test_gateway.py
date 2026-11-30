@@ -106,6 +106,10 @@ class GatewayIntegration(unittest.TestCase):
                 "workspace": str(workspace), "recordings": str(recordings),
                 "allow_replay": name == "bravo",
             }
+        vnc = self.root / "bravo/vnc.json"
+        vnc.write_text(json.dumps({"RPA_VNC_HOST": "127.0.0.1", "RPA_VNC_PORT": "5900"}))
+        vnc.chmod(0o600)
+        self.environments["bravo"]["env_file"] = str(vnc)
         self.isolated_root = self.root / "isolated-fixture"
         self.isolated_root.mkdir(mode=0o700)
         self.environments["isolated"] = {"isolated_root": str(self.isolated_root), "isolated_limit": 4}
@@ -299,6 +303,45 @@ class GatewayIntegration(unittest.TestCase):
         self.assertEqual(self.initialize(ALPHA, "isolated")[0], 502)
         self.assertFalse(self.server.sessions)
         self.assertEqual(self.initialize(ALPHA, "alpha")[0], 200)
+
+    def test_fixed_replay_requires_explicit_host_and_port(self):
+        del self.environments["bravo"]["env_file"]
+        self.config.write_text(json.dumps(self.raw_config))
+        with self.assertRaisesRegex(ValueError, "explicit VNC host and port"):
+            load_config(self.config)
+
+    def test_installer_bootstrap_creates_no_default_or_sandbox_and_keeps_upgrade(self):
+        installer = Path(__file__).with_name("install.sh").read_text()
+        bootstrap = installer.split("import hashlib, json, os, pathlib, secrets, sys, tempfile\n", 1)[1].split("\nPY\n", 1)[0]
+        bootstrap = "import hashlib, json, os, pathlib, secrets, sys, tempfile\nos.umask(0o077)\n" + bootstrap
+        target = self.root / "installation"
+        (target / "config").mkdir(parents=True)
+        host_bundle = target / "releases/v1.2.3/server"
+        host_bundle.mkdir(parents=True)
+        (host_bundle / "server.py").write_text(FAKE_CHILD)
+        command = [sys.executable, "-c", bootstrap, str(target), sys.executable, "v1.2.3", "8877", "0", "podman"]
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("isolated-mode-capable MCPB", result.stderr)
+        (host_bundle / "isolated.py").touch()
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        config = target / "config/gateway.json"
+        installed = json.loads(config.read_text())
+        self.assertEqual(set(installed["environments"]), {"agent-sandboxes"})
+        self.assertEqual(set(installed["tokens"]), {"first-agent"})
+        profile = load_config(config)[2]["agent-sandboxes"]
+        self.assertEqual(profile.env["RPA_ISOLATED_ENGINE"], "podman")
+        self.assertEqual(list(Path(profile.isolated_root).iterdir()), [])
+        self.assertFalse((target / "workspaces").exists())
+        self.assertFalse((target / "recordings").exists())
+        self.assertNotIn((target / "config/first-agent.token").read_text().strip(), result.stdout)
+        # A gateway upgrade must leave pre-existing profiles alone.
+        legacy = self.raw_config.copy()
+        config.write_text(json.dumps(legacy))
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(config.read_text()), legacy)
 
     def test_isolated_profile_config_validates_paths_and_never_adds_fixed_settings(self):
         config = self.raw_config["environments"]["isolated"]

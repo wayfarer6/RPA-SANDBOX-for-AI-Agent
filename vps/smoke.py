@@ -1,4 +1,4 @@
-"""Verify MCP initialization and list tools; never call a workflow."""
+"""Verify MCP initialization and list tools without allocating or starting a sandbox."""
 import argparse
 import json
 from pathlib import Path
@@ -16,6 +16,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("endpoint")
     p.add_argument("token_file", type=Path)
+    p.add_argument("--isolated", action="store_true", help="Require the isolated MCP handshake and lifecycle schemas.")
     args=p.parse_args()
     parsed=urlsplit(args.endpoint)
     if ((parsed.scheme != "https" and not (parsed.scheme=="http" and parsed.hostname=="127.0.0.1"))
@@ -55,12 +56,16 @@ def main():
     metadata["Mcp-Session-Id"]=session
     metadata["MCP-Protocol-Version"]=result["protocolVersion"]
     try:
+        if args.isolated and result.get("serverInfo", {}).get("name") != "rpa-sandbox-isolated":
+            raise RuntimeError("Expected an isolated MCP profile.")
         rpc("notifications/initialized")
         result,_=rpc("tools/list",2)
         names=[item["name"] for item in result["tools"]]
         if "rpa_list_workflows" not in names:
             raise RuntimeError("Expected RPA discovery tool was not advertised.")
-        print(f"MCP initialize and tools/list: OK ({len(names)} tools; no workflow executed)")
+        if args.isolated and not {"rpa_sandbox_create", "rpa_sandbox_dispose"} <= set(names):
+            raise RuntimeError("The isolated sandbox lifecycle tools were not advertised.")
+        print(f"MCP initialize and tools/list: OK ({len(names)} tools; no sandbox created or workflow executed)")
     finally:
         with opener.open(Request(args.endpoint,headers=metadata,method="DELETE"),timeout=15):
             pass

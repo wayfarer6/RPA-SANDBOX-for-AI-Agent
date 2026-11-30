@@ -210,7 +210,8 @@ def load_config(path):
         if "isolated_root" in value:
             profiles[name] = profile
             continue
-        env = {"RPA_VNC_HOST": "127.0.0.1", "RPA_VNC_PORT": "5900", "RPA_REPLAY_TIMEOUT": "120"}
+        env = {"RPA_REPLAY_TIMEOUT": "120"}
+        extra = {}
         if "env_file" in value:
             env_path = value["env_file"]
             if not isinstance(env_path, str) or not Path(env_path).is_absolute():
@@ -220,14 +221,19 @@ def load_config(path):
                     or any(not isinstance(item, str) or "\0" in item or len(item) > 2048 for item in extra.values())):
                 raise ValueError("Invalid environment settings file.")
             env.update(extra)
-        if (not VNC_HOST.fullmatch(env["RPA_VNC_HOST"]) or not re.fullmatch(r"[0-9]{1,5}", env["RPA_VNC_PORT"])
-                or not 1 <= int(env["RPA_VNC_PORT"]) <= 65535
-                or not re.fullmatch(r"[0-9]{1,3}", env["RPA_REPLAY_TIMEOUT"])
-                or not 1 <= int(env["RPA_REPLAY_TIMEOUT"]) <= 120):
-            raise ValueError("Invalid fixed VNC endpoint or replay timeout.")
         allow_replay = value.get("allow_replay", False)
         if type(allow_replay) is not bool:
             raise ValueError("allow_replay must be a boolean.")
+        vnc_keys = {"RPA_VNC_HOST", "RPA_VNC_PORT"}
+        if allow_replay and not vnc_keys <= extra.keys():
+            raise ValueError("Fixed replay requires an explicit VNC host and port in a private env_file.")
+        if ((vnc_keys.intersection(env) and
+             (not vnc_keys <= env.keys() or not VNC_HOST.fullmatch(env["RPA_VNC_HOST"])
+              or not re.fullmatch(r"[0-9]{1,5}", env["RPA_VNC_PORT"])
+              or not 1 <= int(env["RPA_VNC_PORT"]) <= 65535))
+                or not re.fullmatch(r"[0-9]{1,3}", env["RPA_REPLAY_TIMEOUT"])
+                or not 1 <= int(env["RPA_REPLAY_TIMEOUT"]) <= 120):
+            raise ValueError("Invalid fixed VNC endpoint or replay timeout.")
         profiles[name] = Profile(python, server, workspace, recordings, env, allow_replay)
     tokens = config["tokens"]
     if not isinstance(tokens, dict) or not 1 <= len(tokens) <= 128:

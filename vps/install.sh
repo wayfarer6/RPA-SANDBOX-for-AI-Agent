@@ -74,7 +74,7 @@ step 1/5 'Check Linux, container engine access, and prerequisites'
 if (( DRY_RUN )); then
   step 2/5 'Download the pinned MCPB and verify its SHA-256'
   step 3/5 'Install the gateway and prepare its Python runtime'
-  step 4/5 'Create private settings, credentials, workspaces, and recordings'
+  step 4/5 'Create a private MCP profile and credential; no sandbox is created'
   step 5/5 'Start the user service by default and print private HTTPS commands'
   printf '\nDry run complete. No files or network settings changed.\n'
   exit 0
@@ -119,7 +119,7 @@ fi
 [[ -f "$SOURCE/gateway.py" && -f "$SOURCE/manage.py" && -f "$SOURCE/smoke.py" && -f "$SOURCE/cli.py" && -f "$SOURCE/AGENTS.md" && -f "$SOURCE/skills/rpa-sandbox-vps/SKILL.md" ]] || fail 'Unpack the entire archive, including gateway.py.'
 mkdir -p -- "$ROOT"
 ROOT="$(cd -- "$ROOT" && pwd -P)"
-mkdir -p -- "$ROOT"/{bin,config,recordings/default,workspaces/default,releases,skills/rpa-sandbox-vps}
+mkdir -p -- "$ROOT"/{bin,config,releases,skills/rpa-sandbox-vps}
 # Refuse to leak secrets through a pre-existing permissive configuration directory.
 chmod 700 "$ROOT/config"
 tmp="$(mktemp -d "$ROOT/releases/.install.XXXXXX")"
@@ -157,7 +157,7 @@ install -m 600 "$SOURCE/cli.py" "$ROOT/bin/cli.py"
 for rel in AGENTS.md skills/rpa-sandbox-vps/SKILL.md; do
   if [[ ! -e "$ROOT/$rel" && ! -L "$ROOT/$rel" ]]; then install -m 600 "$SOURCE/$rel" "$ROOT/$rel"; fi
 done
-"$PYTHON" - "$ROOT" "$RUNTIME" "$VERSION" "$PORT" "$SWITCH_BUNDLE" <<'PY'
+"$PYTHON" - "$ROOT" "$RUNTIME" "$VERSION" "$PORT" "$SWITCH_BUNDLE" "${ENGINE,,}" <<'PY'
 import hashlib, json, os, pathlib, secrets, sys, tempfile
 root=pathlib.Path(sys.argv[1])
 config=root/"config/gateway.json"
@@ -186,17 +186,26 @@ if config.exists():
         print("Keeping the existing gateway configuration and credentials.")
     sys.exit(0)
 
-secret_file=root/"config/default-agent.token"
-if secret_file.exists() or secret_file.is_symlink():
-    raise SystemExit("Found an existing token but no gateway config; inspect config/ before retrying.")
-token=secrets.token_urlsafe(32)
-workspace=root/"workspaces/default"
-recordings=root/"recordings/default"
+if not (bundle/"server/isolated.py").is_file():
+    raise SystemExit("New installations require an isolated-mode-capable MCPB. Select a compatible --bundle-tag.")
+profile = "agent-sandboxes"
+label = "first-agent"
+secret_file = root/"config"/(label+".token")
+if any((root/"config").glob("*.token")):
+    raise SystemExit("Found existing tokens but no gateway config; inspect config/ before retrying.")
+token = secrets.token_urlsafe(32)
+parent = root/"isolated"
+isolated_root = parent/profile
+if parent.is_symlink() or isolated_root.is_symlink():
+    raise SystemExit("The isolated profile directory must not be a symlink.")
+isolated_root.mkdir(mode=0o700,parents=True,exist_ok=True)
+if isolated_root.stat().st_uid != os.getuid() or isolated_root.stat().st_mode & 0o077:
+    raise SystemExit("The isolated profile directory must be private and owned by the service user.")
 document={
     "port":int(sys.argv[4]), "allowed_origins":[],
     "python":sys.argv[2], "bundle":str(bundle),
-    "tokens":{"default-agent":{"sha256":hashlib.sha256(token.encode()).hexdigest(),"environments":["default"]}},
-    "environments":{"default":{"workspace":str(workspace),"recordings":str(recordings)}},
+    "tokens":{label:{"sha256":hashlib.sha256(token.encode()).hexdigest(),"environments":[profile]}},
+    "environments":{profile:{"isolated_root":str(isolated_root),"isolated_engine":sys.argv[6]}},
 }
 with secret_file.open("x") as f:
     f.write(token+"\n")
@@ -208,7 +217,7 @@ try:
 except BaseException:
     secret_file.unlink(missing_ok=True)
     raise
-print("Created the first bearer token in config/default-agent.token (not printed).")
+print("Created a private MCP profile and config/first-agent.token (not printed); no sandbox was created.")
 PY
 "$PYTHON" - "$ROOT" "$PYTHON" "$SERVICE_NAME" <<'PY'
 import pathlib, shlex, sys
@@ -244,8 +253,18 @@ else
 fi
 CURRENT_PORT="$("$PYTHON" -c 'import json,sys; print(json.load(open(sys.argv[1]))["port"])' "$ROOT/config/gateway.json")"
 printf 'CLI: %q help | status\n' "$ROOT/bin/rpa-sandbox"
-printf 'Local endpoint: http://127.0.0.1:%s/mcp/default\n' "$CURRENT_PORT"
-printf 'First agent token file: %s\n\n' "$ROOT/config/default-agent.token"
+"$PYTHON" - "$ROOT/config/gateway.json" <<'PY'
+import json, pathlib, sys
+path = pathlib.Path(sys.argv[1])
+config = json.loads(path.read_text())
+for name in config["environments"]:
+    print(f"Local endpoint: http://127.0.0.1:{config['port']}/mcp/{name}")
+for label in config["tokens"]:
+    token = path.parent/(label+".token")
+    if token.is_file() and not token.is_symlink():
+        print(f"Agent bearer file: {token}")
+PY
+printf '\n'
 printf 'Check existing Tailscale routes first:\n  tailscale serve status\n'
 printf 'Optional; use an unused HTTPS port and keep this route tailnet-only:\n  sudo tailscale serve --bg --https=8443 http://127.0.0.1:%s\n' "$CURRENT_PORT"
 printf 'Allow the printed .ts.net HTTPS origin in gateway settings before connecting. No Tailscale setting was changed.\n'
