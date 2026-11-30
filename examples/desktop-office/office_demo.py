@@ -160,16 +160,43 @@ class Screen:
     def wait(self, label, **kwargs):
         self.locate(label, **kwargs)
 
+    def file_dialog(self, action, timeout=18):
+        """Require a native GTK file chooser and the requested action button."""
+        deadline = time.monotonic() + timeout
+        while True:
+            frame = self.frame()
+            lines = []
+            for item in frame["lines"]:
+                box = item.get("xyxy") or []
+                if len(box) == 4 and item.get("confidence", 0) >= .65:
+                    x1, y1, x2, y2 = box
+                    lines.append((normalized(item["text"]), (x1+x2)//2, (y1+y2)//2))
+            # Top-level menu items are not evidence. Require a file chooser
+            # marker as well as the bottom action, or the dialog title + Name.
+            chooser = any(label.startswith("other locations") and x < W*.39 and 145 < y < H*.70
+                          for label,x,y in lines)
+            name_field = any(label == "name" and x < W*.46 and 105 < y < H*.40
+                             for label,x,y in lines)
+            button = any(label == action and W*.60 < x < W*.95 and H*.67 < y < H*.99
+                         for label,x,y in lines)
+            title = any(label in {action, action+" as"} and W*.37 < x < W*.63 and 90 < y < H*.42
+                        for label,x,y in lines)
+            if (chooser and button) or (action == "save" and title and name_field):
+                return
+            if time.monotonic() >= deadline:
+                raise RuntimeError(f"Did not verify the native {action} file chooser")
+            time.sleep(.35)
+
     def open_file(self, path):
         self.key(CTRL, "o")
-        self.wait("Open", bbox=[480,205,960,650], exact=False)
+        self.file_dialog("open")
         self.key(CTRL, "l")
         self.text(path)
         self.key(ENTER)
 
     def save_file(self, path, *, copy=False):
         self.key(*(CTRL, SHIFT, "s") if copy else (CTRL, "s"))
-        self.wait("Save", bbox=[480,205,960,650], exact=False)
+        self.file_dialog("save")
         self.key(CTRL, "a")
         self.text(path)
         self.key(ENTER)

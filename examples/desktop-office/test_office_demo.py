@@ -63,6 +63,29 @@ class OfficeDemoTests(unittest.TestCase):
         self.assertEqual(payload["arguments"]["frame_id"],"fresh")
         self.assertEqual(payload["arguments"]["bbox"],[43,103,44,30])
 
+    def test_native_file_chooser_detects_controls_outside_old_crop(self):
+        def line(text, box):
+            return {"text": text, "xyxy": box, "confidence": .99}
+
+        screen = object.__new__(d.Screen)
+        screen.frame = lambda: {"lines": [
+            line("Save", [900, 130, 960, 146]),
+            line("Name:", [400, 168, 455, 190]),
+            line("Other Locations", [415, 298, 553, 320]),
+            line("Save", [1440, 1000, 1510, 1030]),
+        ]}
+        screen.file_dialog("save", timeout=0)
+
+        screen.frame = lambda: {"lines": [
+            line("Other Locations", [415, 298, 553, 320]),
+            line("Open", [1440, 1000, 1510, 1030]),
+        ]}
+        screen.file_dialog("open", timeout=0)
+
+        screen.frame = lambda: {"lines": [line("Save", [30, 42, 55, 64])]}
+        with self.assertRaisesRegex(RuntimeError, "native save file chooser"):
+            screen.file_dialog("save", timeout=0)
+
     def test_macro_is_bounded_to_demo_and_sets_expected_value_and_style(self):
         spec = importlib.util.spec_from_file_location("macro_sample",d.FIXTURES/"monthly_total.py")
         macro = importlib.util.module_from_spec(spec)
