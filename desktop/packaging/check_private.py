@@ -17,6 +17,7 @@ client = sys.argv[2:] or [sys.executable, str(resources / "welcome.py")]
 with tempfile.TemporaryDirectory() as temp:
     workspace = Path(temp)
     os.environ["RPA_DESKTOP_PROFILE"] = str(workspace / "profile.json")
+    from agent_sandboxes import operator
     from runtime import PROFILE, isolated_root, select, write
     from http_connection import DesktopHTTP
     env = dict(os.environ)
@@ -35,10 +36,13 @@ with tempfile.TemporaryDirectory() as temp:
     def request(method, **params):
         return json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}) + "\n"
 
-    def exchange(message, client_env=private_env):
+    def exchange_envelope(message, client_env=private_env):
         reply = subprocess.run([*client, "--mcp"], input=message, text=True,
                                capture_output=True, timeout=30, env=client_env, check=True)
-        return json.loads(reply.stdout)["result"]
+        return json.loads(reply.stdout)
+
+    def exchange(message):
+        return exchange_envelope(message)["result"]
 
     def tool(name, **arguments):
         return exchange(request("tools/call", name=name, arguments=arguments))
@@ -47,19 +51,32 @@ with tempfile.TemporaryDirectory() as temp:
         assert not result.get("isError"), "MCP tool rejected the staging check"
         return result.get("structuredContent") or json.loads(result["content"][0]["text"])
 
+    def owner(*args):
+        return operator(sys.executable, resources / "server/isolated.py", root_dir, "docker", *args)
+
+    agents = [owner("create", "--", name) for name in ("desktop-first", "desktop-second")]
+    assert all("sandbox_token" not in item for item in agents)
+    first, second = (
+        {key: item[key] for key in ("sandbox_id", "sandbox_token")}
+        for item in (owner("show", agent["sandbox_id"], "--include-token") for agent in agents)
+    )
+
     proc = subprocess.Popen([sys.executable, resources / "gateway.py"], env=env,
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     try:
         assert proc.stdout.readline().strip() == b"READY"
         assert exchange(request("initialize", protocolVersion="2025-11-25"))["serverInfo"]["name"] == "rpa-sandbox-isolated"
         discovered = {result["name"] for result in exchange(request("tools/list"))["tools"]}
-        assert {"rpa_sandbox_create", "rpa_sandbox_dispose", "rpa_sandbox_status"} <= discovered
-        assert "rpa_workspace_list" not in discovered
+        assert {"rpa_sandbox_start", "rpa_sandbox_stop", "rpa_sandbox_status"} <= discovered
+        assert discovered.isdisjoint({"rpa_sandbox_create", "rpa_sandbox_dispose", "rpa_workspace_list"})
+        for name, arguments in (("rpa_sandbox_create", {"agent_name": "remote-attempt"}),
+                                ("rpa_sandbox_dispose", {**first, "confirm": True})):
+            response = exchange_envelope(request("tools/call", name=name, arguments=arguments))
+            assert "error" in response or response.get("result", {}).get("isError"), "MCP exposed a local owner operation."
         legacy = subprocess.run([*client, "--mcp"], input=request("tools/list"), text=True,
                                 capture_output=True, timeout=30, env=env)
         assert legacy.returncode != 0, "Legacy connector must not enter the private listener."
-        agents = [data(tool("rpa_sandbox_create", agent_name=name)) for name in ("desktop-first", "desktop-second")]
-        first, second = ({key: item[key] for key in ("sandbox_id", "sandbox_token")} for item in agents)
+        assert len(owner("list")["sandboxes"]) == 2
         assert UUID(first["sandbox_id"]).version == 4
         assert first["sandbox_id"] != second["sandbox_id"] and first["sandbox_token"] != second["sandbox_token"]
         # Every invocation above uses a fresh stdio process and relay session.
@@ -67,7 +84,8 @@ with tempfile.TemporaryDirectory() as temp:
         data(tool("rpa_sandbox_status", **second))
         assert tool("rpa_sandbox_status", sandbox_id=second["sandbox_id"],
                     sandbox_token=first["sandbox_token"])["isError"]
-        data(tool("rpa_sandbox_dispose", **first, confirm=True))
+        assert owner("dispose", first["sandbox_id"], "--confirm")["status"] == "disposed"
+        assert len(owner("list")["sandboxes"]) == 1
         assert tool("rpa_sandbox_status", **first)["isError"]
     finally:
         proc.stdin.close()
@@ -108,4 +126,6 @@ with tempfile.TemporaryDirectory() as temp:
             connection.close()
     finally:
         http.close()
-    print("Packaged private MCP mode, stdio and HTTP reconnect, cross-token denial and disposal passed.")
+    assert owner("dispose", second["sandbox_id"], "--confirm")["status"] == "disposed"
+    assert not owner("list")["sandboxes"]
+    print("Packaged private MCP, stdio/HTTP reconnect, owner-only create/dispose and cross-token denial passed.")

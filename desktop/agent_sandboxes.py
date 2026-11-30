@@ -1,10 +1,12 @@
 """Owner-only desktop controls for the local isolated sandbox registry."""
 import json
 import os
+from queue import Empty, SimpleQueue
 import re
 import subprocess
+from threading import Thread
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox, ttk
 import unicodedata
 from uuid import UUID
 
@@ -18,7 +20,7 @@ def operator(interpreter, script, root, engine, *args):
     try:
         result = subprocess.run(
             [str(interpreter), str(script), "--root", str(root), "--engine", engine, *args],
-            capture_output=True, timeout=5, check=False,
+            capture_output=True, timeout=180 if args[0] == "dispose" else 5, check=False,
         )
         if result.returncode:
             reason = result.stderr.decode("utf-8", errors="replace")
@@ -36,11 +38,13 @@ def operator(interpreter, script, root, engine, *args):
 
 
 class AgentSandboxes:
-    def __init__(self, parent, command, available):
+    def __init__(self, parent, prepare_command, available):
         self.parent = parent
         self.window = parent.winfo_toplevel()
-        self.command = command
+        self.prepare_command = prepare_command
         self.available = available
+        self.disposing = False
+        self.disposal_result = SimpleQueue()
         self.reveal_timer = self.clipboard_timer = None
         self.clipboard_token = None
         if os.name != "posix":
@@ -56,7 +60,10 @@ class AgentSandboxes:
         self.name.pack(side="left", fill="x", expand=True, padx=8)
         self.allocate_button = ttk.Button(allocate, text="Create Sandbox", command=self.create)
         self.allocate_button.pack(side="left", padx=(0, 4))
-        ttk.Button(allocate, text="Refresh", command=self.refresh).pack(side="left")
+        self.refresh_button = ttk.Button(allocate, text="Refresh", command=self.refresh)
+        self.refresh_button.pack(side="left", padx=(0, 4))
+        self.dispose_button = ttk.Button(allocate, text="Dispose…", command=self.dispose)
+        self.dispose_button.pack(side="left")
 
         table = ttk.Frame(parent)
         table.pack(fill="both", expand=True, pady=(9, 8))
@@ -85,12 +92,15 @@ class AgentSandboxes:
         ttk.Label(parent, textvariable=self.status, wraplength=670).pack(anchor="w", pady=(6, 0))
         self.on_select()
 
+    def command(self, *args):
+        return self.prepare_command(*args)()
+
     def selected(self):
         row = self.tree.selection()
         return row[0] if row else None
 
     def refresh(self, selected=None):
-        if os.name != "posix" or not self.available():
+        if os.name != "posix" or not self.available() or self.disposing:
             return
         self.hide()
         row = selected or self.selected()
@@ -114,10 +124,10 @@ class AgentSandboxes:
             self.tree.see(row)
         self.on_select()
         self.status.set(f"{len(rows)} agent sandbox(es). Tokens are hidden." if rows else
-                        "No agent sandboxes. Enter a name above, or let an agent create one through MCP.")
+                        "No agent sandboxes. Enter an agent name and select Create Sandbox.")
 
     def create(self):
-        if not self.available():
+        if not self.available() or self.disposing:
             return
         name = self.name.get().strip()
         if not 1 <= len(name) <= 80 or any(unicodedata.category(ch).startswith("C")
@@ -128,9 +138,44 @@ class AgentSandboxes:
         self.refresh(result.get("sandbox_id"))
         self.status.set("Sandbox created. Its desktop is not started yet; select Reveal Token or Copy Token if needed.")
 
+    def dispose(self):
+        identifier = self.selected()
+        if not identifier or self.disposing or not self.available():
+            return
+        name = self.tree.item(identifier, "values")[0]
+        if not messagebox.askyesno("Dispose of agent sandbox?",
+                f"Permanently delete {name} ({identifier}), its files and recordings? "
+                "Its owner token will stop working. This cannot be undone.",
+                default=messagebox.NO, parent=self.window, icon=messagebox.WARNING):
+            return
+        command = self.prepare_command("dispose", identifier, "--confirm")
+        self.disposing = True
+        self.on_select()
+        self.status.set("Disposing of the selected sandbox…")
+        def run():
+            try:
+                result = command()
+                self.disposal_result.put(result.get("status") == "disposed")
+            except (OSError, ValueError, RuntimeError):
+                self.disposal_result.put(False)
+        Thread(target=run, daemon=True).start()
+        self.window.after(100, self.check_disposal)
+
+    def check_disposal(self):
+        try:
+            finished = self.disposal_result.get_nowait()
+        except Empty:
+            self.window.after(100, self.check_disposal)
+            return
+        self.disposing = False
+        self.on_select()
+        self.refresh()
+        self.status.set("Sandbox disposed and token revoked." if finished else
+                        "The sandbox could not be disposed. Check the registry before trying again.")
+
     def fetch_token(self):
         identifier = self.selected()
-        if not self.available() or not identifier:
+        if not self.available() or self.disposing or not identifier:
             return None
         result = self.command("show", identifier, "--include-token")
         token = result.get("sandbox_token")
@@ -150,9 +195,13 @@ class AgentSandboxes:
 
     def on_select(self, event=None):
         self.hide()
-        state = "normal" if self.selected() and self.available() else "disabled"
+        available = self.available() and not self.disposing
+        state = "normal" if self.selected() and available else "disabled"
         self.reveal_button.configure(state=state)
         self.copy_button.configure(state=state)
+        self.dispose_button.configure(state=state)
+        for control in (self.name, self.refresh_button, self.allocate_button):
+            control.configure(state="normal" if available else "disabled")
 
     def reveal(self):
         if self.token.get():

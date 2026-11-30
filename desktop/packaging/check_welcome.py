@@ -111,7 +111,18 @@ with tempfile.TemporaryDirectory() as temp:
                 manager.copy_button.invoke()
                 manager.clear_clipboard()
                 assert not clipboard
-            print("Agent Sandbox owner tab tested: creation, UUID, masked/revealed token and conditional clipboard cleanup.")
+            with patch("agent_sandboxes.messagebox.askyesno", return_value=False):
+                manager.dispose_button.invoke()
+            assert manager.tree.exists(identifier)
+            with patch("agent_sandboxes.messagebox.askyesno", return_value=True):
+                manager.dispose_button.invoke()
+            deadline = time.monotonic() + 8
+            while manager.disposing and time.monotonic() < deadline:
+                root.update()
+                time.sleep(.02)
+            assert not manager.disposing and not manager.tree.exists(identifier)
+            assert "disposed" in manager.status.get()
+            print("Agent Sandbox owner tab tested: creation, UUID, reveal/copy and confirmed local disposal.")
 
         app.vnc_port.set("not a port")
         try:

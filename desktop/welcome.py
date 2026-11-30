@@ -1,4 +1,5 @@
 """The desktop Welcome window and Codex stdio entry point."""
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -302,7 +303,7 @@ class Welcome:
         self.button(e, "Open 2x2 Multi-View", self.open_multiview)
         self.desktop_status = ttk.Label(e, wraplength=660)
         self.desktop_status.pack(anchor="w", pady=(8, 0))
-        self.agent_sandboxes = AgentSandboxes(f, self.agent_sandbox_command, lambda: not self.busy)
+        self.agent_sandboxes = AgentSandboxes(f, self.prepare_agent_sandbox_command, lambda: not self.busy)
         notebook.bind("<<NotebookTabChanged>>", self.update_agent_sandbox_page)
         self.progress = ttk.Progressbar(shell, mode="indeterminate")
         self.progress.pack(fill="x", pady=(10, 0))
@@ -312,10 +313,13 @@ class Welcome:
         self.root.after(150, self.poll)
         self.root.after(5000, self.refresh_desktops)
 
-    def agent_sandbox_command(self, *args):
+    def prepare_agent_sandbox_command(self, *args):
         interpreter = python(self.workspace) if self.ready() else sys.executable
-        return sandbox_operator(interpreter, SERVER / "isolated.py", isolated_root(),
-                                isolated_engine(self.engine.get()), *args)
+        return partial(sandbox_operator, interpreter, SERVER / "isolated.py", isolated_root(),
+                       isolated_engine(self.engine.get()), *args)
+
+    def agent_sandbox_command(self, *args):
+        return self.prepare_agent_sandbox_command(*args)()
 
     def update_agent_sandbox_page(self, event=None):
         if self.notebook.select() == str(self.pages[5]):
@@ -1094,6 +1098,9 @@ class Welcome:
     def close(self):
         if self.busy:
             self.status.set("Wait for setup to finish before closing the window.")
+            return
+        if self.agent_sandboxes.disposing:
+            self.status.set("Wait for the agent sandbox disposal to finish before closing the window.")
             return
         self.agent_sandboxes.close()
         self.stop()
