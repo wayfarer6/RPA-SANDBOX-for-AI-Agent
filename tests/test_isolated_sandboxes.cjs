@@ -119,7 +119,11 @@ test('operator actions preserve full UUID and require explicit confirmation befo
                 messages.push(message, options.detail);
                 return allow ? label : undefined;
             },
-            showInputBox: async ({ validateInput }) => {
+            showInputBox: async ({ validateInput, title }) => {
+                if (title === 'Sandbox Name (Optional)') {
+                    assert.equal(validateInput(''), undefined);
+                    return '  문서 자동화  ';
+                }
                 assert.equal(validateInput('  '), 'Enter a display name of 1–80 visible characters.');
                 return '  -세이지  ';
             },
@@ -149,7 +153,7 @@ test('operator actions preserve full UUID and require explicit confirmation befo
     const run = (command, args) => commands.get(`rpaSandbox.${command}`)(args);
     await run('createIsolatedSandbox');
     assert.deepEqual(calls[0], { python: '/usr/bin/python3', script: path.join(root, 'server/isolated.py'),
-        root, operation: 'create', argument: '-세이지', engine: 'podman' });
+        root, operation: 'create', argument: '-세이지', engine: 'podman', sandboxName: '문서 자동화' });
     await run('copyIsolatedSandboxUuid', { id: ids[0] });
     assert.deepEqual(clipboard, [ids[0]]);
     await run('copyIsolatedSandboxToken', { id: ids[0] });
@@ -191,22 +195,25 @@ test('operator CLI arguments stay separate and bad responses do not leak secrets
 const assert = require('node:assert/strict');
 const id = ${JSON.stringify(ids[0])};
 const token = '${fakeToken}';
+const identity = { sandbox_id: id, agent_name: 'Atlas', sandbox_name: 'Documents',
+    created_at: '2026-11-30T10:12:34Z', last_used_at: null };
 const arg = process.argv.slice(2);
 assert.deepEqual(arg.slice(0, 4), ['-E', ${JSON.stringify(script)}, '--root', ${JSON.stringify(root)}]);
 if (arg[4] === 'show') {
     assert.equal(arg[6], '--include-token');
     if (arg[5] !== id) { process.stderr.write(token); process.exit(1); }
-    console.log(JSON.stringify({ sandbox_id: id, agent_name: 'Atlas', sandbox_token: token }));
+    console.log(JSON.stringify({ ...identity, sandbox_token: token }));
 } else {
-    assert.deepEqual(arg.slice(4), ['--engine', 'podman', 'create', '--', '-Atlas; test']);
-    console.log(JSON.stringify({ sandbox_id: id, agent_name: '-Atlas; test', status: 'not_created' }));
+    assert.deepEqual(arg.slice(4), ['--engine', 'podman', 'create', '--sandbox-name=-User documents', '--', '-Atlas; test']);
+    console.log(JSON.stringify({ ...identity, agent_name: '-Atlas; test', sandbox_name: '-User documents', status: 'not_created' }));
 }
 `, { mode: 0o700 });
     const config = { python, script, root };
     const create = await isolated.isolatedOperatorRequest({
-        ...config, operation: 'create', argument: '-Atlas; test', engine: 'podman',
+        ...config, operation: 'create', argument: '-Atlas; test', engine: 'podman', sandboxName: '-User documents',
     });
-    assert.deepEqual(create, { id: ids[0], name: '-Atlas; test' });
+    assert.deepEqual(create, { id: ids[0], name: '-Atlas; test', sandboxName: '-User documents',
+        createdAt: '2026-11-30T10:12:34.000Z', lastUsedAt: null });
     const show = await isolated.isolatedOperatorRequest({ ...config, operation: 'show', argument: ids[0] });
     assert.deepEqual(show, { token: fakeToken });
     await assert.rejects(isolated.isolatedOperatorRequest({ ...config, operation: 'show', argument: ids[1] }), error => {

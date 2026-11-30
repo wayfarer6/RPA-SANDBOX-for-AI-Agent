@@ -57,8 +57,11 @@ async function readPrivateJson(directory, filename, uid, limit) {
 
 async function readIdentity(directory, id, uid) {
     if (!await privateDirectory(directory, uid).catch(() => false)) return;
-    const data = await readPrivateJson(directory, path.join(directory, 'identity.json'), uid, MAX_METADATA);
-    if (!data || typeof data !== 'object' || data.sandbox_id !== id
+    return identityMetadata(await readPrivateJson(directory, path.join(directory, 'identity.json'), uid, MAX_METADATA), id);
+}
+
+function identityMetadata(data, id) {
+    if (!data || typeof data !== 'object' || typeof id !== 'string' || !UUID.test(id) || data.sandbox_id !== id
         || !labelValid(data.agent_name) || data.agent_name !== data.agent_name.normalize('NFC')) return;
     const keys = Object.keys(data);
     if (keys.length === 2) return { id, name: data.agent_name };
@@ -174,7 +177,7 @@ async function readIsolatedMetadata(root, uid = process.getuid?.()) {
     }
 }
 
-async function isolatedOperatorRequest({ python, script, root, operation, argument, engine }) {
+async function isolatedOperatorRequest({ python, script, root, operation, argument, engine, sandboxName }) {
     // Only an operator's user-level absolute executable setting (or python3 from PATH)
     // is accepted; never take a Python launcher from repository/workspace settings.
     if (python !== 'python3' && (typeof python !== 'string' || !path.isAbsolute(python) || python !== path.resolve(python))) {
@@ -185,7 +188,15 @@ async function isolatedOperatorRequest({ python, script, root, operation, argume
     }
     const args = ['-E', script, '--root', root];
     if (operation === 'create' && labelValid(argument) && ['docker', 'podman'].includes(engine)) {
-        args.push('--engine', engine, 'create', '--', argument);
+        args.push('--engine', engine, 'create');
+        if (sandboxName !== undefined) {
+            if (!labelValid(sandboxName) || sandboxName !== sandboxName.normalize('NFC').trim()) {
+                throw new Error('Invalid sandbox name');
+            }
+            if (sandboxName.startsWith('-')) args.push(`--sandbox-name=${sandboxName}`);
+            else args.push('--sandbox-name', sandboxName);
+        }
+        args.push('--', argument);
     } else if (operation === 'show' && typeof argument === 'string' && UUID.test(argument)) {
         args.push('show', argument, '--include-token');
     } else {
@@ -200,14 +211,17 @@ async function isolatedOperatorRequest({ python, script, root, operation, argume
             cwd: path.dirname(script), env, encoding: 'utf8', maxBuffer: 8192, timeout: 15000,
         });
         const data = JSON.parse(stdout);
-        if (!data || typeof data.sandbox_id !== 'string' || !UUID.test(data.sandbox_id)
-            || !labelValid(data.agent_name)) throw new Error();
+        if (!data || typeof data !== 'object') throw new Error();
         if (operation === 'create') {
-            if (Object.hasOwn(data, 'sandbox_token') || data.agent_name !== argument || data.status !== 'not_created') throw new Error();
-            return { id: data.sandbox_id, name: data.agent_name };
+            const { status, ...identity } = data;
+            const row = identityMetadata(identity, identity.sandbox_id);
+            if (!row?.createdAt || row.lastUsedAt !== null || row.name !== argument
+                || (sandboxName !== undefined && row.sandboxName !== sandboxName) || status !== 'not_created') throw new Error();
+            return row;
         }
-        if (data.sandbox_id !== argument || typeof data.sandbox_token !== 'string' || !TOKEN.test(data.sandbox_token)) throw new Error();
-        return { token: data.sandbox_token };
+        const { sandbox_token: token, ...identity } = data;
+        if (!identityMetadata(identity, argument) || typeof token !== 'string' || !TOKEN.test(token)) throw new Error();
+        return { token };
     } catch {
         throw new Error('The local sandbox operation failed');
     }
@@ -337,10 +351,10 @@ function registerIsolatedSandboxes(context, {
         return { root, items: data.items };
     }
 
-    function localRequest(root, operation, argument, engine) {
+    function localRequest(root, operation, argument, engine, sandboxName) {
         const python = config().inspect('python')?.globalValue || 'python3';
         return request({ python, script: context.asAbsolutePath('server/isolated.py'),
-            root, operation, argument, engine });
+            root, operation, argument, engine, ...(sandboxName === undefined ? {} : { sandboxName }) });
     }
 
     async function createSandbox() {
@@ -355,12 +369,22 @@ function registerIsolatedSandboxes(context, {
                 ? undefined : 'Enter a display name of 1–80 visible characters.',
         });
         if (name === undefined) return;
+        const sandbox = await vscode.window.showInputBox({
+            title: 'Sandbox Name (Optional)',
+            prompt: 'Leave blank to name it after the owner agent.',
+            placeHolder: 'e.g. Document automation',
+            ignoreFocusOut: true,
+            validateInput: value => !value.trim() || labelValid(value.normalize('NFC').trim())
+                ? undefined : 'Enter a sandbox name of 1–80 visible characters.',
+        });
+        if (sandbox === undefined) return;
+        const sandboxName = sandbox.normalize('NFC').trim() || undefined;
         const engine = await vscode.window.showQuickPick([
             { label: 'Docker', value: 'docker' }, { label: 'Podman', value: 'podman' },
         ], { title: 'Choose the local container engine' });
         if (!engine || config().get(setting, '') !== selected.root) return;
         try {
-            const result = await localRequest(selected.root, 'create', name.normalize('NFC').trim(), engine.value);
+            const result = await localRequest(selected.root, 'create', name.normalize('NFC').trim(), engine.value, sandboxName);
             await refresh();
             await vscode.window.showInformationMessage(`Created ${result.name} (${result.id}). Use the sandbox menu to copy its UUID or token.`);
         } catch {
