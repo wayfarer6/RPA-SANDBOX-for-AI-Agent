@@ -1,0 +1,54 @@
+# 문서·캘린더 MCP가 직접 처리하지 않는 데스크톱 작업 예제
+
+RPA Sandbox로 LibreOffice Writer에서 문서를 새로 만들고 복사본을 편집하는 흐름, Excel VBA 예제를 Python/UNO로 옮겨 Calc에서 실행하는 흐름, Evolution으로 일정을 읽고 추가하는 흐름을 녹화한다. 개인 계정이나 Google MCP 없이 합성 데이터로만 실행한다.
+
+## 준비
+
+1. 전용 Ubuntu XFCE/VNC 테스트 게스트에 LibreOffice Writer/Calc, Python 스크립트 공급자, Evolution을 준비한다. 게스트 디스플레이는 **1920×1080, 100%**, RPA Display Scale은 **1.0**, 앱 언어·파일 선택기는 **영어(en-US)/GTK**, 앱 창은 최대화한다. XFCE에서는 창 제목 표시줄을 더블클릭해 최대화하고, 이미 최대화됐다면 유지한다. Writer/Calc는 시작 마법사와 팁을 닫아 둔다.
+2. [RPA Sandbox v0.5.33](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/v0.5.33) MCPB를 별도 디렉터리에 풀고, RPA Sandbox 빠른 시작 가이드대로 VNC 및 OCR 환경을 설정한다. 같은 Python 환경에 이 예제의 의존성(`pip install -r requirements.txt`)을 추가한다. VNC 인증이 필요하면 RPA 설정 또는 보호된 환경변수를 사용한다.
+3. 호스트 전용 작업 폴더를 게스트에도 별도로 연결한다. 예시 게스트 경로는 `/home/rpa/demo`다. 전체 홈이나 개인 폴더를 공유하지 않는다.
+4. 아래 명령에서 호스트 작업 폴더와 풀어 놓은 MCPB 경로를 지정한다. 준비 명령을 실행한 뒤 게스트에서 산출물과 같은 경로가 보이는지 확인한다.
+
+```sh
+WORK=/absolute/path/to/empty-office-demo
+BUNDLE=/absolute/path/to/unpacked-mcpb
+python office_demo.py prepare --work "$WORK"
+```
+
+- 매크로는 `fixtures/monthly_total.py`를 검토한 뒤 **새 LibreOffice 프로필**의 `user/Scripts/python/`에 넣는다. 게스트에서 `soffice -env:UserInstallation=file:///absolute/disposable-profile --calc`로 같은 프로필을 열고 Python 공급자가 설치됐는지 확인한다. 작업 폴더와 프로필이 모두 로컬이면 준비 명령의 `--profile /absolute/disposable-profile`로 초기에 놓을 수도 있다. 매크로 보안 수준은 변경하지 않는다.
+- Evolution에서 계정 없는 테스트 프로필을 열고 `RPA Demo Local`이라는 **쓰기 가능한 로컬 캘린더**를 만든다. 최초 한 번만 파일 가져오기에서 `calendar-fixture.ics`를 이 테스트 캘린더로 가져온다. 다른 캘린더는 숨긴다. 이름이 같은 캘린더가 둘이면 중단한다.
+
+## 녹화 및 검증
+
+아래 공통 옵션에 다른 호스트나 포트를 사용한다면 `--host`, `--port`를 추가한다. 표시된 앱을 먼저 열고 최대화한 다음 해당 명령을 하나씩 실행한다.
+
+```sh
+opts=(--work "$WORK" --mcpb-dir "$BUNDLE" --guest-path /home/rpa/demo)
+python office_demo.py writer-create "${opts[@]}"
+python office_demo.py writer-edit "${opts[@]}"
+python office_demo.py calc-macro "${opts[@]}"
+python office_demo.py calendar-read "${opts[@]}" --first 2026-12-03 --last 2026-12-03
+python office_demo.py calendar-add "${opts[@]}" \
+  --title 'RPA demo appointment' --start '2026-12-03T14:00:00+09:00' --end '2026-12-03T14:30:00+09:00'
+```
+
+| 단계 | 확인할 결과 |
+|---|---|
+| Writer 생성 | 새 문서에 제목 한 줄, ODT 저장 후 다시 열기 |
+| Writer 편집 | 원본은 그대로, 복사본에는 새 문단 한 줄, 다시 열어 확인 |
+| Calc 매크로 | B5 = 1615, 천 단위 구분과 굵게가 보존된 ODS 복사본 |
+| Evolution 읽기 | 내보낸 ICS에 샘플 두 건, 10:00–10:30(KST) 일정과 종일 일정 구분 |
+| Evolution 추가 | 14:00–14:30(KST) 일정 한 건, 재실행해도 하나만 존재, 초대 없음 |
+
+- 날짜를 직접 입력해 만든 ICS를 Evolution GUI로 가져온다. 날짜/시간을 OCR로 추정하지 않는다. 일정 조회는 [Evolution의 iCalendar 내보내기](https://help.gnome.org/evolution/exporting-data-calendar.html)를 이용한다. 반복 일정과 시간대가 없는 시각은 이 예제 범위가 아니다.
+- GUI 동작은 MCP의 `rpa_record_*` 도구가 VNC로 입력·녹화한다. 앱 UI와 OCR이 다르면 다음 단계로 넘어가지 않는다. LibreOffice GTK 파일 선택기, Run Macro 메뉴 및 Evolution 가져오기 마법사의 라벨은 설치 버전에 따라 바뀔 수 있다. 실패하면 화면과 해당 단계부터 확인한다.
+- `recordings/`에 생성된 고정 좌표 기록은 같은 상태의 샌드박스에서만 재사용한다. 부분 기록, 고정 파일명이 담긴 기록, 일정 추가 기록은 그대로 재실행하지 않는다. 새 날짜/시간에는 위의 검증 포함 드라이버를 다시 실행한다. 디렉터리 전체나 실제 화면이 담긴 파일을 공개 저장소에 커밋하지 않는다.
+- 홍보 클립은 실제 GUI에서 성공한 뒤 녹화한다. 추천 구성: Writer 저장→다시 열기, Calc VBA 이식→실행 결과, Evolution 조회→테스트 일정 하나 추가. 코드는 먼저 검토 가능하게 제공하되 영상이나 실기기 검증을 완료하기 전에는 통과로 표시하지 않는다.
+
+## 회귀 테스트
+
+```sh
+python -m unittest -v
+```
+
+단위 테스트는 문서 픽스처/원본 보존 검증, OCR 중복 좌표 차단, 합성 VBA 예제의 Python 동작, ICS 날짜·시간대와 UID를 확인한다. 실제 VNC/LibreOffice/Evolution 검증은 별도다.
