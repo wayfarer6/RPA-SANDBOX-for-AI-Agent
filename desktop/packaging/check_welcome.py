@@ -77,14 +77,18 @@ with tempfile.TemporaryDirectory() as temp:
             root.update()
             assert not manager.tree.get_children()
             manager.name.insert(0, "-Planner")
+            manager.sandbox_name.insert(0, "QA local")
             manager.allocate_button.invoke()
             root.update()
             identifier = manager.selected()
             assert UUID(identifier).version == 4
-            assert manager.tree.item(identifier, "values") == ("-Planner", identifier)
+            assert manager.tree.item(identifier, "values") == ("QA local", "-Planner", identifier)
+            assert "Created:" in manager.detail.get() and " UTC" in manager.detail.get()
+            assert "Last used: Never" in manager.detail.get()
             assert manager.token.get() == "" and manager.token_field.cget("show") == "•"
             assert not any("sandbox_token" in item for item in app.agent_sandbox_command("list")["sandboxes"])
-            assert "sandbox_token" not in app.agent_sandbox_command("show", identifier)
+            assert set(app.agent_sandbox_command("show", identifier)) == {
+                "sandbox_id", "sandbox_name", "agent_name", "created_at", "last_used_at"}
             manager.reveal_button.invoke()
             root.update()
             token = manager.token.get()

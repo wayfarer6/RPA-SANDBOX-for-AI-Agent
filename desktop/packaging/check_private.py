@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory() as temp:
         assert proc.stdout.readline().strip() == b"READY"
         assert exchange(request("initialize", protocolVersion="2025-11-25"))["serverInfo"]["name"] == "rpa-sandbox-isolated"
         discovered = {result["name"] for result in exchange(request("tools/list"))["tools"]}
-        assert {"rpa_sandbox_start", "rpa_sandbox_stop", "rpa_sandbox_status"} <= discovered
+        assert {"rpa_sandbox_start", "rpa_sandbox_stop", "rpa_sandbox_status", "rpa_sandbox_remove"} <= discovered
         assert discovered.isdisjoint({"rpa_sandbox_create", "rpa_sandbox_dispose", "rpa_workspace_list"})
         for name, arguments in (("rpa_sandbox_create", {"agent_name": "remote-attempt"}),
                                 ("rpa_sandbox_dispose", {**first, "confirm": True})):
@@ -77,14 +77,16 @@ with tempfile.TemporaryDirectory() as temp:
                                 capture_output=True, timeout=30, env=env)
         assert legacy.returncode != 0, "Legacy connector must not enter the private listener."
         assert len(owner("list")["sandboxes"]) == 2
-        remote = data(tool("rpa_sandbox_start", action="allocate", agent_name="desktop-mcp"))
+        remote = data(tool("rpa_sandbox_start", action="allocate", agent_name="desktop-mcp", sandbox_name="Desktop Replay"))
         assert UUID(remote["sandbox_id"]).version == 4 and remote["status"] == "not_created"
+        assert remote["sandbox_name"] == "Desktop Replay"
         assert len(owner("list")["sandboxes"]) == 3
         remote_credentials = {key: remote[key] for key in ("sandbox_id", "sandbox_token")}
         denied = {**remote_credentials, "sandbox_token": first["sandbox_token"]}
-        assert tool("rpa_sandbox_stop", action="dispose", confirm=True, **denied)["isError"]
-        assert tool("rpa_sandbox_stop", action="dispose", confirm=False, **remote_credentials)["isError"]
-        assert data(tool("rpa_sandbox_stop", action="dispose", confirm=True, **remote_credentials))["status"] == "disposed"
+        assert tool("rpa_sandbox_remove", confirm=True, **denied)["isError"]
+        assert tool("rpa_sandbox_stop", action="dispose", confirm=True, **remote_credentials)["isError"]
+        assert tool("rpa_sandbox_remove", confirm=False, **remote_credentials)["isError"]
+        assert data(tool("rpa_sandbox_remove", confirm=True, **remote_credentials))["status"] == "disposed"
         assert tool("rpa_sandbox_status", **remote_credentials)["isError"]
         assert UUID(first["sandbox_id"]).version == 4
         assert first["sandbox_id"] != second["sandbox_id"] and first["sandbox_token"] != second["sandbox_token"]
@@ -144,4 +146,4 @@ with tempfile.TemporaryDirectory() as temp:
         http.close()
     assert owner("dispose", second["sandbox_id"], "--confirm")["status"] == "disposed"
     assert not owner("list")["sandboxes"]
-    print("Packaged private MCP: existing start/stop, native owner controls, reconnect and cross-token denial passed.")
+    print("Packaged private MCP: allocation, explicit remove, native owner controls, reconnect and cross-token denial passed.")

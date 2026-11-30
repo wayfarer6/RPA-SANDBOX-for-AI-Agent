@@ -1,4 +1,5 @@
 """Owner-only desktop controls for the local isolated sandbox registry."""
+from datetime import datetime, timezone
 import json
 import os
 from queue import Empty, SimpleQueue
@@ -13,6 +14,23 @@ from uuid import UUID
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 CLIPBOARD_MS = 30_000
 REVEAL_MS = 30_000
+
+
+def date_label(value, absent):
+    if value is None:
+        return absent
+    try:
+        when = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if when.tzinfo is None:
+            return "Unavailable"
+        return when.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    except (AttributeError, TypeError, ValueError, OverflowError):
+        return "Unavailable"
+
+
+def label_valid(label):
+    return 1 <= len(label) <= 80 and not any(unicodedata.category(ch).startswith("C")
+                                              or unicodedata.category(ch) in ("Zl", "Zp") for ch in label)
 
 
 def operator(interpreter, script, root, engine, *args):
@@ -45,19 +63,23 @@ class AgentSandboxes:
         self.available = available
         self.disposing = False
         self.disposal_result = SimpleQueue()
+        self.metadata = {}
         self.reveal_timer = self.clipboard_timer = None
         self.clipboard_token = None
         if os.name != "posix":
             ttk.Label(parent, text="Owner controls for private agent sandboxes require macOS or Linux.",
                       wraplength=680).pack(anchor="w")
             return
-        ttk.Label(parent, text="Local sandboxes stay with their UUID. The agent name is for display only.",
+        ttk.Label(parent, text="Each local sandbox keeps its UUID. Sandbox names and agent names are display labels.",
                   wraplength=680).pack(anchor="w", pady=(0, 7))
         allocate = ttk.Frame(parent)
         allocate.pack(fill="x")
         ttk.Label(allocate, text="Agent name").pack(side="left")
         self.name = ttk.Entry(allocate)
         self.name.pack(side="left", fill="x", expand=True, padx=8)
+        ttk.Label(allocate, text="Sandbox name (optional)").pack(side="left")
+        self.sandbox_name = ttk.Entry(allocate, width=15)
+        self.sandbox_name.pack(side="left", fill="x", expand=True, padx=8)
         self.allocate_button = ttk.Button(allocate, text="Create Sandbox", command=self.create)
         self.allocate_button.pack(side="left", padx=(0, 4))
         self.refresh_button = ttk.Button(allocate, text="Refresh", command=self.refresh)
@@ -67,16 +89,21 @@ class AgentSandboxes:
 
         table = ttk.Frame(parent)
         table.pack(fill="both", expand=True, pady=(9, 8))
-        self.tree = ttk.Treeview(table, columns=("agent", "uuid"), show="headings", selectmode="browse", height=6)
+        self.tree = ttk.Treeview(table, columns=("sandbox", "agent", "uuid"), show="headings",
+                                 selectmode="browse", height=6)
+        self.tree.heading("sandbox", text="Sandbox name")
         self.tree.heading("agent", text="Agent name")
         self.tree.heading("uuid", text="Sandbox UUID")
-        self.tree.column("agent", width=205, minwidth=120)
+        self.tree.column("sandbox", width=175, minwidth=120)
+        self.tree.column("agent", width=155, minwidth=110)
         self.tree.column("uuid", width=340, minwidth=305, stretch=False)
         self.tree.pack(side="left", fill="both", expand=True)
         scroll = ttk.Scrollbar(table, orient="vertical", command=self.tree.yview)
         scroll.pack(side="right", fill="y")
         self.tree.configure(yscrollcommand=scroll.set)
         self.tree.bind("<<TreeviewSelect>>", self.on_select)
+        self.detail = tk.StringVar(master=parent)
+        ttk.Label(parent, textvariable=self.detail, wraplength=670).pack(anchor="w", pady=(0, 7))
 
         secrets = ttk.Frame(parent)
         secrets.pack(fill="x")
@@ -107,18 +134,25 @@ class AgentSandboxes:
         items = self.command("list").get("sandboxes")
         if not isinstance(items, list):
             raise ValueError("The local sandbox registry returned an invalid list.")
-        rows = []
+        rows = {}
         for item in items:
             try:
-                identifier, name = item["sandbox_id"], item["agent_name"]
-                if str(UUID(identifier, version=4)) != identifier or not isinstance(name, str):
+                identifier, agent = item["sandbox_id"], item["agent_name"]
+                sandbox = item["sandbox_name"]
+                if (str(UUID(identifier, version=4)) != identifier or not isinstance(agent, str)
+                        or not isinstance(sandbox, str)):
                     raise ValueError
             except (AttributeError, TypeError, KeyError, ValueError):
                 raise ValueError("The local sandbox registry returned an invalid sandbox.") from None
-            rows.append((identifier, name))
+            rows[identifier] = {
+                "agent": agent, "sandbox": sandbox,
+                "created": date_label(item.get("created_at"), "Unavailable"),
+                "used": date_label(item.get("last_used_at"), "Never"),
+            }
+        self.metadata = rows
         self.tree.delete(*self.tree.get_children())
-        for identifier, name in sorted(rows, key=lambda item: (item[1].casefold(), item[0])):
-            self.tree.insert("", "end", iid=identifier, values=(name, identifier))
+        for identifier, item in sorted(rows.items(), key=lambda row: (row[1]["sandbox"].casefold(), row[0])):
+            self.tree.insert("", "end", iid=identifier, values=(item["sandbox"], item["agent"], identifier))
         if row and self.tree.exists(row):
             self.tree.selection_set(row)
             self.tree.see(row)
@@ -130,11 +164,14 @@ class AgentSandboxes:
         if not self.available() or self.disposing:
             return
         name = self.name.get().strip()
-        if not 1 <= len(name) <= 80 or any(unicodedata.category(ch).startswith("C")
-                                           or unicodedata.category(ch) in ("Zl", "Zp") for ch in name):
+        sandbox = self.sandbox_name.get().strip()
+        if not label_valid(name):
             raise ValueError("Enter an agent name of 1–80 visible characters.")
-        result = self.command("create", "--", name)
+        if sandbox and not label_valid(sandbox):
+            raise ValueError("Enter a sandbox name of 1–80 visible characters, or leave it blank.")
+        result = self.command("create", *(("--sandbox-name=" + sandbox,) if sandbox else ()), "--", name)
         self.name.delete(0, "end")
+        self.sandbox_name.delete(0, "end")
         self.refresh(result.get("sandbox_id"))
         self.status.set("Sandbox created. Its desktop is not started yet; select Reveal Token or Copy Token if needed.")
 
@@ -196,11 +233,15 @@ class AgentSandboxes:
     def on_select(self, event=None):
         self.hide()
         available = self.available() and not self.disposing
-        state = "normal" if self.selected() and available else "disabled"
+        selected = self.selected()
+        detail = self.metadata.get(selected)
+        self.detail.set(f"Created: {detail['created']}     Last used: {detail['used']}" if detail else
+                        "Select a sandbox to see when it was created and last used.")
+        state = "normal" if selected and available else "disabled"
         self.reveal_button.configure(state=state)
         self.copy_button.configure(state=state)
         self.dispose_button.configure(state=state)
-        for control in (self.name, self.refresh_button, self.allocate_button):
+        for control in (self.name, self.sandbox_name, self.refresh_button, self.allocate_button):
             control.configure(state="normal" if available else "disabled")
 
     def reveal(self):
