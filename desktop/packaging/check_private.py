@@ -72,11 +72,20 @@ with tempfile.TemporaryDirectory() as temp:
         for name, arguments in (("rpa_sandbox_create", {"agent_name": "remote-attempt"}),
                                 ("rpa_sandbox_dispose", {**first, "confirm": True})):
             response = exchange_envelope(request("tools/call", name=name, arguments=arguments))
-            assert "error" in response or response.get("result", {}).get("isError"), "MCP exposed a local owner operation."
+            assert "error" in response or response.get("result", {}).get("isError"), "MCP exposed an additional lifecycle tool name."
         legacy = subprocess.run([*client, "--mcp"], input=request("tools/list"), text=True,
                                 capture_output=True, timeout=30, env=env)
         assert legacy.returncode != 0, "Legacy connector must not enter the private listener."
         assert len(owner("list")["sandboxes"]) == 2
+        remote = data(tool("rpa_sandbox_start", action="allocate", agent_name="desktop-mcp"))
+        assert UUID(remote["sandbox_id"]).version == 4 and remote["status"] == "not_created"
+        assert len(owner("list")["sandboxes"]) == 3
+        remote_credentials = {key: remote[key] for key in ("sandbox_id", "sandbox_token")}
+        denied = {**remote_credentials, "sandbox_token": first["sandbox_token"]}
+        assert tool("rpa_sandbox_stop", action="dispose", confirm=True, **denied)["isError"]
+        assert tool("rpa_sandbox_stop", action="dispose", confirm=False, **remote_credentials)["isError"]
+        assert data(tool("rpa_sandbox_stop", action="dispose", confirm=True, **remote_credentials))["status"] == "disposed"
+        assert tool("rpa_sandbox_status", **remote_credentials)["isError"]
         assert UUID(first["sandbox_id"]).version == 4
         assert first["sandbox_id"] != second["sandbox_id"] and first["sandbox_token"] != second["sandbox_token"]
         # Every invocation above uses a fresh stdio process and relay session.
@@ -135,4 +144,4 @@ with tempfile.TemporaryDirectory() as temp:
         http.close()
     assert owner("dispose", second["sandbox_id"], "--confirm")["status"] == "disposed"
     assert not owner("list")["sandboxes"]
-    print("Packaged private MCP, stdio/HTTP reconnect, owner-only create/dispose and cross-token denial passed.")
+    print("Packaged private MCP: existing start/stop, native owner controls, reconnect and cross-token denial passed.")
