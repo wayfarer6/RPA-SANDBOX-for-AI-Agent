@@ -2,7 +2,7 @@
 
 [English](README.md) · [Rakazo STDIO 설정](../../../examples/rakazo-stdio/README.ko.md)
 
-이 이미지는 RPA MCP 서버와 Docker CLI를 포함합니다. 별도 Docker 데몬이나 HTTP 서버를 띄우지 않습니다. 기본 설정은 같은 호스트에서 신뢰할 수 있는 STDIO 릴레이가 접근하는 전용 Unix 소켓(권한 `0600`)만 엽니다. 네트워크, 공개 포트, Docker 소켓은 사용하지 않습니다. 공유 기본 샌드박스는 없습니다. 에이전트마다 별도 샌드박스를 만들고 보호된 도구를 호출할 때마다 UUID와 토큰을 사용합니다. 기본 설정에서는 개별 워크스페이스의 메타데이터를 관리할 수 있지만 데스크톱을 시작하거나 접속할 수는 없습니다. 읽기 전용 설정은 아닙니다.
+이 이미지는 RPA MCP 서버와 Docker CLI를 포함합니다. 별도 Docker 데몬이나 HTTP 서버를 띄우지 않습니다. 기본 설정은 같은 호스트에서 신뢰할 수 있는 STDIO 릴레이가 접근하는 전용 Unix 소켓(권한 `0600`)만 엽니다. 네트워크, 공개 포트, Docker 소켓은 사용하지 않습니다. 공유 기본 샌드박스는 없습니다. 같은 머신의 소유자가 에이전트마다 별도 샌드박스를 만들고 할당합니다. 에이전트는 보호된 도구를 호출할 때마다 지정받은 UUID와 토큰을 사용합니다. 기본 설정에서는 개별 워크스페이스의 메타데이터를 관리할 수 있지만 데스크톱을 시작하거나 접속할 수는 없습니다. 읽기 전용 설정은 아닙니다.
 
 ## 패키지로 시작하기
 
@@ -22,7 +22,14 @@ docker compose -p rpa-mcp -f integrations/rpa-mcp/container/compose.yml ps
 
 ## 에이전트마다 샌드박스 만들기
 
-에이전트마다 `rpa_sandbox_create({"agent_name":"<에이전트 표시 이름>"})`를 한 번 호출합니다. 이 단계에서는 각자의 워크스페이스만 만듭니다. 응답의 UUID와 토큰을 그 에이전트 전용 보안 저장소에 넣고, 다음 샌드박스·워크플로 도구 호출에서도 같은 쌍을 보내세요. 다른 샌드박스의 토큰으로는 접근할 수 없습니다. 토큰을 로그, 채팅, 다른 에이전트가 읽을 수 있는 설정 파일에 넣지 마세요. 데이터는 `$RPA_STDIO_ROOT/workspaces/isolated`에 남습니다. 기본 한도는 8개이며 `RPA_ISOLATED_LIMIT`에서 변경할 수 있습니다. 서버는 토큰 없이 쓰는 기본 워크스페이스를 만들지 않으며, 과거 공유 워크스페이스나 녹화 폴더를 마운트하거나 이전·삭제하지 않습니다.
+같은 머신의 소유자가 콘솔에서 에이전트별 워크스페이스를 할당합니다. 아래 만들기 명령은 데스크톱을 시작하거나 토큰을 출력하지 않습니다.
+
+```sh
+docker compose -p rpa-mcp -f integrations/rpa-mcp/container/compose.yml exec -T mcp \
+  python3 /bundle/server/isolated.py --root "$RPA_STDIO_ROOT/workspaces/isolated" create -- "Sage"
+```
+
+필요한 경우에만 같은 명령의 마지막 부분을 `show UUID --include-token`으로 바꿔 비공개 콘솔에서 토큰을 확인하세요. UUID와 토큰은 해당 에이전트의 보안 저장소에 넣습니다. 다른 샌드박스의 토큰으로는 접근할 수 없습니다. 영구 폐기는 소유자가 `dispose UUID --confirm`으로 처리합니다. 생성과 영구 폐기는 MCP 도구가 아닙니다. 데이터는 `$RPA_STDIO_ROOT/workspaces/isolated`에 남으며, 기본 한도 8개를 `RPA_ISOLATED_LIMIT`에서 변경할 수 있습니다. 기존 공유 워크스페이스나 녹화 폴더를 마운트하거나 이전·삭제하지 않습니다.
 
 [설정·재접속·폐기 안내](../../../docs/isolated-sandboxes.ko.md)를 참고하세요.
 
@@ -55,4 +62,4 @@ dc exec -T mcp docker compose version
 bash integrations/rpa-mcp/container/smoke.sh
 ```
 
-기본 설정에 네트워크, 공개 포트, Docker 소켓, 공유 워크스페이스가 없는지 검사합니다. Unix 소켓을 통해 MCP 초기화, 도구 탐색, 스킬 문서 읽기, 격리 샌드박스 생성, 다른 샌드박스의 토큰 거부, 재시작 후 재접속, 폐기를 검사합니다. 데스크톱 시작이나 워크플로 실행은 하지 않습니다. 관리자는 `main`의 **RPA MCP container** 워크플로에서 **publish**를 켜 검증 후 이미지를 GitHub Packages에 게시할 수 있습니다. 최초 등록 시 익명으로 내려받을 수 있는지 GitHub Packages에서 확인하세요.
+기본 설정에 네트워크, 공개 포트, Docker 소켓, 공유 워크스페이스가 없는지 검사합니다. Unix 소켓을 통해 MCP 초기화, 도구 탐색, 스킬 문서 읽기, 소유자 전용 생성·폐기, MCP를 통한 생성·폐기 거부, 다른 샌드박스의 토큰 거부, 재시작 후 재접속을 검사합니다. 데스크톱 시작이나 워크플로 실행은 하지 않습니다. 관리자는 `main`의 **RPA MCP container** 워크플로에서 **publish**를 켜 검증 후 이미지를 GitHub Packages에 게시할 수 있습니다. 최초 등록 시 익명으로 내려받을 수 있는지 GitHub Packages에서 확인하세요.

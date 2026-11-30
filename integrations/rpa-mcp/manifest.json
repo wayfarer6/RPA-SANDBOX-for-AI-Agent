@@ -124,10 +124,6 @@
       "description": "List pipeline and recording results with stage statuses."
     },
     {
-      "name": "rpa_sandbox_create",
-      "description": "Private mode: allocate a workspace and return its UUID and token once."
-    },
-    {
       "name": "rpa_sandbox_start",
       "description": "Private mode: start your sandbox using its UUID and token."
     },
@@ -138,10 +134,6 @@
     {
       "name": "rpa_sandbox_status",
       "description": "Private mode: check your sandbox using its UUID and token."
-    },
-    {
-      "name": "rpa_sandbox_dispose",
-      "description": "Private mode: permanently dispose of your sandbox and revoke its token after explicit confirmation."
     },
     {
       "name": "rpa_workspace_list",

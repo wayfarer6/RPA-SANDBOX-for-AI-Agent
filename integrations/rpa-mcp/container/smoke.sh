@@ -26,7 +26,7 @@ test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$cid")" = true
 test "$(docker inspect --format '{{len .HostConfig.PortBindings}}' "$cid")" = 0
 test "$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/run/docker.sock"}}found{{end}}{{end}}' "$cid")" = ''
 dc exec -T mcp docker compose version
-python3 "$here/smoke_isolated.py" "$RPA_STDIO_ROOT/ipc/rpa.sock" \
-  docker compose -p "$project" -f "$here/compose.yml" restart mcp
+python3 "$here/smoke_isolated.py" "$RPA_STDIO_ROOT/ipc/rpa.sock" "$RPA_STDIO_ROOT/workspaces/isolated" \
+  docker compose -p "$project" -f "$here/compose.yml"
 test ! -e "$RPA_STDIO_ROOT/workspaces/default"
 test ! -e "$RPA_STDIO_ROOT/recordings"

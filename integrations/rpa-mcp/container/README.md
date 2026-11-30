@@ -2,7 +2,7 @@
 
 [한국어](README.ko.md) · [Rakazo STDIO setup](../../../examples/rakazo-stdio/README.md)
 
-This image bundles the RPA MCP server and Docker CLI. It does not run its own Docker daemon or expose an HTTP endpoint. The default starts a private, mode-0600 Unix socket for a trusted, same-host STDIO relay. It has no network access, published ports or Docker socket. There is no shared/default sandbox. Each agent creates its own sandbox, then uses its UUID and token on every protected call. This configuration can manage private workspace metadata but cannot start or connect to a desktop. It is not a read-only deployment.
+This image bundles the RPA MCP server and Docker CLI. It does not run its own Docker daemon or expose an HTTP endpoint. The default starts a private, mode-0600 Unix socket for a trusted, same-host STDIO relay. It has no network access, published ports or Docker socket. There is no shared/default sandbox. A local owner creates and assigns a sandbox to each agent. The agent uses its assigned UUID and token on every protected call. This configuration can manage private workspace metadata but cannot start or connect to a desktop. It is not a read-only deployment.
 
 ## Start the packaged server
 
@@ -22,7 +22,14 @@ The default image is `ghcr.io/wayfarer6/rpa-sandbox-mcp:main`. Set `RPA_MCP_IMAG
 
 ## Give each agent its own sandbox
 
-Call `rpa_sandbox_create({"agent_name":"<agent display name>"})` once for each agent. This allocates a separate workspace only. Save the returned UUID and token in that agent's protected credential store. Include this pair in all later sandbox and workflow calls; another sandbox's token is denied. Do not put the token in logs, chat, or configuration files that other agents can read. The isolated data persist under `$RPA_STDIO_ROOT/workspaces/isolated`; the default limit is 8 sandboxes, configurable with `RPA_ISOLATED_LIMIT`. The host creates no uncredentialed default workspace, and does not mount, migrate, or remove any older shared workspace or recordings.
+A local owner allocates each workspace. The following command neither starts a desktop nor prints a token:
+
+```sh
+docker compose -p rpa-mcp -f integrations/rpa-mcp/container/compose.yml exec -T mcp \
+  python3 /bundle/server/isolated.py --root "$RPA_STDIO_ROOT/workspaces/isolated" create -- "Sage"
+```
+
+Only when needed, replace the final arguments with `show UUID --include-token` in a private terminal. Put the UUID and token in the assigned agent's protected credential store. A different sandbox's token is denied. The owner permanently disposes of a sandbox using `dispose UUID --confirm`. Creation and disposal are not MCP tools. Isolated data persist under `$RPA_STDIO_ROOT/workspaces/isolated`. The default limit is 8 sandboxes, configurable with `RPA_ISOLATED_LIMIT`. This deployment does not mount, migrate, or remove old shared workspaces or recordings.
 
 See the [setup, reconnect and disposal guide](../../../docs/isolated-sandboxes.en.md).
 
@@ -57,4 +64,4 @@ To undo the elevated configuration, first call `rpa_sandbox_stop` for the deskto
 bash integrations/rpa-mcp/container/smoke.sh
 ```
 
-The smoke test builds the image and checks that it has no network, published ports, daemon socket, or shared workspace. It calls MCP initialize, tool discovery, and skill reading through the Unix socket, then verifies sandbox creation, cross-sandbox credential denial, server restart, and disposal. It does not start a desktop or run a workflow. Maintainers can manually run **RPA MCP container** on `main` with **publish** enabled; the workflow builds and tests the image before pushing it to GitHub Packages. First-time maintainers should verify the package visibility in GitHub Packages before documenting anonymous pulls.
+The smoke test builds the image and checks that it has no network, published ports, daemon socket, or shared workspace. It calls MCP initialize, tool discovery, and skill reading through the Unix socket, then verifies owner-only creation and disposal, denial of lifecycle additions over MCP, cross-sandbox credential denial, and server restart. It does not start a desktop or run a workflow. Maintainers can manually run **RPA MCP container** on `main` with **publish** enabled; the workflow builds and tests the image before pushing it to GitHub Packages. First-time maintainers should verify the package visibility in GitHub Packages before documenting anonymous pulls.

@@ -21,8 +21,8 @@ exec /absolute/path/to/python /absolute/path/to/unpacked/bundle/server/server.py
 
 ## Provision once, then reconnect with the same pair
 
-1. Discover tools. If `rpa_sandbox_create` is present, check this agent's protected credential store first. If no sandbox has been provisioned for this agent, call `rpa_sandbox_create({"agent_name":"<display name>"})` once. This sets up the workspace, not the desktop container.
-2. Save the returned **`sandbox_id`** and **`sandbox_token`** in that agent's protected credential store. MCP returns the token only at creation. Local operators can intentionally recover it with OS-owner commands; MCP clients cannot. The server does not map a client name or chat ID to a sandbox. Do not put the token in chat, a prompt, shell history, screenshots, or Git. MCP hosts may log tool arguments and responses; use this mode only with clients that can keep those values confidential and separate between agents.
+1. The local owner creates a sandbox and assigns it to the intended agent. This sets up the workspace, not the desktop container. Sandbox creation and permanent disposal are not MCP tools.
+2. The owner passes **`sandbox_id`** and **`sandbox_token`** to the agent through that agent's protected credential store. The server does not map a client name or chat ID to a sandbox. Do not put the token in chat, a prompt, shell history, screenshots, or Git. Some hosts log tool arguments; use this mode only with clients that can keep credentials confidential and separate between agents.
 3. On this and later connections, pass the same pair to sandbox tools. The examples use placeholders:
 
    ```text
@@ -31,7 +31,7 @@ exec /absolute/path/to/python /absolute/path/to/unpacked/bundle/server/server.py
    rpa_list_workflows({"sandbox_id":"<saved UUID>","sandbox_token":"<saved token>"})
    ```
 
-4. Use `rpa_sandbox_stop` with the pair to pause without deleting data. With explicitly approved permanent deletion, call `rpa_sandbox_dispose` with the pair and `"confirm": true`. The old pair no longer works afterward. A missing credential is not a reason to silently create a replacement: check the protected store or ask the administrator first.
+4. Use `rpa_sandbox_stop` with the pair to pause without deleting data. For permanent disposal, ask the local owner; they use the owner command with explicit confirmation. The old pair no longer works afterward. If credentials are missing, check the protected store or consult the owner.
 
 The agent name is a display label (1–80 characters), not a verified identity or a permission.
 
@@ -40,7 +40,7 @@ A UUID is an identifier, not proof of ownership. Each request must present the c
 ## Create or inspect a sandbox as its local owner
 
 - In **RPA Sandbox Desktop** on Mac or Linux, open **6 Agent Sandboxes** to create a named sandbox, copy its full UUID, or deliberately reveal or copy its token. Its desktop is not started by creation, and tokens are not shown in the list.
-- On a trusted, self-hosted VPS under the server's OS account, use `rpa-sandbox sandbox list`, `rpa-sandbox sandbox create Sage`, or `rpa-sandbox sandbox show YOUR_SANDBOX_UUID`. The default output excludes tokens. Only request `--include-token` on a private terminal when necessary. See the [VPS guide](../vps/README.md) for profile selection and examples.
+- On a trusted, self-hosted VPS under the server's OS account, use `rpa-sandbox sandbox list`, `rpa-sandbox sandbox create Sage`, or `rpa-sandbox sandbox show YOUR_SANDBOX_UUID`. To permanently delete a sandbox, the owner uses `rpa-sandbox sandbox dispose YOUR_SANDBOX_UUID --confirm`. The default output excludes tokens. Only request `--include-token` on a private terminal when necessary. See the [VPS guide](../vps/README.md) for profile selection and examples.
 
 ## Optional: create or inspect local sandboxes in VS Code
 

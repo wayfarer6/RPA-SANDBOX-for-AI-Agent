@@ -53,41 +53,52 @@ def connection(path):
             yield call, tool
 
 
-def check(path, restart):
+def check(path, root, compose_command):
+    def owner(*args, allowed=True):
+        completed = subprocess.run([
+            *compose_command, "exec", "-T", "mcp", "python3", "/bundle/server/isolated.py",
+            "--root", root, *args,
+        ], capture_output=True, text=True, timeout=60)
+        assert (completed.returncode == 0) is allowed, "Unexpected local owner operation result"
+        return json.loads(completed.stdout) if allowed else None
+
+    def create(name):
+        result = owner("create", "--", name)
+        assert "sandbox_token" not in result, "Local create must not print the token"
+        identifier = result["sandbox_id"]
+        assert uuid.UUID(identifier).version == 4 and result["agent_name"] == name
+        result = owner("show", identifier, "--include-token")
+        secret = result["sandbox_token"]
+        assert len(secret) == 43 and result["sandbox_id"] == identifier
+        return {"sandbox_id": identifier, "sandbox_token": secret}
+
+    first, second = create("First smoke agent"), create("두 번째 테스트 에이전트")
+    assert first["sandbox_id"] != second["sandbox_id"] and first["sandbox_token"] != second["sandbox_token"]
     with connection(path) as (call, tool):
         entries = {entry["name"]: entry for entry in call("tools/list")["result"]["tools"]}
-        assert {"rpa_sandbox_create", "rpa_sandbox_dispose"} <= entries.keys()
-        assert "rpa_workspace_list" not in entries
+        assert {"rpa_sandbox_status", "rpa_sandbox_start", "rpa_sandbox_stop"} <= entries.keys()
+        assert not {"rpa_sandbox_create", "rpa_sandbox_dispose", "rpa_workspace_list"} & entries.keys()
         assert call("resources/read", uri="skill://rpa-sandbox/SKILL.md")["result"]["contents"][0]["text"]
         assert set(entries["rpa_list_workflows"]["inputSchema"]["required"]) >= {"sandbox_id", "sandbox_token"}
         tool("rpa_list_workflows", allowed=False)
-        tool("rpa_list_workflows", {"sandbox_id": "../../default", "sandbox_token": "not-a-token"}, allowed=False)
-
-        def create(name):
-            result = tool("rpa_sandbox_create", {"agent_name": name})
-            identifier, secret = result["sandbox_id"], result["sandbox_token"]
-            assert uuid.UUID(identifier).version == 4 and len(secret) >= 32
-            return {"sandbox_id": identifier, "sandbox_token": secret}
-
-        tool("rpa_sandbox_create", allowed=False)
-        first, second = create("First smoke agent"), create("두 번째 테스트 에이전트")
-        assert first["sandbox_id"] != second["sandbox_id"] and first["sandbox_token"] != second["sandbox_token"]
+        tool("rpa_sandbox_status", {"sandbox_id": "../../default", "sandbox_token": "not-a-token"}, allowed=False)
+        tool("rpa_sandbox_create", {"agent_name": "remote create must fail"}, allowed=False)
+        tool("rpa_sandbox_dispose", {**first, "confirm": True}, allowed=False)
         assert tool("rpa_sandbox_status", first)["status"] == "not_created"
         tool("rpa_create_collection", {**first, "title": "First sandbox only"})
         tool("rpa_list_collections", {**first, "sandbox_token": second["sandbox_token"]}, allowed=False)
         assert tool("rpa_list_collections", second)["collections"] == []
 
-    if restart:
-        subprocess.run(restart, check=True, timeout=60)
+    subprocess.run([*compose_command, "restart", "mcp"], check=True, timeout=60)
     with connection(path) as (_, tool):
         assert [row["title"] for row in tool("rpa_list_collections", first)["collections"]] == ["First sandbox only"]
-        tool("rpa_sandbox_dispose", {**first, "confirm": False}, allowed=False)
-        tool("rpa_sandbox_dispose", {**first, "confirm": True})
-        tool("rpa_list_workflows", first, allowed=False)
+        owner("dispose", first["sandbox_id"], allowed=False)
+        owner("dispose", first["sandbox_id"], "--confirm")
+        tool("rpa_sandbox_status", first, allowed=False)
         assert tool("rpa_list_collections", second)["collections"] == []
-        tool("rpa_sandbox_dispose", {**second, "confirm": True})
-    print("Isolated MCP UUIDs, cross-sandbox denial, reconnect persistence and disposal: OK")
+        owner("dispose", second["sandbox_id"], "--confirm")
+    print("Local owner lifecycle, unchanged MCP tool names, token isolation, reconnect, and revocation: OK")
 
 
 if __name__ == "__main__":
-    check(Path(sys.argv[1]), sys.argv[2:])
+    check(Path(sys.argv[1]), sys.argv[2], sys.argv[3:])
