@@ -4,6 +4,7 @@ from hashlib import sha256
 import os
 from pathlib import Path
 import secrets
+import stat
 import sys
 from tempfile import NamedTemporaryFile
 
@@ -91,6 +92,25 @@ def environment(workspace, config):
     env.update(VIRTUAL_ENV=str(venv), PATH=str(python(workspace).parent) + os.pathsep + env.get("PATH", ""),
                RPA_SHARED_OCR="1", RPA_OCR_PYTHON=str(python(workspace)))
     return env
+
+
+def isolated_root():
+    """Keep sandbox ownership independent of the active personal workspace."""
+    if os.name != "posix":
+        raise ValueError("Private agent sandboxes require macOS or Linux.")
+    root = PROFILE.expanduser().resolve().parent / "agent-sandboxes"
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    info = root.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+        raise ValueError("The private agent sandboxes directory must belong to you and use permissions 0700.")
+    return root
+
+
+def isolated_engine(label):
+    try:
+        return {"Docker Desktop": "docker", "Podman Desktop": "podman"}[label]
+    except KeyError as exc:
+        raise ValueError("Choose Docker Desktop or Podman Desktop for private agent sandboxes.") from exc
 
 
 def launcher_command():

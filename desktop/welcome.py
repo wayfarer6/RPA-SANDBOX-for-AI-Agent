@@ -3,13 +3,14 @@ import json
 import os
 from pathlib import Path
 import queue
+import secrets
 import socket
 import subprocess
 import sys
 import threading
 import webbrowser
 
-from runtime import HERE, PROFILE, SERVER, environment, launcher_command, python, read, select, settings, write, prepare_windows_venv, workspace_catalog, workspace_identifier, desktop_entries, environment_workspace, environment_ready
+from runtime import HERE, PROFILE, SERVER, environment, launcher_command, python, read, select, settings, write, prepare_windows_venv, workspace_catalog, workspace_identifier, desktop_entries, environment_workspace, environment_ready, isolated_engine, isolated_root
 
 if __name__ == "__main__" and sys.argv[1:] == ["--mcp"]:
     from gateway import stdio
@@ -124,6 +125,7 @@ class Welcome:
         for target_field in (self.host, self.vnc_port):
             target_field.trace_add("write", lambda *_: self.vnc_password.set(""))
         self.port = tk.StringVar()
+        self.private_sandboxes = tk.BooleanVar(value=os.name == "posix" and read(PROFILE, {}).get("mcp_mode") == "isolated")
         shell = ttk.Frame(root, padding=20)
         shell.pack(fill="both", expand=True)
         icon = tk.PhotoImage(master=root, file=str(HERE / "icon.png"))
@@ -201,6 +203,10 @@ class Welcome:
         self.dependency_button = ttk.Button(c, text="Install Collection Packages", command=self.install_collection_packages)
         self.dependency_button.pack(anchor="w", pady=(4, 0))
         ttk.Label(d, text="Choose how your AI app connects.", wraplength=740).pack(anchor="w", pady=(0, 8))
+        self.isolation_toggle = ttk.Checkbutton(d, text="Private sandbox per agent (UUID + token)",
+                                                variable=self.private_sandboxes, command=self.set_private_sandboxes)
+        if os.name == "posix":
+            self.isolation_toggle.pack(anchor="w", pady=(0, 6))
         self.connection_tabs = ttk.Notebook(d)
         self.connection_tabs.pack(fill="both", expand=True)
         local = ttk.Frame(self.connection_tabs, padding=10)
@@ -214,8 +220,9 @@ class Welcome:
         ttk.Label(local, textvariable=self.mcp_status).pack(anchor="w", pady=5)
         self.button(local, "Start Server", self.start)
         self.button(local, "Stop Server", self.stop)
-        ttk.Label(local, text="One server serves every registered workspace. Agents select workspace_id. Reconnect clients after adding workspaces.",
-                  wraplength=680).pack(anchor="w", pady=(12, 2))
+        self.mcp_scope = ttk.Label(local, wraplength=680)
+        self.mcp_scope.pack(anchor="w", pady=(12, 2))
+        self.describe_mcp_scope()
         self.button(local, "Copy Codex Configuration", self.copy_config)
         self.button(local, "Copy MCP Client JSON", lambda: self.copy_config(False))
         self.http_port = tk.StringVar(value="8787")
@@ -227,7 +234,7 @@ class Welcome:
                   wraplength=700).pack(anchor="w", pady=(0, 7))
         self.field(remote, "Local HTTP port", self.http_port)
         self.field(remote, "Tailscale HTTPS address (optional)", self.http_origin)
-        ttk.Checkbutton(remote, text="Allow approved replay and screen access for this workspace",
+        ttk.Checkbutton(remote, text="Allow approved replay and screen access",
                         variable=self.http_replay).pack(anchor="w", pady=3)
         controls = ttk.Frame(remote)
         controls.pack(fill="x", pady=6)
@@ -237,7 +244,7 @@ class Welcome:
             ttk.Button(controls, text=label, command=action).pack(side="left", padx=(0, 5))
         ttk.Label(remote, textvariable=self.http_status, wraplength=700).pack(anchor="w", pady=5)
         ttk.Label(remote, textvariable=self.http_url, wraplength=700).pack(anchor="w", pady=2)
-        ttk.Label(remote, text="Discovery only by default. For remote access, set up private Tailscale Serve. The token changes when HTTP restarts.",
+        ttk.Label(remote, text="For remote access, use private Tailscale Serve. The HTTP connection token changes when the server restarts. Agent sandbox tokens do not.",
                   wraplength=700).pack(anchor="w", pady=(6, 2))
         self.button(remote, "Tailscale setup guide", lambda: webbrowser.open(
             "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/rpa-sandbox-for-vps/vps/DESKTOP-CONNECT.md"))
@@ -751,6 +758,20 @@ class Welcome:
         self.status.set(f"Imported {title}. " + ("Install Collection Packages before the first run."
                         if self.collection_requirements() else "Open the Web UI and choose a script to replay."))
 
+    def describe_mcp_scope(self):
+        self.mcp_scope.configure(text=(
+            "Agents create a private sandbox once and save its UUID and token in their own secret store. "
+            "Keep these credentials private and reuse them after reconnecting."
+            if self.private_sandboxes.get() else
+            "Agents can select any registered workspace. Reconnect clients after adding workspaces."
+        ))
+
+    def set_private_sandboxes(self):
+        profile = read(PROFILE, {})
+        profile["mcp_mode"] = "isolated" if self.private_sandboxes.get() else "workspace"
+        write(PROFILE, profile)
+        self.describe_mcp_scope()
+
     def start_http(self):
         if self.http_server:
             return
@@ -758,26 +779,33 @@ class Welcome:
             raise ValueError("Stop the local stdio server before starting HTTP.")
         self.editable()
         replay = self.http_replay.get()
-        if replay:
+        private = self.private_sandboxes.get()
+        if replay or private:
             self.require_ready()
         from http_connection import DesktopHTTP
         self.save()
-        interpreter = python(self.workspace) if replay else Path(sys.executable)
+        interpreter = python(self.workspace) if replay or private else Path(sys.executable)
         env = {"RPA_VNC_HOST": self.config["host"], "RPA_VNC_PORT": str(self.config["vnc_port"])}
         if self.vnc_password.get():
             env["VNC_PASSWORD"] = self.vnc_password.get()
         self.http_server = DesktopHTTP(port=int(self.http_port.get()), remote_url=self.http_origin.get(),
             workspace=self.workspace.resolve(), recordings=Path(self.config["recordings"]).resolve(),
-            python=interpreter, server=SERVER / "server.py", env=env, replay=replay)
+            python=interpreter, server=SERVER / "server.py", env=env, replay=replay,
+            isolated_root=isolated_root() if private else None,
+            isolated_engine=isolated_engine(self.engine.get()) if private else "docker")
+        self.isolation_toggle.state(["disabled"])
         self.http_url.set(self.http_server.url)
         self.http_status.set(f"Running · localhost:{self.http_server.port} · "+
-                             ("replay enabled" if replay else "discovery only"))
+                             (("private sandboxes" + (" · replay enabled" if replay else ""))
+                              if private else ("replay enabled" if replay else "discovery only")))
 
     def stop_http(self):
         server = self.http_server
         self.http_server = None
         if server:
             server.close()
+        if not self.gateway:
+            self.isolation_toggle.state(["!disabled"])
         self.http_status.set("Off")
         self.http_url.set("")
 
@@ -816,13 +844,23 @@ class Welcome:
         self.save()
         log = self.workspace / "config/mcp.log"
         env = environment(self.workspace, self.config)
-        if self.vnc_password.get():
+        private = self.private_sandboxes.get()
+        profile = read(PROFILE, {})
+        profile["mcp_mode"] = "isolated" if private else "workspace"
+        if private:
+            isolated_root()
+            profile["mcp_isolated_engine"] = isolated_engine(self.engine.get())
+            if "mcp_isolated_token" not in profile:
+                profile["mcp_isolated_token"] = secrets.token_hex(32)
+        elif self.vnc_password.get():
             env["RPA_SESSION_VNC_PASSWORD"] = self.vnc_password.get()
+        write(PROFILE, profile)
         with log.open("w", encoding="utf-8") as stream:
             self.gateway = subprocess.Popen([python(self.workspace), HERE / "gateway.py"],
                 env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stream)
         process = self.gateway
         self.mcp_status.set("Starting…")
+        self.isolation_toggle.state(["disabled"])
         def wait_ready():
             if process.stdout.readline().strip() == b"READY":
                 self.events.put(("ready", process))
@@ -838,18 +876,31 @@ class Welcome:
                 self.gateway.wait()
             self.gateway.stdout.close()
             self.gateway = None
+        if not self.http_server:
+            self.isolation_toggle.state(["!disabled"])
         self.mcp_status.set("Off")
 
     def copy_config(self, codex=True):
         command, *args = [*launcher_command(), "--mcp"]
+        name = "rpa_sandbox_private" if self.private_sandboxes.get() else "rpa_sandbox"
+        env = {"RPA_DESKTOP_PROFILE": str(PROFILE)}
+        if self.private_sandboxes.get():
+            env["RPA_DESKTOP_MCP_MODE"] = "isolated"
         if codex:
-            text = "[mcp_servers.rpa_sandbox]\ncommand = " + json.dumps(command, ensure_ascii=False) + "\nargs = " + json.dumps(args, ensure_ascii=False)
-            text += "\n[mcp_servers.rpa_sandbox.env]\nRPA_DESKTOP_PROFILE = " + json.dumps(str(PROFILE))
+            text = f"[mcp_servers.{name}]" + "\ncommand = " + json.dumps(command, ensure_ascii=False)
+            text += "\nargs = " + json.dumps(args, ensure_ascii=False)
+            text += f"\n[mcp_servers.{name}.env]"
+            text += "".join(f"\n{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in env.items())
         else:
-            text = json.dumps({"mcpServers": {"rpa-sandbox": {"command": command, "args": args, "env": {"RPA_DESKTOP_PROFILE": str(PROFILE)}}}}, indent=2, ensure_ascii=False)
+            text = json.dumps({"mcpServers": {name.replace("_", "-"): {
+                "command": command, "args": args, "env": env}}}, indent=2, ensure_ascii=False)
         self.root.clipboard_clear()
         self.root.clipboard_append(text)
-        self.status.set("Shared MCP configuration copied. Agents can list, attach, or explicitly target registered workspaces.")
+        self.status.set(
+            "Private MCP configuration copied. Each agent should save and reuse its own sandbox credentials."
+            if self.private_sandboxes.get() else
+            "Shared MCP configuration copied. Agents can list, attach, or explicitly target registered workspaces."
+        )
 
     def poll(self):
         while not self.events.empty():

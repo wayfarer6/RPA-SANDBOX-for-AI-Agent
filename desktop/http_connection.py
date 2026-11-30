@@ -30,16 +30,22 @@ def tailscale_origin(value):
 
 
 class DesktopHTTP:
-    def __init__(self, *, port, remote_url, workspace, recordings, python, server, env, replay):
+    def __init__(self, *, port, remote_url, workspace, recordings, python, server, env, replay,
+                 isolated_root=None, isolated_engine="docker"):
         if os.name != "posix":
             raise ValueError("The built-in HTTP listener requires macOS or Linux. Use a separate VPS gateway on Windows.")
         if type(port) is not int or not 1024 <= port <= 65535:
             raise ValueError("Enter an HTTP port from 1024 to 65535.")
         self.remote_url = tailscale_origin(remote_url)
         self.replay = replay
+        self.private_sandboxes = isolated_root is not None
         self.token = secrets.token_urlsafe(32)
         endpoint = {k: v for k, v in env.items() if k in ("RPA_VNC_HOST", "RPA_VNC_PORT", "VNC_PASSWORD")}
-        profile = Profile(str(python), str(server), str(workspace), str(recordings), endpoint, replay)
+        if isolated_root is None:
+            profile = Profile(str(python), str(server), str(workspace), str(recordings), endpoint, replay)
+        else:
+            profile = Profile.isolated(str(python), str(server), isolated_root,
+                                       engine=isolated_engine, allow_replay=replay)
         digest = sha256(self.token.encode()).hexdigest()
         self.listener = Gateway(port, {self.remote_url} if self.remote_url else set(),
                                 {"default": profile}, {digest: ("default",)},
@@ -71,6 +77,8 @@ class DesktopHTTP:
         try:
             response,result=call("POST",200,{"jsonrpc":"2.0","id":1,"method":"initialize","params":{
                 "protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"Desktop check","version":"1"}}})
+            if self.private_sandboxes and result["result"]["serverInfo"]["name"] != "rpa-sandbox-isolated":
+                raise ValueError("HTTP did not start the private agent sandbox server.")
             headers["Mcp-Session-Id"]=response.getheader("Mcp-Session-Id")
             headers["MCP-Protocol-Version"]=result["result"]["protocolVersion"]
             try:

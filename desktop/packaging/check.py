@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as temp:
     workspace = Path(temp)
     os.environ["RPA_DESKTOP_PROFILE"] = str(workspace / "profile.json")
     from welcome import Welcome
-    from runtime import environment, select, settings, write
+    from runtime import PROFILE, environment, read, select, settings, write
     select(workspace)
     if os.name == "nt":
         sys.path.insert(0, str(resources / "server"))
@@ -46,6 +46,18 @@ with tempfile.TemporaryDirectory() as temp:
     assert {"Containerfile", "Containerfile.macos", "compose.yml", "docker_desktop.py",
             "podman_desktop.py", "start-desktop.sh"} <= {p.name for p in (resources / "ubuntu").iterdir()}
     window.save()
+    assert (resources / "server/isolated.py").is_file(), "The installer omitted the isolated MCP server."
+    if os.name == "posix":
+        window.notebook.select(window.pages[3])
+        root.update()
+        assert window.isolation_toggle.winfo_ismapped()
+        window.isolation_toggle.invoke()
+        assert read(PROFILE, {})["mcp_mode"] == "isolated"
+        window.copy_config(False)
+        copied = json.loads(root.clipboard_get())["mcpServers"]["rpa-sandbox-private"]
+        assert copied["env"]["RPA_DESKTOP_MCP_MODE"] == "isolated"
+        window.isolation_toggle.invoke()
+        assert read(PROFILE, {})["mcp_mode"] == "workspace"
     assert "sample-session-value" not in (workspace / "config/desktop.json").read_text()
     for sample in ("juice-shop", "passkeys-eu"):
         import_collection(window.recordings.get(), resources / "collections" / (sample + ".zip"))
@@ -72,6 +84,11 @@ with tempfile.TemporaryDirectory() as temp:
     finally:
         proc.stdin.close()
         proc.wait(timeout=15)
+
+
+if os.name == "posix":
+    subprocess.run([sys.executable, str(Path(__file__).with_name("check_private.py")),
+                    str(resources), *sys.argv[2:]], check=True)
 
 # The Linux runner uses the same Compose API as the desktop engine.
 if os.environ.get("RPA_CHECK_UBUNTU"):
