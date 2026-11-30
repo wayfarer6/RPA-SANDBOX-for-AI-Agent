@@ -1,0 +1,193 @@
+"""Owner-only desktop controls for the local isolated sandbox registry."""
+import json
+import os
+import re
+import subprocess
+import tkinter as tk
+from tkinter import ttk
+import unicodedata
+from uuid import UUID
+
+TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
+CLIPBOARD_MS = 30_000
+REVEAL_MS = 30_000
+
+
+def operator(interpreter, script, root, engine, *args):
+    """Only call the local operator command; never echo its response or stderr."""
+    try:
+        result = subprocess.run(
+            [str(interpreter), str(script), "--root", str(root), "--engine", engine, *args],
+            capture_output=True, timeout=5, check=False,
+        )
+        if result.returncode:
+            reason = result.stderr.decode("utf-8", errors="replace")
+            if "Sandbox capacity reached." in reason:
+                raise ValueError("Sandbox capacity reached. Dispose an unused sandbox first.")
+            if "No recoverable token is stored" in reason:
+                raise ValueError("No recoverable owner token. Keep using the original protected credential, if available.")
+            raise ValueError("The local sandbox registry could not complete this operation.")
+        data = json.loads(result.stdout)
+        if not isinstance(data, dict):
+            raise ValueError("The local sandbox registry returned an invalid result.")
+    except (OSError, subprocess.TimeoutExpired, UnicodeError, json.JSONDecodeError):
+        raise ValueError("The local sandbox registry is unavailable.") from None
+    return data
+
+
+class AgentSandboxes:
+    def __init__(self, parent, command, available):
+        self.parent = parent
+        self.window = parent.winfo_toplevel()
+        self.command = command
+        self.available = available
+        self.reveal_timer = self.clipboard_timer = None
+        self.clipboard_token = None
+        if os.name != "posix":
+            ttk.Label(parent, text="Owner controls for private agent sandboxes require macOS or Linux.",
+                      wraplength=680).pack(anchor="w")
+            return
+        ttk.Label(parent, text="Local sandboxes stay with their UUID. The agent name is for display only.",
+                  wraplength=680).pack(anchor="w", pady=(0, 7))
+        allocate = ttk.Frame(parent)
+        allocate.pack(fill="x")
+        ttk.Label(allocate, text="Agent name").pack(side="left")
+        self.name = ttk.Entry(allocate)
+        self.name.pack(side="left", fill="x", expand=True, padx=8)
+        self.allocate_button = ttk.Button(allocate, text="Create Sandbox", command=self.create)
+        self.allocate_button.pack(side="left", padx=(0, 4))
+        ttk.Button(allocate, text="Refresh", command=self.refresh).pack(side="left")
+
+        table = ttk.Frame(parent)
+        table.pack(fill="both", expand=True, pady=(9, 8))
+        self.tree = ttk.Treeview(table, columns=("agent", "uuid"), show="headings", selectmode="browse", height=6)
+        self.tree.heading("agent", text="Agent name")
+        self.tree.heading("uuid", text="Sandbox UUID")
+        self.tree.column("agent", width=205, minwidth=120)
+        self.tree.column("uuid", width=340, minwidth=305, stretch=False)
+        self.tree.pack(side="left", fill="both", expand=True)
+        scroll = ttk.Scrollbar(table, orient="vertical", command=self.tree.yview)
+        scroll.pack(side="right", fill="y")
+        self.tree.configure(yscrollcommand=scroll.set)
+        self.tree.bind("<<TreeviewSelect>>", self.on_select)
+
+        secrets = ttk.Frame(parent)
+        secrets.pack(fill="x")
+        ttk.Label(secrets, text="Owner token").pack(side="left")
+        self.token = tk.StringVar(master=parent)
+        self.token_field = ttk.Entry(secrets, state="readonly", textvariable=self.token, show="•")
+        self.token_field.pack(side="left", fill="x", expand=True, padx=8)
+        self.reveal_button = ttk.Button(secrets, text="Reveal Token", command=self.reveal)
+        self.reveal_button.pack(side="left", padx=(0, 4))
+        self.copy_button = ttk.Button(secrets, text="Copy Token", command=self.copy)
+        self.copy_button.pack(side="left")
+        self.status = tk.StringVar(master=parent, value="Refresh to find agent sandboxes stored on this computer.")
+        ttk.Label(parent, textvariable=self.status, wraplength=670).pack(anchor="w", pady=(6, 0))
+        self.on_select()
+
+    def selected(self):
+        row = self.tree.selection()
+        return row[0] if row else None
+
+    def refresh(self, selected=None):
+        if os.name != "posix" or not self.available():
+            return
+        self.hide()
+        row = selected or self.selected()
+        items = self.command("list").get("sandboxes")
+        if not isinstance(items, list):
+            raise ValueError("The local sandbox registry returned an invalid list.")
+        rows = []
+        for item in items:
+            try:
+                identifier, name = item["sandbox_id"], item["agent_name"]
+                if str(UUID(identifier, version=4)) != identifier or not isinstance(name, str):
+                    raise ValueError
+            except (AttributeError, TypeError, KeyError, ValueError):
+                raise ValueError("The local sandbox registry returned an invalid sandbox.") from None
+            rows.append((identifier, name))
+        self.tree.delete(*self.tree.get_children())
+        for identifier, name in sorted(rows, key=lambda item: (item[1].casefold(), item[0])):
+            self.tree.insert("", "end", iid=identifier, values=(name, identifier))
+        if row and self.tree.exists(row):
+            self.tree.selection_set(row)
+            self.tree.see(row)
+        self.on_select()
+        self.status.set(f"{len(rows)} agent sandbox(es). Tokens are hidden." if rows else
+                        "No agent sandboxes. Enter a name above, or let an agent create one through MCP.")
+
+    def create(self):
+        if not self.available():
+            return
+        name = self.name.get().strip()
+        if not 1 <= len(name) <= 80 or any(unicodedata.category(ch).startswith("C")
+                                           or unicodedata.category(ch) in ("Zl", "Zp") for ch in name):
+            raise ValueError("Enter an agent name of 1–80 visible characters.")
+        result = self.command("create", "--", name)
+        self.name.delete(0, "end")
+        self.refresh(result.get("sandbox_id"))
+        self.status.set("Sandbox created. Its desktop is not started yet; select Reveal Token or Copy Token if needed.")
+
+    def fetch_token(self):
+        identifier = self.selected()
+        if not self.available() or not identifier:
+            return None
+        result = self.command("show", identifier, "--include-token")
+        token = result.get("sandbox_token")
+        if result.get("sandbox_id") != identifier or not isinstance(token, str) or not TOKEN.fullmatch(token):
+            raise ValueError("No recoverable owner token. Keep using the original protected credential, if available.")
+        return token
+
+    def hide(self):
+        if os.name != "posix":
+            return
+        if self.reveal_timer is not None:
+            self.window.after_cancel(self.reveal_timer)
+            self.reveal_timer = None
+        self.token.set("")
+        self.token_field.configure(show="•")
+        self.reveal_button.configure(text="Reveal Token")
+
+    def on_select(self, event=None):
+        self.hide()
+        state = "normal" if self.selected() and self.available() else "disabled"
+        self.reveal_button.configure(state=state)
+        self.copy_button.configure(state=state)
+
+    def reveal(self):
+        if self.token.get():
+            self.hide()
+            return
+        token = self.fetch_token()
+        if token:
+            self.token_field.configure(show="")
+            self.token.set(token)
+            self.reveal_button.configure(text="Hide Token")
+            self.reveal_timer = self.window.after(REVEAL_MS, self.hide)
+
+    def clear_clipboard(self):
+        if self.clipboard_timer is not None:
+            self.window.after_cancel(self.clipboard_timer)
+            self.clipboard_timer = None
+        if self.clipboard_token is not None:
+            try:
+                if self.window.clipboard_get() == self.clipboard_token:
+                    self.window.clipboard_clear()
+            except tk.TclError:
+                pass
+            finally:
+                self.clipboard_token = None
+
+    def copy(self):
+        token = self.fetch_token()
+        if token:
+            self.clear_clipboard()
+            self.window.clipboard_clear()
+            self.window.clipboard_append(token)
+            self.clipboard_token = token
+            self.clipboard_timer = self.window.after(CLIPBOARD_MS, self.clear_clipboard)
+            self.status.set("Token copied. Paste into protected storage; the clipboard clears after 30 seconds if unchanged.")
+
+    def close(self):
+        self.hide()
+        self.clear_clipboard()

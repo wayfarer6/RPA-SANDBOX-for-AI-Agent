@@ -69,6 +69,50 @@ with tempfile.TemporaryDirectory() as temp:
         assert not app.current().get("has_custom_icon")
         assert app.collection.get().startswith("🌐") and app.remove_icon_button.instate(["disabled"])
 
+        assert app.notebook.tab(app.pages[5], "text") == "6  Agent Sandboxes"
+        if os.name == "posix":
+            from uuid import UUID
+            manager = app.agent_sandboxes
+            app.notebook.select(app.pages[5])
+            root.update()
+            assert not manager.tree.get_children()
+            manager.name.insert(0, "-Planner")
+            manager.allocate_button.invoke()
+            root.update()
+            identifier = manager.selected()
+            assert UUID(identifier).version == 4
+            assert manager.tree.item(identifier, "values") == ("-Planner", identifier)
+            assert manager.token.get() == "" and manager.token_field.cget("show") == "•"
+            assert not any("sandbox_token" in item for item in app.agent_sandbox_command("list")["sandboxes"])
+            assert "sandbox_token" not in app.agent_sandbox_command("show", identifier)
+            manager.reveal_button.invoke()
+            root.update()
+            token = manager.token.get()
+            assert len(token) == 43 and manager.token_field.cget("show") == ""
+            assert token not in manager.status.get()
+            app.notebook.select(app.pages[2])
+            root.update()
+            assert manager.token.get() == "" and manager.token_field.cget("show") == "•"
+            app.notebook.select(app.pages[5])
+            root.update()
+            assert manager.selected() == identifier
+
+            # Verify the explicit clipboard action without touching the user's
+            # clipboard during the real Tk packaging check.
+            clipboard = {}
+            with patch.object(root, "clipboard_append", lambda value: clipboard.update(value=value)), \
+                 patch.object(root, "clipboard_get", lambda: clipboard.get("value")), \
+                 patch.object(root, "clipboard_clear", clipboard.clear):
+                manager.copy_button.invoke()
+                assert clipboard.get("value") == token and manager.token.get() == ""
+                clipboard["value"] = "not the copied token"
+                manager.clear_clipboard()
+                assert clipboard.get("value") == "not the copied token"
+                manager.copy_button.invoke()
+                manager.clear_clipboard()
+                assert not clipboard
+            print("Agent Sandbox owner tab tested: creation, UUID, masked/revealed token and conditional clipboard cleanup.")
+
         app.vnc_port.set("not a port")
         try:
             app.save()

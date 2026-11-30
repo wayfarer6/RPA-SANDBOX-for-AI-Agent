@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as temp:
     root = tk.Tk()
     window = Welcome(root)
     root.update()
-    assert "Welcome" in root.title() and len(window.pages) == 5
+    assert "Welcome" in root.title() and len(window.pages) == 6
     from tkinter import ttk
     from archives import import_collection
     controls = window.pages[1]

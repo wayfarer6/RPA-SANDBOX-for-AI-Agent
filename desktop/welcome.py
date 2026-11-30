@@ -26,6 +26,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 sys.path.insert(0, str(SERVER))
 sys.path.insert(0, str(HERE / "ubuntu" if (HERE / "ubuntu").is_dir() else HERE.parent / "test_environment/Container/ubuntu"))
 from docker_desktop import compose
+from agent_sandboxes import AgentSandboxes, operator as sandbox_operator
 from archives import export_collection, import_collection
 from collection_icons import from_file as load_collection_icon, portable as portable_icon
 from collection_store import (COLLECTION_ICONS, DEFAULT_ICON, WORKFLOW_ID, create_collection,
@@ -144,11 +145,12 @@ class Welcome:
         notebook = self.notebook = ttk.Notebook(shell)
         notebook.pack(fill="both", expand=True)
         self.pages = []
-        for title in ("1  Environment", "2  Recordings", "3  Collections", "4  MCP Server", "5  View Sandbox"):
+        for title in ("1  Environment", "2  Recordings", "3  Collections", "4  MCP Server", "5  View Sandbox",
+                      "6  Agent Sandboxes"):
             page = ttk.Frame(notebook, padding=18)
             notebook.add(page, text=title)
             self.pages.append(page)
-        a, b, c, d, e = self.pages
+        a, b, c, d, e, f = self.pages
         ttk.Label(a, text="Personal workspaces · shared OCR").pack(anchor="w")
         self.workspace_picker = ttk.Combobox(a, state="readonly", width=80)
         self.workspace_picker.pack(fill="x", pady=(2, 5))
@@ -300,6 +302,8 @@ class Welcome:
         self.button(e, "Open 2x2 Multi-View", self.open_multiview)
         self.desktop_status = ttk.Label(e, wraplength=660)
         self.desktop_status.pack(anchor="w", pady=(8, 0))
+        self.agent_sandboxes = AgentSandboxes(f, self.agent_sandbox_command, lambda: not self.busy)
+        notebook.bind("<<NotebookTabChanged>>", self.update_agent_sandbox_page)
         self.progress = ttk.Progressbar(shell, mode="indeterminate")
         self.progress.pack(fill="x", pady=(10, 0))
         ttk.Label(shell, textvariable=self.status, wraplength=780).pack(anchor="w", pady=(6, 0))
@@ -307,6 +311,17 @@ class Welcome:
         self.populate()
         self.root.after(150, self.poll)
         self.root.after(5000, self.refresh_desktops)
+
+    def agent_sandbox_command(self, *args):
+        interpreter = python(self.workspace) if self.ready() else sys.executable
+        return sandbox_operator(interpreter, SERVER / "isolated.py", isolated_root(),
+                                isolated_engine(self.engine.get()), *args)
+
+    def update_agent_sandbox_page(self, event=None):
+        if self.notebook.select() == str(self.pages[5]):
+            self.agent_sandboxes.refresh()
+        else:
+            self.agent_sandboxes.hide()
 
     def field(self, parent, label, variable, chooser=None, *, masked=False):
         ttk.Label(parent, text=label).pack(anchor="w")
@@ -1080,6 +1095,7 @@ class Welcome:
         if self.busy:
             self.status.set("Wait for setup to finish before closing the window.")
             return
+        self.agent_sandboxes.close()
         self.stop()
         self.stop_http()
         if self.multiview:
