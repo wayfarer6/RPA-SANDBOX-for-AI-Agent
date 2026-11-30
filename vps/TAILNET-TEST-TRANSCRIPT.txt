@@ -81,3 +81,6 @@ MCP initialize and tools/list: OK (7 tools; no workflow executed)
 
 == Mac: unauthenticated HTTPS ==
 HTTP 401; certificate verification 0
+
+== Temporary Codex desktop-engine MCP registration ==
+Codex app-server · custom MCP registration and discovery: OK (7 tools; no workflow executed)
