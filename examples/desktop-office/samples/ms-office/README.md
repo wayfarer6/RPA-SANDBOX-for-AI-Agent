@@ -1,9 +1,9 @@
 # Microsoft Office format demo outputs
 
-These three synthetic files were exported from LibreOffice's UNO CLI using the [demo workflow](../../README.md) on a Mac-hosted Ubuntu Podman guest. They contain no user data.
+Here are three synthetic samples exported from LibreOffice on an Ubuntu Podman guest hosted on a Mac:
 
-- [Word DOCX](word-demo.docx): the two Writer paragraphs.
+- [Word DOCX](word-demo.docx): two Writer paragraphs.
 - [Excel XLSX](excel-demo.xlsx): the live `SUM(B2:B4)` formula and cached result of 1640.
-- [PowerPoint PPTX](powerpoint-demo.pptx): the two Impress slides in order.
+- [PowerPoint PPTX](powerpoint-demo.pptx): two Impress slides in order.
 
-The files were reopened in LibreOffice and their OOXML contents checked. Microsoft Office applications and the RPA GUI export workflow were not verified by these samples.
+The export used LibreOffice's UNO CLI and was verified by reopening the files in LibreOffice and checking their OOXML contents. These examples do not verify Microsoft Office applications or the RPA GUI export workflow. See [PR #8](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/pull/8) for workflow development.
