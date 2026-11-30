@@ -1,0 +1,16 @@
+name: Verify desktop demo recording host
+on:
+  push:
+    branches: [verify/desktop-demo-recordings]
+    paths: [.github/workflows/verify-desktop-demo-recordings.yml]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify Docker and isolated GUI prerequisites
+        run: |
+          docker version
+          docker run --rm ubuntu:24.04 bash -c 'command -v apt-get; getent hosts archive.ubuntu.com'
