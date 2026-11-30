@@ -134,14 +134,14 @@ jobs:
             if [ -f rpa-sandbox-for-vps.tar.gz ]; then sha256sum rpa-sandbox-for-vps.tar.gz >> SHA256SUMS; fi
           )
           cat > "$RUNNER_TEMP/desktop-release-notes.md" <<EOF
-          Desktop setup retains local stdio by default. **MCP Server → Connect by URL** adds authenticated Streamable HTTP on macOS and Linux. Keep HTTP local or use private Tailscale Serve over HTTPS. Windows can use the separate VPS gateway.
+          New macOS/Linux MCP connections support private agent sandboxes over local STDIO and authenticated URL connections. In **Agent Sandboxes** (tab 6), an operator can create one manually or inspect its UUID and explicitly reveal the token. Existing explicitly configured personal VNC can still be used. In **Collections**, use the file chooser to add a portable image icon.
 
-          The Linux VPS package includes the gateway, a user systemd service, an installer, and Korean/English setup guides.
+          The Linux VPS package includes the gateway, user systemd setup and Korean/English guides. Fresh installs start with an empty isolated profile, not a shared desktop. Use the local `rpa-sandbox sandbox` commands for operator actions.
 
           - [Desktop guide (English)](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/DESKTOP-CONNECT.md) · [한국어](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/DESKTOP-CONNECT.ko.md)
           - [VPS guide (English)](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.md) · [한국어](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.ko.md)
 
-          Authenticated discovery was verified locally on Mac and over private Tailscale HTTPS on the home server. Rakazo and ChatGPT in-app registration and tool calls are not yet verified. No public exposure is enabled by default.
+          The isolation and operator flows were verified on macOS. Remote app registration and container desktop startup are separate checks. No public exposure is enabled by default.
           EOF
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             tag_options=(--verify-tag)
