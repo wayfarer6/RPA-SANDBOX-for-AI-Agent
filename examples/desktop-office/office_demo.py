@@ -204,7 +204,15 @@ class Screen:
         self.key(ENTER)
 
     def save_file(self, path, *, copy=False):
-        self.key(*(CTRL, SHIFT, "s") if copy else (CTRL, "s"))
+        self.dismiss_tip()
+        if copy:
+            # Use the visible native command. Some VNC layouts do not deliver
+            # the Ctrl+Shift shortcut to LibreOffice.
+            self.key(ALT, "f")
+            time.sleep(.4)
+            self.click("Save As", bbox=[0,95,710,465])
+        else:
+            self.key(CTRL, "s")
         self.file_dialog("save")
         self.key(CTRL, "a")
         self.text(path)
@@ -289,7 +297,7 @@ def writer(s, work, guest, edit):
     if target.exists():
         raise RuntimeError(f"{target.name} already exists; choose a clean workspace")
     source = work / "writer-created.odt"
-    title = [0,0,W,58]
+    title = [530,18,900,85]
     s.dismiss_tip()
     s.wait("Writer", bbox=title, exact=False)
     # Do not toggle an already-maximized window.
@@ -321,7 +329,7 @@ def calc(s, work, guest):
     if not base.is_file() or target.exists():
         raise RuntimeError("Prepare monthly-demo.ods and use a clean output path")
     before = sha(base)
-    s.wait("Calc", bbox=[0,0,W,64], exact=False)
+    s.wait("Calc", bbox=[530,18,900,85], exact=False)
     s.open_file(f"{guest}/{base.name}")
     s.check("RPA Monthly Demo", "calc-fixture")
     # Open the native submenu to avoid matching both the command-search input
