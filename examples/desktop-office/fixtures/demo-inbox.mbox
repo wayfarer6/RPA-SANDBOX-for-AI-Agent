@@ -1,0 +1,36 @@
+From organizer@example.invalid Thu Dec  3 00:00:00 2026
+From: Demo Organizer <organizer@example.invalid>
+To: Demo Reviewer <reviewer@example.invalid>
+Subject: RPA Demo Schedule Request
+Date: Thu, 03 Dec 2026 00:00:00 +0000
+Message-ID: <office-demo-request@example.invalid>
+Status: O
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Can we review the demo on December 3 at 10:15 to 10:45 KST?
+If that slot is busy, please propose the next 30-minute slot.
+
+From digest@example.invalid Thu Dec  3 00:01:00 2026
+From: Demo Digest <digest@example.invalid>
+To: Demo Reviewer <reviewer@example.invalid>
+Subject: RPA Demo Weekly Digest
+Date: Thu, 03 Dec 2026 00:01:00 +0000
+Message-ID: <office-demo-digest@example.invalid>
+Status: O
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Synthetic digest. No reply is needed.
+
+From archive@example.invalid Thu Dec  3 00:02:00 2026
+From: Demo Archive <archive@example.invalid>
+To: Demo Reviewer <reviewer@example.invalid>
+Subject: RPA Demo Archived Note
+Date: Thu, 03 Dec 2026 00:02:00 +0000
+Message-ID: <office-demo-archive@example.invalid>
+Status: RO
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Synthetic reference. Leave this email read.

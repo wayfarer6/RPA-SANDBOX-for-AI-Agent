@@ -22,3 +22,7 @@ Read the bundled `rpa-sandbox` skill first. Inspect the available workflows and 
 ## Calendar
 
 Use only the local test calendar, never a personal/synced calendar. Export through Evolution; parse the ICS with an iCalendar library rather than OCR-ing dates off a monthly grid. Distinguish all-day dates from time-zone-aware times. Use a generated ICS with a stable UID for an explicitly requested appointment, import it into the test calendar, export again, and verify one matching event (title, time and no attendees). Check the prior export before retrying; never replay a write trace blindly.
+
+## Mail triage and draft
+
+Use the offline Evolution demo profile with its dummy identity and imported MBOX only. Check unread subjects in the UI, verify the synthetic request in its preview, and use the exported local ICS to check overlap. Reply to the sender with Ctrl+R, verify the dummy From/To fields, and use the visible Save Draft command. Reopen locally and verify the draft. Do not use Send, Send Later, or a real SMTP identity; a stopped run does not authorize a retry that would duplicate the draft.

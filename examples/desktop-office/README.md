@@ -52,3 +52,17 @@ python -m unittest -v
 ```
 
 단위 테스트는 문서 픽스처/원본 보존 검증, OCR 중복 좌표 차단, 합성 VBA 예제의 Python 동작, ICS 날짜·시간대와 UID를 확인한다. 실제 VNC/LibreOffice/Evolution 검증은 별도다.
+
+## Evolution 메일 현황 → 일정 충돌 확인 → 답장 초안
+
+1. 별도 **오프라인 테스트 프로필**에 `reviewer@example.invalid`라는 가짜 작성자만 설정한다. 실사용 주소나 SMTP 계정은 등록하지 않고, 게스트의 외부 메일 전송 경로도 끈다. Drafts는 로컬 폴더를 사용한다.
+2. [Evolution 파일 가져오기](https://help.gnome.org/evolution/import-single-files.html)로 준비 명령이 만든 `demo-inbox.mbox`를 **On This Computer → RPA Demo Inbox**에 한 번만 가져온다. 읽지 않은 메일은 Schedule Request와 Weekly Digest 두 건, Archived Note는 읽음 상태로 맞춘다. 메시지 목록과 미리보기 창을 함께 표시하고 답장은 인용문 위에 쓰도록 설정한다. 최신 준비 명령 전에 만든 작업 폴더에는 `fixtures/demo-inbox.mbox`를 복사할 수 있다.
+3. 기존 캘린더 픽스처를 가져온 상태에서 Evolution을 최대화하고 메일 목록의 필터를 All Messages로 둔다.
+
+```sh
+python office_demo.py mail-draft "${opts[@]}"
+```
+
+흐름: 읽지 않음 필터에서 두 샘플 제목 확인 → 일정 요청 확인 → Evolution에서 캘린더를 ICS로 내보내 충돌 계산 → 보낸 사람에게 답장 → **Save Draft** → Drafts에서 다시 열어 확인. 기본 픽스처의 10:15–10:45(KST) 요청은 10:00–10:30 일정과 겹쳐 10:30–11:00을 제안한다. 종일 표시 일정은 투명(`TRANSP:TRANSPARENT`)이므로 가용시간을 막지 않는다.
+
+전송·Outbox 큐 등록·실제 메일 계정 접근은 범위 밖이다. 이미 같은 제목의 초안이 보이면 중단한다. 미리보기나 초안 자동 저장이 읽음 상태나 Drafts에 영향을 줄 수 있으므로 실패 후 재시도하기 전에 로컬 폴더를 확인한다. 메일 MCP가 연결된 경우 일반 검색에는 활용할 수 있지만, 이 예제는 메일 MCP 없이 Evolution의 로컬 폴더를 시연한다. 아직 실제 Evolution 화면에서 녹화·재생 검증은 하지 않았다.

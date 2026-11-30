@@ -427,6 +427,8 @@ def prepare(work, profile=None):
 </manifest:manifest>''')
     with (work / "calendar-fixture.ics").open("xb") as f:
         f.write(FIXTURES.joinpath("calendar.ics").read_bytes())
+    with (work / "demo-inbox.mbox").open("xb") as f:
+        f.write(FIXTURES.joinpath("demo-inbox.mbox").read_bytes())
     if profile:
         if profile.exists():
             raise RuntimeError("Use a new disposable LibreOffice profile path")
@@ -437,7 +439,7 @@ def prepare(work, profile=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare","writer-create","writer-edit","calc-macro","calendar-read","calendar-add"])
+    parser.add_argument("action", choices=["prepare","writer-create","writer-edit","calc-macro","calendar-read","calendar-add","mail-draft"])
     parser.add_argument("--work", required=True, type=Path)
     parser.add_argument("--mcpb-dir", type=Path)
     parser.add_argument("--guest-path", default="/home/rpa/demo")
@@ -466,7 +468,7 @@ def main():
     with MCP(args.mcpb_dir.resolve(), work, args.host, args.port) as mcp:
         print("Tools available:",len(mcp.send("tools/list",{})["tools"]))
         session = mcp.call("rpa_record_start", title=args.action, description="Synthetic office demo",
-                           target_app="Evolution" if args.action.startswith("calendar") else "LibreOffice",
+                           target_app="Evolution" if args.action.startswith(("calendar","mail")) else "LibreOffice",
                            preconditions="Dedicated test data; en-US; 1920x1080 at 100%; target app maximized",
                            browser=False)["session_id"]
         screen = Screen(mcp,session)
@@ -475,6 +477,9 @@ def main():
                 writer(screen,work,guest,args.action.endswith("edit"))
             elif args.action == "calc-macro":
                 calc(screen,work,guest)
+            elif args.action == "mail-draft":
+                from mail_demo import run
+                run(screen,work,guest,datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f"))
             else:
                 # A fresh name supports safe inspection even after a prior partial recording.
                 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
