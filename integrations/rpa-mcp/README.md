@@ -131,6 +131,8 @@ Use `rpa_record_start` to create a session in the configured recordings folder. 
 
 Connect the bundled MCP server to your AI agent. The VS Code **AI Agent** sidebar opens the guide, generated Robot suites, and persisted failure summaries. **Recent Runs** displays passed, failed, and skipped stages using the VS Code testing icons.
 
+On local macOS or Linux, use **Agent Sandboxes** to pick the private MCP data directory and manually create a named sandbox. Copy the full UUID from its row. **Copy Sandbox Token…** and **Reveal Sandbox Token…** are explicit owner-only actions for handing a token to its intended agent. The list never displays a token by default. [Agent sandbox guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/isolated-sandboxes.en.md) · [한국어](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/isolated-sandboxes.ko.md)
+
 1. Record each logical action via the approved VNC target and save it as a separate Python workflow.
 2. Call `rpa_create_pipeline` with an ordered list of `{name, workflow, comment}` stages. The generated `workflow.robot` includes numbered stage comments. Use `rpa_run_pipeline` to run it and get the failed stage number and failure ID if replay stops.
 3. Call `rpa_repair_workflow` with `action: review` and the failure ID. Ask the user to clarify the expected behavior, record the replacement stage, then use `action: propose`. After explicit approval, use `action: apply` with the proposal ID to create a revised pipeline. Review the target state before any retry.

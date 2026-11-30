@@ -79,3 +79,140 @@ test('rejects mismatched, insecure, noncanonical and non-label files', { skip: p
     await fs.chmod(root, 0o755);
     assert.equal((await isolated.readIsolatedMetadata(root)).state, 'unavailable');
 });
+
+test('operator actions preserve full UUID and require explicit confirmation before retrieving tokens',
+    { skip: process.platform === 'win32' }, async t => {
+    const { root, makeState, sandbox } = await fixture(t);
+    await makeState();
+    await sandbox(ids[0], { sandbox_id: ids[0], agent_name: 'Atlas' });
+    const commands = new Map();
+    const calls = [];
+    const clipboard = [];
+    const messages = [];
+    const dummyToken = 'z'.repeat(43);
+    const noOpDisposable = { dispose() {} };
+    const view = { visible: false, dispose() {}, onDidChangeVisibility: () => noOpDisposable };
+    let allow = false;
+    let input;
+    const vscode = {
+        env: { clipboard: { writeText: async text => clipboard.push(text) } },
+        workspace: {
+            getConfiguration: () => ({
+                get: () => root, inspect: () => ({ globalValue: '/usr/bin/python3', workspaceValue: 'do-not-use' }),
+            }),
+            onDidChangeConfiguration: () => noOpDisposable,
+        },
+        commands: {
+            registerCommand(name, action) {
+                commands.set(name, action);
+                return noOpDisposable;
+            },
+        },
+        EventEmitter: class { fire() {} dispose() {} },
+        ThemeIcon: class { constructor(id) { this.id = id; } },
+        window: {
+            createTreeView: () => view,
+            showInformationMessage: async message => messages.push(message),
+            showErrorMessage: async message => messages.push(message),
+            showWarningMessage: async (message, options, label) => {
+                assert.equal(options.modal, true);
+                messages.push(message, options.detail);
+                return allow ? label : undefined;
+            },
+            showInputBox: async ({ validateInput }) => {
+                assert.equal(validateInput('  '), 'Enter a display name of 1–80 visible characters.');
+                return '  -세이지  ';
+            },
+            showQuickPick: async choices => choices.find(item => item.value === 'podman'),
+            createInputBox() {
+                input = {
+                    onDidTriggerButton(cb) { this.trigger = cb; return noOpDisposable; },
+                    onDidAccept(cb) { this.accept = cb; return noOpDisposable; },
+                    onDidHide(cb) { this.close = cb; return noOpDisposable; },
+                    show() { this.visible = true; },
+                    hide() { this.visible = false; this.close(); },
+                    dispose() { this.disposed = true; },
+                };
+                return input;
+            },
+        },
+    };
+    const context = { subscriptions: [], asAbsolutePath: script => path.join(root, script) };
+    t.after(() => context.subscriptions.forEach(item => item.dispose()));
+    isolated.registerIsolatedSandboxes(context, {
+        vscode,
+        request: async args => {
+            calls.push(args);
+            return args.operation === 'show' ? { token: dummyToken } : { id: ids[2], name: args.argument };
+        },
+    });
+    const run = (command, args) => commands.get(`rpaSandbox.${command}`)(args);
+    await run('createIsolatedSandbox');
+    assert.deepEqual(calls[0], { python: '/usr/bin/python3', script: path.join(root, 'server/isolated.py'),
+        root, operation: 'create', argument: '-세이지', engine: 'podman' });
+    await run('copyIsolatedSandboxUuid', { id: ids[0] });
+    assert.deepEqual(clipboard, [ids[0]]);
+    await run('copyIsolatedSandboxToken', { id: ids[0] });
+    await run('revealIsolatedSandboxToken', { id: ids[0] });
+    assert.equal(calls.length, 1);
+    assert.equal(input, undefined);
+    assert.deepEqual(clipboard, [ids[0]]);
+    allow = true;
+    await run('copyIsolatedSandboxToken', { id: ids[0] });
+    assert.equal(calls.at(-1).argument, ids[0]);
+    assert.equal(clipboard.at(-1), dummyToken);
+    await run('revealIsolatedSandboxToken', { id: ids[0] });
+    assert(input.visible);
+    assert.equal(input.password, true);
+    assert.equal(input.value, dummyToken);
+    input.trigger(input.buttons[0]);
+    assert.equal(input.password, false);
+    input.trigger(input.buttons[0]);
+    assert.equal(input.password, true);
+    input.accept();
+    assert.equal(input.value, '');
+    assert(input.disposed);
+    vscode.env.remoteName = 'ssh-remote';
+    const before = calls.length;
+    await run('copyIsolatedSandboxToken', { id: ids[0] });
+    await run('createIsolatedSandbox');
+    assert.equal(calls.length, before);
+    assert(!messages.join(' ').includes(dummyToken));
+});
+
+test('operator CLI arguments stay separate and bad responses do not leak secrets',
+    { skip: process.platform === 'win32' }, async t => {
+    const { root } = await fixture(t);
+    const script = path.join(root, 'isolated.py');
+    const python = path.join(root, 'test-python');
+    const fakeToken = 'y'.repeat(43);
+    await fs.writeFile(script, '');
+    await fs.writeFile(python, `#!${process.execPath}
+const assert = require('node:assert/strict');
+const id = ${JSON.stringify(ids[0])};
+const token = '${fakeToken}';
+const arg = process.argv.slice(2);
+assert.deepEqual(arg.slice(0, 4), ['-E', ${JSON.stringify(script)}, '--root', ${JSON.stringify(root)}]);
+if (arg[4] === 'show') {
+    assert.equal(arg[6], '--include-token');
+    if (arg[5] !== id) { process.stderr.write(token); process.exit(1); }
+    console.log(JSON.stringify({ sandbox_id: id, agent_name: 'Atlas', sandbox_token: token }));
+} else {
+    assert.deepEqual(arg.slice(4), ['--engine', 'podman', 'create', '--', '-Atlas; test']);
+    console.log(JSON.stringify({ sandbox_id: id, agent_name: '-Atlas; test', status: 'not_created' }));
+}
+`, { mode: 0o700 });
+    const config = { python, script, root };
+    const create = await isolated.isolatedOperatorRequest({
+        ...config, operation: 'create', argument: '-Atlas; test', engine: 'podman',
+    });
+    assert.deepEqual(create, { id: ids[0], name: '-Atlas; test' });
+    const show = await isolated.isolatedOperatorRequest({ ...config, operation: 'show', argument: ids[0] });
+    assert.deepEqual(show, { token: fakeToken });
+    await assert.rejects(isolated.isolatedOperatorRequest({ ...config, operation: 'show', argument: ids[1] }), error => {
+        assert.equal(error.message, 'The local sandbox operation failed');
+        assert(!error.stack.includes(fakeToken));
+        return true;
+    });
+    await assert.rejects(isolated.isolatedOperatorRequest({ ...config, python: './fake', operation: 'show', argument: ids[0] }));
+});

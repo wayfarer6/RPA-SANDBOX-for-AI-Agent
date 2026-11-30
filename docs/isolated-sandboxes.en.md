@@ -22,7 +22,7 @@ exec /absolute/path/to/python /absolute/path/to/unpacked/bundle/server/server.py
 ## Provision once, then reconnect with the same pair
 
 1. Discover tools. If `rpa_sandbox_create` is present, check this agent's protected credential store first. If no sandbox has been provisioned for this agent, call `rpa_sandbox_create({"agent_name":"<display name>"})` once. This sets up the workspace, not the desktop container.
-2. Save the returned **`sandbox_id`** and **`sandbox_token`** in that agent's protected credential store. The server returns the token only at creation and does not map an MCP client name or chat ID to a sandbox. Do not put the token in chat, a prompt, shell history, screenshots, or Git. MCP hosts may log tool arguments and responses; use this mode only with clients that can keep those values confidential and separate between agents.
+2. Save the returned **`sandbox_id`** and **`sandbox_token`** in that agent's protected credential store. MCP returns the token only at creation. Local operators can intentionally recover it with OS-owner commands; MCP clients cannot. The server does not map a client name or chat ID to a sandbox. Do not put the token in chat, a prompt, shell history, screenshots, or Git. MCP hosts may log tool arguments and responses; use this mode only with clients that can keep those values confidential and separate between agents.
 3. On this and later connections, pass the same pair to sandbox tools. The examples use placeholders:
 
    ```text
@@ -37,6 +37,11 @@ The agent name is a display label (1–80 characters), not a verified identity o
 
 A UUID is an identifier, not proof of ownership. Each request must present the corresponding token; a token for a different UUID is denied. The server does not offer a list of other agents' workspaces. These controls isolate MCP tool routing and data, not the underlying host from a compromised privileged service. Do not expose a Docker-socket-backed MCP to untrusted clients. The isolated mode does not offer recording via a separate browser listener or credentials from the shared process environment.
 
-## Optional: see agent labels in VS Code
+## Optional: create or inspect local sandboxes in VS Code
 
-On the same Mac or Linux machine, as the account that runs MCP, open the RPA Sandbox sidebar and select **Agent Sandboxes → Choose Local Isolated Sandbox Directory**. Pick the existing `RPA_ISOLATED_ROOT` directory (not its `sandboxes` subdirectory), or set `rpaSandbox.isolatedSandboxRoot` in User Settings. Rows show the agent-supplied display name and a short UUID; hover to see the full UUID. The open panel refreshes every few seconds or immediately with **Refresh Agent Sandboxes**. This is a local metadata viewer, not a remote connection, a credential store, or a way to access a sandbox by name.
+On the same Mac or Linux machine, as the account that runs MCP, open the RPA Sandbox sidebar and select **Agent Sandboxes → Choose Local Isolated Sandbox Directory**. Pick the existing `RPA_ISOLATED_ROOT` directory (not its `sandboxes` subdirectory), or set `rpaSandbox.isolatedSandboxRoot` in User Settings.
+
+- Select **+ Create Local Agent Sandbox**, enter a non-secret display name, and pick Docker or Podman. This allocates a workspace without starting its desktop. If it was set up for an agent, give only the intended agent access to the UUID and token through its protected credential store. The agent should reuse this pair rather than provision another sandbox.
+- Each row shows the display name and first eight characters of the UUID. Hover to see the full UUID, or select **Copy Sandbox UUID**. The list refreshes while the panel is visible.
+- From the row menu, select **Copy Sandbox Token…** or **Reveal Sandbox Token…**, then confirm. The reveal box starts masked; the eye button shows the plaintext. Do not reveal while sharing your screen or paste the token in chat. A copied token can be read by clipboard history or other apps.
+- This is local owner-only management, not a remote connector. VS Code does not save the token in its settings or in the list. The sandbox directory's protected owner store is managed by the packaged Python server, not by VS Code. If an older sandbox has no recoverable owner token, continue using its original agent credential or ask the operator before creating a replacement.
