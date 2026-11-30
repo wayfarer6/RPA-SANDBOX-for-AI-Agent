@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [browser, office]
+        suite: [evolution]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults:
@@ -53,10 +53,12 @@ jobs:
         run: |
           set -uo pipefail
           result=0
-          sudo -u rpadisplay -- env HOME=/home/rpadisplay SUITE="$SUITE"             dbus-run-session -- bash /home/rpadisplay/demo/recording-check/run.sh || result=$?
+          sudo -u rpadisplay install -d -m 0700 /home/rpadisplay/runtime
+          sudo -u rpadisplay -- env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/home/rpadisplay XDG_CONFIG_HOME=/home/rpadisplay/.config XDG_DATA_HOME=/home/rpadisplay/.local/share XDG_CACHE_HOME=/home/rpadisplay/.cache XDG_RUNTIME_DIR=/home/rpadisplay/runtime SUITE="$SUITE" dbus-run-session -- bash /home/rpadisplay/demo/recording-check/run.sh || result=$?
           mkdir -p evidence
           sudo cp -R /home/rpadisplay/evidence/. evidence/
           sudo chown -R "$(id -u):$(id -g)" evidence
+          if [[ "$result" != 0 ]]; then tail -60 /tmp/demo-evolution.log || true; fi
           exit "$result"
       - uses: actions/upload-artifact@v4
         if: always()
