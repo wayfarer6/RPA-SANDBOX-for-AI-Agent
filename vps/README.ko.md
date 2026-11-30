@@ -1,6 +1,6 @@
 # Self-hosted Agent Sandbox
 
-[English](README.md) · [홈서버 실측과 캡처](TAILNET-TEST.ko.md)
+[English](README.md) · [홈서버 실측과 캡처](TAILNET-TEST.ko.md) · [데스크톱 앱 GUI 연결 가이드](DESKTOP-CONNECT.ko.md)
 
 ## Quick Start
 

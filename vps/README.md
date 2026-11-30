@@ -1,6 +1,6 @@
 # Self-hosted Agent Sandbox
 
-[한국어](README.ko.md) · [Home-server verification and capture](TAILNET-TEST.md)
+[한국어](README.ko.md) · [Home-server verification and capture](TAILNET-TEST.md) · [Desktop GUI connection guide](DESKTOP-CONNECT.md)
 
 ## Quick Start
 
