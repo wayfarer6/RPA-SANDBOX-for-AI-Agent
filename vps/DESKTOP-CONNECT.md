@@ -29,13 +29,19 @@ The desktop connection uses local **stdio**. No server URL, bearer token, or net
 
 ## 3. Tailscale remote connection: Streamable HTTP (optional)
 
-Set this up only if you use Tailscale and need remote access. Prepare the [VPS gateway](README.md) on the host and follow the [Tailscale Serve setup](README.md#private-https-with-tailscale). Select **Streamable HTTP** in your client, even though the URL uses HTTPS. No public Funnel or firewall port is required.
+If your app asks for a server URL, on macOS or Linux choose **MCP Server → Connect by URL → Start HTTP**. Select **Check locally**, then copy the URL and token separately. Discovery-only is the default and the listener initially stays on your own computer. Restarting HTTP rotates the token.
+
+![Actual Mac RPA Sandbox settings after listing seven tools over HTTP](media/desktop-http-mac.png)
+
+This capture is from a Mac development build. It rejected unauthenticated requests and listed seven tools; no workflow ran. Your client must be able to reach the address and accept bearer authentication.
+
+Use Tailscale only from outside this computer. Proxy the desktop listener port with **Tailscale Serve**. Enter the exact HTTPS origin printed by Serve into **Tailscale HTTPS address**, and restart HTTP. For a long-running service or for remote gateway use on Windows, see the [separate VPS gateway](README.md).
 
 1. Tell the operator which desktop recordings and environment you need. A desktop recordings folder does not sync to the VPS gateway automatically. Export only the reviewed collection and import it into the approved remote environment.
 2. In an AI app that supports **custom Streamable HTTP MCP** and can reach your tailnet, add a server. Use the supplied `https://host.example-tailnet.ts.net:8443/mcp/default` and its bearer token. Put the token only in the app's private credential field.
 3. Choose **Test connection** or inspect the tool list. If requests run on an application server, that **server**, not just your laptop, must be able to reach the tailnet.
 
-We [verified tool discovery from a Mac Codex engine](TAILNET-TEST.md) over this path. The existing **Start Server** button in RPA Sandbox Desktop does not create this HTTPS endpoint by itself.
+We [verified tool discovery from a Mac Codex engine](TAILNET-TEST.md) over this path. **Start HTTP** alone does not create a remote HTTPS endpoint; Serve is configured separately. The Mac GUI capture verifies loopback discovery only.
 
 ## First test: list, don't replay
 

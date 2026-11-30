@@ -283,7 +283,7 @@ class Gateway(ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 16
 
-    def __init__(self, port, allowed, profiles, grants):
+    def __init__(self, port, allowed, profiles, grants, *, temporary_parent=None):
         # Never let a config option or a proxy header change the listen address.
         super().__init__(("127.0.0.1", port), Handler)
         self.origins, self.profiles, self.grants = allowed, profiles, grants
@@ -296,7 +296,7 @@ class Gateway(ThreadingHTTPServer):
         self.input_locks = {profile.input_key: threading.Lock() for profile in profiles.values() if profile.allow_replay}
         self.interrupted = set()
         self.stop_janitor = threading.Event()
-        self.temp = tempfile.TemporaryDirectory(prefix="rpa-vps-")
+        self.temp = tempfile.TemporaryDirectory(prefix="rpa-vps-", dir=temporary_parent)
         self.temp_dirs = {}
         for index, name in enumerate(profiles):
             directory = Path(self.temp.name, str(index))

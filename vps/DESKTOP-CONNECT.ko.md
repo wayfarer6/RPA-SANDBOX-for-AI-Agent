@@ -29,13 +29,19 @@ npm이나 Codex CLI 없이 시작할 수 있습니다. RPA Sandbox는 녹화와 
 
 ## 3. Tailscale 원격 연결: Streamable HTTP (선택)
 
-Tailscale을 쓰고 원격 연결이 필요한 경우에만 설정하세요. 호스트에 [VPS 게이트웨이](README.ko.md)를 준비하고 [Tailscale Serve 설정](README.ko.md#tailscale로만-https-열기)에 따라 HTTPS로 연결합니다. 앱에서는 **Streamable HTTP**를 고릅니다. 프로토콜은 Streamable HTTP이고, 전송 주소의 스킴은 HTTPS입니다. 공개 Funnel이나 방화벽 포트 개방은 필요하지 않습니다.
+HTTP 주소를 요구하는 앱이라면 macOS·Linux에서 **MCP Server → Connect by URL → Start HTTP**를 누릅니다. **Check locally**로 도구 조회를 확인하고, **Copy URL**과 **Copy token**으로 연결 정보를 각각 복사합니다. 기본값은 조회 전용이며 서버는 이 컴퓨터에서만 수신합니다. 토큰은 HTTP를 다시 시작할 때 바뀝니다.
+
+![Mac에서 실제 HTTP 도구 7개를 확인한 RPA Sandbox 설정 화면](media/desktop-http-mac.png)
+
+이 화면은 Mac에서 실행한 개발 버전입니다. 인증 없는 요청은 거부됐고, 도구 7개가 조회됐으며 녹화는 실행하지 않았습니다. 연결하는 AI 앱도 이 로컬 주소에 도달할 수 있어야 하고 Bearer 인증을 지원해야 합니다.
+
+같은 컴퓨터 밖에서 접속할 때만 Tailscale을 사용하세요. 데스크톱 앱에서 해당 포트를 **Tailscale Serve**로 포워딩하고, 표시된 정확한 HTTPS origin을 **Tailscale HTTPS address** 칸에 넣은 뒤 HTTP를 다시 시작합니다. 서버에 계속 띄워 놓고 싶거나 Windows에서 원격 게이트웨이가 필요하면 별도의 [VPS 게이트웨이](README.ko.md)를 사용합니다.
 
 1. RPA Sandbox 데스크톱에서 쓰려는 녹화와 환경을 운영자에게 알려줍니다. 현재 버전에서는 VPS 게이트웨이와 데스크톱 앱의 녹화 폴더가 자동으로 동기화되지 않습니다. 필요한 녹화만 컬렉션으로 내보내 승인된 원격 환경에 가져옵니다.
 2. 같은 Tailnet에 있는 **사용자 지정 Streamable HTTP MCP** 지원 앱에서 서버를 추가합니다. 운영자에게 받은 `https://호스트명.테일넷.ts.net:8443/mcp/default`과 그 환경의 Bearer 토큰을 사용하세요. 토큰은 앱의 비공개 인증 입력란에만 넣습니다.
 3. **Test connection** 또는 도구 목록을 확인합니다. 앱이 별도 서버에서 실행된다면, 내 PC가 아니라 **그 앱 서버**가 Tailnet에 연결되어 있어야 합니다.
 
-이 경로는 [Mac Codex 엔진에서 도구 조회까지 검증](TAILNET-TEST.ko.md)했습니다. 기존 데스크톱 앱의 **Start Server** 버튼이 자체적으로 원격 HTTPS 주소를 만드는 것은 아닙니다.
+이 경로는 [Mac Codex 엔진에서 도구 조회까지 검증](TAILNET-TEST.ko.md)했습니다. **Start HTTP**만으로 원격 주소가 만들어지지는 않습니다. Tailscale Serve 설정은 별도이며, 이 Mac GUI 캡처는 로컬 조회 검증입니다.
 
 ## 첫 테스트: 실행하지 말고 목록만 확인
 

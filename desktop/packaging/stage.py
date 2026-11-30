@@ -10,6 +10,7 @@ server.mkdir(parents=True)
 for source in [*(root / "desktop").glob("*.py"), *(root / name for name in
                ("requirements.txt", "LICENSE", "THIRD_PARTY_NOTICES.md"))]:
     copy2(source, target)
+copy2(root / "vps/gateway.py", target / "http_transport.py")
 for source in [*(root / "integrations/rpa-mcp").glob("*.py"),
                *(root / "sample-rpa" / name for name in ("gui_recorder-v7.py", "apple_vision.py", "apple_vision.swift"))]:
     copy2(source, server)

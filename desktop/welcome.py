@@ -101,6 +101,7 @@ class Welcome:
         root.report_callback_exception = self.show_error
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.gateway = None
+        self.http_server = None
         self.recorders = {}
         self.session_passwords = {}
         self.multiview = None
@@ -199,19 +200,47 @@ class Welcome:
         ttk.Label(c, textvariable=self.dependency_status, wraplength=780).pack(anchor="w", pady=(6, 0))
         self.dependency_button = ttk.Button(c, text="Install Collection Packages", command=self.install_collection_packages)
         self.dependency_button.pack(anchor="w", pady=(4, 0))
-        ttk.Label(d, text="Optional: connect an AI agent after your desktop and collections are ready.\n"
-                  "Start the server, copy a configuration below, and add it to your MCP client.",
-                  wraplength=780).pack(anchor="w", pady=(0, 10))
-        self.field(d, "Shared local MCP port", self.port)
-        self.workspace_summary = ttk.Label(d, wraplength=680)
+        ttk.Label(d, text="Choose how your AI app connects.", wraplength=740).pack(anchor="w", pady=(0, 8))
+        self.connection_tabs = ttk.Notebook(d)
+        self.connection_tabs.pack(fill="both", expand=True)
+        local = ttk.Frame(self.connection_tabs, padding=10)
+        remote = ttk.Frame(self.connection_tabs, padding=10)
+        self.connection_tabs.add(local, text="On this computer")
+        self.connection_tabs.add(remote, text="Connect by URL")
+        ttk.Label(local, text="Default · local stdio. No network port is shared.", wraplength=700).pack(anchor="w", pady=(0, 7))
+        self.field(local, "Shared local MCP port", self.port)
+        self.workspace_summary = ttk.Label(local, wraplength=680)
         self.workspace_summary.pack(anchor="w", pady=5)
-        ttk.Label(d, textvariable=self.mcp_status).pack(anchor="w", pady=5)
-        self.button(d, "Start Server", self.start)
-        self.button(d, "Stop Server", self.stop)
-        ttk.Label(d, text="One server serves every registered workspace. Agents select workspace_id. Reconnect clients after adding workspaces.",
+        ttk.Label(local, textvariable=self.mcp_status).pack(anchor="w", pady=5)
+        self.button(local, "Start Server", self.start)
+        self.button(local, "Stop Server", self.stop)
+        ttk.Label(local, text="One server serves every registered workspace. Agents select workspace_id. Reconnect clients after adding workspaces.",
                   wraplength=680).pack(anchor="w", pady=(12, 2))
-        self.button(d, "Copy Codex Configuration", self.copy_config)
-        self.button(d, "Copy MCP Client JSON", lambda: self.copy_config(False))
+        self.button(local, "Copy Codex Configuration", self.copy_config)
+        self.button(local, "Copy MCP Client JSON", lambda: self.copy_config(False))
+        self.http_port = tk.StringVar(value="8787")
+        self.http_origin = tk.StringVar()
+        self.http_replay = tk.BooleanVar(value=False)
+        self.http_status = tk.StringVar(value="Off")
+        self.http_url = tk.StringVar()
+        ttk.Label(remote, text="Choose this when your AI app asks for a server URL (Streamable HTTP).",
+                  wraplength=700).pack(anchor="w", pady=(0, 7))
+        self.field(remote, "Local HTTP port", self.http_port)
+        self.field(remote, "Tailscale HTTPS address (optional)", self.http_origin)
+        ttk.Checkbutton(remote, text="Allow approved replay and screen access for this workspace",
+                        variable=self.http_replay).pack(anchor="w", pady=3)
+        controls = ttk.Frame(remote)
+        controls.pack(fill="x", pady=6)
+        for label, action in (("Start HTTP", self.start_http), ("Stop", self.stop_http),
+                              ("Check locally", self.check_http), ("Copy URL", self.copy_http_url),
+                              ("Copy token", self.copy_http_token)):
+            ttk.Button(controls, text=label, command=action).pack(side="left", padx=(0, 5))
+        ttk.Label(remote, textvariable=self.http_status, wraplength=700).pack(anchor="w", pady=5)
+        ttk.Label(remote, textvariable=self.http_url, wraplength=700).pack(anchor="w", pady=2)
+        ttk.Label(remote, text="Discovery only by default. For remote access, set up private Tailscale Serve. The token changes when HTTP restarts.",
+                  wraplength=700).pack(anchor="w", pady=(6, 2))
+        self.button(remote, "Tailscale setup guide", lambda: webbrowser.open(
+            "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/rpa-sandbox-for-vps/vps/DESKTOP-CONNECT.md"))
         self.engine = tk.StringVar(value=self.config.get("sandbox_engine", "Docker Desktop"))
         self.graphics = tk.StringVar(value=self.config.get("sandbox_graphics", "CPU"))
         ttk.Label(e, text="Active Desktop").pack(anchor="w")
@@ -490,6 +519,8 @@ class Welcome:
         return self.recorders.get(workspace_identifier(self.workspace))
 
     def editable(self):
+        if self.http_server:
+            raise ValueError("Stop HTTP before changing this workspace.")
         if self.busy or (self.recorder and self.recorder.poll() is None):
             raise ValueError("Wait for setup and close this workspace recorder before changing its settings.")
 
@@ -505,6 +536,8 @@ class Welcome:
         self.session_passwords[key] = (self.host.get().strip(), self.vnc_port.get(), self.vnc_password.get())
 
     def select_workspace(self, path):
+        if self.http_server:
+            raise ValueError("Stop HTTP before selecting another workspace.")
         if self.busy:
             raise ValueError("Wait for setup to finish before changing workspace.")
         self.remember_password()
@@ -589,6 +622,8 @@ class Welcome:
         threading.Thread(target=run, daemon=True).start()
 
     def open_recorder(self, view="gui"):
+        if self.http_server and self.http_server.replay:
+            raise ValueError("Stop HTTP replay access before opening the recorder.")
         self.require_ready()
         self.save()
         if not self.vnc_password.get():
@@ -716,7 +751,65 @@ class Welcome:
         self.status.set(f"Imported {title}. " + ("Install Collection Packages before the first run."
                         if self.collection_requirements() else "Open the Web UI and choose a script to replay."))
 
+    def start_http(self):
+        if self.http_server:
+            return
+        if self.gateway:
+            raise ValueError("Stop the local stdio server before starting HTTP.")
+        self.editable()
+        replay = self.http_replay.get()
+        if replay:
+            self.require_ready()
+        from http_connection import DesktopHTTP
+        self.save()
+        interpreter = python(self.workspace) if replay else Path(sys.executable)
+        env = {"RPA_VNC_HOST": self.config["host"], "RPA_VNC_PORT": str(self.config["vnc_port"])}
+        if self.vnc_password.get():
+            env["VNC_PASSWORD"] = self.vnc_password.get()
+        self.http_server = DesktopHTTP(port=int(self.http_port.get()), remote_url=self.http_origin.get(),
+            workspace=self.workspace.resolve(), recordings=Path(self.config["recordings"]).resolve(),
+            python=interpreter, server=SERVER / "server.py", env=env, replay=replay)
+        self.http_url.set(self.http_server.url)
+        self.http_status.set(f"Running · localhost:{self.http_server.port} · "+
+                             ("replay enabled" if replay else "discovery only"))
+
+    def stop_http(self):
+        server = self.http_server
+        self.http_server = None
+        if server:
+            server.close()
+        self.http_status.set("Off")
+        self.http_url.set("")
+
+    def check_http(self):
+        server = self.http_server
+        if not server:
+            raise ValueError("Start HTTP before checking the connection.")
+        self.http_status.set("Checking locally…")
+        def run():
+            try:
+                message = f"Local HTTP check passed · {server.check()} tools · no workflow executed"
+            except (ValueError, OSError, KeyError, TypeError) as error:
+                message = f"Local HTTP check failed: {error}"
+            self.events.put(("http_check", (server, message)))
+        threading.Thread(target=run, daemon=True).start()
+
+    def copy_http_value(self, field):
+        if not self.http_server:
+            raise ValueError("Start HTTP before copying connection details.")
+        self.root.clipboard_clear()
+        self.root.clipboard_append(getattr(self.http_server, field))
+        self.status.set("URL copied." if field == "url" else "Token copied. Paste only into your client's private authentication field.")
+
+    def copy_http_url(self):
+        self.copy_http_value("url")
+
+    def copy_http_token(self):
+        self.copy_http_value("token")
+
     def start(self):
+        if self.http_server:
+            raise ValueError("Stop HTTP before starting local stdio.")
         if self.gateway:
             return
         self.require_ready()
@@ -810,6 +903,11 @@ class Welcome:
                     except (OSError, ValueError) as exc:
                         self.status.set(f"Ubuntu is ready on {host}:{port}. {exc}")
                 continue
+            if kind == "http_check":
+                server, message = value
+                if server is self.http_server:
+                    self.http_status.set(message)
+                continue
             if kind == "ready":
                 if self.gateway is value:
                     self.mcp_status.set(f"Listening on 127.0.0.1:{self.config['port']}")
@@ -857,6 +955,7 @@ class Welcome:
             self.status.set("Wait for setup to finish before closing the window.")
             return
         self.stop()
+        self.stop_http()
         if self.multiview:
             self.multiview.stdin.close()
             try:
