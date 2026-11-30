@@ -86,6 +86,20 @@ class OfficeDemoTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "native save file chooser"):
             screen.file_dialog("save", timeout=0)
 
+    def test_tip_dismisses_only_recognized_startup_modal(self):
+        screen = object.__new__(d.Screen)
+        keys = []
+        screen.key = lambda *k: keys.append(k)
+        screen.frame = lambda *_: {"lines": [{"text": "Did you know?", "confidence": .95}]}
+        screen.dismiss_tip()
+        self.assertEqual(keys, [])
+        screen.frame = lambda *_: {"lines": [
+            {"text": "Did you know?", "confidence": .95},
+            {"text": "Show tips on startup", "confidence": .96},
+        ]}
+        screen.dismiss_tip()
+        self.assertEqual(keys, [(d.ESC,)])
+
     def test_macro_is_bounded_to_demo_and_sets_expected_value_and_style(self):
         spec = importlib.util.spec_from_file_location("macro_sample",d.FIXTURES/"monthly_total.py")
         macro = importlib.util.module_from_spec(spec)

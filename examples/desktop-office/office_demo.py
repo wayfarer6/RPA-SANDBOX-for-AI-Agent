@@ -187,7 +187,16 @@ class Screen:
                 raise RuntimeError(f"Did not verify the native {action} file chooser")
             time.sleep(.35)
 
+    def dismiss_tip(self):
+        """Dismiss only the recognized LibreOffice Tip of the Day dialog."""
+        frame = self.frame([580,385,770,335])
+        text = normalized(" ".join(item["text"] for item in frame["lines"] if item.get("confidence", 0) >= .65))
+        if "did you know" in text and ("show tips on startup" in text or "tip of the day" in text):
+            self.key(ESC)
+            time.sleep(.35)
+
     def open_file(self, path):
+        self.dismiss_tip()
         self.key(CTRL, "o")
         self.file_dialog("open")
         self.key(CTRL, "l")
@@ -281,6 +290,7 @@ def writer(s, work, guest, edit):
         raise RuntimeError(f"{target.name} already exists; choose a clean workspace")
     source = work / "writer-created.odt"
     title = [0,0,W,58]
+    s.dismiss_tip()
     s.wait("Writer", bbox=title, exact=False)
     # Do not toggle an already-maximized window.
     if edit:
