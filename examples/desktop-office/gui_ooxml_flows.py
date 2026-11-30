@@ -91,7 +91,8 @@ def run(s, scenario, source, target, guest_source, guest_output):
     s.key(ALT,"f")
     sleep(.4)
     try:
-        s.click("Save As", bbox=[0,95,710,465], timeout=3)
+        _, (x,y,w,h) = s.locate("Save As", bbox=[0,95,710,465], timeout=3)
+        s.do("click", x=x+w//2, y=y+h//2, button=1)
     except RuntimeError as error:
         if not str(error).startswith("Missing on-screen label:"):
             raise
