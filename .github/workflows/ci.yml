@@ -25,6 +25,7 @@ jobs:
           for file in integrations/rpa-mcp/*.js; do node --check "$file"; done
           git diff --check
           python3 tests/test_recorder_logging.py
+          python3 tests/test_isolated_mcp.py
           python3 desktop/packaging/check_archives.py
           python3 -m unittest discover -s tests -p test_juice_auth_helpers.py
       - name: Dry-run the Robot examples

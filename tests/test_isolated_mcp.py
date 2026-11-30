@@ -52,11 +52,19 @@ class IsolatedIntegration(unittest.TestCase):
 
         grants = []
         # Race two separate MCP processes on the same persistent allocation directory.
-        ids = [client.send("tools/call", {"name": "rpa_sandbox_create"}) for client in (a, b)]
-        for client, sequence in zip((a, b), ids):
+        for invalid in ({}, {"agent_name": ""}, {"agent_name": " ‮"}, {"agent_name": "x" * 81}):
+            self.assertTrue(a.tool("rpa_sandbox_create", invalid)["result"]["isError"])
+        labels = ("세이지", "Atlas")
+        ids = [client.send("tools/call", {"name": "rpa_sandbox_create", "arguments": {"agent_name": label}})
+               for client, label in zip((a, b), labels)]
+        for client, sequence, label in zip((a, b), ids, labels):
             result = tool_data(client.receive(sequence))
             cid = result["sandbox_id"]
             self.assertEqual(UUID(cid).version, 4)
+            self.assertEqual(result["agent_name"], label)
+            identity = root / "sandboxes" / cid / "identity.json"
+            self.assertEqual(json.loads(identity.read_text()), {"sandbox_id": cid, "agent_name": label})
+            self.assertEqual(identity.stat().st_mode & 0o777, 0o600)
             grant = {key: result[key] for key in ("sandbox_id", "sandbox_token")}
             grants.append(grant)
             persisted = root / "sandboxes" / cid / "capability.json"
@@ -64,7 +72,7 @@ class IsolatedIntegration(unittest.TestCase):
             self.assertEqual(persisted.stat().st_mode & 0o777, 0o600)
         one, two = grants
         self.assertNotEqual(one, two)
-        self.assertTrue(a.tool("rpa_sandbox_create")["result"]["isError"])
+        self.assertTrue(a.tool("rpa_sandbox_create", {"agent_name": "extra"})["result"]["isError"])
         for option in ({}, {"sandbox_id": one["sandbox_id"]},
                        {**one, "sandbox_token": two["sandbox_token"]},
                        {**one, "sandbox_id": "../../default"}):
@@ -85,7 +93,7 @@ class IsolatedIntegration(unittest.TestCase):
         self.assertTrue(a.tool("rpa_sandbox_status", one)["result"]["isError"])
         self.assertFalse((root / "sandboxes" / one["sandbox_id"]).exists())
         self.assertEqual(tool_data(b.tool("rpa_sandbox_status", two))["status"], "not_created")
-        new = tool_data(a.tool("rpa_sandbox_create"))
+        new = tool_data(a.tool("rpa_sandbox_create", {"agent_name": labels[0]}))
         self.assertNotEqual(new["sandbox_id"], one["sandbox_id"])
 
 

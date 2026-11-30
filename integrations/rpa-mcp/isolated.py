@@ -11,6 +11,7 @@ import shutil
 import stat
 import sys
 import threading
+import unicodedata
 from uuid import uuid4
 
 import server as api
@@ -25,7 +26,7 @@ DISPOSE = "rpa_sandbox_dispose"
 GUIDE = api.PROMPT_NAME
 DENIED = "Invalid or expired sandbox credentials."
 INSTRUCTIONS = (
-    "For a new sandbox call rpa_sandbox_create once, then save the returned sandbox_id "
+    "For a new sandbox call rpa_sandbox_create once with your agent_name display label, then save the returned sandbox_id "
     "and sandbox_token in your host's protected agent credential store, never in chat or logs. "
     "For every later sandbox tool call, including after reconnecting, use that same pair. "
     "Call rpa_sandbox_start only when a desktop is needed. Stop preserves the sandbox; "
@@ -53,7 +54,9 @@ def definitions():
         schema["properties"].update(AUTH)
         schema["required"].extend(AUTH)
     create = api.tool(CREATE, "Allocate a new private sandbox UUID and return its token once. The desktop is not started yet.",
-                      read_only=False)
+                      {"agent_name": {"type": "string", "minLength": 1, "maxLength": 80,
+                                      "description": "Your display name in the operator's sandbox list; not an authentication identity."}},
+                      ("agent_name",), read_only=False)
     dispose = api.tool(DISPOSE, "Permanently delete this sandbox, desktop and recordings; revoke its token.",
                        {**AUTH, "confirm": {"type": "boolean", "const": True}}, (*AUTH, "confirm"), read_only=False)
     dispose["annotations"]["destructiveHint"] = True
@@ -100,7 +103,14 @@ class Isolated:
         self.dispatch_lock = threading.Lock()
         self.workspace_python = {}
 
-    def create(self):
+    def create(self, name):
+        if not isinstance(name, str) or not 1 <= len(name) <= 80 or any(
+                unicodedata.category(char)[0] == "C" or unicodedata.category(char) in ("Zl", "Zp")
+                for char in name):
+            raise ValueError("Provide a visible agent_name of 1–80 characters, without control characters.")
+        name = unicodedata.normalize("NFC", name).strip()
+        if not name:
+            raise ValueError("Provide a non-empty agent_name.")
         with locked(self.locks / "allocate"):
             if sum(1 for path in self.workspaces.iterdir() if UUID.fullmatch(path.name)) >= self.limit:
                 raise ValueError("Sandbox capacity reached. Dispose an unused sandbox or contact the operator.")
@@ -110,10 +120,11 @@ class Isolated:
             try:
                 (root / "recordings").mkdir(mode=0o700)
                 write_json(root / "capability.json", {"sha256": sha256(token.encode()).hexdigest(), "engine": self.engine})
+                write_json(root / "identity.json", {"sandbox_id": identifier, "agent_name": name})
             except (OSError, ValueError):
                 shutil.rmtree(root)
                 raise
-            return tool_result({"sandbox_id": identifier, "sandbox_token": token, "status": "not_created"})
+            return tool_result({"sandbox_id": identifier, "sandbox_token": token, "agent_name": name, "status": "not_created"})
 
     def authenticate(self, root, token):
         try:
@@ -185,7 +196,7 @@ class Isolated:
             if not isinstance(args, dict) or args.keys() - schema["properties"].keys():
                 raise ValueError("Arguments do not match the tool schema.")
             if name == CREATE:
-                response = self.create()
+                response = self.create(args.get("agent_name"))
             elif name == GUIDE:
                 response = tool_result({"isolation": INSTRUCTIONS, "guide": api.skill_contents()[0]})
             else:
