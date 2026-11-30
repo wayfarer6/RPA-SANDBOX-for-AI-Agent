@@ -40,6 +40,35 @@ with tempfile.TemporaryDirectory() as temp:
         assert app.current()["id"] == "juice-shop" and app.members.size() == 8
         assert not app.collection_requirements()
 
+        from unittest.mock import patch
+        from PIL import Image
+        from collection_store import get_collection_icon_image
+        app.notebook.select(app.pages[2])
+        assert app.collection.get().startswith("📁")
+        app.collection_icon.current(5)
+        app.collection_icon.event_generate("<<ComboboxSelected>>")
+        root.update()
+        assert app.current()["icon"] == "browser" and app.collection.get().startswith("🌐")
+        fixture = workspace / "shortcut.jpg"
+        Image.new("RGB", (90, 70), "teal").save(fixture)
+        # Run the real Tk button callback/preview; only the external OS chooser
+        # result is supplied by the test so it can run unattended on CI.
+        with patch("welcome.filedialog.askopenfilename", return_value=str(fixture)) as picker:
+            app.choose_icon_button.invoke()
+            picker.assert_called_once()
+        fixture.unlink()
+        root.update()
+        assert app.current()["has_custom_icon"]
+        assert get_collection_icon_image(app.recordings.get(), "juice-shop").startswith(b"\x89PNG")
+        assert app.collection_icon_preview.width() == app.collection_icon_preview.height() == 32
+        assert app.collection_image.cget("image")
+        app.refresh("juice-shop")
+        assert app.collection_icon_preview is not None
+        app.remove_icon_button.invoke()
+        root.update()
+        assert not app.current().get("has_custom_icon")
+        assert app.collection.get().startswith("🌐") and app.remove_icon_button.instate(["disabled"])
+
         app.vnc_port.set("not a port")
         try:
             app.save()

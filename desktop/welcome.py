@@ -27,7 +27,14 @@ sys.path.insert(0, str(SERVER))
 sys.path.insert(0, str(HERE / "ubuntu" if (HERE / "ubuntu").is_dir() else HERE.parent / "test_environment/Container/ubuntu"))
 from docker_desktop import compose
 from archives import export_collection, import_collection
-from collection_store import WORKFLOW_ID, create_collection, list_collections, set_member
+from collection_icons import from_file as load_collection_icon, portable as portable_icon
+from collection_store import (COLLECTION_ICONS, DEFAULT_ICON, WORKFLOW_ID, create_collection,
+                              get_collection_icon_image, list_collections, set_collection_icon,
+                              set_collection_icon_image, set_member)
+
+
+ICON_GLYPHS = {"folder": "📁", "document": "📄", "spreadsheet": "📊", "mail": "✉",
+               "calendar": "📅", "browser": "🌐", "automation": "⚙"}
 
 
 def install(workspace, config, report):
@@ -188,9 +195,24 @@ class Welcome:
         ttk.Button(samples, text="Import Bundled Example", command=self.load_sample).pack(side="left")
         ttk.Label(c, text="Juice Shop needs a running test site and its base URL. Passkeys also need a pre-enrolled demo passkey.",
                   wraplength=780).pack(anchor="w", pady=(0, 6))
-        self.collection = ttk.Combobox(c, state="readonly", width=60)
-        self.collection.pack(fill="x")
+        picker = ttk.Frame(c)
+        picker.pack(fill="x")
+        self.collection = ttk.Combobox(picker, state="readonly", width=43)
+        self.collection.pack(side="left", fill="x", expand=True)
+        ttk.Label(picker, text="Icon:").pack(side="left", padx=(12, 4))
+        self.collection_icon = ttk.Combobox(picker, state="disabled", width=17,
+            values=tuple(f"{ICON_GLYPHS[icon]}  {icon.title()}" for icon in COLLECTION_ICONS))
+        self.collection_icon.pack(side="left")
+        self.collection_icon.bind("<<ComboboxSelected>>", self.change_collection_icon)
         self.collection.bind("<<ComboboxSelected>>", lambda event: self.show_members())
+        icon_controls = ttk.Frame(c)
+        icon_controls.pack(fill="x", pady=(3, 0))
+        self.collection_image = ttk.Label(icon_controls, text="No custom icon")
+        self.collection_image.pack(side="left", padx=(0, 8))
+        self.choose_icon_button = ttk.Button(icon_controls, text="Choose Icon Image…", command=self.choose_collection_icon)
+        self.choose_icon_button.pack(side="left", padx=(0, 4))
+        self.remove_icon_button = ttk.Button(icon_controls, text="Remove Image", command=self.remove_collection_icon)
+        self.remove_icon_button.pack(side="left")
         self.members = tk.Listbox(c, height=6, exportselection=False)
         self.members.pack(fill="both", expand=True, pady=7)
         actions = ttk.Frame(c)
@@ -660,7 +682,8 @@ class Welcome:
 
     def refresh(self, selected=None):
         self.collections = list_collections(self.recordings.get())
-        labels = [f"{c['title']}  ({len(c['workflows'])})" for c in self.collections]
+        labels = [f"{'▣' if c.get('has_custom_icon') else ICON_GLYPHS[c.get('icon', DEFAULT_ICON)]}"
+                  f"  {c['title']}  ({len(c['workflows'])})" for c in self.collections]
         self.collection.configure(values=labels)
         if labels:
             self.collection.current(next((i for i, c in enumerate(self.collections) if c["id"] == selected), 0))
@@ -676,14 +699,65 @@ class Welcome:
 
     def show_members(self):
         self.members.delete(0, "end")
-        if self.collection.current() >= 0:
-            for item in self.current()["recordings"]:
+        collection = self.current() if self.collection.current() >= 0 else None
+        if collection:
+            self.collection_icon.current(COLLECTION_ICONS.index(collection.get("icon", DEFAULT_ICON)))
+            self.collection_icon.configure(state="disabled" if self.busy or collection.get("has_custom_icon") else "readonly")
+            for item in collection["recordings"]:
                 self.members.insert("end", f"{item['title']}  ·  {item['workflow']}")
+        else:
+            self.collection_icon.set("")
+            self.collection_icon.configure(state="disabled")
+        self.show_collection_icon(collection)
         if hasattr(self, "dependency_status"):
             requirements = self.collection_requirements()
             self.dependency_status.set("This collection declares extra packages. Install them here if they are not already in this environment."
                                        if requirements else "This collection does not declare extra Python packages.")
             self.dependency_button.configure(state="normal" if requirements and not self.busy else "disabled")
+
+    def show_collection_icon(self, collection):
+        has_image = bool(collection and collection.get("has_custom_icon"))
+        self.choose_icon_button.configure(state="normal" if collection and not self.busy else "disabled")
+        self.remove_icon_button.configure(state="normal" if has_image and not self.busy else "disabled")
+        self.collection_image.configure(image="", text="No custom icon")
+        self.collection_icon_preview = None
+        if has_image:
+            png = get_collection_icon_image(self.recordings.get(), collection["id"])
+            if png:
+                try:
+                    self.collection_icon_preview = tk.PhotoImage(data=portable_icon(png), format="png").subsample(2)
+                except tk.TclError:
+                    return
+                self.collection_image.configure(image=self.collection_icon_preview, text="")
+
+    def choose_collection_icon(self):
+        if self.busy:
+            return
+        collection = self.current()
+        source = filedialog.askopenfilename(parent=self.root, title="Choose a collection icon",
+            filetypes=[("Images", ("*.png", "*.jpg", "*.jpeg", "*.gif")), ("All files", "*")])
+        if source:
+            png = load_collection_icon(source, interpreter=python(self.workspace))
+            set_collection_icon_image(self.recordings.get(), collection["id"], png)
+            self.refresh(collection["id"])
+            self.status.set("Custom collection icon saved.")
+
+    def remove_collection_icon(self):
+        if self.busy:
+            return
+        collection = self.current()
+        set_collection_icon_image(self.recordings.get(), collection["id"], None)
+        self.refresh(collection["id"])
+        self.status.set("Custom collection icon removed.")
+
+    def change_collection_icon(self, event=None):
+        index = self.collection_icon.current()
+        if index < 0 or self.busy:
+            return
+        identifier = self.current()["id"]
+        set_collection_icon(self.recordings.get(), identifier, COLLECTION_ICONS[index])
+        self.refresh(identifier)
+        self.status.set("Collection icon saved.")
 
     def collection_requirements(self):
         if self.collection.current() < 0:
@@ -748,7 +822,7 @@ class Welcome:
 
     def import_archive(self, source):
         self.save()
-        title = import_collection(self.recordings.get(), source)
+        title = import_collection(self.recordings.get(), source, icon_interpreter=python(self.workspace))
         self.refresh()
         for index, collection in enumerate(self.collections):
             if collection["title"] == title:

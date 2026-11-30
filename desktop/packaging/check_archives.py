@@ -1,6 +1,9 @@
 """Regression checks for portable collection dependencies and atomic imports."""
+from contextlib import closing
+import io
 import json
 from pathlib import Path
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -9,7 +12,9 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "desktop"), str(ROOT / "integrations/rpa-mcp")]
 from archives import export_collection, import_collection
-from collection_store import create_collection, list_collections, set_member
+from collection_icons import from_file
+from collection_store import (create_collection, get_collection_icon_image, list_collections,
+                              set_collection_icon, set_collection_icon_image, set_member)
 
 
 class CollectionArchives(unittest.TestCase):
@@ -130,6 +135,70 @@ class CollectionArchives(unittest.TestCase):
         (self.source / "bank.py").symlink_to(outside)
         with self.assertRaisesRegex(ValueError, "symbolic link"):
             export_collection(self.source, "demo", self.base / "unsafe.zip")
+
+    def test_custom_icon_roundtrip_and_reset(self):
+        from PIL import Image
+        fixture = self.base / "example.gif"
+        Image.new("RGB", (94, 61), "teal").save(fixture, save_all=True,
+            append_images=[Image.new("RGB", (94, 61), "orange")])
+        icon = from_file(fixture)
+        with Image.open(io.BytesIO(icon)) as png:
+            self.assertEqual((png.size, png.n_frames, png.getpixel((32, 32))), ((64, 64), 1, (0, 128, 128, 255)))
+        set_collection_icon(self.source, "demo", "mail")
+        set_collection_icon_image(self.source, "demo", icon)
+        export_collection(self.source, "demo", self.archive)
+        target = self.base / "target"
+        import_collection(target, self.archive)
+        before = list_collections(target)[0]
+        self.assertEqual(before["icon"], "mail")
+        self.assertTrue(before["has_custom_icon"])
+        self.assertEqual(get_collection_icon_image(target, "demo"), icon)
+        set_collection_icon_image(target, "demo", None)
+        self.assertFalse(list_collections(target)[0].get("has_custom_icon"))
+        self.assertEqual(list_collections(target)[0]["icon"], "mail")
+        import_collection(target, self.archive)
+        self.assertFalse(list_collections(target)[0].get("has_custom_icon"), "Reimport should preserve local icon edits.")
+
+    def test_icon_rejects_large_malformed_and_unsupported_images(self):
+        from PIL import Image
+        fixture = self.base / "clipboard.png"
+        Image.new("RGB", (2049, 32)).save(fixture)
+        with self.assertRaisesRegex(ValueError, "2048"):
+            from_file(fixture)
+        fixture.write_bytes(b"<?xml version='1.0'?><svg></svg>")
+        with self.assertRaisesRegex(ValueError, "PNG, JPEG, or GIF"):
+            from_file(fixture)
+        fixture.write_bytes(b"0" * (4 * 1024 * 1024 + 1))
+        with self.assertRaisesRegex(ValueError, "4 MiB"):
+            from_file(fixture)
+        with self.assertRaisesRegex(ValueError, "built-in"):
+            set_collection_icon(self.source, "demo", "https://example.invalid/icon.png")
+
+        broken = self.base / "bad-icon.zip"
+        with ZipFile(self.archive) as source, ZipFile(broken, "w") as dest:
+            manifest = json.loads(source.read("collection.json"))
+            manifest["icon_png"] = "https://example.invalid/icon.png"
+            dest.writestr("collection.json", json.dumps(manifest))
+            for name in source.namelist():
+                if name != "collection.json":
+                    dest.writestr(name, source.read(name))
+        target = self.base / "bad-icon"
+        with self.assertRaisesRegex(ValueError, "portable PNG"):
+            import_collection(target, broken)
+        self.assertEqual(list_collections(target), [])
+
+    def test_four_column_collection_database_remains_compatible(self):
+        target = self.base / "old-database"
+        target.mkdir()
+        with closing(sqlite3.connect(target / "collections.sqlite3")) as db, db:
+            db.execute("CREATE TABLE collections (id TEXT PRIMARY KEY, title TEXT, target_app TEXT, description TEXT)")
+            db.execute("INSERT INTO collections VALUES ('older', 'Original', '', '')")
+        self.assertFalse(list_collections(target)[0].get("icon"))
+        set_collection_icon(target, "older", "calendar")
+        with closing(sqlite3.connect(target / "collections.sqlite3")) as db, db:
+            db.execute("INSERT INTO collections VALUES ('legacy-new', 'Legacy insert', '', '')")
+        self.assertEqual(list_collections(target, "older")[0]["icon"], "calendar")
+        self.assertFalse(list_collections(target, "legacy-new")[0].get("icon"))
 
     def test_legacy_collection_still_imports(self):
         for name in ("juice-shop", "passkeys-eu"):

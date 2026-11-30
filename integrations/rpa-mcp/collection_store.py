@@ -9,6 +9,9 @@ from uuid import uuid4
 
 WORKFLOW_ID = re.compile(r"\d{4}(?:-\d{2}){5}")
 COLLECTION_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
+COLLECTION_ICONS = ("folder", "document", "spreadsheet", "mail", "calendar", "browser", "automation")
+DEFAULT_ICON = COLLECTION_ICONS[0]
+MAX_COLLECTION_ICON_BYTES = 64 * 1024
 
 
 def _connect(root):
@@ -23,6 +26,14 @@ def _connect(root):
             collection_id TEXT NOT NULL REFERENCES collections(id) ON DELETE CASCADE,
             workflow TEXT NOT NULL,
             PRIMARY KEY (collection_id, workflow)
+        );
+        CREATE TABLE IF NOT EXISTS collection_icons (
+            collection_id TEXT PRIMARY KEY REFERENCES collections(id) ON DELETE CASCADE,
+            icon TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS collection_icon_images (
+            collection_id TEXT PRIMARY KEY REFERENCES collections(id) ON DELETE CASCADE,
+            png BLOB NOT NULL CHECK (length(png) BETWEEN 1 AND 65536)
         );
     """)
     return db
@@ -77,17 +88,28 @@ def list_collections(root, collection_id=None):
     if not (Path(root) / "collections.sqlite3").exists():
         return []
     with closing(_connect(root)) as db:
-        rows = db.execute("SELECT id, title, target_app, description FROM collections ORDER BY title, id")
+        rows = db.execute("""
+            SELECT id, title, target_app, description, icon,
+                collection_icon_images.collection_id IS NOT NULL FROM collections
+            LEFT JOIN collection_icons ON collection_icons.collection_id = collections.id
+            LEFT JOIN collection_icon_images ON collection_icon_images.collection_id = collections.id
+            ORDER BY title, id
+        """)
         result = []
-        for identifier, title, target_app, description in rows:
+        for identifier, title, target_app, description, icon, has_custom_icon in rows:
             if collection_id and collection_id != identifier:
                 continue
             workflows = [name for (name,) in db.execute(
                 "SELECT workflow FROM members WHERE collection_id = ? ORDER BY rowid", (identifier,)
             ) if _recording(root, name)]
-            result.append({"id": identifier, "title": title, "target_app": target_app,
-                           "description": description, "workflows": workflows,
-                           "recordings": [workflow_details(root, name) for name in workflows]})
+            item = {"id": identifier, "title": title, "target_app": target_app,
+                    "description": description, "workflows": workflows,
+                    "recordings": [workflow_details(root, name) for name in workflows]}
+            if icon in COLLECTION_ICONS and icon != DEFAULT_ICON:
+                item["icon"] = icon
+            if has_custom_icon:
+                item["has_custom_icon"] = True
+            result.append(item)
         return result
 
 
@@ -116,6 +138,45 @@ def require_collection(root, collection_id):
     if not collections:
         raise ValueError("Collection not found.")
     return collections[0]
+
+
+def _write_icon(db, collection_id, icon):
+    if icon not in COLLECTION_ICONS:
+        raise ValueError("Choose a built-in collection icon.")
+    if icon == DEFAULT_ICON:
+        db.execute("DELETE FROM collection_icons WHERE collection_id = ?", (collection_id,))
+    else:
+        db.execute("INSERT OR REPLACE INTO collection_icons VALUES (?, ?)", (collection_id, icon))
+
+
+def set_collection_icon(root, collection_id, icon):
+    require_collection(root, collection_id)
+    with closing(_connect(root)) as db, db:
+        _write_icon(db, collection_id, icon)
+    return require_collection(root, collection_id)
+
+
+def _write_icon_image(db, collection_id, png):
+    if png is None:
+        db.execute("DELETE FROM collection_icon_images WHERE collection_id = ?", (collection_id,))
+        return
+    if (not isinstance(png, bytes) or not png.startswith(b"\x89PNG\r\n\x1a\n")
+            or len(png) > MAX_COLLECTION_ICON_BYTES):
+        raise ValueError("A custom collection icon must be a small PNG.")
+    db.execute("INSERT OR REPLACE INTO collection_icon_images VALUES (?, ?)", (collection_id, png))
+
+
+def get_collection_icon_image(root, collection_id):
+    with closing(_connect(root)) as db:
+        row = db.execute("SELECT png FROM collection_icon_images WHERE collection_id = ?", (collection_id,)).fetchone()
+        return row[0] if row else None
+
+
+def set_collection_icon_image(root, collection_id, png):
+    require_collection(root, collection_id)
+    with closing(_connect(root)) as db, db:
+        _write_icon_image(db, collection_id, png)
+    return require_collection(root, collection_id)
 
 
 def set_member(root, collection_id, workflow, action):

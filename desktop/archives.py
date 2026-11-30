@@ -10,7 +10,10 @@ import stat
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from collection_store import COLLECTION_ID, WORKFLOW_ID, _connect, require_collection
+from collection_icons import from_manifest, portable
+from collection_store import (COLLECTION_ICONS, COLLECTION_ID, DEFAULT_ICON, WORKFLOW_ID,
+                              _connect, _write_icon, _write_icon_image, get_collection_icon_image,
+                              require_collection)
 
 FORMAT = "rpa.collection.v1"
 SUPPORT_FORMAT = "rpa.collection.v2"
@@ -70,6 +73,12 @@ def export_collection(root, identifier, destination):
     root = Path(root).resolve()
     collection = require_collection(root, identifier)
     manifest = {k: collection[k] for k in ("id", "title", "description", "target_app", "workflows")}
+    if "icon" in collection:
+        manifest["icon"] = collection["icon"]
+    if collection.get("has_custom_icon"):
+        png = get_collection_icon_image(root, identifier)
+        if png:
+            manifest["icon_png"] = portable(png)
     destination = Path(destination).resolve()
     if destination.suffix.casefold() != ".zip":
         raise ValueError("Save the collection as a .zip file outside its recording folders.")
@@ -111,7 +120,7 @@ def _same_recording(left, right):
     return files == _files(right) and all(filecmp.cmp(left / f, right / f, shallow=False) for f in files)
 
 
-def import_collection(root, source):
+def import_collection(root, source, *, icon_interpreter=None):
     root = Path(root).resolve()
     root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root) as temp, ZipFile(source) as archive:
@@ -140,6 +149,12 @@ def import_collection(root, source):
                 and isinstance(members, list) and all(isinstance(m, str) and WORKFLOW_ID.fullmatch(m) for m in members)
                 and len(set(members)) == len(members)):
             raise ValueError("Invalid collection metadata.")
+        # Unknown presets (including those added by a newer client) fall back to
+        # the folder icon. A manifest value can never reference a file or URL.
+        icon = data.get("icon", DEFAULT_ICON)
+        if icon not in COLLECTION_ICONS:
+            icon = DEFAULT_ICON
+        icon_image = from_manifest(data["icon_png"], interpreter=icon_interpreter) if "icon_png" in data else None
         allowed = set(members)
         support = data.get("support_files", [])
         if (not isinstance(support, list) or not all(_support_name(n) for n in support)
@@ -180,6 +195,9 @@ def import_collection(root, source):
                         raise ValueError("A different collection already uses this ID.")
                 else:
                     db.execute("INSERT INTO collections VALUES (?,?,?,?)", (identifier, title, app, description))
+                    _write_icon(db, identifier, icon)
+                    if icon_image:
+                        _write_icon_image(db, identifier, icon_image)
                 for name in support:
                     item = stage / "support" / name
                     target = (root / ".collection-requirements" / (identifier + ".txt")
