@@ -15,6 +15,8 @@ Open **Desktop → 5 View Sandbox → Open 2x2 Multi-View**, or **VS Code → RP
 
 **Desktop 0.1.12** · [Download for Windows, Linux, or macOS](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.12) · [Platform-specific setup](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/docs/quickstart.en.md). Local stdio is the default. For authenticated Streamable HTTP on macOS or Linux, see [Connect by URL and optional private Tailscale access](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/vps/DESKTOP-CONNECT.md). For a headless Linux server, see the [self-hosted VPS quick start](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/vps/README.md). [Full window and noVNC sidebar guide](docs/desktop-app.en.md)
 
+[Connect OpenBot and RPA Sandbox on the same Mac, without Tailscale](docs/openbot-local.en.md).
+
 For a first run with the current source build:
 
 1. Start Docker Desktop or Podman Desktop. In Welcome, choose **Start with Ubuntu Sandbox**, select your engine, and use **CPU**. This prepares Python/OCR and opens a 1920 × 1080 test desktop. The first download can take several minutes.

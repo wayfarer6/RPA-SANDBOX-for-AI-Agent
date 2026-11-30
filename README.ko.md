@@ -15,6 +15,8 @@
 
 **데스크톱 0.1.12** · [Windows, Linux, macOS 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.12) · [운영체제별 설치 방법](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/docs/quickstart.ko.md). 기본 연결은 로컬 stdio입니다. macOS·Linux에서 인증이 필요한 Streamable HTTP를 쓰려면 [URL 연결 및 선택형 비공개 Tailscale 설정](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/vps/DESKTOP-CONNECT.ko.md)을 참고하세요. 화면 없는 Linux 서버는 [셀프 호스팅 VPS 빠른 시작](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/vps/README.ko.md)을 참고하세요. [전체 창과 noVNC 사이드바 안내](docs/desktop-app.ko.md)
 
+[Tailscale 없이 같은 Mac에서 OpenBot과 RPA Sandbox 연결하기](docs/openbot-local.ko.md).
+
 현재 소스 빌드로 처음 실행할 때는 다음 순서로 진행하세요.
 
 1. Docker Desktop 또는 Podman Desktop을 먼저 켭니다. Welcome에서 **Start with Ubuntu Sandbox**를 누르고 사용할 엔진과 **CPU**를 선택합니다. Python·OCR과 1920 × 1080 테스트 데스크톱을 준비합니다. 첫 다운로드는 몇 분 걸릴 수 있습니다.
