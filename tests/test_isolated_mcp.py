@@ -65,7 +65,12 @@ class IsolatedIntegration(unittest.TestCase):
         self.assertNotIn("sandbox_token", metadata)
         identifier = metadata["sandbox_id"]
         listed = json.loads(self.operator(root, "list").stdout)["sandboxes"]
-        self.assertEqual(listed, [{"sandbox_id": identifier, "agent_name": "-세이지"}])
+        self.assertEqual(len(listed), 1)
+        self.assertEqual(listed[0]["sandbox_id"], identifier)
+        self.assertEqual(listed[0]["agent_name"], "-세이지")
+        self.assertEqual(listed[0]["sandbox_name"], "-세이지 Sandbox")
+        self.assertTrue(listed[0]["created_at"].endswith("Z"))
+        self.assertIsNone(listed[0]["last_used_at"])
         self.assertNotIn("sandbox_token", json.loads(self.operator(root, "show", identifier).stdout))
         revealed = self.operator(root, "show", identifier, "--include-token")
         self.assertEqual(revealed.returncode, 0)
@@ -78,10 +83,11 @@ class IsolatedIntegration(unittest.TestCase):
         pair = {"sandbox_id": identifier, "sandbox_token": token}
         self.assertEqual(tool_data(client.tool("rpa_sandbox_status", pair))["status"], "not_created")
         self.assertTrue(client.tool("rpa_sandbox_show", {**pair, "include_token": True})["result"]["isError"])
-        remote = tool_data(client.tool("rpa_sandbox_create", {"agent_name": "자동화"}))
+        remote = tool_data(client.tool("rpa_sandbox_start", {"action": "allocate", "agent_name": "자동화", "sandbox_name": "정산"}))
         restored = json.loads(self.operator(root, "show", remote["sandbox_id"], "--include-token").stdout)
         self.assertTrue(restored["sandbox_token"] == remote["sandbox_token"])
-        tool_data(client.tool("rpa_sandbox_dispose", {**pair, "confirm": True}))
+        self.assertNotEqual(self.operator(root, "dispose", identifier).returncode, 0)
+        self.assertEqual(json.loads(self.operator(root, "dispose", identifier, "--confirm").stdout)["status"], "disposed")
         self.assertFalse(escrow.exists())
         self.assertNotEqual(self.operator(root, "show", identifier, "--include-token").returncode, 0)
 
@@ -91,18 +97,23 @@ class IsolatedIntegration(unittest.TestCase):
         for client in (a, b):
             self.assertEqual(client.request("initialize", {})["result"]["serverInfo"]["name"], "rpa-sandbox-isolated")
         tools = {tool["name"]: tool for tool in a.request("tools/list", {})["result"]["tools"]}
-        self.assertIn("rpa_sandbox_create", tools)
+        self.assertIn("rpa_sandbox_remove", tools)
+        self.assertNotIn("rpa_sandbox_create", tools)
+        self.assertNotIn("rpa_sandbox_dispose", tools)
+        self.assertNotIn("rpa_sandbox_remover", tools)
+        self.assertNotIn("action", tools["rpa_sandbox_stop"]["inputSchema"]["properties"])
+        self.assertIn("oneOf", tools["rpa_sandbox_start"]["inputSchema"])
         self.assertNotIn("rpa_workspace_list", tools)
         self.assertNotIn("rpa_record_credential", tools)
-        for name in tools.keys() - {"rpa_workflow_guide", "rpa_sandbox_create"}:
+        for name in tools.keys() - {"rpa_workflow_guide", "rpa_sandbox_start"}:
             self.assertTrue({"sandbox_id", "sandbox_token"}.issubset(tools[name]["inputSchema"]["required"]))
 
         grants = []
         # Race two separate MCP processes on the same persistent allocation directory.
         for invalid in ({}, {"agent_name": ""}, {"agent_name": " \u202e"}, {"agent_name": "x" * 81}):
-            self.assertTrue(a.tool("rpa_sandbox_create", invalid)["result"]["isError"])
+            self.assertTrue(a.tool("rpa_sandbox_start", {"action": "allocate", **invalid})["result"]["isError"])
         labels = ("세이지", "Atlas")
-        ids = [client.send("tools/call", {"name": "rpa_sandbox_create", "arguments": {"agent_name": label}})
+        ids = [client.send("tools/call", {"name": "rpa_sandbox_start", "arguments": {"action": "allocate", "agent_name": label, "sandbox_name": label + " 작업실"}})
                for client, label in zip((a, b), labels)]
         for client, sequence, label in zip((a, b), ids, labels):
             result = tool_data(client.receive(sequence))
@@ -110,7 +121,12 @@ class IsolatedIntegration(unittest.TestCase):
             self.assertEqual(UUID(cid).version, 4)
             self.assertEqual(result["agent_name"], label)
             identity = root / "sandboxes" / cid / "identity.json"
-            self.assertEqual(json.loads(identity.read_text()), {"sandbox_id": cid, "agent_name": label})
+            metadata = json.loads(identity.read_text())
+            self.assertEqual(metadata["sandbox_id"], cid)
+            self.assertEqual(metadata["agent_name"], label)
+            self.assertEqual(metadata["sandbox_name"], label + " 작업실")
+            self.assertEqual(metadata["created_at"], result["created_at"])
+            self.assertIsNone(metadata["last_used_at"])
             self.assertEqual(identity.stat().st_mode & 0o777, 0o600)
             grant = {key: result[key] for key in ("sandbox_id", "sandbox_token")}
             grants.append(grant)
@@ -119,7 +135,7 @@ class IsolatedIntegration(unittest.TestCase):
             self.assertEqual(persisted.stat().st_mode & 0o777, 0o600)
         one, two = grants
         self.assertNotEqual(one, two)
-        self.assertTrue(a.tool("rpa_sandbox_create", {"agent_name": "extra"})["result"]["isError"])
+        self.assertTrue(a.tool("rpa_sandbox_start", {"action": "allocate", "agent_name": "extra"})["result"]["isError"])
         for option in ({}, {"sandbox_id": one["sandbox_id"]},
                        {**one, "sandbox_token": two["sandbox_token"]},
                        {**one, "sandbox_id": "../../default"}):
@@ -130,17 +146,23 @@ class IsolatedIntegration(unittest.TestCase):
         gate = a.tool("rpa_read_screen", {**one, "ocr": False})["result"]
         self.assertTrue(gate["isError"])
         self.assertIn("Start this sandbox", gate["content"][0]["text"])
-        self.assertTrue(a.tool("rpa_sandbox_dispose", {**one, "confirm": 1})["result"]["isError"])
+        self.assertTrue(a.tool("rpa_sandbox_remove", {**one, "confirm": 1})["result"]["isError"])
+        self.assertTrue(a.tool("rpa_sandbox_remove", {**one, "sandbox_token": two["sandbox_token"], "confirm": True})["result"]["isError"])
+        self.assertTrue(a.tool("rpa_sandbox_stop", {**one, "action": "dispose", "confirm": True})["result"]["isError"])
+        tool_data(a.tool("rpa_sandbox_stop", one))
         tool_data(a.tool("rpa_create_collection", {**one, "title": "sandbox A"}))
+        dates = json.loads(self.operator(root, "show", one["sandbox_id"]).stdout)
+        self.assertEqual(dates["sandbox_name"], "세이지 작업실")
+        self.assertTrue(dates["last_used_at"].endswith("Z"))
         self.assertEqual(tool_data(b.tool("rpa_list_collections", two))["collections"], [])
 
         reopened = self.run_client(root)
         self.assertEqual(tool_data(reopened.tool("rpa_list_collections", one))["collections"][0]["title"], "sandbox A")
-        self.assertEqual(tool_data(reopened.tool("rpa_sandbox_dispose", {**one, "confirm": True}))["status"], "disposed")
+        self.assertEqual(tool_data(reopened.tool("rpa_sandbox_remove", {**one, "confirm": True}))["status"], "disposed")
         self.assertTrue(a.tool("rpa_sandbox_status", one)["result"]["isError"])
         self.assertFalse((root / "sandboxes" / one["sandbox_id"]).exists())
         self.assertEqual(tool_data(b.tool("rpa_sandbox_status", two))["status"], "not_created")
-        new = tool_data(a.tool("rpa_sandbox_create", {"agent_name": labels[0]}))
+        new = tool_data(a.tool("rpa_sandbox_start", {"action": "allocate", "agent_name": labels[0]}))
         self.assertNotEqual(new["sandbox_id"], one["sandbox_id"])
 
 
