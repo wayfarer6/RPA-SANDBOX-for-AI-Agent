@@ -15,7 +15,7 @@ export PATH="$HOME/.local/bin:$PATH"
 rpa-sandbox status
 ```
 
-The installer shows the ASCII logo and progress, verifies the MCPB checksum, and creates `~/rpa-sandbox/{bin,config,isolated,skills,releases}`. It registers, enables and starts a loopback-only `systemd --user` service by default. It does not change Tailscale. A fresh install provisions only the private `/mcp/agent-sandboxes` profile and its gateway bearer, not a sandbox, default workspace or fixed VNC target. Each agent creates its own sandbox on first use. Re-running setup preserves existing configuration and credentials.
+The installer shows the ASCII logo and progress, verifies the MCPB checksum, and creates `~/rpa-sandbox/{bin,config,isolated,skills,releases}`. It registers, enables and starts a loopback-only `systemd --user` service by default. It does not change Tailscale. A fresh install provisions only the private `/mcp/agent-sandboxes` profile and its gateway bearer, not a sandbox, default workspace or fixed VNC target. The server owner allocates one sandbox for each agent before first use. Re-running setup preserves existing configuration and credentials.
 
 Prerequisites: Python 3.11+, Bash, curl, sha256sum, and working rootless Podman or non-sudo Docker. Setup stops before writing the installation when neither engine works without sudo. On trusted Docker hosts only, `sudo usermod -aG docker "$USER"` grants root-equivalent control; sign out and back in afterward. On Debian/Ubuntu, use `--install-deps` to explicitly allow basic package installation via sudo. Use `--no-start` to defer service registration and startup, `--dry-run` to preview local setup, and `--ocr paddle` on supported hardware/Python to install CPU OCR and Robot Framework at first install.
 
@@ -84,15 +84,15 @@ rpa-sandbox doctor http://127.0.0.1:8787/mcp/agent-sandboxes \
 Rootless Podman with Compose is an alternative: choose `--engine podman`. On a different machine, use the same endpoint path at your **private** HTTPS Serve URL and configure the exact origin as above. Do not use public Funnel for an isolated profile or expose the engine socket. Gateway authentication and sandbox credentials are separate:
 
 1. Configure the per-agent gateway bearer in its MCP connection's private settings.
-2. Call `rpa_sandbox_create` once with your agent display name in `agent_name` (a label only, not authentication). Save the returned `sandbox_id` and `sandbox_token` together in the agent host's protected credential store. If no protected store is available or the host records raw tool arguments/results, do not use this profile there. Never put the token in chat, a URL, or a shared file.
+2. The server owner allocates a sandbox for the agent using the local CLI below. The display name is a label, not authentication. Deliver the UUID and token through the agent host's protected credential store. If no protected store is available or the host records raw tool arguments/results, do not use this profile there. Never put the token in chat, a URL, or a shared file.
 3. Pass both values to each sandbox call, including after reconnecting. `rpa_sandbox_status` can check the allocation; `rpa_sandbox_start` starts its managed CPU desktop. Another sandbox's ID alone or paired with the wrong token is rejected. A valid UUID/token pair is a credential: anyone granted the profile who obtains the pair can use it, so never share it between agents.
-4. Stop preserves data. With authorization, `rpa_sandbox_dispose` with `confirm: true` permanently removes the sandbox and invalidates the pair. Do not create a replacement merely because an HTTP session expired.
+4. Stop preserves data. Only the server owner can permanently dispose of a sandbox via the local CLI, which invalidates the pair. Do not allocate a replacement merely because an HTTP session expired.
 
-This endpoint enables managed sandbox lifecycle and discovery. Add `--allow-replay` at profile creation only where playback and screen reads are wanted; authoring and arbitrary shell tools are not exposed over this VPS gateway. HTTP request limits still apply, so if a first desktop build times out, check its status before repeating any action. These are per-sandbox application credentials on a shared host, not isolation from the host operator or container-engine administrator.
+The existing MCP sandbox tools start, stop and inspect the owner's allocated sandboxes. Add `--allow-replay` at profile creation only where playback and screen reads are wanted; authoring and arbitrary shell tools are not exposed over this VPS gateway. HTTP request limits still apply, so if a first desktop build times out, check its status before repeating any action. These are per-sandbox application credentials on a shared host, not isolation from the host operator or container-engine administrator.
 
 ### Manage sandboxes as the server account
 
-Use the Linux account that owns the gateway configuration and private profile data. Local admin commands do not need the gateway's HTTP bearer and do not add any token-recovery tool to MCP.
+Use the Linux account that owns the gateway configuration and private profile data. Local admin commands do not need the gateway's HTTP bearer and do not add create, delete or token-recovery tools to MCP.
 
 ```sh
 rpa-sandbox sandbox list
@@ -101,4 +101,6 @@ rpa-sandbox sandbox create Sage
 rpa-sandbox sandbox show YOUR_SANDBOX_UUID
 ```
 
-The commands print JSON. `create` allocates a UUID and reserves capacity, but does not start a desktop and does not print a token. Only `sandbox show YOUR_SANDBOX_UUID --include-token` reveals a token, so run it in a private terminal only when necessary and put it directly into protected agent credentials. Do not paste it into chat, CI logs or tickets. If there is more than one isolated profile, select one explicitly before the subcommand, for example `rpa-sandbox sandbox --profile agent-sandboxes list`.
+The commands print JSON. Each agent display name can be allocated only once per profile. `create` allocates a UUID and reserves capacity, but does not start a desktop and does not print a token. Only `sandbox show YOUR_SANDBOX_UUID --include-token` reveals a token, so run it in a private terminal only when necessary and put it directly into protected agent credentials. Do not paste it into chat, CI logs or tickets. If there is more than one isolated profile, select one explicitly before the subcommand, for example `rpa-sandbox sandbox --profile agent-sandboxes list`.
+
+Run `rpa-sandbox sandbox dispose YOUR_SANDBOX_UUID --confirm` only when permanent deletion is intended. It removes the sandbox data and invalidates its credentials. To pause instead, use the existing MCP `rpa_sandbox_stop` tool.

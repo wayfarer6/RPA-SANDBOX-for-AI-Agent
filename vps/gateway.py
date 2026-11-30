@@ -36,10 +36,7 @@ DISCOVERY_TOOLS = {
 }
 INPUT_TOOLS = {"rpa_replay_workflow", "rpa_run_pipeline"}
 VNC_TOOLS = INPUT_TOOLS | {"rpa_read_screen"}
-ISOLATED_LIFECYCLE = {
-    "rpa_sandbox_create", "rpa_sandbox_status", "rpa_sandbox_start",
-    "rpa_sandbox_stop", "rpa_sandbox_dispose",
-}
+ISOLATED_LIFECYCLE = {"rpa_sandbox_status", "rpa_sandbox_start", "rpa_sandbox_stop"}
 METHODS = {
     "ping", "tools/list", "tools/call", "resources/list", "resources/read",
     "resources/templates/list", "prompts/list", "prompts/get",
@@ -153,7 +150,7 @@ class Profile:
         if "workspace_id" in arguments:
             return False
         credentials = {"sandbox_id", "sandbox_token"}
-        if not self.isolated_root or name in {"rpa_workflow_guide", "rpa_sandbox_create"}:
+        if not self.isolated_root or name == "rpa_workflow_guide":
             return not credentials.intersection(arguments)
         identifier, token = (arguments.get(key) for key in ("sandbox_id", "sandbox_token"))
         return (isinstance(identifier, str) and SANDBOX_ID.fullmatch(identifier) is not None

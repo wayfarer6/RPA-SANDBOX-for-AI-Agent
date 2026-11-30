@@ -55,16 +55,22 @@ def main():
         raise RuntimeError("Server did not return an MCP session ID.")
     metadata["Mcp-Session-Id"]=session
     metadata["MCP-Protocol-Version"]=result["protocolVersion"]
+    isolated = result.get("serverInfo", {}).get("name") == "rpa-sandbox-isolated"
     try:
-        if args.isolated and result.get("serverInfo", {}).get("name") != "rpa-sandbox-isolated":
+        if args.isolated and not isolated:
             raise RuntimeError("Expected an isolated MCP profile.")
         rpc("notifications/initialized")
         result,_=rpc("tools/list",2)
-        names=[item["name"] for item in result["tools"]]
+        tools={item["name"]: item["inputSchema"] for item in result["tools"]}
+        names = tools.keys()
         if "rpa_list_workflows" not in names:
             raise RuntimeError("Expected RPA discovery tool was not advertised.")
-        if args.isolated and not {"rpa_sandbox_create", "rpa_sandbox_dispose"} <= set(names):
-            raise RuntimeError("The isolated sandbox lifecycle tools were not advertised.")
+        if isolated:
+            schema = tools.get("rpa_sandbox_status", {})
+            if not {"sandbox_id", "sandbox_token"} <= set(schema.get("required", [])):
+                raise RuntimeError("The isolated sandbox status tool does not require sandbox credentials.")
+            if {"rpa_sandbox_create", "rpa_sandbox_dispose"} & names:
+                raise RuntimeError("The MCP connection must not advertise owner-only sandbox operations.")
         print(f"MCP initialize and tools/list: OK ({len(names)} tools; no sandbox created or workflow executed)")
     finally:
         with opener.open(Request(args.endpoint,headers=metadata,method="DELETE"),timeout=15):

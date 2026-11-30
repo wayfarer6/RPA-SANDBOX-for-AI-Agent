@@ -4,6 +4,7 @@ import hashlib
 import http.client
 import json
 import os
+import secrets
 from pathlib import Path
 import sys
 import tempfile
@@ -11,6 +12,7 @@ import threading
 import subprocess
 import time
 import unittest
+import uuid
 from unittest.mock import patch
 
 from gateway import Gateway, load_config
@@ -21,7 +23,7 @@ ALPHA = "a" * 43
 BRAVO = "b" * 43
 CHARLIE = "c" * 43
 FAKE_CHILD = '''
-import hashlib, json, os, secrets, sys, time, uuid
+import hashlib, json, os, sys, time
 from pathlib import Path
 count = 0
 names = ("rpa_list_workflows", "rpa_read_screen", "rpa_replay_workflow", "rpa_workspace_create",
@@ -40,26 +42,19 @@ for line in sys.stdin:
         data = {"protocolVersion": "2025-11-25", "serverInfo": {"name": name, "version": "1"}, "capabilities": {"tools": {}}}
     elif method == "tools/list":
         fields = {"workspace_id": {}}
+        required = []
         if isolated:
             fields.update(sandbox_id={}, sandbox_token={})
-        data = {"tools": [{"name": n, "inputSchema": {"properties": fields}} for n in names]}
+            required = ["sandbox_id", "sandbox_token"]
+        data = {"tools": [{"name": n, "inputSchema": {"properties": fields, "required": required}} for n in names]}
     elif isolated:
         params = msg.get("params", {})
         name, args = params.get("name"), params.get("arguments", {})
-        if name == "rpa_sandbox_create":
-            key, secret = str(uuid.uuid4()), secrets.token_urlsafe(32)
-            (root / key).write_text(hashlib.sha256(secret.encode()).hexdigest())
-            result = {"sandbox_id": key, "sandbox_token": secret, "agent_name": args["agent_name"]}
-            data = {"isError": False, "content": [{"type": "text", "text": json.dumps(result)}]}
+        item = root / args["sandbox_id"]
+        if not item.exists() or hashlib.sha256(args["sandbox_token"].encode()).hexdigest() != item.read_text():
+            data = {"isError": True, "content": []}
         else:
-            item = root / args["sandbox_id"]
-            if not item.exists() or hashlib.sha256(args["sandbox_token"].encode()).hexdigest() != item.read_text():
-                data = {"isError": True, "content": []}
-            elif name == "rpa_sandbox_dispose" and args.get("confirm") is True:
-                item.unlink()
-                data = {"isError": False, "content": [{"type": "text", "text": "disposed"}]}
-            else:
-                data = {"isError": False, "content": [{"type": "text", "text": json.dumps({"sandbox_id": item.name})}]}
+            data = {"isError": False, "content": [{"type": "text", "text": json.dumps({"sandbox_id": item.name})}]}
     else:
         count += 1
         if msg.get("params", {}).get("name") == "rpa_replay_workflow":
@@ -267,34 +262,46 @@ class GatewayIntegration(unittest.TestCase):
         b = self.initialize(CHARLIE, "isolated")[1]["MCP-Session-Id"]
         listing = self.request(environment="isolated", session=a, payload=rpc("tools/list"))[2]
         tools = {row["name"]: row["inputSchema"]["properties"] for row in listing["result"]["tools"]}
-        self.assertIn("rpa_sandbox_create", tools)
-        self.assertIn("rpa_sandbox_dispose", tools)
+        self.assertNotIn("rpa_sandbox_create", tools)
+        self.assertNotIn("rpa_sandbox_dispose", tools)
         self.assertIn("sandbox_token", tools["rpa_sandbox_status"])
         self.assertNotIn("workspace_id", tools["rpa_sandbox_status"])
         self.assertNotIn("rpa_workspace_create", tools)
         self.assertNotIn("rpa_replay_workflow", tools)
         self.assertTrue(self.isolated_call(a, "rpa_sandbox_status")["isError"])
         self.assertTrue(self.isolated_call(a, "rpa_workspace_create")["isError"])
-        a_key = self.isolated_call(a, "rpa_sandbox_create", {"agent_name": "Sage"})
-        b_key = self.isolated_call(b, "rpa_sandbox_create", {"agent_name": "Atlas"}, token=CHARLIE)
-        self.assertFalse(a_key["isError"])
-        self.assertFalse(b_key["isError"])
-        self.assertEqual(json.loads(a_key["content"][0]["text"])["agent_name"], "Sage")
-        self.assertEqual(json.loads(b_key["content"][0]["text"])["agent_name"], "Atlas")
-        def credentials(response):
-            payload = json.loads(response["content"][0]["text"])
-            return {name: payload[name] for name in ("sandbox_id", "sandbox_token")}
-        a_key, b_key = credentials(a_key), credentials(b_key)
+        self.assertTrue(self.isolated_call(a, "rpa_sandbox_create", {"agent_name": "Sage"})["isError"])
+
+        owner_cli = [sys.executable, str(Path(__file__).with_name("cli.py")), "--root", str(self.root), "sandbox"]
+        def run_owner(*args):
+            result = subprocess.run([*owner_cli, *args], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return json.loads(result.stdout)
+
+        def provision(name):
+            if os.environ.get("RPA_TEST_ISOLATED_BUNDLE"):
+                info = run_owner("create", name)
+                self.assertEqual(info["agent_name"], name)
+                secret = run_owner("show", info["sandbox_id"], "--include-token")
+                return {key: secret[key] for key in ("sandbox_id", "sandbox_token")}
+            identifier, token = str(uuid.uuid4()), secrets.token_urlsafe(32)
+            (self.isolated_root / identifier).write_text(digest(token))
+            return {"sandbox_id": identifier, "sandbox_token": token}
+
+        a_key, b_key = provision("Sage"), provision("Atlas")
         self.assertNotEqual(a_key["sandbox_id"], b_key["sandbox_id"])
         spoofed = dict(a_key, sandbox_token=b_key["sandbox_token"])
         self.assertTrue(self.isolated_call(b, "rpa_sandbox_status", spoofed, token=CHARLIE)["isError"])
-        self.assertTrue(self.isolated_call(b, "rpa_sandbox_dispose", dict(spoofed, confirm=True), token=CHARLIE)["isError"])
+        self.assertTrue(self.isolated_call(a, "rpa_sandbox_dispose", dict(a_key, confirm=True))["isError"])
         self.assertEqual(self.request("DELETE", environment="isolated", session=a)[0], 204)
         a = self.initialize(ALPHA, "isolated")[1]["MCP-Session-Id"]
         status = self.isolated_call(a, "rpa_sandbox_status", a_key)
         self.assertFalse(status["isError"], status)
         self.assertNotIn(a_key["sandbox_token"], json.dumps(status))
-        self.assertFalse(self.isolated_call(a, "rpa_sandbox_dispose", dict(a_key, confirm=True))["isError"])
+        if os.environ.get("RPA_TEST_ISOLATED_BUNDLE"):
+            self.assertEqual(run_owner("dispose", a_key["sandbox_id"], "--confirm")["status"], "disposed")
+        else:
+            (self.isolated_root / a_key["sandbox_id"]).unlink()
         self.assertTrue(self.isolated_call(a, "rpa_sandbox_status", a_key)["isError"])
         self.assertFalse(self.isolated_call(b, "rpa_sandbox_status", b_key, token=CHARLIE)["isError"])
 
@@ -389,6 +396,9 @@ assert sys.argv[1:7] == ["--root", sys.argv[2], "--engine", "docker", "--limit",
 assert Path(sys.argv[2]).name == "isolated-fixture"
 assert sys.argv[7] != "create" or sys.argv[8:] == ["--", "-Sage"]
 item = {"sandbox_id": "274b8d33-57ef-4019-84e5-fd2f3d08b09f", "agent_name": "-Sage", "sandbox_token": "s" * 43}
+if sys.argv[7] == "dispose":
+    assert sys.argv[8:] == [item["sandbox_id"], "--confirm"]
+    item = {"sandbox_id": item["sandbox_id"], "status": "disposed", "sandbox_token": "s" * 43}
 print(json.dumps({"sandboxes": [item]} if sys.argv[7] == "list" else item))
 """)
         command = [sys.executable, str(Path(__file__).with_name("cli.py")), "--root", str(self.root), "sandbox"]
@@ -416,6 +426,11 @@ print(json.dumps({"sandboxes": [item]} if sys.argv[7] == "list" else item))
         self.assertTrue(all("sandbox_token" not in row for row in found))
         self.assertNotIn("sandbox_token", admin("show", identifier))
         self.assertEqual(len(admin("--profile", "isolated", "show", identifier, "--include-token")["sandbox_token"]), 43)
+        self.assertIn("--confirm", admin("dispose", identifier, success=False))
+        self.assertEqual(admin("dispose", identifier, "--confirm"), {"sandbox_id": identifier, "status": "disposed"})
+        if source:
+            self.assertFalse(any(row["sandbox_id"] == identifier for row in admin("list")["sandboxes"]))
+            admin("show", identifier, "--include-token", success=False)
 
     def test_private_config_and_separate_directories(self):
         self.config.chmod(0o644)

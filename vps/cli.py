@@ -27,6 +27,8 @@ Usage: rpa-sandbox <command>
                             Allocate a sandbox without starting a desktop
   sandbox [--profile NAME] show UUID [--include-token]
                             Show details; opt in explicitly to reveal the token
+  sandbox [--profile NAME] dispose UUID --confirm
+                            Permanently delete a sandbox and invalidate its token
 
 Installer: bash install.sh [--home DIR] [--python PYTHON]
                            [--ocr none|paddle] [--port PORT]
@@ -132,6 +134,10 @@ def manage_sandbox(config_path, arguments):
     show.add_argument("uuid", help="The sandbox UUID.")
     show.add_argument("--include-token", action="store_true",
                       help="Explicitly print the secret. Do not use in shared terminals or logs.")
+    dispose = subcommands.add_parser("dispose", help="Permanently delete a sandbox and invalidate its token.")
+    dispose.add_argument("uuid", help="The sandbox UUID.")
+    dispose.add_argument("--confirm", action="store_true", required=True,
+                         help="Confirm permanent deletion of the sandbox and its data.")
     selected = parser.parse_args(arguments)
     try:
         profiles = load_config(config_path)[2]
@@ -154,24 +160,37 @@ def manage_sandbox(config_path, arguments):
                selected.operation]
     if selected.operation == "create":
         command += ["--", selected.name]
-    elif selected.operation == "show":
+    elif selected.operation in {"show", "dispose"}:
         if not SANDBOX_ID.fullmatch(selected.uuid):
             parser.error("Use the sandbox UUID returned by sandbox list or create.")
         command.append(selected.uuid)
-        if selected.include_token:
+        if selected.operation == "dispose":
+            command.append("--confirm")
+        elif selected.include_token:
             command.append("--include-token")
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=15, check=True)
+        deadline = 90 if selected.operation == "dispose" else 15
+        result = subprocess.run(command, capture_output=True, text=True, timeout=deadline, check=True)
         document = json.loads(result.stdout)
         rows = document["sandboxes"] if selected.operation == "list" else [document]
         public = []
         for row in rows:
-            identifier, name = row["sandbox_id"], row["agent_name"]
-            if not SANDBOX_ID.fullmatch(identifier) or not isinstance(name, str):
+            identifier, name = row["sandbox_id"], row.get("agent_name")
+            if not SANDBOX_ID.fullmatch(identifier):
                 raise ValueError("Unexpected sandbox metadata.")
-            item = {"sandbox_id": identifier, "agent_name": name}
-            if row.get("status") in ("not_created", "running", "stopped"):
-                item["status"] = row["status"]
+            item = {"sandbox_id": identifier}
+            if selected.operation == "dispose":
+                if row.get("status") != "disposed":
+                    raise ValueError("Unexpected sandbox deletion result.")
+                item["status"] = "disposed"
+                if row.get("cleanup_pending") is True:
+                    item["cleanup_pending"] = True
+            else:
+                if not isinstance(name, str):
+                    raise ValueError("Unexpected sandbox metadata.")
+                item["agent_name"] = name
+                if row.get("status") in ("not_created", "running", "stopped"):
+                    item["status"] = row["status"]
             if selected.operation == "show" and selected.include_token:
                 token = row["sandbox_token"]
                 if not SANDBOX_TOKEN.fullmatch(token):
