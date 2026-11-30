@@ -1,0 +1,14 @@
+$ Verify the official RPA Sandbox v0.5.34 MCP bundle
+rpa-sandbox.mcpb: OK
+$ Start temporary RPA STDIO socket (no network or published ports)
+Private Unix socket: ready
+$ Check STDIO from disposable Rakazo api image
+initialize: OK (rpa-sandbox)
+tools/list: OK (29 tools discovered)
+rpa_list_workflows: OK (no workflow executed)
+$ Check STDIO from disposable Rakazo worker image
+initialize: OK (rpa-sandbox)
+tools/list: OK (29 tools discovered)
+rpa_list_workflows: OK (no workflow executed)
+$ Remove temporary RPA container and verify live Rakazo was not replaced
+PASS: temporary test removed; live Rakazo API and worker unchanged

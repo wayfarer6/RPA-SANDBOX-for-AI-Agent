@@ -1,0 +1,15 @@
+services:
+  api:
+    environment:
+      MCP_STDIO_ENABLED: "true"
+      MCP_STDIO_ALLOWED_COMMANDS: /rpa-bridge/rpa-mcp-relay
+    volumes:
+      - "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/setup:/rpa-bridge:ro"
+      - "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/ipc:/rpa-ipc:ro"
+  worker:
+    environment:
+      MCP_STDIO_ENABLED: "true"
+      MCP_STDIO_ALLOWED_COMMANDS: /rpa-bridge/rpa-mcp-relay
+    volumes:
+      - "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/setup:/rpa-bridge:ro"
+      - "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/ipc:/rpa-ipc:ro"

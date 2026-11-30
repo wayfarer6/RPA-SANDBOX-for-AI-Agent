@@ -1,0 +1,24 @@
+services:
+  mcp:
+    image: "${RPA_STDIO_IMAGE:-local/rpa-stdio-demo:bookworm}"
+    command: [python3, /setup/mcp-socket.py]
+    user: "${RPA_STDIO_UID:-1000}:${RPA_STDIO_GID:-1000}"
+    init: true
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    tmpfs:
+      - /tmp:mode=1777
+    environment:
+      HOME: /tmp
+      PYTHONDONTWRITEBYTECODE: "1"
+      RPA_WORKSPACE: /data/workspaces/default
+      RPA_RECORDINGS_DIR: /data/recordings
+    volumes:
+      - ./setup:/setup:ro
+      - ./bundle:/bundle:ro
+      - ./ipc:/ipc
+      - ./workspaces:/data/workspaces
+      - ./recordings:/data/recordings

@@ -16,6 +16,8 @@ Rakazo's own `/api/mcp` endpoint is for external clients that want to call Rakaz
 
 ## 1. Use STDIO on a self-hosted Rakazo server
 
+[Follow the full server-side Compose walkthrough, with copyable files and recorded terminal output.](../examples/rakazo-stdio/README.md)
+
 By default, Rakazo rejects MCP connector URLs that resolve to private addresses. HTTPS through Tailscale Serve does not change that. This example assumes **Rakazo and RPA Sandbox run on the same Linux host**. It does not automatically connect a separate Mac's RPA server.
 
 1. Have the server operator provide a dedicated RPA Sandbox launcher to both the Rakazo API and worker, with `MCP_STDIO_ENABLED=true` on both.

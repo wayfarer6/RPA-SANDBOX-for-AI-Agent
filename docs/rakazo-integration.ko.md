@@ -16,6 +16,8 @@ Rakazo의 `/api/mcp`는 외부 클라이언트가 Rakazo를 호출하는 주소�
 
 ## 1. 셀프 호스팅 Rakazo에서는 STDIO 사용
 
+[Compose 설정 파일과 실제 터미널 출력이 포함된 서버 설치 안내](../examples/rakazo-stdio/README.ko.md)
+
 Rakazo는 기본 설정에서 사설 주소를 쓰는 MCP 커넥터를 거부합니다. Tailscale Serve의 HTTPS도 Rakazo에서 사설 주소로 해석되면 차단됩니다. 아래 예제는 **Rakazo와 RPA Sandbox가 같은 Linux 호스트에 있는 경우**입니다. Mac의 RPA 서버가 자동으로 연결되는 방식은 아닙니다.
 
 1. 서버 운영자가 Rakazo API·워커 양쪽에 RPA Sandbox 전용 실행 명령을 제공하고, 두 서비스에 `MCP_STDIO_ENABLED=true`를 설정합니다.

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fixed stdio launcher; no arguments, credentials, shell strings, or external destinations.
+[ "$#" -eq 0 ] || exit 64
+exec /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin /usr/local/bin/node /rpa-bridge/relay.js
