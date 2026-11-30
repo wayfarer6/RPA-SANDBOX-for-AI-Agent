@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory() as temp:
         legacy = subprocess.run([*client, "--mcp"], input=request("tools/list"), text=True,
                                 capture_output=True, timeout=30, env=env)
         assert legacy.returncode != 0, "Legacy connector must not enter the private listener."
-        agents = [data(tool("rpa_sandbox_create")), data(tool("rpa_sandbox_create"))]
+        agents = [data(tool("rpa_sandbox_create", agent_name=name)) for name in ("desktop-first", "desktop-second")]
         first, second = ({key: item[key] for key in ("sandbox_id", "sandbox_token")} for item in agents)
         assert UUID(first["sandbox_id"]).version == 4
         assert first["sandbox_id"] != second["sandbox_id"] and first["sandbox_token"] != second["sandbox_token"]
