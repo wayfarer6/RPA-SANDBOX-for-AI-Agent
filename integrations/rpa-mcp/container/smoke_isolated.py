@@ -1,5 +1,6 @@
 """Test the isolated flow through the packaged private Unix socket."""
 from contextlib import contextmanager
+from datetime import datetime
 import json
 from pathlib import Path
 import socket
@@ -87,6 +88,10 @@ def check(path, root, compose_command):
         allocated = tool("rpa_sandbox_start", {"action": "allocate", "agent_name": "두 번째 테스트 에이전트",
                                                 "sandbox_name": "Second smoke sandbox"})
         assert uuid.UUID(allocated["sandbox_id"]).version == 4 and len(allocated["sandbox_token"]) == 43
+        assert allocated["sandbox_name"] == "Second smoke sandbox"
+        info = owner("show", allocated["sandbox_id"])
+        assert "sandbox_token" not in info and info["sandbox_name"] == "Second smoke sandbox"
+        assert datetime.strptime(info["created_at"], "%Y-%m-%dT%H:%M:%SZ") and info["last_used_at"] is None
         second = {key: allocated[key] for key in ("sandbox_id", "sandbox_token")}
         assert first["sandbox_id"] != second["sandbox_id"] and first["sandbox_token"] != second["sandbox_token"]
         assert tool("rpa_sandbox_status", first)["status"] == "not_created"
@@ -98,6 +103,7 @@ def check(path, root, compose_command):
         tool("rpa_create_collection", {**first, "title": "First sandbox only"})
         tool("rpa_list_collections", {**first, "sandbox_token": second["sandbox_token"]}, allowed=False)
         assert tool("rpa_list_collections", second)["collections"] == []
+        assert datetime.strptime(owner("show", second["sandbox_id"])["last_used_at"], "%Y-%m-%dT%H:%M:%SZ")
         tool("rpa_sandbox_stop", first)
         assert tool("rpa_list_collections", first)["collections"][0]["title"] == "First sandbox only"
 
