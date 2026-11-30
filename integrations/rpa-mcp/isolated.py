@@ -1,6 +1,7 @@
 """Private, capability-scoped sandboxes on one POSIX MCP endpoint."""
 import argparse
 from copy import deepcopy
+from datetime import datetime, timezone
 from hashlib import sha256
 import hmac
 import json
@@ -22,17 +23,18 @@ from shared_worker import MAX_LINE, locked, request_environment
 
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
 TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
-CREATE = "rpa_sandbox_create"
-DISPOSE = "rpa_sandbox_dispose"
+START = "rpa_sandbox_start"
+REMOVE = "rpa_sandbox_remove"
 GUIDE = api.PROMPT_NAME
 DENIED = "Invalid or expired sandbox credentials."
 INSTRUCTIONS = (
-    "For a new sandbox call rpa_sandbox_create once with your agent_name display label, then save the returned sandbox_id "
-    "and sandbox_token in your host's protected agent credential store, never in chat or logs. "
-    "For every later sandbox tool call, including after reconnecting, use that same pair. "
-    "Call rpa_sandbox_start only when a desktop is needed. Stop preserves the sandbox; "
-    "rpa_sandbox_dispose (confirm=true) removes its desktop and data and invalidates the token. "
-    "If protected storage is unavailable, ask the operator before creating a sandbox."
+    "Use a saved sandbox_id and sandbox_token for all sandbox operations after reconnecting. "
+    "To allocate your first sandbox, call rpa_sandbox_start with action=allocate and an agent_name; "
+    "you may also set sandbox_name. Save the returned pair in your host's protected agent credential "
+    "store, never in chat or logs. To start its desktop, call rpa_sandbox_start with the saved pair. "
+    "Stopping preserves data and the token. Use rpa_sandbox_remove with the correct pair and "
+    "confirm=true only when permanent deletion is authorized. "
+    "If protected storage is unavailable, ask the operator before allocating a sandbox."
 )
 AUTH = {
     "sandbox_id": {"type": "string", "pattern": UUID.pattern, "description": "The sandbox UUID saved at creation."},
@@ -48,20 +50,42 @@ def definitions():
         if name == GUIDE:
             continue
         schema = entry["inputSchema"]
-        if name == "rpa_sandbox_start":
-            schema["properties"].clear()
+        if name == START:
+            schema["properties"] = {**AUTH, "action": {"type": "string", "enum": ["start", "allocate"]},
+                                    "agent_name": {"type": "string", "minLength": 1, "maxLength": 80},
+                                    "sandbox_name": {"type": "string", "minLength": 1, "maxLength": 80}}
+            schema["oneOf"] = [
+                {"required": ["action", "agent_name"], "properties": {"action": {"const": "allocate"}},
+                 "not": {"anyOf": [{"required": ["sandbox_id"]}, {"required": ["sandbox_token"]}]}},
+                {"required": list(AUTH), "properties": {"action": {"const": "start"}},
+                 "not": {"anyOf": [{"required": ["agent_name"]}, {"required": ["sandbox_name"]}]}},
+            ]
+            entry["description"] = ("Use action=allocate with agent_name and optional sandbox_name to obtain a private UUID and token. "
+                                    "With the saved UUID and token instead, start that sandbox's desktop.")
+            continue
         if name == "rpa_record_start":
             schema["properties"].pop("browser", None)
         schema["properties"].update(AUTH)
         schema["required"].extend(AUTH)
-    create = api.tool(CREATE, "Allocate a new private sandbox UUID and return its token once. The desktop is not started yet.",
-                      {"agent_name": {"type": "string", "minLength": 1, "maxLength": 80,
-                                      "description": "Your display name in the operator's sandbox list; not an authentication identity."}},
-                      ("agent_name",), read_only=False)
-    dispose = api.tool(DISPOSE, "Permanently delete this sandbox, desktop and recordings; revoke its token.",
-                       {**AUTH, "confirm": {"type": "boolean", "const": True}}, (*AUTH, "confirm"), read_only=False)
-    dispose["annotations"]["destructiveHint"] = True
-    return {entry["name"]: entry for entry in [create, dispose, *entries]}
+    remove = api.tool(REMOVE, "Permanently delete this sandbox, desktop and recordings; revoke its token.",
+                      {**AUTH, "confirm": {"type": "boolean", "const": True}}, (*AUTH, "confirm"), read_only=False)
+    remove["annotations"]["destructiveHint"] = True
+    return {entry["name"]: entry for entry in [*entries, remove]}
+
+
+def timestamp():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def visible_name(name, label):
+    if not isinstance(name, str) or not 1 <= len(name) <= 80 or any(
+            unicodedata.category(char)[0] == "C" or unicodedata.category(char) in ("Zl", "Zp")
+            for char in name):
+        raise ValueError(f"Provide a visible {label} of 1–80 characters, without control characters.")
+    name = unicodedata.normalize("NFC", name).strip()
+    if not name:
+        raise ValueError(f"Provide a non-empty {label}.")
+    return name
 
 
 def tool_result(data, failed=False):
@@ -115,14 +139,9 @@ class Isolated:
         self.dispatch_lock = threading.Lock()
         self.workspace_python = {}
 
-    def create(self, name):
-        if not isinstance(name, str) or not 1 <= len(name) <= 80 or any(
-                unicodedata.category(char)[0] == "C" or unicodedata.category(char) in ("Zl", "Zp")
-                for char in name):
-            raise ValueError("Provide a visible agent_name of 1–80 characters, without control characters.")
-        name = unicodedata.normalize("NFC", name).strip()
-        if not name:
-            raise ValueError("Provide a non-empty agent_name.")
+    def create(self, name, sandbox_name=None):
+        name = visible_name(name, "agent_name")
+        label = visible_name(sandbox_name, "sandbox_name") if sandbox_name is not None else name[:72].rstrip() + " Sandbox"
         with locked(self.locks / "allocate"):
             if sum(1 for path in self.workspaces.iterdir() if UUID.fullmatch(path.name)) >= self.limit:
                 raise ValueError("Sandbox capacity reached. Dispose an unused sandbox or contact the operator.")
@@ -132,7 +151,9 @@ class Isolated:
             try:
                 (staging / "recordings").mkdir(mode=0o700)
                 write_json(staging / "capability.json", {"sha256": sha256(token.encode()).hexdigest(), "engine": self.engine})
-                write_json(staging / "identity.json", {"sandbox_id": identifier, "agent_name": name})
+                identity = {"sandbox_id": identifier, "sandbox_name": label, "agent_name": name,
+                            "created_at": timestamp(), "last_used_at": None}
+                write_json(staging / "identity.json", identity)
                 escrow = self.vault / (identifier + ".json")
                 write_json(escrow, {"sandbox_token": token})
                 try:
@@ -143,7 +164,7 @@ class Isolated:
             finally:
                 if staging.exists():
                     shutil.rmtree(staging)
-            return tool_result({"sandbox_id": identifier, "sandbox_token": token, "agent_name": name, "status": "not_created"})
+            return tool_result({**identity, "sandbox_token": token, "status": "not_created"})
 
     def authenticate(self, root, token):
         try:
@@ -211,8 +232,10 @@ class Isolated:
             schema = entry["inputSchema"]
             if not isinstance(args, dict) or args.keys() - schema["properties"].keys():
                 raise ValueError("Arguments do not match the tool schema.")
-            if name == CREATE:
-                response = self.create(args.get("agent_name"))
+            if name == START and args.get("action") == "allocate":
+                if args.keys() - {"action", "agent_name", "sandbox_name"} or ("sandbox_name" in args and args["sandbox_name"] is None):
+                    raise ValueError("Allocate with only agent_name and optional sandbox_name.")
+                response = self.create(args.get("agent_name"), args.get("sandbox_name"))
             elif name == GUIDE:
                 response = tool_result({"isolation": INSTRUCTIONS, "guide": api.skill_contents()[0]})
             else:
@@ -225,17 +248,27 @@ class Isolated:
                 # Bounded number of persistent lock files; serializes same-UUID work and disposal.
                 with locked(self.locks / identifier[:3]):
                     engine = self.authenticate(root, token)
-                    if name == DISPOSE:
+                    if name == REMOVE:
                         if values.get("confirm") is not True:
                             raise ValueError("Set confirm=true only after authorizing permanent deletion.")
                         response = self.dispose(root, engine, request)
                     else:
-                        if name == "rpa_sandbox_start":
+                        if name == START:
+                            if values.pop("action", "start") != "start" or values:
+                                raise ValueError("Start by supplying just your sandbox UUID and token.")
                             values.update(engine=engine, mode="cpu")
                         if name == "rpa_record_start":
                             values["browser"] = False
                         forwarded = {**request, "params": {**params, "arguments": values}}
                         response = self.client(root, engine).call(forwarded)
+                        if name != "rpa_sandbox_status" and response.get("result", {}).get("isError") is False:
+                            # Metadata is ancillary. A successful action must not look failed if storage is full.
+                            try:
+                                identity = self.identity(identifier)
+                                identity["last_used_at"] = timestamp()
+                                write_json(root / "identity.json", identity)
+                            except (OSError, ValueError):
+                                pass
         except ValueError as exc:
             response = tool_result({"error": str(exc)}, failed=True)
         except (OSError, RuntimeError):
@@ -253,10 +286,30 @@ class Isolated:
         if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
             raise ValueError("This sandbox directory is not private or valid.")
         data = read_private_json(root / "identity.json")
-        if (not isinstance(data, dict) or set(data) != {"sandbox_id", "agent_name"}
-                or data["sandbox_id"] != identifier or not isinstance(data["agent_name"], str)):
+        if (not isinstance(data, dict) or data.get("sandbox_id") != identifier
+                or data.keys() - {"sandbox_id", "sandbox_name", "agent_name", "created_at", "last_used_at"}):
             raise ValueError("This sandbox has invalid identity metadata.")
-        return data
+        agent = visible_name(data.get("agent_name"), "agent_name")
+        label = visible_name(data.get("sandbox_name", agent[:72].rstrip() + " Sandbox"), "sandbox_name")
+        created, used = data.get("created_at"), data.get("last_used_at")
+        for date in (created, used):
+            if date is not None and (not isinstance(date, str)
+                                     or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", date)):
+                raise ValueError("This sandbox has invalid identity dates.")
+        return {"sandbox_id": identifier, "sandbox_name": label, "agent_name": agent,
+                "created_at": created, "last_used_at": used}
+
+    def operator_dispose(self, identifier):
+        if not UUID.fullmatch(identifier):
+            raise ValueError("Use the sandbox's full UUID.")
+        with locked(self.locks / identifier[:3]):
+            root = self.workspaces / identifier
+            self.identity(identifier)
+            engine = read_private_json(root / "capability.json").get("engine")
+            if engine not in ("docker", "podman"):
+                raise ValueError("This sandbox has an invalid engine.")
+            return json.loads(self.dispose(root, engine, {"id": 1})["result"]["content"][0]["text"])
+
 
     def operator_list(self):
         found = []
@@ -323,10 +376,14 @@ def operator_main():
     verbs.add_parser("list")
     create = verbs.add_parser("create")
     create.add_argument("name")
+    create.add_argument("--sandbox-name")
     create.add_argument("--include-token", action="store_true")
     show = verbs.add_parser("show")
     show.add_argument("uuid")
     show.add_argument("--include-token", action="store_true")
+    dispose = verbs.add_parser("dispose")
+    dispose.add_argument("uuid")
+    dispose.add_argument("--confirm", action="store_true")
     args = parser.parse_args()
     env = dict(os.environ, RPA_ISOLATED_ROOT=args.root)
     if args.engine:
@@ -337,11 +394,15 @@ def operator_main():
     try:
         service = Isolated(env, api.VERSION)
         if args.verb == "create":
-            data = json.loads(service.create(args.name)["result"]["content"][0]["text"])
+            data = json.loads(service.create(args.name, args.sandbox_name)["result"]["content"][0]["text"])
             if not args.include_token:
                 data.pop("sandbox_token")
         elif args.verb == "show":
             data = service.operator_show(args.uuid, args.include_token)
+        elif args.verb == "dispose":
+            if not args.confirm:
+                raise ValueError("Permanent deletion requires --confirm.")
+            data = service.operator_dispose(args.uuid)
         else:
             data = service.operator_list()
         print(json.dumps(data, ensure_ascii=True))
