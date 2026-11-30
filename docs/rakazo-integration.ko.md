@@ -9,56 +9,20 @@
 자체 호스팅한 Rakazo 봇으로 RPA Sandbox의 저장된 워크플로를 찾고, 검사하고, 실행할 수 있습니다. Rakazo는 워크플로를 고르고 결과를 읽습니다. RPA Sandbox는 승인된 VNC 데스크톱에 기록된 입력을 보내고 OCR로 화면을 확인합니다.
 
 ```text
-Rakazo 봇 → 로컬 stdio MCP 연결 → 호스트의 RPA Sandbox → 전용 VNC 게스트
+Rakazo 봇 → 승인된 HTTPS MCP 게이트웨이 → RPA Sandbox → 전용 VNC 게스트
 ```
 
 Rakazo의 `/api/mcp`는 외부 클라이언트가 Rakazo를 호출하는 주소입니다. Rakazo 봇에서 RPA Sandbox 도구를 쓰려면 Rakazo에서 별도의 MCP 연동을 추가합니다.
 
-## 1. Linux Docker 호스트에 설치
+## 1. 현재 연결 방법 선택
 
-Docker Engine 및 Compose v2, Bash, curl, Python 3, OCR 런타임을 저장할 디스크 여유가 필요합니다. 설치 스크립트는 `~/Containers/RPA-Sandbox`에 파일을 두고 GitHub 릴리스의 SHA-256을 확인한 뒤, Python 3.11 CPU OCR 이미지를 빌드해 MCP 서비스를 시작합니다. 외부 포트는 열지 않습니다. 첫 빌드와 OCR 모델 다운로드는 몇 분 걸릴 수 있습니다.
+새 설치에는 [데스크톱 GUI 연결 안내](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/rpa-sandbox-for-vps/vps/DESKTOP-CONNECT.ko.md)의 **로컬 연결** 또는 **Tailscale 원격 연결**을 쓰세요. Rakazo처럼 별도 호스트에서 실행되는 앱이라면 운영자가 [VPS 게이트웨이](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/rpa-sandbox-for-vps/vps/README.ko.md)를 설치하고 사설 HTTPS 주소와 전용 토큰을 준비합니다. 별도 Linux stdio 설치 브랜치를 사용하던 이전 예제는 이제 새 설치 경로가 아닙니다.
 
-[Linux 설치 스크립트](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/tree/linux/sandbox-mcp/examples/rakazo-google/self-host)는 별도 브랜치에서 관리합니다. `main`을 내려받은 저장소 루트에서 실행하세요.
+전용 VNC 게스트에 브라우저를 열고 [Google 예제](../examples/rakazo-google/README.ko.md)의 녹화를 승인된 환경으로 가져오세요. 기본 설정은 조회 전용입니다. 재생은 전용 테스트 환경에서만 명시적으로 활성화하고, 필요한 경우 OCR을 준비하세요.
 
-```sh
-git clone --branch linux/sandbox-mcp --single-branch \
-  https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent.git ../rpa-sandbox-linux
-bash ../rpa-sandbox-linux/examples/rakazo-google/self-host/install-host.sh
-root="$HOME/Containers/RPA-Sandbox"
-cp -a examples/rakazo-google/2026-11-30-16-30-00 "$root/recordings/"
-# v0.5.34+ only: cp -a examples/rakazo-google/2026-11-30-16-30-01 "$root/recordings/"
-```
+## 2. Rakazo에서 원격 MCP 등록
 
-MCP 네트워크에는 **전용 VNC 테스트 데스크톱**만 연결하세요. 임시 프로필에서 Firefox나 Chromium을 열고 브라우저에 초점을 둡니다. 개인 계정에는 로그인하지 않습니다. 기본 VNC 대상은 Compose 네트워크의 `rpa-google-browser:5900`입니다. 다른 대상을 쓰면 비공개 `$root/local.env`에 `RPA_VNC_HOST`와 `RPA_VNC_PORT`를 지정하세요. VNC 비밀번호가 필요한 경우에만 권한이 `0600`인 그 파일에 `VNC_PASSWORD`를 저장하고, Git이나 프롬프트에는 넣지 않습니다. 설정을 변경한 후 설치 스크립트를 다시 실행하세요. 호스트 방화벽이나 격리된 VM으로 관계없는 사설 서비스에 대한 접근을 막고, 인증 없는 VNC 포트를 외부에 열지 마세요.
-
-```sh
-python3 "$root/setup/verify-host.py" "$root"
-```
-
-호스트 검사에서 MCP 초기화와 `rpa_list_workflows`를 확인합니다. 작업 파일은 `workspaces/`, 실행을 승인한 녹화는 `recordings/`에 둡니다. 두 폴더는 RPA 서비스만 사용합니다. 가져온 워크플로에는 코드가 들어 있을 수 있으니 봇에게 제공하기 전에 검토하세요.
-
-## 2. Rakazo에 MCP 서버 등록
-
-자체 호스팅 Rakazo는 로컬 stdio MCP를 지원합니다. Rakazo를 Docker로 띄운 경우, MCP 본체가 Linux 호스트에 있더라도 stdio로 실행할 명령은 Rakazo API와 워커 컨테이너 양쪽에서 실행할 수 있어야 합니다.
-
-
-[Compose 변경 예제](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/linux/sandbox-mcp/examples/rakazo-google/self-host/rakazo-mcp.override.example.yml)를 기존 마운트에 합치세요. Rakazo의 Compose 환경에는 아래 값을 지정합니다.
-
-```dotenv
-RPA_HOME=/absolute/path/to/Containers/RPA-Sandbox
-MCP_STDIO_ENABLED=true
-MCP_STDIO_ALLOWED_COMMANDS=/rpa-bridge/rpa-mcp-relay
-RAKAZO_ADMIN_EMAILS=your-verified-rakazo-account@example.org
-```
-
-이미 지정된 관리자는 유지하세요. 기본 Rakazo Docker 이미지의 API와 워커는 UID 1000으로 실행됩니다. 이 예제도 UID 1000인 사용자가 설치합니다. 다를 경우 파일 권한을 공개하지 말고 소켓 접근 권한을 맞추세요. 기존 Compose 명령에 변경을 포함해 API와 워커만 다시 생성합니다.
-
-1. 운영자가 RPA 전용 실행기만 두 컨테이너에 제공하도록 설정합니다. 실행기는 지정된 서비스 하나에만 연결하고, 임의 명령이나 호출자가 넘긴 환경 변수를 서비스에 전달하지 않아야 합니다. 이 연동 때문에 Docker 소켓이나 호스트 홈 폴더를 연결하거나, 셸·Python 인터프리터·SSH를 MCP 허용 목록에 추가하지 않습니다.
-2. Rakazo API와 워커 모두에 `MCP_STDIO_ENABLED=true`를 지정하고, `MCP_STDIO_ALLOWED_COMMANDS`에 전용 실행기 명령을 넣습니다. 인증된 Rakazo 관리자가 등록해야 합니다. [Rakazo 자체 호스팅 MCP 설정](https://rakazo.com/docs/self-host-integrations/#mcp-servers)을 참고하세요.
-3. Rakazo 사이드바에서 **Connect apps → Integrations → + → Manage MCP servers → Add server**를 열고 **STDIO**를 선택합니다. 이름은 **RPA Sandbox**, 명령은 `/rpa-bridge/rpa-mcp-relay`로 지정하고 인수와 환경 변수는 비워 둡니다.
-4. **Verify and add** 또는 **Test connection**을 선택합니다. `rpa_list_workflows`, `rpa_inspect_workflow`, `rpa_replay_workflow`가 목록에 보이는지 확인합니다. 대상 Space를 선택한 뒤 데모 봇에서 **Use in this bot**을 누릅니다. 첫 사용 승인이 뜨면 확인합니다.
-
-stdio 연결에 공개 MCP 포트나 Rakazo 전체의 사설 URL 허용은 필요하지 않습니다. RPA Sandbox에 필요한 접근은 자체 파일과 승인된 VNC 대상뿐입니다.
+Rakazo의 **앱 연결 → MCP 서버 추가**에서 Streamable HTTP 주소를 입력하고, 환경 전용 토큰은 비공개 인증 입력란에 넣습니다. 도구 조회를 먼저 시도하세요. Rakazo 앱 서버가 HTTPS 주소에 실제로 접근할 수 있어야 합니다. 사설 접근을 거부하면 운영자에게 그 배포의 정책을 확인하고, 전체 사용자에 대한 예외를 임의로 켜지 마세요. [Rakazo MCP 문서](https://rakazo.com/docs/self-host-integrations/#mcp-servers)
 
 ## 3. 봇 채팅에서 테스트
 
@@ -84,12 +48,10 @@ OCR을 쓸 수 없다면 [v0.5.34 이상](https://github.com/wayfarer6/RPA-SANDB
 
 > RPA Sandbox MCP로 “Google | Send navigation keys (unverified)”만 allow_unverified=true로 실행해 줘. 내가 화면 공유를 승인한 경우에만 마지막 화면을 돌려줘. 종료 코드가 0이어도 페이지가 검증됐다고 말하지 마.
 
-캡처가 승인된 경우에만 `include_image: true`를 추가하세요. 모델이 이미지를 읽지 못하면 사람이 VNC 화면을 확인합니다. 기존 OCR 체크포인트는 건너뛰지 않습니다. 구형 x86에서 PaddlePaddle이 CPU 명령어 오류로 실행되지 않는 경우, 이 글의 v0.5.33 검증 환경에서는 선택형 한·영 Tesseract 어댑터를 썼습니다. `RPA_OCR_BACKEND=tesseract bash ../rpa-sandbox-linux/examples/rakazo-google/self-host/install-host.sh`로 적용합니다. OCR 없는 입력 전용 재생은 Tesseract 플래그 없이 `RPA_RELEASE_VERSION=v0.5.34`로 설치하세요. 두 기능은 서로 다른 경로입니다.
+캡처가 승인된 경우에만 `include_image: true`를 추가하세요. 모델이 이미지를 읽지 못하면 사람이 VNC 화면을 확인합니다. 기존 OCR 체크포인트는 건너뛰지 않습니다. OCR 어댑터와 입력 전용 미검증 재생은 서로 다른 경로입니다.
 
 [재생 전후 화면과 실제 검증 범위를 확인하세요.](../examples/rakazo-google/README.ko.md#실제-검증-범위)
 
 ## 문제 해결
 
-- **HTTP와 SSE만 보임:** 로그인한 계정이 이메일을 인증했고 `RAKAZO_ADMIN_EMAILS`에 포함되어 있는지 확인하세요. stdio를 켠 뒤 API와 워커를 다시 생성했는지도 확인합니다. 메일 발송 수단이 없는 자체 호스트라면 사용자가 이메일을 인증할 수 있도록 [Rakazo 메일 발송 설정](https://rakazo.com/docs/self-host-integrations/)을 먼저 구성하세요. DB를 편집해 인증을 건너뛰지 않습니다.
-- **실행기가 RPA Sandbox에 연결하지 못함:** 호스트에서 `verify-host.py`를 실행하세요. 소켓이 있는지, 마운트 두 개가 모두 읽기 전용인지, 실행할 UID에 소켓 접근 권한이 있는지 확인합니다. 네트워크 포트를 열 필요는 없습니다.
 - **Google OCR 확인 실패:** 전용 VNC 게스트 화면을 보세요. 동의 창, CAPTCHA, 로그인 화면 또는 주소 표시줄을 숨기는 전체 화면 모드에서는 확인이 실패할 수 있습니다. 성공으로 보고하지 말고 화면을 직접 확인하세요.
