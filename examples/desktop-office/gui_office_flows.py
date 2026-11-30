@@ -1,4 +1,5 @@
 """GUI-only new ODS and ODP examples. All interactive input goes through VNC."""
+from time import sleep
 from office_formats import CALC_ROWS, SLIDE_ONE, SLIDE_TWO, verify_calc_table, verify_impress
 
 LEFT, RIGHT, DOWN = 0xff51, 0xff53, 0xff54
@@ -13,8 +14,11 @@ def calc_cell(s, row, col, text):
         s.key(DOWN)
     if col == 1:
         s.key(RIGHT)
+    sleep(.28)  # Wait for Calc to move focus before sending the first character.
     s.text(str(text))
+    sleep(.12)
     s.key(ENTER)
+    sleep(.16)
 
 
 def calc_sheet(s, work, guest):
@@ -26,10 +30,12 @@ def calc_sheet(s, work, guest):
     s.wait("Calc", bbox=TITLEBAR, exact=False)
     s.key(CTRL, "n")
     s.wait("Calc", bbox=TITLEBAR, exact=False)
+    s.dismiss_tip()
+    sleep(.65)
     for y, (left, right) in enumerate(CALC_ROWS):
         calc_cell(s, y, 0, left)
         calc_cell(s, y, 1, "=SUM(B2:B4)" if y == 4 else right)
-    s.check("Amount", "calc-sheet-heading", bbox=[0,75,700,540])
+    s.check("Amount", "calc-sheet-heading", bbox=[98,185,190,85], exact=False)
     s.check("1615", "calc-sheet-initial-sum", bbox=[0,75,700,540], exact=False)
     s.save_file(f"{guest}/{original.name}")
     output_ready(original)
@@ -53,14 +59,26 @@ def impress_slides(s, work, guest):
     if result.exists():
         raise RuntimeError("Use a clean demo folder; the Impress output may not exist")
     s.wait("Impress", bbox=TITLEBAR, exact=False)
+    s.key(CTRL, "n")
+    s.wait("Impress", bbox=TITLEBAR, exact=False)
+    # Quit only the observed initial template chooser; no template is selected.
+    try:
+        s.wait("Select a Template", bbox=[550,220,820,120], exact=False, timeout=2)
+    except RuntimeError as error:
+        if not str(error).startswith("Missing on-screen label:"):
+            raise
+    else:
+        s.click("Close", bbox=[1050,740,320,200])
+        sleep(.5)
     # Start with a new untouched document in the Title Slide layout with the
     # optional template picker already dismissed. Require the title placeholder.
     s.click("Click to add Title", bbox=SLIDE, exact=False)
     s.text(SLIDE_ONE)
     s.key(ESC)
     s.check(SLIDE_ONE, "impress-slide-one", bbox=SLIDE, exact=False)
-    s.click("Slide", bbox=[0,35,970,105])
-    s.click("New Slide", bbox=[170,52,910,650], exact=False)
+    s.key(ESC)  # Leave text-edit mode before the Impress New Slide shortcut.
+    s.key(CTRL, "m")
+    sleep(.45)
     s.click("Click to add Title", bbox=SLIDE, exact=False)
     s.text(SLIDE_TWO)
     s.key(ESC)
