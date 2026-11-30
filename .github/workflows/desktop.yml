@@ -136,7 +136,7 @@ jobs:
           cat > "$RUNNER_TEMP/desktop-release-notes.md" <<EOF
           New macOS/Linux MCP connections support private agent sandboxes over local STDIO and authenticated URL connections. In **Agent Sandboxes** (tab 6), an operator can create one manually or inspect its UUID and explicitly reveal the token. Existing explicitly configured personal VNC can still be used. In **Collections**, use the file chooser to add a portable image icon.
 
-          The Linux VPS package includes the gateway, user systemd setup and Korean/English guides. Fresh installs start with an empty isolated profile, not a shared desktop. Use the local `rpa-sandbox sandbox` commands for operator actions.
+          The Linux VPS package includes the gateway, user systemd setup and Korean/English guides. Fresh installs start with an empty isolated profile, not a shared desktop. Use the local rpa-sandbox sandbox commands for operator actions.
 
           - [Desktop guide (English)](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/DESKTOP-CONNECT.md) · [한국어](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/DESKTOP-CONNECT.ko.md)
           - [VPS guide (English)](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.md) · [한국어](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.ko.md)
