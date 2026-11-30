@@ -31,9 +31,9 @@ exec /absolute/path/to/python /absolute/path/to/unpacked/bundle/server/server.py
    rpa_list_workflows({"sandbox_id":"<saved UUID>","sandbox_token":"<saved token>"})
    ```
 
-4. Use `rpa_sandbox_stop` with the pair to pause without deleting data. With explicit approval to permanently delete the sandbox, call that same tool with the pair, `"action": "dispose"` and `"confirm": true`. This invalidates the pair. If credentials are missing, check the protected store or consult the owner instead of allocating a replacement.
+4. Use `rpa_sandbox_stop` with the pair to pause without deleting data. With explicit approval to permanently delete the sandbox, call `rpa_sandbox_remove` with the pair and `"confirm": true`. This invalidates the pair. If credentials are missing, check the protected store or consult the owner instead of allocating a replacement.
 
-The agent name is a display label (1–80 characters), not a verified identity or a permission.
+The agent name is a display label (1–80 characters), not a verified identity or a permission. You can supply an optional `sandbox_name` at allocation. The owner can distinguish sandboxes with their labels, UUIDs and available UTC lifecycle timestamps.
 
 A UUID is an identifier, not proof of ownership. Each request must present the corresponding token; a token for a different UUID is denied. The server does not offer a list of other agents' workspaces. These controls isolate MCP tool routing and data, not the underlying host from a compromised privileged service. Do not expose a Docker-socket-backed MCP to untrusted clients. The isolated mode does not offer recording via a separate browser listener or credentials from the shared process environment.
 

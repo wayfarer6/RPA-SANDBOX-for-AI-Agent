@@ -29,7 +29,7 @@ docker compose -p rpa-mcp -f integrations/rpa-mcp/container/compose.yml exec -T 
   python3 /bundle/server/isolated.py --root "$RPA_STDIO_ROOT/workspaces/isolated" create -- "Sage"
 ```
 
-필요한 경우에만 같은 명령의 마지막 부분을 `show UUID --include-token`으로 바꿔 비공개 콘솔에서 토큰을 확인하세요. UUID와 토큰은 해당 에이전트의 보안 저장소에 넣습니다. 다른 샌드박스의 토큰으로는 접근할 수 없습니다. 에이전트는 기존 `rpa_sandbox_stop`에 UUID·토큰과 `action: "dispose"`, `confirm: true`를 보내 영구 폐기할 수 있습니다. 소유자는 `dispose UUID --confirm`으로도 처리할 수 있습니다. 새 MCP 도구 이름은 없습니다. 데이터는 `$RPA_STDIO_ROOT/workspaces/isolated`에 남으며, 기본 한도 8개를 `RPA_ISOLATED_LIMIT`에서 변경할 수 있습니다. 기존 공유 워크스페이스나 녹화 폴더를 마운트하거나 이전·삭제하지 않습니다.
+필요한 경우에만 같은 명령의 마지막 부분을 `show UUID --include-token`으로 바꿔 비공개 콘솔에서 토큰을 확인하세요. UUID와 토큰은 해당 에이전트의 보안 저장소에 넣습니다. 다른 샌드박스의 토큰으로는 접근할 수 없습니다. 에이전트는 `rpa_sandbox_remove`에 UUID·토큰과 `confirm: true`를 보내 영구 폐기할 수 있습니다. 소유자는 `dispose UUID --confirm`으로도 처리할 수 있습니다. 일반 `rpa_sandbox_stop`으로는 데이터가 지워지지 않습니다. 데이터는 `$RPA_STDIO_ROOT/workspaces/isolated`에 남으며, 기본 한도 8개를 `RPA_ISOLATED_LIMIT`에서 변경할 수 있습니다. 기존 공유 워크스페이스나 녹화 폴더를 마운트하거나 이전·삭제하지 않습니다.
 
 [설정·재접속·폐기 안내](../../../docs/isolated-sandboxes.ko.md)를 참고하세요.
 
@@ -62,4 +62,4 @@ dc exec -T mcp docker compose version
 bash integrations/rpa-mcp/container/smoke.sh
 ```
 
-기본 설정에 네트워크, 공개 포트, Docker 소켓, 공유 워크스페이스가 없는지 검사합니다. Unix 소켓을 통해 MCP 초기화, 도구 탐색, 스킬 문서 읽기, 소유자와 에이전트의 할당·폐기, 기존 MCP 도구 이름, 다른 샌드박스의 토큰 거부, 재시작 후 재접속을 검사합니다. 데스크톱 시작이나 워크플로 실행은 하지 않습니다. 관리자는 `main`의 **RPA MCP container** 워크플로에서 **publish**를 켜 검증 후 이미지를 GitHub Packages에 게시할 수 있습니다. 최초 등록 시 익명으로 내려받을 수 있는지 GitHub Packages에서 확인하세요.
+기본 설정에 네트워크, 공개 포트, Docker 소켓, 공유 워크스페이스가 없는지 검사합니다. Unix 소켓을 통해 MCP 초기화, 도구 탐색, 스킬 문서 읽기, 소유자와 에이전트의 할당·폐기, 일시 중지 후 데이터 보존, 다른 샌드박스의 토큰 거부, 재시작 후 재접속을 검사합니다. 데스크톱 시작이나 워크플로 실행은 하지 않습니다. 관리자는 `main`의 **RPA MCP container** 워크플로에서 **publish**를 켜 검증 후 이미지를 GitHub Packages에 게시할 수 있습니다. 최초 등록 시 익명으로 내려받을 수 있는지 GitHub Packages에서 확인하세요.

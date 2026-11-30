@@ -129,7 +129,11 @@
     },
     {
       "name": "rpa_sandbox_stop",
-      "description": "Private mode: stop your sandbox and keep its data, or explicitly confirm permanent disposal."
+      "description": "Private mode: stop your sandbox while preserving its data."
+    },
+    {
+      "name": "rpa_sandbox_remove",
+      "description": "Private mode: permanently remove your sandbox with its UUID, token and explicit confirmation."
     },
     {
       "name": "rpa_sandbox_status",
