@@ -8,6 +8,8 @@
 Rakazo API/worker → dedicated allowlisted STDIO command → Unix socket → RPA Sandbox
 ```
 
+If you already use the published [RPA MCP container](../../integrations/rpa-mcp/container/README.md), start it with its own Compose file and skip the manual bundle and image steps below. Then continue at step 3.
+
 ## 1. Prepare a dedicated test directory
 
 Copy this entire example directory to its own location on the Linux host. Do not overwrite your existing Rakazo installation or point it at personal recordings. You need Docker with Compose, curl, Python 3, sha256sum, and a verified Rakazo administrator account.

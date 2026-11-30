@@ -17,6 +17,8 @@ Open **Desktop → 5 View Sandbox → Open 2x2 Multi-View**, or **VS Code → RP
 
 [Connect OpenBot and RPA Sandbox on the same Mac, without Tailscale](docs/openbot-local.en.md).
 
+[Self-host the RPA MCP container with Docker Compose or GitHub Packages](integrations/rpa-mcp/container/README.md).
+
 For a first run with the current source build:
 
 1. Start Docker Desktop or Podman Desktop. In Welcome, choose **Start with Ubuntu Sandbox**, select your engine, and use **CPU**. This prepares Python/OCR and opens a 1920 × 1080 test desktop. The first download can take several minutes.

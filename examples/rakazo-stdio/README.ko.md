@@ -8,6 +8,8 @@
 Rakazo API·워커 → 허용된 전용 STDIO 실행 명령 → Unix 소켓 → RPA Sandbox
 ```
 
+게시된 [RPA MCP 컨테이너](../../integrations/rpa-mcp/container/README.ko.md)를 쓰는 경우 해당 Compose로 시작하고 아래 번들 다운로드와 이미지 빌드를 건너뛴 뒤 3단계부터 이어가세요.
+
 ## 1. 전용 테스트 폴더 준비
 
 이 예제 폴더 전체를 서버의 별도 디렉터리로 복사하세요. 기존 Rakazo 설치 폴더와 개발용 녹화 폴더는 덮어쓰지 않습니다. Docker·Compose, curl, Python 3, sha256sum과 인증된 Rakazo 관리자 계정이 필요합니다.

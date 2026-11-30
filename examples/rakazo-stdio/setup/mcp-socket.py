@@ -1,4 +1,5 @@
 """Give each Unix socket client its own RPA MCP stdio connection."""
+import argparse
 import asyncio
 import contextlib
 import os
@@ -6,12 +7,14 @@ import pathlib
 import stat
 import sys
 
-SOCKET = pathlib.Path("/ipc/rpa.sock")
 MAX_CLIENTS = asyncio.Semaphore(4)
 
 
-async def copy(reader, writer):
+async def copy(reader, writer, first=b""):
     try:
+        if first:
+            writer.write(first)
+            await writer.drain()
         while block := await reader.read(65536):
             writer.write(block)
             await writer.drain()
@@ -21,14 +24,17 @@ async def copy(reader, writer):
                 writer.write_eof()
 
 
-async def session(reader, writer):
+async def session(reader, writer, server_script):
     try:
         async with MAX_CLIENTS:
-            command = [sys.executable, "/bundle/server/server.py"]
+            first = await reader.read(65536)
+            if not first:
+                return
+            command = [sys.executable, str(server_script)]
             process = await asyncio.create_subprocess_exec(
                 *command, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE
             )
-            tasks = [asyncio.create_task(copy(reader, process.stdin)),
+            tasks = [asyncio.create_task(copy(reader, process.stdin, first)),
                      asyncio.create_task(copy(process.stdout, writer))]
             try:
                 await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
@@ -54,13 +60,34 @@ async def session(reader, writer):
             await writer.wait_closed()
 
 
-async def main():
+async def main(socket_path, server_script):
     os.umask(0o077)
-    if SOCKET.exists():
-        assert stat.S_ISSOCK(SOCKET.lstat().st_mode)
-        SOCKET.unlink()
-    async with await asyncio.start_unix_server(session, path=SOCKET, limit=65536) as server:
+    try:
+        mode = socket_path.lstat().st_mode
+    except FileNotFoundError:
+        pass
+    else:
+        if not stat.S_ISSOCK(mode):
+            raise RuntimeError(f"Refusing to replace a non-socket path: {socket_path}")
+        try:
+            _, writer = await asyncio.open_unix_connection(socket_path)
+        except ConnectionRefusedError:
+            socket_path.unlink()
+        else:
+            writer.close()
+            await writer.wait_closed()
+            raise RuntimeError(f"An RPA MCP adapter is already listening at {socket_path}")
+    async with await asyncio.start_unix_server(
+        lambda reader, writer: session(reader, writer, server_script),
+        path=socket_path, limit=65536, start_serving=False,
+    ) as server:
+        socket_path.chmod(0o600)
         await server.serve_forever()
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--socket", type=pathlib.Path, default=pathlib.Path("/ipc/rpa.sock"))
+    parser.add_argument("--server", type=pathlib.Path, default=pathlib.Path("/bundle/server/server.py"))
+    args = parser.parse_args()
+    asyncio.run(main(args.socket, args.server))

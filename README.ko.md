@@ -17,6 +17,8 @@
 
 [Tailscale 없이 같은 Mac에서 OpenBot과 RPA Sandbox 연결하기](docs/openbot-local.ko.md).
 
+[Docker Compose와 GitHub Packages로 RPA MCP 컨테이너 운영하기](integrations/rpa-mcp/container/README.ko.md).
+
 현재 소스 빌드로 처음 실행할 때는 다음 순서로 진행하세요.
 
 1. Docker Desktop 또는 Podman Desktop을 먼저 켭니다. Welcome에서 **Start with Ubuntu Sandbox**를 누르고 사용할 엔진과 **CPU**를 선택합니다. Python·OCR과 1920 × 1080 테스트 데스크톱을 준비합니다. 첫 다운로드는 몇 분 걸릴 수 있습니다.

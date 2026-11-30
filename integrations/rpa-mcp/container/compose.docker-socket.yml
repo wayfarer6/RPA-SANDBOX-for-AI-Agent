@@ -1,0 +1,16 @@
+# Linux Docker opt-in only. The socket grants control of the Docker daemon;
+# on a rootful daemon this is effectively root access to the host.
+services:
+  mcp:
+    # The sibling desktop publishes VNC to the Linux host loopback only.
+    network_mode: host
+    group_add:
+      - "${RPA_DOCKER_GID:?Set this to the Docker socket numeric group ID}"
+    environment:
+      DOCKER_HOST: unix:///var/run/docker.sock
+    volumes:
+      - type: bind
+        source: "${RPA_DOCKER_SOCKET:-/var/run/docker.sock}"
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false

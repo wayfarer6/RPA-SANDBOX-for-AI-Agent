@@ -1,0 +1,39 @@
+services:
+  mcp:
+    image: "${RPA_MCP_IMAGE:-ghcr.io/wayfarer6/rpa-sandbox-mcp:main}"
+    user: "${RPA_STDIO_UID:-1000}:${RPA_STDIO_GID:-1000}"
+    init: true
+    restart: unless-stopped
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    tmpfs:
+      - /tmp:mode=1777
+    environment:
+      RPA_WORKSPACE: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT to an absolute Linux host path}/workspaces/default"
+      RPA_RECORDINGS_DIR: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/recordings"
+    volumes:
+      - type: bind
+        source: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/ipc"
+        target: /ipc
+        bind:
+          create_host_path: false
+      # Host paths are identical inside the sidecar so sibling desktop containers
+      # created by the optional host Docker daemon mount the correct workspace.
+      - type: bind
+        source: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/workspaces"
+        target: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/workspaces"
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/recordings"
+        target: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/recordings"
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: [CMD, python3, -c, "import pathlib; assert pathlib.Path('/ipc/rpa.sock').is_socket()"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
