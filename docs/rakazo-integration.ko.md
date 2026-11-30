@@ -9,20 +9,30 @@
 자체 호스팅한 Rakazo 봇으로 RPA Sandbox의 저장된 워크플로를 찾고, 검사하고, 실행할 수 있습니다. Rakazo는 워크플로를 고르고 결과를 읽습니다. RPA Sandbox는 승인된 VNC 데스크톱에 기록된 입력을 보내고 OCR로 화면을 확인합니다.
 
 ```text
-Rakazo 봇 → 승인된 HTTPS MCP 게이트웨이 → RPA Sandbox → 전용 VNC 게스트
+Rakazo 봇 → 관리자가 허용한 STDIO 명령 → RPA Sandbox → 전용 VNC 게스트
 ```
 
 Rakazo의 `/api/mcp`는 외부 클라이언트가 Rakazo를 호출하는 주소입니다. Rakazo 봇에서 RPA Sandbox 도구를 쓰려면 Rakazo에서 별도의 MCP 연동을 추가합니다.
 
-## 1. 현재 연결 방법 선택
+## 1. 셀프 호스팅 Rakazo에서는 STDIO 사용
 
-새 설치에는 [데스크톱 GUI 연결 안내](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/rpa-sandbox-for-vps/vps/DESKTOP-CONNECT.ko.md)의 **로컬 연결** 또는 **Tailscale 원격 연결**을 쓰세요. Rakazo처럼 별도 호스트에서 실행되는 앱이라면 운영자가 [VPS 게이트웨이](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/rpa-sandbox-for-vps/vps/README.ko.md)를 설치하고 사설 HTTPS 주소와 전용 토큰을 준비합니다. 별도 Linux stdio 설치 브랜치를 사용하던 이전 예제는 이제 새 설치 경로가 아닙니다.
+Rakazo는 기본 설정에서 사설 주소를 쓰는 MCP 커넥터를 거부합니다. Tailscale Serve의 HTTPS도 Rakazo에서 사설 주소로 해석되면 차단됩니다. 아래 예제는 **Rakazo와 RPA Sandbox가 같은 Linux 호스트에 있는 경우**입니다. Mac의 RPA 서버가 자동으로 연결되는 방식은 아닙니다.
 
-전용 VNC 게스트에 브라우저를 열고 [Google 예제](../examples/rakazo-google/README.ko.md)의 녹화를 승인된 환경으로 가져오세요. 기본 설정은 조회 전용입니다. 재생은 전용 테스트 환경에서만 명시적으로 활성화하고, 필요한 경우 OCR을 준비하세요.
+1. 서버 운영자가 Rakazo API·워커 양쪽에 RPA Sandbox 전용 실행 명령을 제공하고, 두 서비스에 `MCP_STDIO_ENABLED=true`를 설정합니다.
+2. `MCP_STDIO_ALLOWED_COMMANDS`에는 전용 실행 명령의 절대 경로만 추가합니다. 범용 셸·인터프리터를 허용하거나 사설 URL 허용을 전체 사용자에게 켤 필요는 없습니다.
 
-## 2. Rakazo에서 원격 MCP 등록
+서버 터미널에서, Compose 프로젝트 폴더를 기준으로 두 컨테이너에서 해당 파일을 실행할 수 있는지 확인합니다. 아래 경로는 이 예제에 사용한 경로이며 새 설치에서 자동으로 생기지 않습니다.
 
-Rakazo의 **앱 연결 → MCP 서버 추가**에서 Streamable HTTP 주소를 입력하고, 환경 전용 토큰은 비공개 인증 입력란에 넣습니다. 도구 조회를 먼저 시도하세요. Rakazo 앱 서버가 HTTPS 주소에 실제로 접근할 수 있어야 합니다. 사설 접근을 거부하면 운영자에게 그 배포의 정책을 확인하고, 전체 사용자에 대한 예외를 임의로 켜지 마세요. [Rakazo MCP 문서](https://rakazo.com/docs/self-host-integrations/#mcp-servers)
+```sh
+docker compose exec -T api test -x /rpa-bridge/rpa-mcp-relay
+docker compose exec -T worker test -x /rpa-bridge/rpa-mcp-relay
+```
+
+## 2. Rakazo 관리자 화면에서 등록
+
+검증된 계정의 Rakazo 관리자가 **앱 연결 → MCP 서버 관리 → 서버 추가**에서 **STDIO**를 선택합니다. 운영자가 허용한 명령을 넣고 **연결 테스트**로 도구 목록을 확인합니다. 전용 VNC 게스트에서 시험하려면 먼저 [Google 예제](../examples/rakazo-google/README.ko.md)를 가져오고, 필요한 경우에만 재생과 OCR을 준비하세요. [Rakazo 공식 STDIO 설정](https://rakazo.com/docs/self-host-integrations/#mcp-servers)
+
+**검증 범위:** 이전 실기에서는 Rakazo API 컨테이너 안의 전용 명령으로 MCP 초기화, 도구 목록 조회, 녹화 재생까지 확인했습니다. Rakazo 계정 등록과 봇 채팅 호출은 검증하지 않았습니다. [예제에 있는 두 캡처](../examples/rakazo-google/README.ko.md#실제-검증-범위)는 VNC 브라우저 화면이며, 터미널 캡처는 아닙니다.
 
 ## 3. 봇 채팅에서 테스트
 
