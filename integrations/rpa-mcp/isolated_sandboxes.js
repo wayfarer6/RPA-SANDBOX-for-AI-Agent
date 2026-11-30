@@ -16,6 +16,16 @@ const revealTokenCommand = 'rpaSandbox.revealIsolatedSandboxToken';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const MAX_METADATA = 4096;
+const MAX_RUN = 128 * 1024;
+const RUN_ID = /^[0-9a-f]{32}$/;
+const WORKFLOW = /^\d{4}(?:-\d{2}){5}$/;
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)$/;
+const RUN_STATUS = new Map([
+    ['passed', ['Passed', 'pass']],
+    ['failed', ['Failed', 'error']],
+    ['unverified', ['Unverified', 'warning']],
+    ['skipped', ['Skipped', 'debug-step-over']],
+]);
 const labelValid = name => typeof name === 'string' && name.trim().length > 0
     && [...name].length <= 80 && !/[\p{C}\p{Zl}\p{Zp}]/u.test(name);
 
@@ -25,29 +35,94 @@ async function privateDirectory(directory, uid) {
         && await fs.realpath(directory) === directory;
 }
 
-async function readIdentity(directory, id, uid) {
-    const filename = path.join(directory, 'identity.json');
+async function readPrivateJson(directory, filename, uid, limit) {
     try {
-        if (!await privateDirectory(directory, uid)) return;
         // Don't open devices, directories or FIFOs, even on a changing filesystem.
         const before = await fs.lstat(filename);
-        if (!before.isFile() || before.uid !== uid || before.nlink !== 1 || (before.mode & 0o077) !== 0 || before.size > MAX_METADATA) return;
+        if (!before.isFile() || before.uid !== uid || before.nlink !== 1 || (before.mode & 0o077) !== 0 || before.size > limit) return;
         const handle = await fs.open(filename, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
         try {
             const info = await handle.stat();
             if (!info.isFile() || info.dev !== before.dev || info.ino !== before.ino || info.uid !== uid || info.nlink !== 1
-                || (info.mode & 0o077) !== 0 || info.size > MAX_METADATA) return;
-            const buffer = Buffer.alloc(MAX_METADATA + 1);
+                || (info.mode & 0o077) !== 0 || info.size > limit) return;
+            const buffer = Buffer.alloc(limit + 1);
             const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
-            if (bytesRead > MAX_METADATA || !await privateDirectory(directory, uid)) return;
-            const data = JSON.parse(buffer.toString('utf8', 0, bytesRead));
-            if (!data || typeof data !== 'object' || Object.keys(data).length !== 2 || data.sandbox_id !== id
-                || !labelValid(data.agent_name) || data.agent_name !== data.agent_name.normalize('NFC')) return;
-            return { id, name: data.agent_name };
+            if (bytesRead > limit || !await privateDirectory(directory, uid)) return;
+            return JSON.parse(buffer.toString('utf8', 0, bytesRead));
         } finally {
             await handle.close();
         }
-    } catch { /* Ignore missing, invalid or concurrently removed identity metadata. */ }
+    } catch { /* Ignore missing, invalid or concurrently removed metadata. */ }
+}
+
+async function readIdentity(directory, id, uid) {
+    if (!await privateDirectory(directory, uid).catch(() => false)) return;
+    const data = await readPrivateJson(directory, path.join(directory, 'identity.json'), uid, MAX_METADATA);
+    if (!data || typeof data !== 'object' || Object.keys(data).length !== 2 || data.sandbox_id !== id
+        || !labelValid(data.agent_name) || data.agent_name !== data.agent_name.normalize('NFC')) return;
+    return { id, name: data.agent_name };
+}
+
+function historyLabel(value, fallback) {
+    if (typeof value !== 'string') return fallback;
+    // Plain labels only, with line breaks and control characters removed.
+    const clean = value.replace(/[\p{C}\p{Zl}\p{Zp}]/gu, ' ').trim();
+    return [...clean].slice(0, 100).join('') || fallback;
+}
+
+function historyRun(data, id) {
+    if (!data || data.id !== id || !['passed', 'failed', 'unverified'].includes(data.status)
+        || typeof data.timestamp !== 'string' || !TIMESTAMP.test(data.timestamp)
+        || !Number.isFinite(Date.parse(data.timestamp)) || !Array.isArray(data.stages)) return;
+    const stages = data.stages.slice(0, 40).flatMap(stage => {
+        if (!stage || !Number.isInteger(stage.number) || stage.number < 1
+            || typeof stage.workflow !== 'string' || !WORKFLOW.test(stage.workflow)
+            || !RUN_STATUS.has(stage.status)) return [];
+        return [{ kind: 'stage', number: stage.number, title: historyLabel(stage.name, stage.workflow),
+            status: stage.status, workflow: stage.workflow }];
+    });
+    const timestamp = new Date(data.timestamp).toISOString();
+    return { kind: 'run', id, timestamp, title: historyLabel(data.title, 'Workflow run'), status: data.status, stages };
+}
+
+async function readIsolatedRuns(root, id, uid = process.getuid?.()) {
+    if (typeof uid !== 'number' || typeof root !== 'string' || !path.isAbsolute(root)
+        || root !== path.resolve(root) || typeof id !== 'string' || !UUID.test(id)) return { state: 'unavailable', runs: [] };
+    const state = path.join(root, 'sandboxes');
+    const directory = path.join(state, id);
+    const recordings = path.join(directory, 'recordings');
+    const runsDir = path.join(recordings, 'rpa-runs');
+    try {
+        if (!await privateDirectory(root, uid) || !await privateDirectory(state, uid)
+            || !await readIdentity(directory, id, uid) || !await privateDirectory(recordings, uid)) {
+            return { state: 'unavailable', runs: [] };
+        }
+        const ready = await privateDirectory(runsDir, uid).catch(error => {
+            if (error.code !== 'ENOENT') throw error;
+            return undefined;
+        });
+        if (ready === undefined) return { state: 'ready', runs: [] };
+        if (!ready) return { state: 'unavailable', runs: [] };
+
+        // Match the recorder's latest-first history, without reading older record bodies.
+        const entries = await fs.readdir(runsDir, { withFileTypes: true });
+        const candidates = [];
+        for (const entry of entries) {
+            if (!entry.isFile() || !entry.name.endsWith('.json') || !RUN_ID.test(entry.name.slice(0, -5))) continue;
+            const filename = path.join(runsDir, entry.name);
+            const info = await fs.lstat(filename).catch(() => undefined);
+            if (info?.isFile() && info.uid === uid && info.nlink === 1 && (info.mode & 0o077) === 0 && info.size <= MAX_RUN) {
+                candidates.push({ filename, id: entry.name.slice(0, -5), mtime: info.mtimeMs });
+            }
+        }
+        candidates.sort((a, b) => b.mtime - a.mtime || a.id.localeCompare(b.id));
+        const runs = (await Promise.all(candidates.slice(0, 80).map(async ({ filename, id: runId }) =>
+            historyRun(await readPrivateJson(runsDir, filename, uid, MAX_RUN), runId))))
+            .filter(Boolean).sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 20);
+        return { state: 'ready', runs };
+    } catch {
+        return { state: 'unavailable', runs: [] };
+    }
 }
 
 async function readIsolatedMetadata(root, uid = process.getuid?.()) {
@@ -122,6 +197,7 @@ function registerIsolatedSandboxes(context, {
     let timer;
     let revision = 0;
     let disposed = false;
+    let configurationRevision = 0;
     const rows = {
         loading: 'Reading sandbox names…',
         unconfigured: 'Choose a local isolated sandbox directory',
@@ -131,18 +207,40 @@ function registerIsolatedSandboxes(context, {
     };
 
     const provider = {
+        async getChildren(parent) {
+            if (!parent) return snapshot.items.length ? snapshot.items : [{ info: rows[snapshot.state], setup: snapshot.state }];
+            if (parent.kind === 'run') return parent.stages.length ? parent.stages : [{ info: 'No stage details recorded' }];
+            if (parent.kind || parent.info || !parent.id || vscode.env.remoteName) return [];
+            const root = config().get(setting, '');
+            const current = configurationRevision;
+            const history = await readIsolatedRuns(root, parent.id);
+            if (disposed || configurationRevision !== current || config().get(setting, '') !== root) return [];
+            if (history.state !== 'ready') return [{ info: 'Cannot read this sandbox’s local run history' }];
+            return history.runs.length ? history.runs : [{ info: 'No workflow runs for this agent yet' }];
+        },
         onDidChangeTreeData: change.event,
-        getChildren: () => snapshot.items.length ? snapshot.items : [{ status: snapshot.state }],
         getTreeItem(data) {
-            if (data.status) {
-                const item = new vscode.TreeItem(rows[data.status]);
+            if (data.info) {
+                const item = new vscode.TreeItem(data.info);
                 item.iconPath = new vscode.ThemeIcon('info');
-                if (['unconfigured', 'unavailable'].includes(data.status)) {
+                if (['unconfigured', 'unavailable'].includes(data.setup)) {
                     item.command = { command: configureCommand, title: 'Choose a local directory' };
                 }
                 return item;
             }
-            const item = new vscode.TreeItem(data.name);
+            if (data.kind === 'run' || data.kind === 'stage') {
+                const [status, icon] = RUN_STATUS.get(data.status);
+                const run = data.kind === 'run';
+                const label = run ? data.title : `${data.number}. ${data.title}`;
+                const item = new vscode.TreeItem(label, run ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
+                item.description = run ? `${status} · ${data.timestamp.slice(0, 16).replace('T', ' ')} UTC`
+                    : `${status} · ${data.workflow}`;
+                item.tooltip = run ? `${data.title} — ${status}\n${data.timestamp}\nRun ID: ${data.id}`
+                    : `${data.title} — ${status}\nWorkflow: ${data.workflow}`;
+                item.iconPath = new vscode.ThemeIcon(icon);
+                return item;
+            }
+            const item = new vscode.TreeItem(data.name, vscode.TreeItemCollapsibleState.Collapsed);
             item.id = data.id;
             item.contextValue = 'rpaIsolatedSandbox';
             item.description = data.id.slice(0, 8);
@@ -152,23 +250,24 @@ function registerIsolatedSandboxes(context, {
         },
     };
 
-    const refresh = async (reset = false) => {
+    const refresh = async (reset = false, force = false) => {
         if (disposed) return;
         const current = ++revision;
         if (reset) {
+            configurationRevision++;
             snapshot = { state: 'loading', items: [] };
             change.fire();
         }
         const next = vscode.env.remoteName
             ? { state: 'unsupported', items: [] }
             : await readIsolatedMetadata(config().get(setting, ''));
-        if (disposed || current !== revision || JSON.stringify(next) === JSON.stringify(snapshot)) return;
+        if (disposed || current !== revision || (!force && JSON.stringify(next) === JSON.stringify(snapshot))) return;
         snapshot = next;
         change.fire();
     };
 
     const view = vscode.window.createTreeView(viewId, { treeDataProvider: provider });
-    view.message = 'Manage local sandboxes you own. Names do not grant access.';
+    view.message = 'Expand an agent to see its workflow runs. Local sandboxes only.';
     function refreshWhileVisible() {
         clearInterval(timer);
         if (!view.visible) return;
@@ -284,7 +383,7 @@ function registerIsolatedSandboxes(context, {
     context.subscriptions.push(
         change, view,
         view.onDidChangeVisibility(refreshWhileVisible),
-        vscode.commands.registerCommand(refreshCommand, () => refresh()),
+        vscode.commands.registerCommand(refreshCommand, () => refresh(false, true)),
         vscode.commands.registerCommand(createCommand, createSandbox),
         vscode.commands.registerCommand(copyUuidCommand, async data => {
             const item = await selectedSandbox(data);
@@ -319,4 +418,4 @@ function registerIsolatedSandboxes(context, {
     refreshWhileVisible();
 }
 
-module.exports = { readIsolatedMetadata, isolatedOperatorRequest, registerIsolatedSandboxes };
+module.exports = { readIsolatedMetadata, readIsolatedRuns, isolatedOperatorRequest, registerIsolatedSandboxes };

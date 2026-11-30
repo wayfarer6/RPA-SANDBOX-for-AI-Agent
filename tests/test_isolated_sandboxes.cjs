@@ -216,3 +216,44 @@ if (arg[4] === 'show') {
     });
     await assert.rejects(isolated.isolatedOperatorRequest({ ...config, python: './fake', operation: 'show', argument: ids[0] }));
 });
+
+test('loads only the selected sandbox run history and projects public workflow status and stages',
+    { skip: process.platform === 'win32' }, async t => {
+    const { scratch, root, state, makeState, sandbox } = await fixture(t);
+    await makeState();
+    const runDirs = [];
+    for (const [index, name] of ['Atlas', '세이지', 'Empty'].entries()) {
+        await sandbox(ids[index], { sandbox_id: ids[index], agent_name: name });
+        const recordings = path.join(state, ids[index], 'recordings');
+        await fs.mkdir(recordings, { mode: 0o700 });
+        const runsDir = path.join(recordings, 'rpa-runs');
+        if (index !== 2) await fs.mkdir(runsDir, { mode: 0o700 });
+        runDirs.push(runsDir);
+    }
+    const first = 'a'.repeat(32), second = 'b'.repeat(32), third = 'c'.repeat(32);
+    const makeRun = (id, title, status, stamp) => ({
+        id, timestamp: stamp, title, status, secret: 'should not leave this file',
+        stages: [{ number: 1, name: 'Open local demo', workflow: '2026-11-15-10-24-10', status,
+            output_tail: 'sensitive terminal trace', token: 'secret' }],
+    });
+    const write = (dir, id, data) => fs.writeFile(path.join(dir, id + '.json'), JSON.stringify(data), { mode: 0o600 });
+    await write(runDirs[0], first, makeRun(first, 'Invoice check\u2028sample', 'passed', '2026-11-30T12:00:32.123456+00:00'));
+    await write(runDirs[0], second, makeRun(second, 'Open guide', 'unverified', '2026-11-30T12:01:32Z'));
+    await write(runDirs[1], third, makeRun(third, 'Another sandbox only', 'failed', '2026-11-30T12:03:32Z'));
+    const source = path.join(scratch, 'unrelated.json');
+    await fs.writeFile(source, JSON.stringify(makeRun(third, 'External file', 'passed', '2026-11-30T13:00:32Z')), { mode: 0o600 });
+    await fs.symlink(source, path.join(runDirs[0], third + '.json'));
+    const history = await isolated.readIsolatedRuns(root, ids[0]);
+    assert.equal(history.state, 'ready');
+    assert.deepEqual(history.runs.map(run => run.title), ['Open guide', 'Invoice check sample']);
+    assert.deepEqual(history.runs.map(run => run.status), ['unverified', 'passed']);
+    assert.deepEqual(history.runs[0].stages, [
+        { kind: 'stage', number: 1, title: 'Open local demo', workflow: '2026-11-15-10-24-10', status: 'unverified' },
+    ]);
+    assert(!JSON.stringify(history).includes('secret'));
+    assert.equal((await isolated.readIsolatedRuns(root, ids[1])).runs[0].title, 'Another sandbox only');
+    assert.deepEqual(await isolated.readIsolatedRuns(root, ids[2]), { state: 'ready', runs: [] });
+    assert.equal((await isolated.readIsolatedRuns(root, '../other')).state, 'unavailable');
+    await fs.chmod(runDirs[0], 0o755);
+    assert.equal((await isolated.readIsolatedRuns(root, ids[0])).state, 'unavailable');
+});
