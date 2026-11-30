@@ -13,7 +13,7 @@ Open **Desktop → 5 View Sandbox → Open 2x2 Multi-View**, or **VS Code → RP
 [Multiple agents and workspaces](docs/multi-workspace.en.md)
 [한국어](README.ko.md)
 
-**Desktop app** · [Download the Windows x64 MSI, Linux x86-64 AppImage, or macOS DMG](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.11). Install Python 3.11 with Tkinter and venv first. On macOS, install Xcode Command Line Tools for Vision. On Linux, make the AppImage executable. Open Welcome to choose your workspace and recordings folder, install OCR, exchange collection ZIPs, and start the local MCP server. [Full window and noVNC sidebar guide](docs/desktop-app.en.md)
+**Desktop 0.1.12** · [Download for Windows, Linux, or macOS](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.12) · [Platform-specific setup](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/docs/quickstart.en.md). Local stdio is the default. For authenticated Streamable HTTP on macOS or Linux, see [Connect by URL and optional private Tailscale access](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/vps/DESKTOP-CONNECT.md). For a headless Linux server, see the [self-hosted VPS quick start](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/vps/README.md). [Full window and noVNC sidebar guide](docs/desktop-app.en.md)
 
 For a first run with the current source build:
 
