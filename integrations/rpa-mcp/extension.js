@@ -4,6 +4,7 @@ const { registerRecording } = require("./recording");
 
 const { registerSandbox } = require("./sandbox");
 const { workspaceCatalog, registerWorkspaces, registerMultiView } = require("./workspaces");
+const { registerIsolatedSandboxes } = require("./isolated_sandboxes");
 let stopRecording;
 
 async function recordingDirectories() {
@@ -32,6 +33,7 @@ function activate(context) {
     registerSandbox(context);
     registerWorkspaces(context);
     registerMultiView(context);
+    registerIsolatedSandboxes(context);
     const ensureOcr = registerSetup(context, recordingDirectories);
     stopRecording = registerRecording(context, recordingDirectories, ensureOcr);
 

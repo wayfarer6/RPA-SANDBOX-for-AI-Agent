@@ -62,13 +62,14 @@ def check(path, restart):
         tool("rpa_list_workflows", allowed=False)
         tool("rpa_list_workflows", {"sandbox_id": "../../default", "sandbox_token": "not-a-token"}, allowed=False)
 
-        def create():
-            result = tool("rpa_sandbox_create")
+        def create(name):
+            result = tool("rpa_sandbox_create", {"agent_name": name})
             identifier, secret = result["sandbox_id"], result["sandbox_token"]
             assert uuid.UUID(identifier).version == 4 and len(secret) >= 32
             return {"sandbox_id": identifier, "sandbox_token": secret}
 
-        first, second = create(), create()
+        tool("rpa_sandbox_create", allowed=False)
+        first, second = create("First smoke agent"), create("두 번째 테스트 에이전트")
         assert first["sandbox_id"] != second["sandbox_id"] and first["sandbox_token"] != second["sandbox_token"]
         tool("rpa_create_collection", {**first, "title": "First sandbox only"})
         tool("rpa_list_collections", {**first, "sandbox_token": second["sandbox_token"]}, allowed=False)

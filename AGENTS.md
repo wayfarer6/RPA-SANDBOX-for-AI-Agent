@@ -62,6 +62,10 @@ Keep dispatch serialized and preserve each connection's credentials and recordin
 An agent can browse while another is recording. Retry screen reads and replay after the active
 recording ends.
 
+## Isolated agent sandboxes
+
+If tool discovery includes `rpa_sandbox_create`, check the active agent's protected credentials first. Only if the user wants a new sandbox and the agent does not already have one, call `rpa_sandbox_create({"agent_name":"<agent display name>"})` with a recognizable, non-secret label of 1–80 characters. Save the returned `sandbox_id` and `sandbox_token` together in the agent's protected credential store, not in chat, source files, recordings, or logs. Reuse the pair after reconnecting; the name is not proof of identity and cannot grant access. Use `rpa_sandbox_dispose` with `confirm: true` only after explicit approval for permanent deletion. The local VS Code sidebar displays names and IDs for the operator; it does not connect to the sandbox or show credentials.
+
 ## Author login workflows
 
 When a requested reusable workflow is missing, capture the missing stages through the approved

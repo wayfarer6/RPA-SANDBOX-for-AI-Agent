@@ -20,7 +20,7 @@ exec /absolute/path/to/python /absolute/path/to/unpacked/bundle/server/server.py
 
 ## Provision once, then reconnect with the same pair
 
-1. Discover tools. If `rpa_sandbox_create` is present, check this agent's protected credential store first. If no sandbox has been provisioned for this agent, call `rpa_sandbox_create({})` once. This sets up the workspace, not the desktop container.
+1. Discover tools. If `rpa_sandbox_create` is present, check this agent's protected credential store first. If no sandbox has been provisioned for this agent, call `rpa_sandbox_create({"agent_name":"<display name>"})` once. This sets up the workspace, not the desktop container.
 2. Save the returned **`sandbox_id`** and **`sandbox_token`** in that agent's protected credential store. The server returns the token only at creation and does not map an MCP client name or chat ID to a sandbox. Do not put the token in chat, a prompt, shell history, screenshots, or Git. MCP hosts may log tool arguments and responses; use this mode only with clients that can keep those values confidential and separate between agents.
 3. On this and later connections, pass the same pair to sandbox tools. The examples use placeholders:
 
@@ -32,4 +32,10 @@ exec /absolute/path/to/python /absolute/path/to/unpacked/bundle/server/server.py
 
 4. Use `rpa_sandbox_stop` with the pair to pause without deleting data. With explicitly approved permanent deletion, call `rpa_sandbox_dispose` with the pair and `"confirm": true`. The old pair no longer works afterward. A missing credential is not a reason to silently create a replacement: check the protected store or ask the administrator first.
 
+The agent name is a display label (1–80 characters), not a verified identity or a permission.
+
 A UUID is an identifier, not proof of ownership. Each request must present the corresponding token; a token for a different UUID is denied. The server does not offer a list of other agents' workspaces. These controls isolate MCP tool routing and data, not the underlying host from a compromised privileged service. Do not expose a Docker-socket-backed MCP to untrusted clients. The isolated mode does not offer recording via a separate browser listener or credentials from the shared process environment.
+
+## Optional: see agent labels in VS Code
+
+On the same Mac or Linux machine, as the account that runs MCP, open the RPA Sandbox sidebar and select **Agent Sandboxes → Choose Local Isolated Sandbox Directory**. Pick the existing `RPA_ISOLATED_ROOT` directory (not its `sandboxes` subdirectory), or set `rpaSandbox.isolatedSandboxRoot` in User Settings. Rows show the agent-supplied display name and a short UUID; hover to see the full UUID. The open panel refreshes every few seconds or immediately with **Refresh Agent Sandboxes**. This is a local metadata viewer, not a remote connection, a credential store, or a way to access a sandbox by name.

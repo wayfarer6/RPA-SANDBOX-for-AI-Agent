@@ -48,7 +48,8 @@
     "skills/rpa-sandbox/SKILL.md",
     "sandbox.js",
     "server/sandbox/*",
-    "workspaces.js"
+    "workspaces.js",
+    "isolated_sandboxes.js"
   ],
   "main": "./extension.js",
   "activationEvents": [],
@@ -81,6 +82,12 @@
           "default": "",
           "scope": "resource",
           "description": "Absolute recordings directory. When empty, the extension looks for sample-rpa in the open workspace."
+        },
+        "rpaSandbox.isolatedSandboxRoot": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Optional absolute RPA_ISOLATED_ROOT on this machine. The sidebar only reads agent display names and sandbox IDs, never tokens. Available in local macOS and Linux windows."
         },
         "rpaSandbox.vncHost": {
           "type": "string",
@@ -143,6 +150,10 @@
         {
           "id": "rpaSandbox.agent",
           "name": "AI Agent"
+        },
+        {
+          "id": "rpaSandbox.isolatedSandboxes",
+          "name": "Agent Sandboxes"
         }
       ]
     },
@@ -169,10 +180,32 @@
           "command": "rpaSandbox.openMultiView",
           "when": "view == rpaSandbox.setup",
           "group": "navigation"
+        },
+        {
+          "command": "rpaSandbox.refreshIsolatedSandboxes",
+          "when": "view == rpaSandbox.isolatedSandboxes",
+          "group": "navigation@1"
+        },
+        {
+          "command": "rpaSandbox.configureIsolatedSandboxes",
+          "when": "view == rpaSandbox.isolatedSandboxes",
+          "group": "navigation@2"
         }
       ]
     },
     "commands": [
+      {
+        "command": "rpaSandbox.refreshIsolatedSandboxes",
+        "title": "Refresh Agent Sandboxes",
+        "category": "RPA Sandbox",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "rpaSandbox.configureIsolatedSandboxes",
+        "title": "Choose Local Isolated Sandbox Directory",
+        "category": "RPA Sandbox",
+        "icon": "$(folder-opened)"
+      },
       {
         "command": "rpaSandbox.workspaceConnections",
         "title": "Workspace Connections",

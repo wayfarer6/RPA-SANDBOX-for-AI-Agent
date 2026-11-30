@@ -35,8 +35,10 @@ jobs:
           "$RUNNER_TEMP/robot/bin/python" -m robot --dryrun --output NONE --log NONE --report NONE examples/juice-shop
       - name: Build and verify the packages
         run: |
+          node --test tests/test_isolated_sandboxes.cjs
           bash integrations/rpa-mcp/build.sh
           unzip -tq dist/rpa-sandbox.vsix
+          unzip -p dist/rpa-sandbox.vsix extension/isolated_sandboxes.js | cmp - integrations/rpa-mcp/isolated_sandboxes.js
           unzip -tq dist/rpa-sandbox.mcpb
           unzip -p dist/rpa-sandbox.mcpb server/isolated.py | cmp - integrations/rpa-mcp/isolated.py
           unzip -p dist/rpa-sandbox.vsix extension/server/isolated.py | cmp - integrations/rpa-mcp/isolated.py
