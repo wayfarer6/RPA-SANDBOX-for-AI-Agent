@@ -9,6 +9,8 @@ import sys
 from urllib.error import HTTPError
 from urllib.request import ProxyHandler, build_opener
 
+from gateway import SANDBOX_ID, SANDBOX_TOKEN, load_config
+
 HELP = """Self-hosted Agent Sandbox · RPA Sandbox for VPS
 
 Usage: rpa-sandbox <command>
@@ -19,6 +21,12 @@ Usage: rpa-sandbox <command>
   service install           Register the current install with systemd --user
   service status            Show the user service status
   manage ...                Manage fixed or isolated environments, tokens and origins
+  sandbox [--profile NAME] list
+                            List sandbox IDs and names without revealing tokens
+  sandbox [--profile NAME] create NAME
+                            Allocate a sandbox without starting a desktop
+  sandbox [--profile NAME] show UUID [--include-token]
+                            Show details; opt in explicitly to reveal the token
 
 Installer: bash install.sh [--home DIR] [--python PYTHON]
                            [--ocr none|paddle] [--port PORT]
@@ -112,6 +120,72 @@ WantedBy=default.target
     return 0
 
 
+def manage_sandbox(config_path, arguments):
+    parser = argparse.ArgumentParser(prog="rpa-sandbox sandbox",
+                                     description="Manage sandboxes owned by this server account.")
+    parser.add_argument("--profile", help="Name of an isolated MCP profile from the private gateway config.")
+    subcommands = parser.add_subparsers(dest="operation", required=True)
+    subcommands.add_parser("list", help="List sandbox IDs and display names.")
+    create = subcommands.add_parser("create", help="Allocate a sandbox without starting its desktop.")
+    create.add_argument("name", help="The agent's display name.")
+    show = subcommands.add_parser("show", help="Show the sandbox metadata.")
+    show.add_argument("uuid", help="The sandbox UUID.")
+    show.add_argument("--include-token", action="store_true",
+                      help="Explicitly print the secret. Do not use in shared terminals or logs.")
+    selected = parser.parse_args(arguments)
+    try:
+        profiles = load_config(config_path)[2]
+    except (OSError, ValueError) as error:
+        parser.error(f"Unable to load the private gateway configuration: {error}")
+    choices = {name: profile for name, profile in profiles.items() if profile.isolated_root}
+    if selected.profile:
+        if selected.profile not in choices:
+            parser.error("The selected name does not identify an isolated MCP profile.")
+        profile = choices[selected.profile]
+    elif len(choices) != 1:
+        parser.error("Select an existing isolated MCP profile with --profile NAME.")
+    else:
+        profile = next(iter(choices.values()))
+    implementation = Path(profile.server).with_name("isolated.py")
+    if not implementation.is_file():
+        parser.error("The selected MCPB does not support sandbox administration.")
+    command = [profile.python, str(implementation), "--root", profile.isolated_root,
+               "--engine", profile.env["RPA_ISOLATED_ENGINE"], "--limit", profile.env["RPA_ISOLATED_LIMIT"],
+               selected.operation]
+    if selected.operation == "create":
+        command += ["--", selected.name]
+    elif selected.operation == "show":
+        if not SANDBOX_ID.fullmatch(selected.uuid):
+            parser.error("Use the sandbox UUID returned by sandbox list or create.")
+        command.append(selected.uuid)
+        if selected.include_token:
+            command.append("--include-token")
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=15, check=True)
+        document = json.loads(result.stdout)
+        rows = document["sandboxes"] if selected.operation == "list" else [document]
+        public = []
+        for row in rows:
+            identifier, name = row["sandbox_id"], row["agent_name"]
+            if not SANDBOX_ID.fullmatch(identifier) or not isinstance(name, str):
+                raise ValueError("Unexpected sandbox metadata.")
+            item = {"sandbox_id": identifier, "agent_name": name}
+            if row.get("status") in ("not_created", "running", "stopped"):
+                item["status"] = row["status"]
+            if selected.operation == "show" and selected.include_token:
+                token = row["sandbox_token"]
+                if not SANDBOX_TOKEN.fullmatch(token):
+                    raise ValueError("Unexpected sandbox credential.")
+                item["sandbox_token"] = token
+            public.append(item)
+        print(json.dumps({"sandboxes": public} if selected.operation == "list" else public[0],
+                         ensure_ascii=False, indent=2))
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError):
+        # Never echo raw child output: a capability may be present.
+        parser.exit(1, "Sandbox command did not complete. Check the profile, capacity and sandbox UUID.\n")
+    return 0
+
+
 def main():
     os.umask(0o077)
     p=argparse.ArgumentParser(add_help=False)
@@ -132,6 +206,8 @@ def main():
         return subprocess.call(["systemctl","--user","status",args.unit,"--no-pager"])
     if cmd[:1]==["manage"]:
         return subprocess.call([str(root/"bin/manage.sh"),*cmd[1:]])
+    if cmd[:1] == ["sandbox"]:
+        return manage_sandbox(root/"config/gateway.json", cmd[1:])
     if cmd==["status"] or cmd==["doctor"] or (cmd[:1]==["doctor"] and len(cmd)==3):
         doc=json.loads((root/"config/gateway.json").read_text())
         if cmd==["status"]:

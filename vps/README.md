@@ -89,3 +89,16 @@ Rootless Podman with Compose is an alternative: choose `--engine podman`. On a d
 4. Stop preserves data. With authorization, `rpa_sandbox_dispose` with `confirm: true` permanently removes the sandbox and invalidates the pair. Do not create a replacement merely because an HTTP session expired.
 
 This endpoint enables managed sandbox lifecycle and discovery. Add `--allow-replay` at profile creation only where playback and screen reads are wanted; authoring and arbitrary shell tools are not exposed over this VPS gateway. HTTP request limits still apply, so if a first desktop build times out, check its status before repeating any action. These are per-sandbox application credentials on a shared host, not isolation from the host operator or container-engine administrator.
+
+### Manage sandboxes as the server account
+
+Use the Linux account that owns the gateway configuration and private profile data. Local admin commands do not need the gateway's HTTP bearer and do not add any token-recovery tool to MCP.
+
+```sh
+rpa-sandbox sandbox list
+rpa-sandbox sandbox create Sage
+# Substitute the UUID from list or create:
+rpa-sandbox sandbox show YOUR_SANDBOX_UUID
+```
+
+The commands print JSON. `create` allocates a UUID and reserves capacity, but does not start a desktop and does not print a token. Only `sandbox show YOUR_SANDBOX_UUID --include-token` reveals a token, so run it in a private terminal only when necessary and put it directly into protected agent credentials. Do not paste it into chat, CI logs or tickets. If there is more than one isolated profile, select one explicitly before the subcommand, for example `rpa-sandbox sandbox --profile agent-sandboxes list`.

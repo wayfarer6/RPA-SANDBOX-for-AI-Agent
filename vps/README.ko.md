@@ -96,3 +96,16 @@ rootless Podman과 Compose를 쓰려면 `--engine podman`을 지정하세요. �
 4. 중지해도 데이터는 보존됩니다. 영구 삭제를 승인받은 경우에만 `rpa_sandbox_dispose`에 `confirm: true`를 넘깁니다. 삭제하면 기존 자격은 무효가 됩니다. HTTP 세션이 만료됐다는 이유로 새 샌드박스를 만들지 않습니다.
 
 이 엔드포인트는 관리형 샌드박스 생성·시작·중지·삭제와 조회를 지원합니다. 화면 읽기와 리플레이가 필요할 때만 프로필 생성 시 `--allow-replay`를 추가하세요. 이 VPS 게이트웨이에서는 녹화 작성이나 임의 셸 실행을 노출하지 않습니다. 첫 데스크톱 빌드에서 시간 초과가 나면 재시도하기 전에 상태를 확인하세요. 이 격리는 애플리케이션 내 샌드박스 접근을 분리하며 호스트나 컨테이너 엔진 관리자까지 차단하는 기능은 아닙니다.
+
+### 서버 계정으로 샌드박스 관리하기
+
+게이트웨이 설정과 격리 프로필 데이터를 소유한 Linux 계정으로 실행합니다. 이 로컬 관리 명령에는 게이트웨이 HTTP Bearer가 필요하지 않으며, MCP에는 토큰 복구 도구가 추가되지 않습니다.
+
+```sh
+rpa-sandbox sandbox list
+rpa-sandbox sandbox create Sage
+# 목록 또는 생성 결과의 UUID로 바꿔서 실행:
+rpa-sandbox sandbox show YOUR_SANDBOX_UUID
+```
+
+결과는 JSON으로 표시됩니다. `create`는 UUID를 발급하고 샌드박스 한 자리를 확보하지만 데스크톱을 켜거나 토큰을 출력하지 않습니다. 꼭 필요할 때만 비공개 터미널에서 `sandbox show YOUR_SANDBOX_UUID --include-token`으로 토큰을 보고 에이전트의 보호된 자격 증명 저장소에 바로 넣습니다. 대화, CI 로그, 이슈에는 붙여넣지 마세요. 격리 프로필이 여러 개라면 `rpa-sandbox sandbox --profile agent-sandboxes list`처럼 하위 명령 앞에 프로필을 지정합니다.

@@ -376,6 +376,43 @@ class GatewayIntegration(unittest.TestCase):
         self.assertEqual(profile.env["RPA_ISOLATED_LIMIT"], "3")
         self.assertEqual(Path(profile.isolated_root).stat().st_mode & 0o777, 0o700)
 
+    def test_local_sandbox_admin_uses_trusted_profile_and_hides_tokens(self):
+        source = os.environ.get("RPA_TEST_ISOLATED_BUNDLE")
+        if source:
+            self.raw_config["bundle"] = str(Path(source).resolve())
+            self.config.write_text(json.dumps(self.raw_config))
+        else:
+            (self.bundle / "server" / "isolated.py").write_text("""
+import json, sys
+from pathlib import Path
+assert sys.argv[1:7] == ["--root", sys.argv[2], "--engine", "docker", "--limit", "4"]
+assert Path(sys.argv[2]).name == "isolated-fixture"
+assert sys.argv[7] != "create" or sys.argv[8:] == ["--", "-Sage"]
+item = {"sandbox_id": "274b8d33-57ef-4019-84e5-fd2f3d08b09f", "agent_name": "-Sage", "sandbox_token": "s" * 43}
+print(json.dumps({"sandboxes": [item]} if sys.argv[7] == "list" else item))
+""")
+        command = [sys.executable, str(Path(__file__).with_name("cli.py")), "--root", str(self.root), "sandbox"]
+
+        def admin(*args, success=True):
+            result = subprocess.run([*command, *args], capture_output=True, text=True)
+            if success:
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return json.loads(result.stdout)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(result.stdout)
+            return result.stderr
+
+        self.assertIn("does not identify", admin("--profile", "alpha", "list", success=False))
+        self.assertIn("sandbox UUID", admin("show", "../../secrets", success=False))
+        created = admin("create", "--", "-Sage")
+        identifier = created["sandbox_id"]
+        found = admin("list")["sandboxes"]
+        self.assertTrue(any(row["sandbox_id"] == identifier and row["agent_name"] == "-Sage" for row in found))
+        self.assertNotIn("sandbox_token", created)
+        self.assertTrue(all("sandbox_token" not in row for row in found))
+        self.assertNotIn("sandbox_token", admin("show", identifier))
+        self.assertEqual(len(admin("--profile", "isolated", "show", identifier, "--include-token")["sandbox_token"]), 43)
+
     def test_private_config_and_separate_directories(self):
         self.config.chmod(0o644)
         with self.assertRaisesRegex(ValueError, "owner-only"):
