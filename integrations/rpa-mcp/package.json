@@ -2,7 +2,7 @@
   "name": "rpa-sandbox",
   "displayName": "RPA Sandbox",
   "description": "Agents stall on logins, passkey prompts and apps without an API. Record once by hand, and they replay it at zero token cost.",
-  "version": "0.5.33",
+  "version": "0.5.34",
   "repository": {
     "type": "git",
     "url": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent.git"

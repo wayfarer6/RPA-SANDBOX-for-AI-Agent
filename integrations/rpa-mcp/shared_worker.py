@@ -197,7 +197,6 @@ class Worker(socketserver.ThreadingMixIn, WorkerTransport):
         self.active = 0
         self.last_idle = time.monotonic()
         self.owner = None
-        self.ready = False
         self.authkey = os.urandom(32) if os.name == "nt" else None
         super().__init__(("127.0.0.1", 0) if self.authkey else str(path), Session)
         if self.authkey:
@@ -249,7 +248,6 @@ class Session(socketserver.StreamRequestHandler):
         self.request.settimeout(None)
         api = self.server.api
         authoring = api.Authoring()
-        startup_error = None
         with self.server.dispatch_lock, request_environment(env):
             os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
             os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -257,12 +255,6 @@ class Session(socketserver.StreamRequestHandler):
                 api.configure_environment()
             except (OSError, ValueError):
                 pass
-            try:
-                if not self.server.ready:
-                    api.require_ocr()
-                    self.server.ready = True
-            except RuntimeError as exc:
-                startup_error = str(exc)
             env = dict(os.environ)
         try:
             while line := self.rfile.readline(MAX_LINE + 1):
@@ -275,10 +267,6 @@ class Session(socketserver.StreamRequestHandler):
                     self.reply(None, api.error(-32700, "Parse error"))
                     continue
                 request_id = request.get("id") if isinstance(request, dict) else None
-                if startup_error:
-                    if isinstance(request, dict) and "id" in request:
-                        self.reply(request_id, api.error(-32000, startup_error))
-                    continue
                 with self.server.dispatch_lock, request_environment(env):
                     response = self.dispatch(api, request, authoring, version)
                 if response is not None:

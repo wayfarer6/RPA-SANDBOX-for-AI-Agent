@@ -1,5 +1,6 @@
 """Headless MCP tools for locally recorded RPA workflows."""
 
+import ast
 from functools import lru_cache
 from hashlib import sha256
 import importlib.util
@@ -11,7 +12,7 @@ import sqlite3
 import sys
 
 PACKAGED_AS_MCPB = (Path(__file__).parent.parent / "manifest.json").is_file()
-VERSION = "0.1.32" if PACKAGED_AS_MCPB else "0.5.29"
+VERSION = "0.1.37" if PACKAGED_AS_MCPB else "0.5.34"
 
 if __name__ == "__main__":
     from shared_worker import bridge
@@ -113,6 +114,8 @@ TOOLS = [
              "speed": {"type": "number", "exclusiveMinimum": 0},
              "scale": {"type": "number", "exclusiveMinimum": 0},
              "ocr_retries": {"type": "integer", "minimum": 0},
+             "allow_unverified": {"type": "boolean", "description": "Only when explicitly requested: run an approved input-only recording without requiring OCR. Existing checks are never disabled. An input-only run reports unverified, not passed."},
+             "include_image": {"type": "boolean", "description": "Return one raw final VNC image after replay. Request only with consent to share this screen."},
          }, ("workflow",), read_only=False),
 ]
 
@@ -268,6 +271,32 @@ def input_required(missing):
     }
 
 
+def require_input_only_recording(path, info):
+    if info["ocr_regions"] or info["credentials"] or info["virtual_keyboards"]:
+        raise ValueError("Unverified replay cannot run recordings with checkpoints or credential steps.")
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8-sig"), filename=path.name)
+    except SyntaxError as exc:
+        raise ValueError("Cannot inspect the recording for unverified replay.") from exc
+    marker = [
+        node.value for node in tree.body if isinstance(node, ast.Assign)
+        and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+        and node.targets[0].id == "ALLOW_UNVERIFIED_REPLAY"
+    ]
+    if len(marker) != 1 or not isinstance(marker[0], ast.Constant) or marker[0].value is not True:
+        raise ValueError("Unverified replay requires a reviewed input-only recording with ALLOW_UNVERIFIED_REPLAY = True.")
+    # Catch recorder-generated and common hand-written checkpoints before any VNC input.
+    # This is a guardrail for reviewed recordings, not a sandbox for untrusted Python.
+    ocr_helpers = {"assert_ocr_text", "ocr_read_vnc_region", "recognize", "ocr_read",
+                   "OCR_REGIONS", "wait_for_virtual_keyboard_input", "type_credential"}
+    for node in ast.walk(tree):
+        name = (node.attr if isinstance(node, ast.Attribute) else
+                node.id if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) else
+                node.name if isinstance(node, ast.alias) else None)
+        if name in ocr_helpers:
+            raise ValueError("Unverified replay cannot omit an existing screen check or credential step.")
+
+
 def call_tool(params):
     name = params.get("name")
     arguments = params.get("arguments", {})
@@ -295,6 +324,8 @@ def call_tool(params):
             from sandbox_runtime import manage
             result = manage(workspace, name.removeprefix("rpa_sandbox_"), **arguments)
         elif name in AUTHORING_NAMES:
+            if name in {"rpa_read_screen", "rpa_record_screen", "rpa_record_preview_region"} and arguments.get("ocr", True) is True:
+                require_ocr()
             result, image = authoring.call(name, recordings() if name == "rpa_record_start" else None, arguments)
         elif name == "rpa_list_collections":
             result = {"collections": list_collections(recordings(), arguments.get("collection_id"))}
@@ -313,6 +344,7 @@ def call_tool(params):
         elif name == "rpa_run_pipeline":
             if authoring.session:
                 raise ValueError("Stop the active recording before running a pipeline.")
+            require_ocr()
             root = recordings()
             options = dict(arguments)
             values = options.pop("runtime_values", {})
@@ -356,12 +388,36 @@ def call_tool(params):
             if name == "rpa_inspect_workflow":
                 result = {**info, "runtime_inputs": inputs}
             else:
+                unverified = arguments.get("allow_unverified", False)
+                include_image = arguments.get("include_image", False)
+                if type(unverified) is not bool or type(include_image) is not bool:
+                    raise ValueError("allow_unverified and include_image must be booleans.")
+                if unverified:
+                    require_input_only_recording(path, info)
+                    if "ocr_retries" in arguments:
+                        raise ValueError("ocr_retries is not used in unverified replay.")
+                if include_image and (info["credentials"] or info["virtual_keyboards"]
+                                      or any(item.get("type") not in {"text", "number", "boolean", "url", "email"} for item in inputs)):
+                    raise ValueError("Use a separate, explicit screen read for credential workflows.")
                 values = arguments.get("runtime_values", {})
                 missing = validate_run_inputs(inputs, values, arguments.get("allow_secret_arguments"))
                 if missing:
                     result = {"workflow": path.stem, **input_required(missing)}
                 else:
+                    if not unverified:
+                        require_ocr()
                     result = replay(RECORDER, path, arguments, runtime_values=values)
+                    if result["exit_code"] == 0:
+                        if unverified:
+                            result["status"] = "unverified"
+                            result["verification"] = "No screen verification was performed."
+                        if include_image:
+                            try:
+                                result["screenshot"], image = authoring.call(
+                                    "rpa_read_screen", None, {"ocr": False, "include_image": True}
+                                )
+                            except (OSError, ValueError, RuntimeError) as exc:
+                                result["screenshot_error"] = str(exc)
                 if result.get("exit_code"):
                     try:
                         result["failure"] = save_failure(root, result)

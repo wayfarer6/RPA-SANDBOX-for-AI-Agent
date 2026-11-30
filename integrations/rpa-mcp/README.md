@@ -65,7 +65,7 @@ Linux and Windows use PaddleOCR with PP-OCRv5 recognition models for 80+ languag
 - **MCPB**. Install `dist/rpa-sandbox.mcpb` in an MCPB-compatible desktop client. Select the repository's `sample-rpa` directory in the bundle settings and enter the existing VNC server's host and port.
 - **VS Code 1.102+**. Run `code --install-extension dist/rpa-sandbox.vsix` or use **Extensions → Install from VSIX…**. Open a trusted workspace and click the **RPA Sandbox** monitor icon in the Activity Bar. **How to Use** reopens the Welcome walkthrough.
 
-**macOS support.** Use macOS 13+ with Xcode Command Line Tools. MCP startup prepares a native Swift helper and automatically selects Apple Vision OCR. On Apple Silicon, the helper runs as ARM64 even when Python is translated. Vision manages hardware selection.
+**macOS support.** Use macOS 13+ with Xcode Command Line Tools. The first OCR-dependent operation prepares a native Swift helper and automatically selects Apple Vision OCR. On Apple Silicon, the helper runs as ARM64 even when Python is translated. Vision manages hardware selection.
 
 ## Required display setup
 
@@ -75,7 +75,7 @@ Set the **VNC guest** to **1920 × 1080 (Full HD)** with **100% display scaling*
 
 1. Choose **Create Python Environment** to create or reuse and select `.venv` in the open workspace folder and install or verify OCR. On Windows this automatically finds Python 3.13 (64-bit), preserves incompatible environments as backups, and uses only the workspace `.venv`. On Linux/macOS, Python 3.10+ is supported and **Select Python Interpreter** selects an existing interpreter.
 2. Choose **Install Required Python Packages** to prepare noVNC, its WebSocket dependencies, and Robot Framework.
-3. Use **Install OCR Packages** to repair an existing environment or change its OCR backend. A working OCR backend is required for recording and MCP startup. On supported Linux or Windows x64 hosts the installer checks the NVIDIA driver and GPU, selects a compatible CUDA build, and verifies it with a Paddle tensor operation. It can use the CPU build instead. The first OCR run may download models.
+3. Use **Install OCR Packages** to repair an existing environment or change its OCR backend. A working OCR backend is required for OCR tools and default MCP replay. On supported Linux or Windows x64 hosts the installer checks the NVIDIA driver and GPU, selects a compatible CUDA build, and verifies it with a Paddle tensor operation. It can use the CPU build instead. The first OCR run may download models.
 4. Choose **Choose Recordings Folder** if the workspace does not already contain `sample-rpa`.
 5. Choose **Configure VNC Target** and enter the host, port, and password of the existing VNC server. Press Enter with a blank password for a server without one. Restart existing web or MCP sessions to apply connection changes.
 6. Choose **Check Environment and VNC** to see the Python interpreter, recordings folder, OCR package detection, and VNC protocol connectivity in the **RPA Sandbox** output channel.
@@ -149,6 +149,10 @@ Both packages include the `rpa-sandbox` skill. In VS Code versions with extensio
 | `rpa_list_workflows` | List timestamped workflow IDs and relative script paths. |
 | `rpa_inspect_workflow` | Read resolution, credential variable names, and recorded regions. |
 | `rpa_replay_workflow` | Run a workflow by ID with optional `speed`, `scale`, and `ocr_retries` overrides. |
+
+MCP discovery and raw VNC image capture do not require OCR. Default replay and pipelines still require it. For a reviewed input-only recording with no OCR or credential steps, the operator may add the top-level literal `ALLOW_UNVERIFIED_REPLAY = True`. Only when the user requests it, pass `allow_unverified: true` to `rpa_replay_workflow`. A zero exit then reports `status: unverified`, not a verified screen or a passed run. The mode never disables saved checkpoints. Input and connection failures are still failures.
+
+When the user wants to share the final VNC screen, add `include_image: true` to a non-credential replay for one raw MCP image. To inspect separately, use `rpa_read_screen` with `ocr: false, include_image: true`. A screenshot is evidence for separate review, not automatic verification.
 
 Replay runs the selected local Python script with your account permissions. Use a recordings directory you trust. The result includes the exit code and the tail of the replay output. Exit code `3` also returns the OCR handover payload when emitted. Use `RPA_REPLAY_TIMEOUT` to override the default 120-second limit. Set `RPA_CONTROL_URL` when using a replay that requires virtual-keyboard confirmation through the recorder sidebar.
 

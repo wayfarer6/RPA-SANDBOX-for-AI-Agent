@@ -204,10 +204,12 @@ def save_run(root, title, result, stages=None):
         code = stage_result["exit_code"] if stage_result else None
         rows.append({"number": stage["number"], "name": stage["name"], "workflow": stage["workflow"],
                      "exit_code": code,
-                     "status": "skipped" if code is None else ("failed" if code else "passed")})
+                     "status": "skipped" if code is None else (
+                         "failed" if code else stage_result.get("status", "passed")
+                     )})
     run = {
         "id": identifier, "timestamp": datetime.now(timezone.utc).isoformat(),
-        "title": title, "status": "failed" if result["exit_code"] else "passed",
+        "title": title, "status": "failed" if result["exit_code"] else result.get("status", "passed"),
         "exit_code": result["exit_code"], "pipeline_id": result.get("pipeline_id"),
         "failure_id": (result.get("failure") or {}).get("id"), "stages": rows,
     }
