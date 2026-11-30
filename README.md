@@ -18,6 +18,7 @@ Open **Desktop → 5 View Sandbox → Open 2x2 Multi-View**, or **VS Code → RP
 [Connect OpenBot and RPA Sandbox on the same Mac, without Tailscale](docs/openbot-local.en.md).
 
 [Self-host the RPA MCP container with Docker Compose or GitHub Packages](integrations/rpa-mcp/container/README.md).
+[Sandbox isolation for shared MCP hosts](docs/isolated-sandboxes.en.md).
 
 For a first run with the current source build:
 

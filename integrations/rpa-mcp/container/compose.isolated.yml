@@ -1,0 +1,7 @@
+# Optional isolated workspaces for one private Linux MCP listener.
+services:
+  mcp:
+    environment:
+      RPA_ISOLATED_ROOT: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT to an absolute Linux host path}/workspaces/isolated"
+      RPA_ISOLATED_ENGINE: docker
+      RPA_ISOLATED_LIMIT: "${RPA_ISOLATED_LIMIT:-8}"

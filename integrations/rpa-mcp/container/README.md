@@ -44,10 +44,28 @@ The host and container must use the same absolute, dedicated workspace path; a s
 
 To undo the elevated configuration, first call `rpa_sandbox_stop` for the desktop, then run the base `docker compose ... up -d` **without** the socket override. For complete sidecar shutdown, run base Compose with `down`. Neither procedure deletes recordings or workspaces.
 
+
+## Optional: isolated sandboxes for several agents
+
+Add both overlays to one dedicated sidecar. This keeps the private Unix socket and binds a persistent, private data root using the same absolute path inside and outside the sidecar. Keep the base-only deployment for a personal workspace or metadata browsing. The Docker-socket warning above still applies.
+
+```sh
+install -d -m 0700 "$RPA_STDIO_ROOT/workspaces/isolated"
+dc_iso() {
+  docker compose -p rpa-mcp \
+    -f integrations/rpa-mcp/container/compose.yml \
+    -f integrations/rpa-mcp/container/compose.docker-socket.yml \
+    -f integrations/rpa-mcp/container/compose.isolated.yml "$@"
+}
+dc_iso config --quiet && dc_iso up -d
+```
+
+Each agent calls `rpa_sandbox_create` once, stores its own UUID and token securely, and uses them on later calls, even after reconnecting or restarting the sidecar. A different agent's token will not work. Switching this sidecar to isolated mode does not migrate existing personal workspaces. See the [setup, reconnect and disposal guide](../../../docs/isolated-sandboxes.en.md).
+
 ## Build and verify from source
 
 ```sh
 bash integrations/rpa-mcp/container/smoke.sh
 ```
 
-The smoke test builds the image, checks that the ordinary deployment has no network, published ports, or daemon socket, and calls MCP initialize, tool discovery, workflow listing and skill reading through the socket. It does not start a desktop or run a workflow. Maintainers can manually run **RPA MCP container** on `main` with **publish** enabled; the workflow builds and tests the image before pushing it to GitHub Packages. First-time maintainers should verify the package visibility in GitHub Packages before documenting anonymous pulls.
+The smoke test builds the image, checks that the ordinary deployment has no network, published ports, or daemon socket, and calls MCP initialize, tool discovery, workflow listing and skill reading through the socket. It also checks sandbox creation, cross-sandbox credential denial, server restart, and disposal. It does not start a desktop or run a workflow. Maintainers can manually run **RPA MCP container** on `main` with **publish** enabled; the workflow builds and tests the image before pushing it to GitHub Packages. First-time maintainers should verify the package visibility in GitHub Packages before documenting anonymous pulls.

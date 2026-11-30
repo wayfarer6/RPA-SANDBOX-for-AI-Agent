@@ -28,7 +28,8 @@
         "RPA_VNC_HOST": "${user_config.vnc_host}",
         "RPA_VNC_PORT": "${user_config.vnc_port}",
         "VNC_PASSWORD": "${user_config.vnc_password}",
-        "RPA_WORKSPACE": "${user_config.workspace}"
+        "RPA_WORKSPACE": "${user_config.workspace}",
+        "RPA_ISOLATED_ROOT": "${user_config.isolated_root}"
       }
     }
   },
@@ -190,6 +191,12 @@
       "description": "Password of the target VNC server. Leave blank to reuse an existing profile for this host and port on macOS or Linux.",
       "sensitive": true,
       "default": ""
+    },
+    "isolated_root": {
+      "type": "directory",
+      "title": "Isolated sandbox directory (optional, macOS/Linux)",
+      "description": "For a trusted shared MCP host only: select a new private absolute directory for UUID and token scoped sandboxes. Leave unset to keep the existing personal workspace connection.",
+      "required": false
     },
     "workspace": {
       "type": "directory",

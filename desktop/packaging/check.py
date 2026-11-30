@@ -10,6 +10,7 @@ import tempfile
 import tkinter as tk
 
 resources = Path(sys.argv[1]).resolve()
+assert (resources / "server" / "isolated.py").is_file(), "Missing isolated MCP runtime"
 sys.path.insert(0, str(resources))
 with tempfile.TemporaryDirectory() as temp:
     workspace = Path(temp)

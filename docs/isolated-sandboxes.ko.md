@@ -1,0 +1,35 @@
+# MCP 서버 하나로 에이전트마다 샌드박스 나누기
+
+[English](isolated-sandboxes.en.md)
+
+**격리 STDIO 모드**는 신뢰할 수 있는 macOS·Linux MCP 호스트에서 선택해 켭니다. 서버 하나를 여러 에이전트가 쓰더라도 각 샌드박스의 UUID, 컨테이너 워크스페이스, 녹화 폴더가 따로 유지됩니다. 기본값은 기존 개인용 워크스페이스이며 격리 모드를 켜도 기존 데이터는 자동으로 가져오거나 지우지 않습니다.
+
+## 호스트 설정
+
+- **MCPB:** 번들을 설치한 뒤 **Isolated sandbox directory (optional, macOS/Linux)**에서 새 비공개 폴더를 선택하세요. 개인용 연결을 그대로 쓰려면 비워 두세요.
+- **압축을 푼 번들이나 데스크톱 앱 리소스:** `RPA_ISOLATED_ROOT`에 샌드박스 전용 비공개 폴더의 절대 경로를 지정하고, 기존 MCP용 Python으로 `server/server.py`를 실행하세요. 관리자는 시작 전에 `RPA_ISOLATED_ENGINE`을 `docker`(기본값) 또는 `podman`으로 설정할 수 있고, 필요하면 `RPA_ISOLATED_LIMIT`(기본 8개)을 조정할 수 있습니다. 엔진은 관리자가 선택하며 에이전트는 CPU 프로필을 사용합니다.
+- **Linux 서버·컨테이너:** [Compose 설정](../integrations/rpa-mcp/container/README.ko.md#선택-사항-에이전트별-격리-샌드박스)을 사용하세요. 포트를 공개하지 않고 같은 호스트에서 STDIO 릴레이를 MCP 앱에 등록한 뒤 지정한 에이전트에게만 허용하세요.
+
+다른 로컬 사용자가 읽을 수 없고 게스트 데스크톱에 마운트되지 않는 새 폴더를 쓰세요. 로컬 STDIO 클라이언트에서 압축을 푼 번들을 실행하는 예시입니다.
+
+```sh
+install -d -m 0700 "$HOME/rpa-sandbox/isolated"
+export RPA_ISOLATED_ROOT="$HOME/rpa-sandbox/isolated"
+exec /absolute/path/to/python /absolute/path/to/unpacked/bundle/server/server.py
+```
+
+## 한 번 만들고 이후에는 같은 자격으로 접속
+
+1. 도구 목록에 `rpa_sandbox_create`가 있으면 먼저 에이전트 전용 보안 저장소를 확인합니다. 전에 만든 샌드박스가 없을 때만 `rpa_sandbox_create({})`를 한 번 호출하세요. 이 호출은 워크스페이스를 만들며 데스크톱은 아직 시작하지 않습니다.
+2. 응답의 **`sandbox_id`**와 **`sandbox_token`**을 에이전트 전용 보안 저장소에 함께 저장하세요. 토큰은 생성할 때만 반환합니다. 서버가 MCP 클라이언트 이름이나 대화 ID로 소유자를 자동 판별하지는 않습니다. 채팅, 프롬프트, 터미널 기록, 스크린샷이나 Git에 토큰을 넣지 마세요. 도구 호출 인자와 결과를 MCP 호스트가 기록할 수 있으므로 에이전트 간 자격 정보를 분리하고 비공개로 관리할 수 있는 클라이언트에만 연결하세요.
+3. 다음 접속에서도 그 조합을 그대로 보냅니다. 아래의 값은 자리표시자입니다.
+
+   ```text
+   rpa_sandbox_status({"sandbox_id":"<저장한 UUID>","sandbox_token":"<저장한 토큰>"})
+   rpa_sandbox_start({"sandbox_id":"<저장한 UUID>","sandbox_token":"<저장한 토큰>"})
+   rpa_list_workflows({"sandbox_id":"<저장한 UUID>","sandbox_token":"<저장한 토큰>"})
+   ```
+
+4. 일시 중지하려면 같은 조합을 `rpa_sandbox_stop`에 보내세요. 데이터는 남습니다. 영구 폐기를 명시적으로 승인받은 경우에만 `rpa_sandbox_dispose`에 같은 조합과 `"confirm": true`를 보냅니다. 폐기 후 이전 조합은 무효가 됩니다. 토큰을 찾지 못해도 새 샌드박스를 자동으로 만들지 말고, 먼저 보안 저장소나 관리자에게 확인하세요.
+
+UUID는 식별자이며 소유권을 증명하지 않습니다. 맞는 토큰이 없거나 다른 UUID의 토큰이면 요청이 거부되고, 서버는 다른 에이전트의 워크스페이스 목록을 제공하지 않습니다. 이 기능은 MCP 도구 요청과 데이터를 분리하지만 권한이 높은 서비스가 침해됐을 때까지 호스트를 보호하지는 않습니다. Docker 소켓을 연결한 MCP를 신뢰하지 않는 클라이언트에 공개하지 마세요. 격리 모드는 별도 브라우저 녹화 리스너와 공유 프로세스 환경에 저장된 자격 증명 입력을 제공하지 않습니다.

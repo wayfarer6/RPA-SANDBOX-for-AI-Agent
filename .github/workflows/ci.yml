@@ -37,6 +37,8 @@ jobs:
           bash integrations/rpa-mcp/build.sh
           unzip -tq dist/rpa-sandbox.vsix
           unzip -tq dist/rpa-sandbox.mcpb
+          unzip -p dist/rpa-sandbox.mcpb server/isolated.py | cmp - integrations/rpa-mcp/isolated.py
+          unzip -p dist/rpa-sandbox.vsix extension/server/isolated.py | cmp - integrations/rpa-mcp/isolated.py
           tag=$(python3 -c 'import json; print("v" + json.load(open("integrations/rpa-mcp/package.json"))["version"])')
           python3 integrations/rpa-mcp/registry_manifest.py "$tag"
 

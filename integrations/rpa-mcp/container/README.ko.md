@@ -42,10 +42,28 @@ dc exec -T mcp docker compose version
 
 이 설정을 되돌리려면 먼저 `rpa_sandbox_stop`으로 데스크톱을 멈춘 후 소켓용 파일을 빼고 기본 Compose의 `up -d`를 실행하세요. MCP 컨테이너까지 끄려면 기본 Compose의 `down`을 실행하면 됩니다. 어느 쪽도 녹화 파일이나 워크스페이스를 지우지 않습니다.
 
+
+## 선택 사항: 에이전트별 격리 샌드박스
+
+전용 MCP 컨테이너 하나에 두 오버라이드를 모두 적용하세요. 비공개 Unix 소켓은 그대로 쓰고, 데이터 폴더는 호스트와 컨테이너 안에서 같은 절대 경로로 유지합니다. 개인 워크스페이스나 메타데이터 조회만 필요하면 기본 구성을 그대로 사용하세요. 위의 Docker 소켓 권한 주의사항은 그대로 적용됩니다.
+
+```sh
+install -d -m 0700 "$RPA_STDIO_ROOT/workspaces/isolated"
+dc_iso() {
+  docker compose -p rpa-mcp \
+    -f integrations/rpa-mcp/container/compose.yml \
+    -f integrations/rpa-mcp/container/compose.docker-socket.yml \
+    -f integrations/rpa-mcp/container/compose.isolated.yml "$@"
+}
+dc_iso config --quiet && dc_iso up -d
+```
+
+각 에이전트는 `rpa_sandbox_create`를 한 번만 호출하고 자기 UUID와 토큰을 보안 저장소에 저장합니다. 재접속하거나 MCP 컨테이너를 다시 시작해도 같은 조합으로 돌아오며, 다른 에이전트의 토큰은 거부됩니다. 격리 모드로 전환해도 기존 개인 워크스페이스는 자동 이전되지 않습니다. [설정·재접속·폐기 안내](../../../docs/isolated-sandboxes.ko.md)를 참고하세요.
+
 ## 소스에서 빌드 및 검증
 
 ```sh
 bash integrations/rpa-mcp/container/smoke.sh
 ```
 
-기본 설정에 네트워크와 공개 포트, Docker 소켓이 없는지 검사한 후 Unix 소켓으로 MCP 초기화, 도구 탐색, 워크플로 목록, 스킬 문서 읽기를 확인합니다. 데스크톱 시작이나 워크플로 실행은 하지 않습니다. 관리자는 `main`의 **RPA MCP container** 워크플로에서 **publish**를 켜서 검증 후 이미지를 GitHub Packages에 게시할 수 있습니다. 최초 등록 시 익명 내려받기를 안내하기 전에 GitHub Packages에서 패키지 공개 상태를 확인하세요.
+기본 설정에 네트워크와 공개 포트, Docker 소켓이 없는지 검사한 후 Unix 소켓으로 MCP 초기화, 도구 탐색, 워크플로 목록, 스킬 문서 읽기를 확인합니다. 격리 샌드박스 생성, 다른 샌드박스의 토큰 거부, MCP 서버 재시작 후 재접속, 폐기도 검사합니다. 데스크톱 시작이나 워크플로 실행은 하지 않습니다. 관리자는 `main`의 **RPA MCP container** 워크플로에서 **publish**를 켜서 검증 후 이미지를 GitHub Packages에 게시할 수 있습니다. 최초 등록 시 익명 내려받기를 안내하기 전에 GitHub Packages에서 패키지 공개 상태를 확인하세요.

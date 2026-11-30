@@ -27,3 +27,8 @@ test "$(docker inspect --format '{{len .HostConfig.PortBindings}}' "$cid")" = 0
 test "$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/run/docker.sock"}}found{{end}}{{end}}' "$cid")" = ''
 dc exec -T mcp docker compose version
 python3 "$here/smoke.py" "$RPA_STDIO_ROOT/ipc/rpa.sock"
+
+isolated_dc=(docker compose -p "$project" -f "$here/compose.yml" -f "$here/compose.isolated.yml")
+"${isolated_dc[@]}" config --quiet
+"${isolated_dc[@]}" up -d --pull never
+python3 "$here/smoke_isolated.py" "$RPA_STDIO_ROOT/ipc/rpa.sock" "${isolated_dc[@]}" restart mcp

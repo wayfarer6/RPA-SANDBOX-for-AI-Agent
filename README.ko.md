@@ -18,6 +18,7 @@
 [Tailscale 없이 같은 Mac에서 OpenBot과 RPA Sandbox 연결하기](docs/openbot-local.ko.md).
 
 [Docker Compose와 GitHub Packages로 RPA MCP 컨테이너 운영하기](integrations/rpa-mcp/container/README.ko.md).
+[공유 MCP 서버에서 에이전트별 샌드박스 격리하기](docs/isolated-sandboxes.ko.md).
 
 현재 소스 빌드로 처음 실행할 때는 다음 순서로 진행하세요.
 
