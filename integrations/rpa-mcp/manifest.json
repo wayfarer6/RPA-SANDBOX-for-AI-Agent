@@ -196,6 +196,7 @@
       "type": "directory",
       "title": "Isolated sandbox directory (optional, macOS/Linux)",
       "description": "For a trusted shared MCP host only: select a new private absolute directory for UUID and token scoped sandboxes. Leave unset to keep the existing personal workspace connection.",
+      "default": "",
       "required": false
     },
     "workspace": {
