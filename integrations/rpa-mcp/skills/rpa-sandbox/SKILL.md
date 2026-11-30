@@ -40,6 +40,8 @@ Use `rpa_list_collections` to locate a site’s collection and read its workflow
 - `rpa_record_save_region.kind` is `ocr` or `virtual_keyboard`. An OCR checkpoint needs `expected_text` or `variable`; a virtual-keyboard region can use `pause: true` for manual input.
 - `rpa_run_pipeline.start_stage` starts at **1**, defaults to **1**, and skips earlier stages when set higher. Confirm the target is ready for the selected stage before resuming.
 
+If OCR is unavailable, request a screen image only when permitted, with `ocr: false, include_image: true`. If you already opted into an image, the screen tool may return it with `ocr_status: unavailable` and `verification: unverified`. Inspect the image before continuing; never treat missing OCR as a passed checkpoint.
+
 ## Choose OCR languages
 
 Linux and Windows use PaddleOCR with PP-OCRv5 models for 80+ recognition languages. macOS uses Apple Vision, and supported languages vary by macOS version. Explicitly pass the target UI language in screen reads and OCR checkpoints, such as `languages: ["es"]`, `["ar"]` or `["hi"]`. Use the recorder’s `--ocr-host-info` output for the supported codes when needed. Verify the chosen region before saving a checkpoint.

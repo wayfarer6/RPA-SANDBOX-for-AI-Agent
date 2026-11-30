@@ -27,6 +27,10 @@ IDLE_SECONDS = 600
 NATIVE_ENV = ("CUDA_VISIBLE_DEVICES", "LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH", "RPA_OCR_DEVICE")
 
 
+class SharedOCRError(RuntimeError):
+    """The isolated OCR process could not complete an OCR request."""
+
+
 def enabled():
     return os.environ.get("RPA_SHARED_OCR") == "1" and os.environ.get("RPA_OCR_SERVICE_PROCESS") != "1"
 
@@ -104,7 +108,7 @@ def _start_or_connect(path):
         env = {key: value for key, value in os.environ.items() if key.upper() in keep}
         cache = Path(os.environ.get("RPA_OCR_CACHE_HOME") or Path.home() / ".cache/rpa-sandbox/ocr")
         env.update(RPA_OCR_SERVICE_PROCESS="1", PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK="True",
-                   OMP_NUM_THREADS="1", PADDLE_PDX_CACHE_HOME=str(cache / "paddlex"),
+                   OMP_NUM_THREADS="1", PYTHONFAULTHANDLER="1", PADDLE_PDX_CACHE_HOME=str(cache / "paddlex"),
                    PADDLE_HOME=str(cache / "paddle"), HF_HOME=str(cache / "huggingface"),
                    RPA_VISION_CACHE=str(cache / "vision"))
         flags = {"creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
@@ -124,14 +128,19 @@ def _start_or_connect(path):
 
 
 def request(method, **arguments):
-    path = endpoint()
-    channel, token = _start_or_connect(path)
-    with channel:
-        channel.settimeout(900)
-        _send(channel, {"token": token, "method": method, "arguments": arguments})
-        response = _receive(channel)
-    if not response.get("ok"):
-        raise RuntimeError(response.get("error", "Shared OCR request failed"))
+    try:
+        path = endpoint()
+        channel, token = _start_or_connect(path)
+        with channel:
+            channel.settimeout(900)
+            _send(channel, {"token": token, "method": method, "arguments": arguments})
+            response = _receive(channel)
+    except EOFError as exc:
+        raise SharedOCRError("The local OCR process exited before replying.") from exc
+    except (OSError, ValueError, RuntimeError) as exc:
+        raise SharedOCRError("Could not communicate with the local OCR process.") from exc
+    if not isinstance(response, dict) or not response.get("ok") or "result" not in response:
+        raise SharedOCRError("The local OCR process could not complete the request.")
     return response["result"]
 
 

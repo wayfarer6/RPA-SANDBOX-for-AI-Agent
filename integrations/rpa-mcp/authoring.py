@@ -14,6 +14,8 @@ import threading
 import time
 from uuid import uuid4
 
+from ocr_runtime import require_ocr
+from ocr_service import SharedOCRError
 from record import RecordingSession, engine
 
 # Recorder/proxy threads must never write onto the MCP JSON-RPC stream.
@@ -76,12 +78,24 @@ def screen_result(frame, args):
             png = output.getvalue()
     if use_ocr:
         languages = ocr_languages(args)
-        with TemporaryDirectory() as tmp:
-            path = Path(tmp) / "region.png"
-            path.write_bytes(png)
-            raw_lines = engine._dedupe_ocr_lines(
-                engine.recognize(str(path), languages=languages, allow_rec_fallback=True)
-            )
+        try:
+            try:
+                require_ocr()
+            except (OSError, RuntimeError, ImportError) as exc:
+                raise SharedOCRError("The local OCR backend could not start.") from exc
+            with TemporaryDirectory() as tmp:
+                path = Path(tmp) / "region.png"
+                path.write_bytes(png)
+                raw_lines = engine._dedupe_ocr_lines(
+                    engine.recognize(str(path), languages=languages, allow_rec_fallback=True)
+                )
+        except SharedOCRError as exc:
+            if not include_image:
+                raise RuntimeError("OCR is unavailable. Use ocr=false and include_image=true for a screen image.") from exc
+            result.update(ocr_status="unavailable", verification="unverified",
+                          ocr_error="The local OCR process could not complete the request.")
+            return result, base64.b64encode(png).decode("ascii")
+        else:
             result["lines"] = [
                 {"text": str(line.get("text", "")), "confidence": float(line.get("confidence", 0)),
                  "xyxy": [int(value) for value in (line.get("xyxy") or [])], "language": line.get("language")}

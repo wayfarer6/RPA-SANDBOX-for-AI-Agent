@@ -137,7 +137,7 @@ AUTHORING_TOOLS = [
           "browser": BOOLEAN, "collection_id": STRING}, read_only=False),
     tool("rpa_record_screen", "Capture the recording's current screen. OCR text is returned by default; request an image only when needed.",
          {**SESSION, **SCREEN}, ("session_id",)),
-    tool("rpa_read_screen", "Read the configured VNC screen even outside a recording. Returns OCR text, confidence and boxes; images are opt-in.",
+    tool("rpa_read_screen", "Read the configured VNC screen even outside a recording. Returns OCR text, confidence and boxes; images are opt-in. If opted in and OCR is unavailable, returns the image with ocr_status=unavailable (not verified).",
          SCREEN),
     tool("rpa_record_input", "Send and record normal VNC input. Action is move, click, scroll, key or text. Keys are RFB keysyms. Use the credential tool for secrets.",
          {**SESSION, "action": {"type": "string", "enum": ["move", "click", "scroll", "key", "text"],
@@ -340,8 +340,6 @@ def call_tool(params):
                 arguments = {**arguments, "engine": os.environ["RPA_ISOLATED_ENGINE"], "mode": "cpu"}
             result = manage(workspace, name.removeprefix("rpa_sandbox_"), **arguments)
         elif name in AUTHORING_NAMES:
-            if name in {"rpa_read_screen", "rpa_record_screen", "rpa_record_preview_region"} and arguments.get("ocr", True) is True:
-                require_ocr()
             result, image = authoring.call(name, recordings() if name == "rpa_record_start" else None, arguments)
         elif name == "rpa_list_collections":
             result = {"collections": list_collections(recordings(), arguments.get("collection_id"))}
