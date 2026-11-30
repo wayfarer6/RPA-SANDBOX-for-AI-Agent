@@ -58,9 +58,34 @@ async function readPrivateJson(directory, filename, uid, limit) {
 async function readIdentity(directory, id, uid) {
     if (!await privateDirectory(directory, uid).catch(() => false)) return;
     const data = await readPrivateJson(directory, path.join(directory, 'identity.json'), uid, MAX_METADATA);
-    if (!data || typeof data !== 'object' || Object.keys(data).length !== 2 || data.sandbox_id !== id
+    if (!data || typeof data !== 'object' || data.sandbox_id !== id
         || !labelValid(data.agent_name) || data.agent_name !== data.agent_name.normalize('NFC')) return;
-    return { id, name: data.agent_name };
+    const keys = Object.keys(data);
+    if (keys.length === 2) return { id, name: data.agent_name };
+    if (keys.length !== 5 || keys.some(key => !['sandbox_id', 'agent_name', 'sandbox_name', 'created_at', 'last_used_at'].includes(key))
+        || !labelValid(data.sandbox_name) || data.sandbox_name !== data.sandbox_name.normalize('NFC')) return;
+    const createdAt = utcTimestamp(data.created_at);
+    const lastUsedAt = utcTimestamp(data.last_used_at);
+    if ((data.created_at !== null && !createdAt) || (data.last_used_at !== null && !lastUsedAt)) return;
+    return { id, name: data.agent_name, sandboxName: data.sandbox_name, createdAt, lastUsedAt };
+}
+
+function utcTimestamp(value) {
+    return typeof value === 'string' && TIMESTAMP.test(value) && Number.isFinite(Date.parse(value))
+        ? new Date(value).toISOString() : null;
+}
+
+const formatUtc = (value, fallback) => value ? value.slice(0, 16).replace('T', ' ') + ' UTC' : fallback;
+
+function sandboxDetails(data) {
+    return [
+        { kind: 'detail', title: 'Sandbox name', value: data.sandboxName || 'Not recorded' },
+        { kind: 'detail', title: 'Owner agent', value: data.name },
+        { kind: 'detail', title: 'UUID', value: data.id },
+        { kind: 'detail', title: 'Created', value: formatUtc(data.createdAt, 'Not recorded') },
+        { kind: 'detail', title: 'Last used', value: formatUtc(data.lastUsedAt,
+            Object.hasOwn(data, 'lastUsedAt') ? 'Not used yet' : 'Not recorded') },
+    ];
 }
 
 function historyLabel(value, fallback) {
@@ -210,13 +235,15 @@ function registerIsolatedSandboxes(context, {
         async getChildren(parent) {
             if (!parent) return snapshot.items.length ? snapshot.items : [{ info: rows[snapshot.state], setup: snapshot.state }];
             if (parent.kind === 'run') return parent.stages.length ? parent.stages : [{ info: 'No stage details recorded' }];
+            if (parent.kind === 'details') return sandboxDetails(parent.sandbox);
             if (parent.kind || parent.info || !parent.id || vscode.env.remoteName) return [];
             const root = config().get(setting, '');
             const current = configurationRevision;
             const history = await readIsolatedRuns(root, parent.id);
             if (disposed || configurationRevision !== current || config().get(setting, '') !== root) return [];
-            if (history.state !== 'ready') return [{ info: 'Cannot read this sandbox’s local run history' }];
-            return history.runs.length ? history.runs : [{ info: 'No workflow runs for this agent yet' }];
+            const details = { kind: 'details', sandbox: parent };
+            if (history.state !== 'ready') return [details, { info: 'Cannot read this sandbox’s local run history' }];
+            return [details, ...(history.runs.length ? history.runs : [{ info: 'No workflow runs for this agent yet' }])];
         },
         onDidChangeTreeData: change.event,
         getTreeItem(data) {
@@ -226,6 +253,17 @@ function registerIsolatedSandboxes(context, {
                 if (['unconfigured', 'unavailable'].includes(data.setup)) {
                     item.command = { command: configureCommand, title: 'Choose a local directory' };
                 }
+                return item;
+            }
+            if (data.kind === 'details') {
+                const item = new vscode.TreeItem('Sandbox details', vscode.TreeItemCollapsibleState.Collapsed);
+                item.iconPath = new vscode.ThemeIcon('list-selection');
+                return item;
+            }
+            if (data.kind === 'detail') {
+                const item = new vscode.TreeItem(data.title);
+                item.description = data.value;
+                item.tooltip = `${data.title}: ${data.value}`;
                 return item;
             }
             if (data.kind === 'run' || data.kind === 'stage') {
@@ -243,8 +281,9 @@ function registerIsolatedSandboxes(context, {
             const item = new vscode.TreeItem(data.name, vscode.TreeItemCollapsibleState.Collapsed);
             item.id = data.id;
             item.contextValue = 'rpaIsolatedSandbox';
-            item.description = data.id.slice(0, 8);
-            item.tooltip = `Sandbox ID: ${data.id}\nDisplay name only. Access still requires the sandbox token.`;
+            item.description = [data.sandboxName, data.id.slice(0, 8)].filter(Boolean).join(' · ');
+            item.tooltip = sandboxDetails(data).map(detail => `${detail.title}: ${detail.value}`).join('\n')
+                + '\nDisplay names do not grant access.';
             item.iconPath = new vscode.ThemeIcon('vm');
             return item;
         },

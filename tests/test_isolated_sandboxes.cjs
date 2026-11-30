@@ -257,3 +257,18 @@ test('loads only the selected sandbox run history and projects public workflow s
     await fs.chmod(runDirs[0], 0o755);
     assert.equal((await isolated.readIsolatedRuns(root, ids[0])).state, 'unavailable');
 });
+
+test('reads current sandbox dates and names without exposing unexpected metadata',
+    { skip: process.platform === 'win32' }, async t => {
+    const { root, makeState, sandbox } = await fixture(t);
+    await makeState();
+    const current = { sandbox_id: ids[0], agent_name: '세이지', sandbox_name: 'Finance sandbox',
+        created_at: '2026-11-30T13:14:01.123456+00:00', last_used_at: null };
+    await sandbox(ids[0], current);
+    await sandbox(ids[1], { ...current, sandbox_id: ids[1], agent_name: 'Legacy', last_used_at: 'not a timestamp' });
+    assert.deepEqual(await isolated.readIsolatedMetadata(root), {
+        state: 'ready',
+        items: [{ id: ids[0], name: '세이지', sandboxName: 'Finance sandbox',
+            createdAt: '2026-11-30T13:14:01.123Z', lastUsedAt: null }],
+    });
+});
