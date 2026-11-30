@@ -16,6 +16,8 @@ You can get started without npm or the Codex CLI. RPA Sandbox manages recordings
 2. Select your workspace and connect to the sandbox you want to use. Under **Collections**, check that an approved example or existing recording appears.
 3. You can inspect the workflow in **Recordings** or the **Web UI** before connecting an AI app.
 
+![RPA Sandbox Desktop Welcome window and connection tabs](../docs/media/desktop-welcome.png)
+
 ## 2. Local connection
 
 Use this option with **an AI app that can run a local MCP server**. You do not need Tailscale.
@@ -40,7 +42,7 @@ We [verified tool discovery from a Mac Codex engine](TAILNET-TEST.md) over this 
 
 Not by entering a local MCPB or tailnet-only address. **A window on your Mac does not mean the MCP request runs on your Mac.** You need an account and workspace that support [custom MCP connections](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), a reachable public HTTPS endpoint or supported [Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels), and compatible authentication.
 
-Once an operator prepares those, use **Plugins → Add custom MCP server** on a supported ChatGPT surface, enter the endpoint or Tunnel and authentication, and verify discovery. See [OpenAI's setup guide](https://developers.openai.com/api/docs/guides/custom-mcp-server).
+OpenAI currently documents registration on **ChatGPT web**. The standalone desktop app UI was not verified. Once an operator prepares those, use **Plugins → Add custom MCP server** on a supported ChatGPT surface, enter the endpoint or Tunnel and authentication, and verify discovery. See [OpenAI's setup guide](https://developers.openai.com/api/docs/guides/custom-mcp-server).
 
 **RPA Sandbox's current gateway uses a fixed bearer token; ChatGPT-compatible OAuth and end-to-end registration were not implemented or verified.** This is a useful GUI-only path once those pieces are ready, not a one-click ChatGPT integration in the current release. Do not disable authentication or publish your personal workspace to work around setup.
 
