@@ -5,7 +5,7 @@ if [[ $# -eq 1 && ( "$1" == --help || "$1" == -h ) ]]; then
   cat <<'EOF'
 Self-hosted Agent Sandbox · RPA Sandbox for VPS
 Usage: bash quick-install.sh [--home DIR] [--python PYTHON] [--ocr none|paddle]
-                             [--port PORT] [--no-start] [--install-deps] [--dry-run]
+                             [--port PORT] [--bundle-tag vX.Y.Z] [--no-start] [--install-deps] [--dry-run]
 Downloads the installer and companion files, verifies checksums, and installs
 as your regular user. Do not run this command with sudo.
 EOF

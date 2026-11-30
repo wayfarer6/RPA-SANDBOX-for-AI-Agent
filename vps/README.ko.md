@@ -86,3 +86,27 @@ systemctl --user restart rpa-sandbox
 설치되는 [AGENTS.md](AGENTS.md)와 [스킬](skills/rpa-sandbox-vps/SKILL.md)에 화면 인계 순서가 있습니다. 외부 앱이 자동으로 읽지 않으면 해당 앱의 에이전트 지침이나 스킬로 가져오세요. 운영자가 환경별 **인증된 HTTPS noVNC 주소**를 먼저 제공합니다. 사용자가 화면을 보거나 개입하려 하면 에이전트가 입력을 멈추고 그 주소를 자기 샌드박스의 브라우저에서 열어 보여줍니다. 앱의 인계 절차를 이용하고, 사용자에게서 다시 진행해도 된다는 답을 받은 뒤에만 입력을 재개합니다.
 
 새 RPA 스크립트가 필요하면 동일한 noVNC 환경에서 사람이 시연하고, **기존 RPA Sandbox 녹화기**로 승인된 작업공간에 저장합니다. 검토한 뒤 기존 리플레이로 실행하며, 이번 연동을 위해 MCP 도구를 늘리지 않습니다. 설치기가 noVNC 자체를 설치하거나 외부에 노출하지는 않습니다.
+
+## 선택: MCP 주소 하나에서 에이전트별 샌드박스 쓰기
+
+이 방식은 별도 **격리 프로필**을 사용합니다. 기존 `/mcp/default` 프로필과 데이터는 바뀌지 않습니다. VPS 패키지와 코어 MCPB가 모두 격리 모드를 지원하는 릴리즈여야 합니다. 설치기의 `--bundle-tag vX.Y.Z`에 해당 코어 릴리즈 태그를 지정하면 기존 인증 정보와 환경을 유지하면서 MCPB만 바꿀 수 있습니다. 기존 v0.5.34 MCPB는 격리 모드를 지원하지 않습니다.
+
+서비스 계정으로 Docker와 Compose 플러그인을 쓸 수 있는 신뢰된 비공개 호스트에서 실행합니다.
+
+```sh
+rpa-sandbox manage add-isolated-environment agent-sandboxes --engine docker --limit 8
+rpa-sandbox manage add-token sage agent-sandboxes
+rpa-sandbox manage add-token atlas agent-sandboxes
+systemctl --user restart rpa-sandbox
+rpa-sandbox doctor http://127.0.0.1:8787/mcp/agent-sandboxes \
+  ~/rpa-sandbox/config/sage.token
+```
+
+rootless Podman과 Compose를 쓰려면 `--engine podman`을 지정하세요. 다른 기기에서는 동일한 경로를 **비공개** HTTPS Serve 주소 뒤에 붙이고 위 가이드대로 origin을 등록합니다. 이 프로필에는 공개 Funnel을 쓰거나 컨테이너 엔진 소켓을 공개하지 마세요. 게이트웨이 인증과 샌드박스 인증은 별개입니다.
+
+1. 에이전트마다 발급한 게이트웨이 Bearer 토큰을 MCP 연결의 비공개 입력란에 등록합니다.
+2. 처음 한 번 `rpa_sandbox_create`에 에이전트 표시 이름 `agent_name`을 전달합니다. 이 이름은 표시용이며 인증에는 쓰이지 않습니다. 반환된 `sandbox_id`와 `sandbox_token`을 함께 에이전트 호스트의 보호된 자격 증명 저장소에 저장하세요. 그런 저장소가 없거나 앱이 도구 인자·결과 원문을 기록한다면 이 프로필을 쓰지 마세요. 토큰은 대화, URL, 공유 파일에 넣지 않습니다.
+3. 재접속 후에도 기존 두 값을 샌드박스 도구 호출마다 전달합니다. `rpa_sandbox_status`로 확인하고, 데스크톱이 필요할 때 `rpa_sandbox_start`를 호출합니다. 다른 샌드박스의 UUID만 알거나 토큰이 맞지 않으면 거부됩니다. 올바른 쌍을 가진 사람은 그 샌드박스를 사용할 수 있으니 다른 에이전트와 공유하지 마세요.
+4. 중지해도 데이터는 보존됩니다. 영구 삭제를 승인받은 경우에만 `rpa_sandbox_dispose`에 `confirm: true`를 넘깁니다. 삭제하면 기존 자격은 무효가 됩니다. HTTP 세션이 만료됐다는 이유로 새 샌드박스를 만들지 않습니다.
+
+이 엔드포인트는 관리형 샌드박스 생성·시작·중지·삭제와 조회를 지원합니다. 화면 읽기와 리플레이가 필요할 때만 프로필 생성 시 `--allow-replay`를 추가하세요. 이 VPS 게이트웨이에서는 녹화 작성이나 임의 셸 실행을 노출하지 않습니다. 첫 데스크톱 빌드에서 시간 초과가 나면 재시도하기 전에 상태를 확인하세요. 이 격리는 애플리케이션 내 샌드박스 접근을 분리하며 호스트나 컨테이너 엔진 관리자까지 차단하는 기능은 아닙니다.

@@ -1,4 +1,4 @@
-"""Authenticated, loopback-only MCP Streamable HTTP gateway for fixed profiles."""
+"""Authenticated loopback MCP Streamable HTTP gateway for fixed and isolated profiles."""
 
 import argparse
 from collections import Counter
@@ -15,6 +15,7 @@ import select
 import signal
 import stat
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -25,6 +26,9 @@ SLUG = re.compile(r"[a-z][a-z0-9-]{0,31}")
 ROUTE = re.compile(r"/mcp/([a-z][a-z0-9-]{0,31})")
 BEARER = re.compile(r"Bearer ([A-Za-z0-9_-]{32,128})", re.IGNORECASE)
 SESSION_ID = re.compile(r"[A-Za-z0-9_-]{43}")
+SANDBOX_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
+SANDBOX_TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
+ISOLATED_SERVER_NAME = "rpa-sandbox-isolated"
 VNC_HOST = re.compile(r"[A-Za-z0-9:][A-Za-z0-9.:-]{0,252}")
 DISCOVERY_TOOLS = {
     "rpa_workflow_guide", "rpa_list_workflows", "rpa_inspect_workflow",
@@ -32,6 +36,10 @@ DISCOVERY_TOOLS = {
 }
 INPUT_TOOLS = {"rpa_replay_workflow", "rpa_run_pipeline"}
 VNC_TOOLS = INPUT_TOOLS | {"rpa_read_screen"}
+ISOLATED_LIFECYCLE = {
+    "rpa_sandbox_create", "rpa_sandbox_status", "rpa_sandbox_start",
+    "rpa_sandbox_stop", "rpa_sandbox_dispose",
+}
 METHODS = {
     "ping", "tools/list", "tools/call", "resources/list", "resources/read",
     "resources/templates/list", "prompts/list", "prompts/get",
@@ -117,10 +125,40 @@ class Profile:
     recordings: str
     env: dict
     allow_replay: bool
+    isolated_root: str | None = None
+
+    @classmethod
+    def isolated(cls, python, server, root, *, engine="docker", limit=8, allow_replay=False):
+        raw = Path(root)
+        directory = Path(absolute(str(raw), "workspace"))
+        metadata = directory.stat()
+        if raw.is_symlink() or metadata.st_uid != os.getuid() or (metadata.st_mode & 0o077):
+            raise ValueError("isolated_root must be an owner-only, non-symlink directory.")
+        if engine not in ("docker", "podman") or type(limit) is not int or not 1 <= limit <= 128:
+            raise ValueError("Choose docker or podman and an isolated_limit between 1 and 128.")
+        if type(allow_replay) is not bool:
+            raise ValueError("allow_replay must be a boolean.")
+        env = {"RPA_ISOLATED_ROOT": str(directory), "RPA_ISOLATED_ENGINE": engine,
+               "RPA_ISOLATED_LIMIT": str(limit), "RPA_REPLAY_TIMEOUT": "120"}
+        return cls(str(python), str(server), str(directory), "", env, allow_replay, str(directory))
 
     @property
     def tools(self):
-        return DISCOVERY_TOOLS | (VNC_TOOLS if self.allow_replay else set())
+        return (DISCOVERY_TOOLS | (VNC_TOOLS if self.allow_replay else set())
+                | (ISOLATED_LIFECYCLE if self.isolated_root else set()))
+
+    def accepts(self, name, arguments):
+        if not isinstance(name, str) or name not in self.tools or not isinstance(arguments, dict):
+            return False
+        if "workspace_id" in arguments:
+            return False
+        credentials = {"sandbox_id", "sandbox_token"}
+        if not self.isolated_root or name in {"rpa_workflow_guide", "rpa_sandbox_create"}:
+            return not credentials.intersection(arguments)
+        identifier, token = (arguments.get(key) for key in ("sandbox_id", "sandbox_token"))
+        return (isinstance(identifier, str) and SANDBOX_ID.fullmatch(identifier) is not None
+                and isinstance(token, str) and SANDBOX_TOKEN.fullmatch(token) is not None)
+
 
     @property
     def input_key(self):
@@ -149,13 +187,29 @@ def load_config(path):
     required = {"workspace", "recordings"}
     optional = {"env_file", "allow_replay"}
     for name, value in config["environments"].items():
-        if not SLUG.fullmatch(name) or not isinstance(value, dict) or not required <= set(value) <= required | optional:
+        if not SLUG.fullmatch(name) or not isinstance(value, dict):
             raise ValueError("Invalid environment name or configuration fields.")
-        workspace, recordings = [absolute(value[key], key) for key in ("workspace", "recordings")]
-        locations = [Path(workspace), Path(recordings)]
+        if "isolated_root" in value:
+            if set(value) - {"isolated_root", "isolated_engine", "isolated_limit", "allow_replay"}:
+                raise ValueError("An isolated profile must not include fixed workspace, recordings, or VNC settings.")
+            root = value["isolated_root"]
+            if not isinstance(root, str):
+                raise ValueError("isolated_root must be an absolute path.")
+            profile = Profile.isolated(python, server, root, engine=value.get("isolated_engine", "docker"),
+                                       limit=value.get("isolated_limit", 8),
+                                       allow_replay=value.get("allow_replay", False))
+            locations = [Path(profile.isolated_root)]
+        else:
+            if not required <= set(value) <= required | optional:
+                raise ValueError("Invalid environment name or configuration fields.")
+            workspace, recordings = [absolute(value[key], key) for key in ("workspace", "recordings")]
+            locations = [Path(workspace), Path(recordings)]
         if any(a == b or a.is_relative_to(b) or b.is_relative_to(a) for a in locations for b in roots):
             raise ValueError("Different environments must not share or contain each other's data directories.")
         roots.extend(locations)
+        if "isolated_root" in value:
+            profiles[name] = profile
+            continue
         env = {"RPA_VNC_HOST": "127.0.0.1", "RPA_VNC_PORT": "5900", "RPA_REPLAY_TIMEOUT": "120"}
         if "env_file" in value:
             env_path = value["env_file"]
@@ -196,9 +250,17 @@ class Upstream:
         env = {
             "PATH": os.defpath, "HOME": profile.workspace, "TMPDIR": temporary_directory,
             "LANG": "C.UTF-8", "PYTHONUNBUFFERED": "1", "PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK": "True",
-            "OMP_NUM_THREADS": "1", "RPA_RECORDINGS_DIR": profile.recordings,
-            "RPA_WORKSPACE": profile.workspace, **profile.env,
+            "OMP_NUM_THREADS": "1", **profile.env,
         }
+        if not profile.isolated_root:
+            env.update(RPA_WORKSPACE=profile.workspace, RPA_RECORDINGS_DIR=profile.recordings)
+        else:
+            # Use the operator's local engine context for Docker Desktop/rootless Podman.
+            # Never inherit the gateway's VNC or workflow credentials from the host.
+            env["HOME"] = str(Path.home())
+            for key in ("DOCKER_HOST", "CONTAINER_HOST", "XDG_RUNTIME_DIR"):
+                if key in os.environ:
+                    env[key] = os.environ[key]
         self.process = subprocess.Popen(
             [profile.python, profile.server], cwd=profile.workspace, env=env,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -293,10 +355,11 @@ class Gateway(ThreadingHTTPServer):
         self.slots = threading.BoundedSemaphore(MAX_HTTP)
         self.sessions = {}
         self.guard = threading.Lock()
-        self.input_locks = {profile.input_key: threading.Lock() for profile in profiles.values() if profile.allow_replay}
+        self.input_locks = {profile.input_key: threading.Lock() for profile in profiles.values()
+                            if profile.allow_replay and not profile.isolated_root}
         self.interrupted = set()
         self.stop_janitor = threading.Event()
-        self.temp = tempfile.TemporaryDirectory(prefix="rpa-vps-", dir=temporary_parent)
+        self.temp = tempfile.TemporaryDirectory(prefix="rpa-vps-", dir=temporary_parent or ("/tmp" if sys.platform == "darwin" else None))
         self.temp_dirs = {}
         for index, name in enumerate(profiles):
             directory = Path(self.temp.name, str(index))
@@ -536,9 +599,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             result = upstream.exchange(message)
-            protocol = result.get("result", {}).get("protocolVersion")
+            handshake = result.get("result", {})
+            protocol = handshake.get("protocolVersion")
             if protocol not in PROTOCOLS:
                 raise ValueError("Unsupported upstream protocol.")
+            if (self.server.profiles[name].isolated_root
+                    and handshake.get("serverInfo", {}).get("name") != ISOLATED_SERVER_NAME):
+                raise ValueError("MCP bundle does not support isolated mode.")
             upstream.protocol = protocol
             upstream.last_used = time.monotonic()
             self.reply(200, result, MCP_Session_Id=identifier, MCP_Protocol_Version=protocol)
@@ -577,9 +644,9 @@ class Handler(BaseHTTPRequestHandler):
             params = message.get("params", {})
             arguments = params.get("arguments", {})
             tool = params.get("name")
-            if not isinstance(tool, str) or tool not in profile.tools or not isinstance(arguments, dict) or "workspace_id" in arguments:
+            if not profile.accepts(tool, arguments):
                 self.reply(200, {"jsonrpc": "2.0", "id": message["id"], "result": {
-                    "isError": True, "content": [{"type": "text", "text": "Tool not available on this fixed profile."}],
+                    "isError": True, "content": [{"type": "text", "text": "Tool or arguments not available on this profile."}],
                 }})
                 return
         if not upstream.lock.acquire(blocking=False):
@@ -595,7 +662,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.server.discard(identifier, upstream)
                 self.denied(404, "MCP session reached its request limit; create a new session.")
                 return
-            if tool in INPUT_TOOLS:
+            # Isolated MCP serializes operations per authorized sandbox UUID, not per gateway session.
+            if tool in INPUT_TOOLS and not profile.isolated_root:
                 lock = self.server.input_locks[profile.input_key]
                 if not lock.acquire(blocking=False):
                     self.denied(409, "The configured desktop is busy.")
@@ -620,7 +688,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.server.interrupted.add(profile.input_key)
             self.server.discard(identifier, upstream)
             detail = ("Input status is unknown; ask an operator to inspect the desktop."
-                      if input_started else "Profile MCP request did not complete; create a new session.")
+                      if input_started or (profile.isolated_root and tool in INPUT_TOOLS)
+                      else "Profile MCP request did not complete; create a new session.")
             self.denied(504 if isinstance(exc, TimeoutError) else 502, detail)
         finally:
             if input_lock:

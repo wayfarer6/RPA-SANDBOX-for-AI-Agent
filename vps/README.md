@@ -79,3 +79,27 @@ systemctl --user restart rpa-sandbox
 Profiles are discovery-only by default. Set `"allow_replay": true` in `config/gateway.json` only for a dedicated VNC target and reviewed executable recordings. Use a private `env_file` as shown in [the example](environment.example.json); keep a single canonical endpoint for each desktop. Arbitrary shell and VM lifecycle tools are not exposed.
 
 The installed [AGENTS.md](AGENTS.md) and [skill](skills/rpa-sandbox-vps/SKILL.md) teach agents to pause input and open the operator-approved, authenticated HTTPS noVNC viewer in their sandbox browser for human takeover. Wait for the user to return control before resuming. Import those instructions into the agent app if it does not read these files automatically. To create a workflow, record the user's demonstration with the existing RPA Sandbox recorder, review it in the approved workspace, then use the existing replay flow. This installer does not add MCP tools or provide a noVNC service.
+
+## Optional: one MCP endpoint, a sandbox per agent
+
+This uses a separate **isolated** profile. The existing `/mcp/default` profile and its data do not change. Use a VPS package and published core MCPB that both include isolated mode. The installer accepts `--bundle-tag vX.Y.Z` to select that published core tag and switch your existing install without replacing credentials or environments. The old v0.5.34 MCPB does not support this mode.
+
+On a private, trusted host, with Docker and its Compose plugin available to the service user:
+
+```sh
+rpa-sandbox manage add-isolated-environment agent-sandboxes --engine docker --limit 8
+rpa-sandbox manage add-token sage agent-sandboxes
+rpa-sandbox manage add-token atlas agent-sandboxes
+systemctl --user restart rpa-sandbox
+rpa-sandbox doctor http://127.0.0.1:8787/mcp/agent-sandboxes \
+  ~/rpa-sandbox/config/sage.token
+```
+
+Rootless Podman with Compose is an alternative: choose `--engine podman`. On a different machine, use the same endpoint path at your **private** HTTPS Serve URL and configure the exact origin as above. Do not use public Funnel for an isolated profile or expose the engine socket. Gateway authentication and sandbox credentials are separate:
+
+1. Configure the per-agent gateway bearer in its MCP connection's private settings.
+2. Call `rpa_sandbox_create` once with your agent display name in `agent_name` (a label only, not authentication). Save the returned `sandbox_id` and `sandbox_token` together in the agent host's protected credential store. If no protected store is available or the host records raw tool arguments/results, do not use this profile there. Never put the token in chat, a URL, or a shared file.
+3. Pass both values to each sandbox call, including after reconnecting. `rpa_sandbox_status` can check the allocation; `rpa_sandbox_start` starts its managed CPU desktop. Another sandbox's ID alone or paired with the wrong token is rejected. A valid UUID/token pair is a credential: anyone granted the profile who obtains the pair can use it, so never share it between agents.
+4. Stop preserves data. With authorization, `rpa_sandbox_dispose` with `confirm: true` permanently removes the sandbox and invalidates the pair. Do not create a replacement merely because an HTTP session expired.
+
+This endpoint enables managed sandbox lifecycle and discovery. Add `--allow-replay` at profile creation only where playback and screen reads are wanted; authoring and arbitrary shell tools are not exposed over this VPS gateway. HTTP request limits still apply, so if a first desktop build times out, check its status before repeating any action. These are per-sandbox application credentials on a shared host, not isolation from the host operator or container-engine administrator.

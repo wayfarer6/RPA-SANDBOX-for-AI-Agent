@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 import tempfile
 import threading
+import subprocess
 import time
 import unittest
 from unittest.mock import patch
@@ -20,18 +21,45 @@ ALPHA = "a" * 43
 BRAVO = "b" * 43
 CHARLIE = "c" * 43
 FAKE_CHILD = '''
-import json, os, sys, time
+import hashlib, json, os, secrets, sys, time, uuid
+from pathlib import Path
 count = 0
-names = ("rpa_list_workflows", "rpa_read_screen", "rpa_replay_workflow", "rpa_workspace_create", "rpa_sandbox_start")
+names = ("rpa_list_workflows", "rpa_read_screen", "rpa_replay_workflow", "rpa_workspace_create",
+         "rpa_sandbox_start", "rpa_sandbox_create", "rpa_sandbox_dispose", "rpa_sandbox_status")
+isolated = os.environ.get("RPA_ISOLATED_ROOT")
+if isolated:
+    assert not any(name in os.environ for name in ("RPA_WORKSPACE", "RPA_RECORDINGS_DIR", "RPA_VNC_HOST", "VNC_PASSWORD"))
+    root = Path(isolated)
 for line in sys.stdin:
     msg = json.loads(line)
     if "id" not in msg:
         continue
     method = msg["method"]
     if method == "initialize":
-        data = {"protocolVersion": "2025-11-25", "serverInfo": {"name": "mock", "version": "1"}, "capabilities": {"tools": {}}}
+        name = "rpa-sandbox-isolated" if isolated and not (root / "old-bundle").exists() else "mock"
+        data = {"protocolVersion": "2025-11-25", "serverInfo": {"name": name, "version": "1"}, "capabilities": {"tools": {}}}
     elif method == "tools/list":
-        data = {"tools": [{"name": n, "inputSchema": {"properties": {"workspace_id": {}}}} for n in names]}
+        fields = {"workspace_id": {}}
+        if isolated:
+            fields.update(sandbox_id={}, sandbox_token={})
+        data = {"tools": [{"name": n, "inputSchema": {"properties": fields}} for n in names]}
+    elif isolated:
+        params = msg.get("params", {})
+        name, args = params.get("name"), params.get("arguments", {})
+        if name == "rpa_sandbox_create":
+            key, secret = str(uuid.uuid4()), secrets.token_urlsafe(32)
+            (root / key).write_text(hashlib.sha256(secret.encode()).hexdigest())
+            result = {"sandbox_id": key, "sandbox_token": secret, "agent_name": args["agent_name"]}
+            data = {"isError": False, "content": [{"type": "text", "text": json.dumps(result)}]}
+        else:
+            item = root / args["sandbox_id"]
+            if not item.exists() or hashlib.sha256(args["sandbox_token"].encode()).hexdigest() != item.read_text():
+                data = {"isError": True, "content": []}
+            elif name == "rpa_sandbox_dispose" and args.get("confirm") is True:
+                item.unlink()
+                data = {"isError": False, "content": [{"type": "text", "text": "disposed"}]}
+            else:
+                data = {"isError": False, "content": [{"type": "text", "text": json.dumps({"sandbox_id": item.name})}]}
     else:
         count += 1
         if msg.get("params", {}).get("name") == "rpa_replay_workflow":
@@ -62,7 +90,12 @@ class GatewayIntegration(unittest.TestCase):
         self.root = Path(self.temp.name).resolve()
         folder = self.root / "bundle/server"
         folder.mkdir(parents=True)
-        (folder / "server.py").write_text(FAKE_CHILD)
+        source = os.environ.get("RPA_TEST_ISOLATED_BUNDLE")
+        if source and self._testMethodName == "test_isolated_profile_reconnect_and_cross_access":
+            self.bundle = Path(source).resolve()
+        else:
+            (folder / "server.py").write_text(FAKE_CHILD)
+            self.bundle = self.root / "bundle"
         self.environments = {}
         for name in ("alpha", "bravo"):
             workspace = self.root / name / "workspace"
@@ -73,14 +106,18 @@ class GatewayIntegration(unittest.TestCase):
                 "workspace": str(workspace), "recordings": str(recordings),
                 "allow_replay": name == "bravo",
             }
-        self.config = self.root / "gateway.json"
+        self.isolated_root = self.root / "isolated-fixture"
+        self.isolated_root.mkdir(mode=0o700)
+        self.environments["isolated"] = {"isolated_root": str(self.isolated_root), "isolated_limit": 4}
+        self.config = self.root / "config/gateway.json"
+        self.config.parent.mkdir()
         self.raw_config = {
             "port": 8787, "allowed_origins": [ORIGIN], "python": sys.executable,
-            "bundle": str(self.root / "bundle"),
+            "bundle": str(self.bundle),
             "tokens": {
-                "team-a": {"sha256": digest(ALPHA), "environments": ["alpha", "bravo"]},
+                "team-a": {"sha256": digest(ALPHA), "environments": ["alpha", "bravo", "isolated"]},
                 "team-b": {"sha256": digest(BRAVO), "environments": ["alpha"]},
-                "team-c": {"sha256": digest(CHARLIE), "environments": ["bravo"]},
+                "team-c": {"sha256": digest(CHARLIE), "environments": ["bravo", "isolated"]},
             },
             "environments": self.environments,
         }
@@ -209,6 +246,92 @@ class GatewayIntegration(unittest.TestCase):
         self.assertEqual(self.request(token=CHARLIE, environment="bravo", session=b, payload=request)[0], 409)
         first.join(timeout=3)
         self.assertEqual(result, [200])
+
+    def isolated_call(self, session, tool, args=None, *, token=ALPHA):
+        status, headers, body = self.request(token=token, environment="isolated", session=session,
+                                            payload=rpc("tools/call", params={"name": tool, "arguments": args or {}}))
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        return body["result"]
+
+    def test_isolated_profile_reconnect_and_cross_access(self):
+        self.assertEqual(self.initialize(BRAVO, "isolated")[0], 401)
+        self.assertEqual(self.initialize(ALPHA, "isolated", Origin="https://untrusted.test")[0], 403)
+        status, headers, _ = self.initialize(ALPHA, "isolated")
+        self.assertEqual(status, 200)
+        a = headers["MCP-Session-Id"]
+        b = self.initialize(CHARLIE, "isolated")[1]["MCP-Session-Id"]
+        listing = self.request(environment="isolated", session=a, payload=rpc("tools/list"))[2]
+        tools = {row["name"]: row["inputSchema"]["properties"] for row in listing["result"]["tools"]}
+        self.assertIn("rpa_sandbox_create", tools)
+        self.assertIn("rpa_sandbox_dispose", tools)
+        self.assertIn("sandbox_token", tools["rpa_sandbox_status"])
+        self.assertNotIn("workspace_id", tools["rpa_sandbox_status"])
+        self.assertNotIn("rpa_workspace_create", tools)
+        self.assertNotIn("rpa_replay_workflow", tools)
+        self.assertTrue(self.isolated_call(a, "rpa_sandbox_status")["isError"])
+        self.assertTrue(self.isolated_call(a, "rpa_workspace_create")["isError"])
+        a_key = self.isolated_call(a, "rpa_sandbox_create", {"agent_name": "Sage"})
+        b_key = self.isolated_call(b, "rpa_sandbox_create", {"agent_name": "Atlas"}, token=CHARLIE)
+        self.assertFalse(a_key["isError"])
+        self.assertFalse(b_key["isError"])
+        self.assertEqual(json.loads(a_key["content"][0]["text"])["agent_name"], "Sage")
+        self.assertEqual(json.loads(b_key["content"][0]["text"])["agent_name"], "Atlas")
+        def credentials(response):
+            payload = json.loads(response["content"][0]["text"])
+            return {name: payload[name] for name in ("sandbox_id", "sandbox_token")}
+        a_key, b_key = credentials(a_key), credentials(b_key)
+        self.assertNotEqual(a_key["sandbox_id"], b_key["sandbox_id"])
+        spoofed = dict(a_key, sandbox_token=b_key["sandbox_token"])
+        self.assertTrue(self.isolated_call(b, "rpa_sandbox_status", spoofed, token=CHARLIE)["isError"])
+        self.assertTrue(self.isolated_call(b, "rpa_sandbox_dispose", dict(spoofed, confirm=True), token=CHARLIE)["isError"])
+        self.assertEqual(self.request("DELETE", environment="isolated", session=a)[0], 204)
+        a = self.initialize(ALPHA, "isolated")[1]["MCP-Session-Id"]
+        status = self.isolated_call(a, "rpa_sandbox_status", a_key)
+        self.assertFalse(status["isError"], status)
+        self.assertNotIn(a_key["sandbox_token"], json.dumps(status))
+        self.assertFalse(self.isolated_call(a, "rpa_sandbox_dispose", dict(a_key, confirm=True))["isError"])
+        self.assertTrue(self.isolated_call(a, "rpa_sandbox_status", a_key)["isError"])
+        self.assertFalse(self.isolated_call(b, "rpa_sandbox_status", b_key, token=CHARLIE)["isError"])
+
+    def test_isolated_profile_fails_closed_with_old_mcpb(self):
+        (self.isolated_root / "old-bundle").touch()
+        self.assertEqual(self.initialize(ALPHA, "isolated")[0], 502)
+        self.assertFalse(self.server.sessions)
+        self.assertEqual(self.initialize(ALPHA, "alpha")[0], 200)
+
+    def test_isolated_profile_config_validates_paths_and_never_adds_fixed_settings(self):
+        config = self.raw_config["environments"]["isolated"]
+        config["workspace"] = self.environments["alpha"]["workspace"]
+        self.config.write_text(json.dumps(self.raw_config))
+        with self.assertRaisesRegex(ValueError, "must not include fixed"):
+            load_config(self.config)
+        del config["workspace"]
+        self.isolated_root.chmod(0o755)
+        self.config.write_text(json.dumps(self.raw_config))
+        with self.assertRaisesRegex(ValueError, "owner-only"):
+            load_config(self.config)
+        self.isolated_root.chmod(0o700)
+        config["isolated_root"] = self.environments["alpha"]["workspace"]
+        Path(config["isolated_root"]).chmod(0o700)
+        self.config.write_text(json.dumps(self.raw_config))
+        with self.assertRaisesRegex(ValueError, "must not share"):
+            load_config(self.config)
+
+    def test_manage_add_isolated_validates_bundle_and_creates_private_root(self):
+        manage = Path(__file__).with_name("manage.py")
+        command = [sys.executable, str(manage), "--config", str(self.config),
+                   "add-isolated-environment", "team", "--engine", "podman", "--limit", "3"]
+        refused = subprocess.run(command, capture_output=True, text=True)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("isolated-mode-capable MCPB", refused.stderr)
+        (self.bundle / "server" / "isolated.py").touch()
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        profile = load_config(self.config)[2]["team"]
+        self.assertEqual(profile.env["RPA_ISOLATED_ENGINE"], "podman")
+        self.assertEqual(profile.env["RPA_ISOLATED_LIMIT"], "3")
+        self.assertEqual(Path(profile.isolated_root).stat().st_mode & 0o777, 0o700)
 
     def test_private_config_and_separate_directories(self):
         self.config.chmod(0o644)

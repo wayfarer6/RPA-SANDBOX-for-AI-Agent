@@ -18,11 +18,11 @@ Usage: rpa-sandbox <command>
   doctor [URL TOKEN_FILE]   Verify MCP initialize and tools/list (no replay)
   service install           Register the current install with systemd --user
   service status            Show the user service status
-  manage ...                Add/revoke tokens or configure environments and origins
+  manage ...                Manage fixed or isolated environments, tokens and origins
 
 Installer: bash install.sh [--home DIR] [--python PYTHON]
                            [--ocr none|paddle] [--port PORT]
-                           [--no-start] [--install-deps] [--dry-run]
+                           [--bundle-tag vX.Y.Z] [--no-start] [--install-deps] [--dry-run]
 Defaults: ~/rpa-sandbox, no OCR packages, 127.0.0.1:8787, start systemd user service.
 """
 
@@ -50,7 +50,13 @@ def show_status(root, doc, unit):
     print("  Install:       "+str(root))
     print(f"  Gateway:       {'running' if gateway_ok(port, next(iter(doc['environments']))) else 'not responding'} (127.0.0.1:{port})")
     print("  MCPB:          "+Path(doc["bundle"]).name)
-    print("  Environments:  "+", ".join(f"{name} ({'replay enabled' if item.get('allow_replay') else 'discovery only'})" for name,item in doc["environments"].items()))
+    environments = []
+    for name, item in doc["environments"].items():
+        mode = "isolated: lifecycle" if "isolated_root" in item else "fixed: discovery"
+        if item.get("allow_replay"):
+            mode += " + replay"
+        environments.append(f"{name} ({mode})")
+    print("  Environments:  "+", ".join(environments))
     print(f"  Agent tokens:  {len(doc['tokens'])} configured (values hidden)")
     result=run(["systemctl","--user","show",unit+".service","-p","LoadState","-p","ActiveState","-p","UnitFileState"])
     if result and result.returncode==0:

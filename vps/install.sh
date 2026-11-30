@@ -4,6 +4,7 @@ umask 077
 
 PRODUCT=rpa-sandbox-for-vps
 VERSION=v0.5.34
+SWITCH_BUNDLE=0
 ROOT="${HOME:?}/rpa-sandbox"
 PYTHON="${PYTHON:-python3}"
 OCR=none
@@ -19,21 +20,24 @@ usage() {
   cat <<'EOF'
 rpa-sandbox-for-vps installer (Linux)
 
-Usage: bash install.sh [--home DIR] [--python PYTHON] [--ocr none|paddle] [--port PORT] [--no-start] [--install-deps] [--dry-run]
+Usage: bash install.sh [--home DIR] [--python PYTHON] [--ocr none|paddle] [--port PORT] [--bundle-tag vX.Y.Z] [--no-start] [--install-deps] [--dry-run]
 
 Defaults: ~/rpa-sandbox, python3, no OCR dependencies, 127.0.0.1:8787.
 --dry-run    Show the steps without writing files, downloading, or running Tailscale.
 --no-start   Skip systemd registration and startup.
 --install-deps  Use sudo apt-get for basic prerequisites (Debian/Ubuntu).
 --ocr paddle Install the release's CPU OCR and Robot Framework dependencies.
+--bundle-tag Install a specific published, checksum-verified MCPB release.
+             If already installed, switch the gateway to the selected bundle.
 EOF
 }
 while (( $# )); do
   case "$1" in
-    --home|--python|--ocr|--port)
+    --home|--python|--ocr|--port|--bundle-tag)
       (( $# >= 2 )) && [[ -n "$2" && "$2" != --* ]] || { usage >&2; exit 2; }
       case "$1" in
         --home) ROOT=$2 ;; --python) PYTHON=$2 ;; --ocr) OCR=$2 ;; --port) PORT=$2 ;;
+        --bundle-tag) VERSION=$2; SWITCH_BUNDLE=1 ;;
       esac
       shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
@@ -60,6 +64,7 @@ EOF
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then printf '\033[0m'; fi
 printf 'Install: %s\nBundle: %s | OCR: %s | Local port: %s\n' "$ROOT" "$VERSION" "$OCR" "$PORT"
 [[ "$ROOT" == /* && "$ROOT" != / && "$ROOT" != *$'\n'* ]] || fail 'Use an absolute home directory other than /.'
+[[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail 'Require a published core tag formatted as vX.Y.Z.'
 [[ "$OCR" == none || "$OCR" == paddle ]] || fail 'OCR must be none or paddle.'
 [[ "$PORT" =~ ^[1-9][0-9]{0,4}$ ]] && ((PORT >= 1024 && PORT <= 65535)) || fail 'Choose a non-root local port, 1024–65535.'
 
@@ -152,14 +157,33 @@ install -m 600 "$SOURCE/cli.py" "$ROOT/bin/cli.py"
 for rel in AGENTS.md skills/rpa-sandbox-vps/SKILL.md; do
   if [[ ! -e "$ROOT/$rel" && ! -L "$ROOT/$rel" ]]; then install -m 600 "$SOURCE/$rel" "$ROOT/$rel"; fi
 done
-"$PYTHON" - "$ROOT" "$RUNTIME" "$VERSION" "$PORT" <<'PY'
+"$PYTHON" - "$ROOT" "$RUNTIME" "$VERSION" "$PORT" "$SWITCH_BUNDLE" <<'PY'
 import hashlib, json, os, pathlib, secrets, sys, tempfile
 root=pathlib.Path(sys.argv[1])
 config=root/"config/gateway.json"
+bundle=root/"releases"/sys.argv[3]
 if config.exists():
     if config.is_symlink() or config.stat().st_mode & 0o077:
         raise SystemExit("Existing gateway.json must be a private regular file.")
-    print("Keeping the existing gateway configuration and credentials.")
+    if sys.argv[5] == "1":
+        document=json.loads(config.read_text())
+        if (any("isolated_root" in item for item in document["environments"].values())
+                and not (bundle/"server/isolated.py").is_file()):
+            raise SystemExit("The selected MCPB does not support existing isolated environments.")
+        document["bundle"], document["python"] = str(bundle), sys.argv[2]
+        temporary=None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w",dir=config.parent,delete=False) as f:
+                temporary=pathlib.Path(f.name)
+                json.dump(document,f,indent=2)
+                f.write("\n")
+            os.replace(temporary,config)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+        print("Updated the MCPB selection without changing environments or credentials.")
+    else:
+        print("Keeping the existing gateway configuration and credentials.")
     sys.exit(0)
 
 secret_file=root/"config/default-agent.token"
@@ -170,7 +194,7 @@ workspace=root/"workspaces/default"
 recordings=root/"recordings/default"
 document={
     "port":int(sys.argv[4]), "allowed_origins":[],
-    "python":sys.argv[2], "bundle":str(root/"releases"/sys.argv[3]),
+    "python":sys.argv[2], "bundle":str(bundle),
     "tokens":{"default-agent":{"sha256":hashlib.sha256(token.encode()).hexdigest(),"environments":["default"]}},
     "environments":{"default":{"workspace":str(workspace),"recordings":str(recordings)}},
 }

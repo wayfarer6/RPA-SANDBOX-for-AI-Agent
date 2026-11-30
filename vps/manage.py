@@ -8,9 +8,10 @@ from pathlib import Path
 import re
 import secrets
 import tempfile
+from gateway import load_config
 from urllib.parse import urlsplit
 
-SLUG=re.compile(r"[a-z][a-z0-9-]{0,39}\Z")
+SLUG=re.compile(r"[a-z][a-z0-9-]{0,31}\Z")
 
 
 def slug(value):
@@ -36,6 +37,11 @@ def main():
     sub=p.add_subparsers(dest="command", required=True)
     q=sub.add_parser("add-environment")
     q.add_argument("name", type=slug)
+    q=sub.add_parser("add-isolated-environment")
+    q.add_argument("name", type=slug)
+    q.add_argument("--engine", choices=("docker", "podman"), default="docker")
+    q.add_argument("--limit", type=int, choices=range(1, 129), metavar="1-128", default=8)
+    q.add_argument("--allow-replay", action="store_true")
     q=sub.add_parser("add-token")
     q.add_argument("name", type=slug)
     q.add_argument("environments", type=slug, nargs="+")
@@ -60,6 +66,34 @@ def main():
             recordings.mkdir(parents=True, exist_ok=True)
             config["environments"][args.name]={"workspace":str(workspace),"recordings":str(recordings)}
             write_config(config_file,config)
+        elif args.command=="add-isolated-environment":
+            if args.name in config["environments"]:
+                p.error("Environment already exists.")
+            if not Path(config["bundle"], "server", "isolated.py").is_file():
+                p.error("Install an isolated-mode-capable MCPB before configuring this environment.")
+            data_root=config_file.resolve().parent.parent/"isolated"
+            if data_root.is_symlink():
+                p.error("Isolated data parent must not be a symlink.")
+            data_root.mkdir(mode=0o700, exist_ok=True)
+            directory=data_root/args.name
+            try:
+                directory.mkdir(mode=0o700)
+            except FileExistsError:
+                p.error("Isolated environment directory already exists; no configuration was changed.")
+            config["environments"][args.name]={
+                "isolated_root":str(directory), "isolated_engine":args.engine,
+                "isolated_limit":args.limit, "allow_replay":args.allow_replay,
+            }
+            try:
+                # Validate the exact candidate, including overlap with legacy workspaces.
+                with tempfile.TemporaryDirectory(dir=config_file.parent) as temporary:
+                    candidate=Path(temporary)/"gateway.json"
+                    write_config(candidate,config)
+                    load_config(candidate)
+                write_config(config_file,config)
+            except BaseException:
+                directory.rmdir()
+                raise
         elif args.command=="add-token":
             if args.name in config["tokens"] or not set(args.environments)<=config["environments"].keys():
                 p.error("Token name already exists or an environment is unknown.")
