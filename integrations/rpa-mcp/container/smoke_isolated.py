@@ -58,6 +58,7 @@ def check(path, restart):
         entries = {entry["name"]: entry for entry in call("tools/list")["result"]["tools"]}
         assert {"rpa_sandbox_create", "rpa_sandbox_dispose"} <= entries.keys()
         assert "rpa_workspace_list" not in entries
+        assert call("resources/read", uri="skill://rpa-sandbox/SKILL.md")["result"]["contents"][0]["text"]
         assert set(entries["rpa_list_workflows"]["inputSchema"]["required"]) >= {"sandbox_id", "sandbox_token"}
         tool("rpa_list_workflows", allowed=False)
         tool("rpa_list_workflows", {"sandbox_id": "../../default", "sandbox_token": "not-a-token"}, allowed=False)
@@ -71,6 +72,7 @@ def check(path, restart):
         tool("rpa_sandbox_create", allowed=False)
         first, second = create("First smoke agent"), create("두 번째 테스트 에이전트")
         assert first["sandbox_id"] != second["sandbox_id"] and first["sandbox_token"] != second["sandbox_token"]
+        assert tool("rpa_sandbox_status", first)["status"] == "not_created"
         tool("rpa_create_collection", {**first, "title": "First sandbox only"})
         tool("rpa_list_collections", {**first, "sandbox_token": second["sandbox_token"]}, allowed=False)
         assert tool("rpa_list_collections", second)["collections"] == []

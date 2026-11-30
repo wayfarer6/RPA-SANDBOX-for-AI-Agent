@@ -7,7 +7,7 @@ export RPA_MCP_IMAGE="${1:-local/rpa-mcp:smoke}"
 export RPA_STDIO_UID="$(id -u)" RPA_STDIO_GID="$(id -g)"
 RPA_STDIO_ROOT="$(mktemp -d)"
 export RPA_STDIO_ROOT
-mkdir -p "$RPA_STDIO_ROOT/"{ipc,recordings,workspaces/default}
+install -d -m 0700 "$RPA_STDIO_ROOT/ipc" "$RPA_STDIO_ROOT/workspaces/isolated"
 project="rpa-mcp-smoke-$$"
 dc() { docker compose -p "$project" -f "$here/compose.yml" "$@"; }
 cleanup() {
@@ -26,9 +26,7 @@ test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$cid")" = true
 test "$(docker inspect --format '{{len .HostConfig.PortBindings}}' "$cid")" = 0
 test "$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/run/docker.sock"}}found{{end}}{{end}}' "$cid")" = ''
 dc exec -T mcp docker compose version
-python3 "$here/smoke.py" "$RPA_STDIO_ROOT/ipc/rpa.sock"
-
-isolated_dc=(docker compose -p "$project" -f "$here/compose.yml" -f "$here/compose.isolated.yml")
-"${isolated_dc[@]}" config --quiet
-"${isolated_dc[@]}" up -d --pull never
-python3 "$here/smoke_isolated.py" "$RPA_STDIO_ROOT/ipc/rpa.sock" "${isolated_dc[@]}" restart mcp
+python3 "$here/smoke_isolated.py" "$RPA_STDIO_ROOT/ipc/rpa.sock" \
+  docker compose -p "$project" -f "$here/compose.yml" restart mcp
+test ! -e "$RPA_STDIO_ROOT/workspaces/default"
+test ! -e "$RPA_STDIO_ROOT/recordings"

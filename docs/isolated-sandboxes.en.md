@@ -2,13 +2,13 @@
 
 [한국어](isolated-sandboxes.ko.md)
 
-**Isolated STDIO mode** is an opt-in for a trusted macOS or Linux MCP host. One server can serve multiple agents. Each sandbox has its own UUID, container workspace, and recordings. The legacy personal workspace remains the default; enabling isolated mode does not import or delete it.
+**Isolated STDIO mode** lets one trusted macOS or Linux MCP server serve multiple agents. Each sandbox has its own UUID, container workspace, and recordings. There is no shared default sandbox. The packaged Docker service uses this mode. Desktop and MCPB personal connections can still use an explicitly configured, trusted VNC target and recordings directory.
 
 ## Configure the host
 
-- **MCPB:** Install the bundle, then select a new private folder under **Isolated sandbox directory (optional, macOS/Linux)**. Leave it unset for a personal workspace.
+- **MCPB:** Install the bundle, then select a new private folder under **Isolated sandbox directory (optional, macOS/Linux)**. Leave it unset only for a personal connection with its own explicitly configured VNC target and recordings directory.
 - **Unpacked bundle or desktop app resources:** Set `RPA_ISOLATED_ROOT` to the absolute path of a dedicated private directory. Run `server/server.py` with the same Python environment the MCP host already uses. Set `RPA_ISOLATED_ENGINE` to `docker` (default) or `podman` before starting the server, and optionally adjust `RPA_ISOLATED_LIMIT` (default 8). The administrator selects the engine; the agents use the CPU profile.
-- **Linux server/container:** Follow the [Compose instructions](../integrations/rpa-mcp/container/README.md#optional-isolated-sandboxes-for-several-agents). Leave the port closed. Connect the same-host STDIO relay to an MCP app and grant it only to the intended agents.
+- **Linux server/container:** Follow the [Compose instructions](../integrations/rpa-mcp/container/README.md#give-each-agent-its-own-sandbox). Leave the port closed. Connect the same-host STDIO relay to an MCP app and grant it only to the intended agents.
 
 Start with a fresh directory that isn't accessible to other local users or mounted into guest desktops. For example, when configuring a local STDIO client to launch the unpacked bundle:
 

@@ -202,7 +202,7 @@
     "workspace": {
       "type": "directory",
       "title": "Workspace",
-      "description": "Default absolute workspace. Agents can create child workspaces and route requests by workspace_id.",
+      "description": "Optional explicit workspace for a personal VNC connection. This does not provision an agent sandbox.",
       "required": false
     }
   },

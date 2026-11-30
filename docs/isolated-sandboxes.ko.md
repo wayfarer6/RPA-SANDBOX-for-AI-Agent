@@ -2,13 +2,13 @@
 
 [English](isolated-sandboxes.en.md)
 
-**격리 STDIO 모드**는 신뢰할 수 있는 macOS·Linux MCP 호스트에서 선택해 켭니다. 서버 하나를 여러 에이전트가 쓰더라도 각 샌드박스의 UUID, 컨테이너 워크스페이스, 녹화 폴더가 따로 유지됩니다. 기본값은 기존 개인용 워크스페이스이며 격리 모드를 켜도 기존 데이터는 자동으로 가져오거나 지우지 않습니다.
+**격리 STDIO 모드**에서는 신뢰할 수 있는 macOS·Linux MCP 서버 하나로 여러 에이전트를 지원합니다. 각 샌드박스의 UUID, 컨테이너 워크스페이스, 녹화 폴더는 따로 유지하며, 기본 공유 샌드박스는 없습니다. 패키지의 Docker 서비스는 이 모드를 사용합니다. 데스크톱 및 MCPB의 개인 연결은 직접 지정한 전용 VNC와 녹화 폴더를 계속 사용할 수 있습니다.
 
 ## 호스트 설정
 
-- **MCPB:** 번들을 설치한 뒤 **Isolated sandbox directory (optional, macOS/Linux)**에서 새 비공개 폴더를 선택하세요. 개인용 연결을 그대로 쓰려면 비워 두세요.
+- **MCPB:** 번들을 설치한 뒤 **Isolated sandbox directory (optional, macOS/Linux)**에서 새 비공개 폴더를 선택하세요. 개인 전용 VNC와 녹화 폴더를 직접 지정해 연결할 때만 이 항목을 비워 두세요.
 - **압축을 푼 번들이나 데스크톱 앱 리소스:** `RPA_ISOLATED_ROOT`에 샌드박스 전용 비공개 폴더의 절대 경로를 지정하고, 기존 MCP용 Python으로 `server/server.py`를 실행하세요. 관리자는 시작 전에 `RPA_ISOLATED_ENGINE`을 `docker`(기본값) 또는 `podman`으로 설정할 수 있고, 필요하면 `RPA_ISOLATED_LIMIT`(기본 8개)을 조정할 수 있습니다. 엔진은 관리자가 선택하며 에이전트는 CPU 프로필을 사용합니다.
-- **Linux 서버·컨테이너:** [Compose 설정](../integrations/rpa-mcp/container/README.ko.md#선택-사항-에이전트별-격리-샌드박스)을 사용하세요. 포트를 공개하지 않고 같은 호스트에서 STDIO 릴레이를 MCP 앱에 등록한 뒤 지정한 에이전트에게만 허용하세요.
+- **Linux 서버·컨테이너:** [Compose 설정](../integrations/rpa-mcp/container/README.ko.md#에이전트마다-샌드박스-만들기)을 사용하세요. 포트를 공개하지 않고 같은 호스트에서 STDIO 릴레이를 MCP 앱에 등록한 뒤 지정한 에이전트에게만 허용하세요.
 
 다른 로컬 사용자가 읽을 수 없고 게스트 데스크톱에 마운트되지 않는 새 폴더를 쓰세요. 로컬 STDIO 클라이언트에서 압축을 푼 번들을 실행하는 예시입니다.
 

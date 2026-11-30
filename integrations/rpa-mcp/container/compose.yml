@@ -12,24 +12,20 @@ services:
     tmpfs:
       - /tmp:mode=1777
     environment:
-      RPA_WORKSPACE: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT to an absolute Linux host path}/workspaces/default"
-      RPA_RECORDINGS_DIR: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/recordings"
+      RPA_ISOLATED_ROOT: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT to an absolute Linux host path}/workspaces/isolated"
+      RPA_ISOLATED_ENGINE: docker
+      RPA_ISOLATED_LIMIT: "${RPA_ISOLATED_LIMIT:-8}"
     volumes:
       - type: bind
         source: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/ipc"
         target: /ipc
         bind:
           create_host_path: false
-      # Host paths are identical inside the sidecar so sibling desktop containers
-      # created by the optional host Docker daemon mount the correct workspace.
+      # Mount only isolated state, never any former shared workspace or recordings.
+      # Preserve the absolute path for sibling desktops managed by host Docker.
       - type: bind
-        source: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/workspaces"
-        target: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/workspaces"
-        bind:
-          create_host_path: false
-      - type: bind
-        source: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/recordings"
-        target: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/recordings"
+        source: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/workspaces/isolated"
+        target: "${RPA_STDIO_ROOT:?Set RPA_STDIO_ROOT}/workspaces/isolated"
         bind:
           create_host_path: false
     healthcheck:
