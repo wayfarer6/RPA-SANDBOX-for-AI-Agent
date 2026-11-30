@@ -4,6 +4,19 @@
 
 **같은 Mac에서** OpenBot Desktop과 RPA Sandbox Desktop을 실행하면, Tailscale·VPS·공개 URL 없이 연결할 수 있습니다. OpenBot에서 원격 또는 가입한 서버가 아니라 **이 Mac에서 실행되는 서버와 에이전트**를 선택하세요. 아래의 `127.0.0.1`은 MCP에 접속하는 컴퓨터 자신을 가리킵니다.
 
+## 중요: 공유 Vault에서는 UUID와 토큰을 에이전트별로 지정하세요
+
+OpenBot의 **Saved items → API keys**에서 샌드박스마다 아래처럼 두 항목을 만들고, 각 항목은 담당 에이전트에게만 지정하세요. **All agents**로 두지 마세요.
+
+| 담당 에이전트 | UUID 항목 이름 | 토큰 항목 이름 |
+| --- | --- | --- |
+| Atlas | `RPA_SANDBOX_ID_ATLAS` | `RPA_SANDBOX_TOKEN_ATLAS` |
+| Sage | `RPA_SANDBOX_ID_SAGE` | `RPA_SANDBOX_TOKEN_SAGE` |
+
+에이전트는 자기 두 항목만 사용하고 공용 키나 다른 에이전트의 값을 읽거나 덮어쓰지 않습니다. 항목 하나가 빠져 있거나 자격이 맞지 않으면 자동으로 새 샌드박스를 만들지 말고 운영자에게 확인하세요. OpenBot은 에이전트가 같은 시스템 계정으로 실행될 수 있음을 Vault에 안내합니다. 개별 할당과 키 이름은 실수를 줄이지만, 그런 구성에서 API 키 파일에 대한 접근 차단을 보장하지 않습니다. 서로 신뢰하지 않는 에이전트는 운영 환경이나 시스템 계정을 분리하세요.
+
+이 설정은 [UUID·토큰 격리 모드](isolated-sandboxes.ko.md)에 해당하며, 아래에 소개하는 기존 `/mcp/default` 방식에 토큰을 추가하라는 뜻이 아닙니다.
+
 ## 1. RPA Sandbox에서 로컬 HTTP 서버 켜기
 
 1. RPA Sandbox를 열고 워크플로가 들어 있는 workspace를 선택합니다.

@@ -2,6 +2,8 @@
 
 [English](isolated-sandboxes.en.md)
 
+> **중요:** OpenBot 공유 Vault에서는 UUID·토큰 두 항목을 모두 담당 에이전트에게만 할당하세요. [Atlas·Sage 예시와 보안 주의사항](openbot-local.ko.md#중요-공유-vault에서는-uuid와-토큰을-에이전트별로-지정하세요).
+
 **격리 STDIO 모드**에서는 신뢰할 수 있는 macOS·Linux MCP 서버 하나로 여러 에이전트를 지원합니다. 각 샌드박스의 UUID, 컨테이너 워크스페이스, 녹화 폴더는 따로 유지하며, 기본 공유 샌드박스는 없습니다. 패키지의 Docker 서비스는 이 모드를 사용합니다. 데스크톱 및 MCPB의 개인 연결은 직접 지정한 전용 VNC와 녹화 폴더를 계속 사용할 수 있습니다.
 
 ## 호스트 설정

@@ -8,7 +8,7 @@ Linux VPS에서 일반 사용자로 실행하세요. 스크립트를 먼저 파�
 
 ```sh
 curl -fsSLo rpa-sandbox-install.sh \
-  https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/desktop-v0.1.13/vps/quick-install.sh
+  https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/desktop-v0.1.14/vps/quick-install.sh
 bash rpa-sandbox-install.sh --help
 bash rpa-sandbox-install.sh
 export PATH="$HOME/.local/bin:$PATH"

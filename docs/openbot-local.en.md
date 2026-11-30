@@ -4,6 +4,19 @@
 
 Run OpenBot Desktop and RPA Sandbox Desktop **on the same Mac**. You do not need Tailscale, a VPS, or a public URL. In OpenBot, use the server and agent running on this Mac rather than a remote or joined server. Here, `127.0.0.1` means the computer making the MCP request.
 
+## Important: assign each agent its own Vault UUID and token
+
+In OpenBot's **Saved items → API keys**, create two entries for each sandbox and assign each entry only to its intended agent, not **All agents**.
+
+| Agent | UUID entry | Token entry |
+| --- | --- | --- |
+| Atlas | `RPA_SANDBOX_ID_ATLAS` | `RPA_SANDBOX_TOKEN_ATLAS` |
+| Sage | `RPA_SANDBOX_ID_SAGE` | `RPA_SANDBOX_TOKEN_SAGE` |
+
+Agents must use only their own pair, never shared names or another agent's entries. If either entry is missing or authentication fails, ask the operator rather than allocating a replacement or overwriting entries. OpenBot's Vault warns that agents may run under the same system user. Separate names and assignments prevent accidental crossover but do not guarantee API-key file isolation in that setup. Use separate host instances or system accounts for mutually untrusted agents.
+
+This applies to [UUID/token isolated mode](isolated-sandboxes.en.md), not the older `/mcp/default` setup documented below.
+
 ## 1. Start the local RPA Sandbox HTTP server
 
 1. Open RPA Sandbox and select the workspace with the workflows you want to list.

@@ -2,6 +2,8 @@
 
 [한국어](isolated-sandboxes.ko.md)
 
+> **Important:** In a shared OpenBot Vault, assign both entries only to the intended agent. [See the Atlas and Sage example and security caveat](openbot-local.en.md#important-assign-each-agent-its-own-vault-uuid-and-token).
+
 **Isolated STDIO mode** lets one trusted macOS or Linux MCP server serve multiple agents. Each sandbox has its own UUID, container workspace, and recordings. There is no shared default sandbox. The packaged Docker service uses this mode. Desktop and MCPB personal connections can still use an explicitly configured, trusted VNC target and recordings directory.
 
 ## Configure the host
