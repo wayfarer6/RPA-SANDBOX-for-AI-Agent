@@ -1,6 +1,6 @@
 # Self-hosted Agent Sandbox
 
-[English](README.md)
+[English](README.md) · [홈서버 실측과 캡처](TAILNET-TEST.ko.md)
 
 ## Quick Start
 
@@ -53,6 +53,24 @@ rpa-sandbox doctor https://vps.example-tailnet.ts.net:8443/mcp/default \
 Rakazo나 OpenBot에서 원격 **Streamable HTTP**로 등록할 때 그 주소에 `/mcp/default`를 붙이고, 토큰은 비공개 인증 입력란에만 넣습니다. 실접속은 Mac 브라우저가 아니라 **각 앱 서버/컨테이너**에서 확인해야 합니다. Rakazo가 사설 주소를 거부하면 먼저 배포 소유자 권한을 확인하세요. 모든 사용자에게 영향을 주는 사설 MCP 허용 옵션은 설치기가 바꾸지 않습니다. [Rakazo 가이드](https://rakazo.com/docs/self-host-integrations/#mcp-servers) · [OpenBot 원격 MCP 예시](https://openbot.run/plugins/omnisend)
 
 공개 Funnel은 쓰지 않습니다. 이 예제 Serve 경로를 내릴 때는 `sudo tailscale serve --https=8443 off`만 실행합니다.
+
+## 선택: Tailnet에 가입할 수 없는 앱에서 공개 Funnel 쓰기
+
+다른 장소라도 Tailnet에 가입할 수 있으면 **Serve를 그대로** 사용하세요. 가입할 수 없는 외부 서비스만 필요하다면 [Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel)로 공개 HTTPS 주소를 만들 수 있습니다. **인터넷 전체에 연결 주소가 열립니다.** 아래는 별도 데이터 폴더와 토큰을 쓰는 조회 전용 공개 예시입니다. 개인 녹화, noVNC, VNC, 재생 프로필은 공개하지 마세요. Bearer 인증을 제거하지 마세요.
+
+```sh
+# Quick Start에서 받은 파일로 별도 인스턴스 설치
+RPA_SKIP_PATH_LINK=1 RPA_SERVICE_NAME=rpa-sandbox-public \
+  bash rpa-sandbox-install.sh --home "$HOME/rpa-sandbox-public" --port 8788
+tailscale funnel status
+# 10000이 비어 있는 경우에만. 기존 Serve와 같은 포트를 사용하지 않습니다.
+sudo tailscale funnel --bg --https=10000 http://127.0.0.1:8788
+# Funnel 출력에 표시된 실제 HTTPS origin으로 바꾸세요.
+"$HOME/rpa-sandbox-public/bin/rpa-sandbox" manage allow-origin https://vps.example-tailnet.ts.net:10000
+systemctl --user restart rpa-sandbox-public
+```
+
+외부에서 `https://…:10000/mcp/default`를 등록하고 이 인스턴스의 전용 토큰만 사용합니다. 토큰 없이 접속하면 인증 오류가 나야 합니다. MagicDNS·인증서와 Tailnet의 Funnel 허용 정책이 필요할 수 있습니다. 종료: `sudo tailscale funnel --https=10000 off`. 이 문서의 실제 테스트에서는 Funnel을 켜지 않았습니다.
 
 ## 여러 에이전트와 사람이 함께 쓰기
 

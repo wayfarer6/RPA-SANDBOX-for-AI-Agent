@@ -1,6 +1,6 @@
 # Self-hosted Agent Sandbox
 
-[한국어](README.ko.md)
+[한국어](README.ko.md) · [Home-server verification and capture](TAILNET-TEST.md)
 
 ## Quick Start
 
@@ -48,6 +48,24 @@ rpa-sandbox doctor https://vps.example-tailnet.ts.net:8443/mcp/default \
 Enter the HTTPS URL as a custom **Streamable HTTP** MCP endpoint in Rakazo or OpenBot and add the bearer token using its private credential field. Verify DNS, trusted TLS and discovery from each app server, not just from your desktop. Check Rakazo's deployment-owner/private endpoint rules before considering a deployment-wide private endpoint setting. [Rakazo MCP guide](https://rakazo.com/docs/self-host-integrations/#mcp-servers) · [OpenBot remote MCP example](https://openbot.run/plugins/omnisend)
 
 To stop just this example route: `sudo tailscale serve --https=8443 off`.
+
+## Optional: public HTTPS for clients that cannot join the tailnet
+
+If a remote device can join your tailnet, keep using **Serve**. For a client that cannot, [Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel) can publish an HTTPS URL **to the public internet**. Use a separate, discovery-only gateway with clean folders and dedicated bearer tokens. Do not publish private recordings, playback access, VNC, or noVNC. Keep authentication enabled.
+
+```sh
+# Use the installer downloaded in Quick Start:
+RPA_SKIP_PATH_LINK=1 RPA_SERVICE_NAME=rpa-sandbox-public \
+  bash rpa-sandbox-install.sh --home "$HOME/rpa-sandbox-public" --port 8788
+tailscale funnel status
+# Only if 10000 is unused; do not reuse your existing Serve port.
+sudo tailscale funnel --bg --https=10000 http://127.0.0.1:8788
+# Substitute the exact HTTPS origin printed by Funnel:
+"$HOME/rpa-sandbox-public/bin/rpa-sandbox" manage allow-origin https://vps.example-tailnet.ts.net:10000
+systemctl --user restart rpa-sandbox-public
+```
+
+Register `https://…:10000/mcp/default` with this instance's dedicated token. An unauthenticated request must fail. Funnel requires MagicDNS, HTTPS certificates, and permission in tailnet policy. Turn off just this route with `sudo tailscale funnel --https=10000 off`. This option was not enabled for the documented private test.
 
 ## Share the gateway, not credentials
 

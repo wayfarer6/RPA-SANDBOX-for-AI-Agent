@@ -1,0 +1,83 @@
+RPA Sandbox for VPS · actual install and private HTTPS checks
+Host and account identifiers redacted. No tokens shown.
+
+== Linux install ==
+RPA Sandbox for VPS: downloading installer files…
+install.sh: OK
+gateway.py: OK
+cli.py: OK
+manage.py: OK
+smoke.py: OK
+AGENTS.md: OK
+skills/rpa-sandbox-vps/SKILL.md: OK
+       .--------------------.
+       |                    |
+       |        |\          |   Welcome to RPA Sandbox for VPS
+       |        | >         |   Self-hosted Agent Sandbox
+       |        |/          |
+       |                    |
+       '--------------------'
+                |  |
+             ---'  '---
+Install: /home/demo/rpa-sandbox
+Bundle: v0.5.34 | OCR: none | Local port: 8787
+
+[1/5] Check Linux, container engine access, and prerequisites
+Container engine: Docker (works without sudo)
+
+[2/5] Download the pinned MCPB and verify its SHA-256
+/home/demo/rpa-sandbox/releases/.install.example/bundle.mcpb: OK
+
+[3/5] Install the local gateway
+
+[4/5] Prepare private config and create the first agent credential
+Created the first bearer token in config/default-agent.token (not printed).
+
+[5/5] Start the user service by default and show the next steps
+User unit registered.
+MCP initialize and tools/list: OK (7 tools; no workflow executed)
+CLI: /home/demo/rpa-sandbox/bin/rpa-sandbox help | status
+Local endpoint: http://127.0.0.1:8787/mcp/default
+First agent token file: /home/demo/rpa-sandbox/config/default-agent.token
+
+Check existing Tailscale routes first:
+  tailscale serve status
+Optional; use an unused HTTPS port and keep this route tailnet-only:
+  sudo tailscale serve --bg --https=8443 http://127.0.0.1:8787
+Allow the printed .ts.net HTTPS origin in gateway settings before connecting. No Tailscale setting was changed.
+Configuration saved. Restart the gateway to apply changes.
+Self-hosted Agent Sandbox
+  Install:       /home/demo/rpa-sandbox
+  Gateway:       not responding (127.0.0.1:8787)
+  MCPB:          v0.5.34
+  Environments:  default (discovery only)
+  Agent tokens:  1 configured (values hidden)
+  systemd:       loaded / active / enabled
+  Tailscale:     no matching Serve route
+
+== Serve and service status ==
+$ tailscale serve status
+https://vps.example-tailnet.ts.net:8443 (tailnet only)
+|-- / proxy http://127.0.0.1:8787
+
+
+$ tailscale funnel status
+https://vps.example-tailnet.ts.net:8443 (tailnet only)
+|-- / proxy http://127.0.0.1:8787
+
+
+$ rpa-sandbox status
+Self-hosted Agent Sandbox
+  Install:       /home/demo/rpa-sandbox
+  Gateway:       running (127.0.0.1:8787)
+  MCPB:          v0.5.34
+  Environments:  default (discovery only)
+  Agent tokens:  1 configured (values hidden)
+  systemd:       loaded / active / enabled
+  Tailscale:     matching Serve route found
+
+== Authenticated MCP from a second Tailnet device ==
+MCP initialize and tools/list: OK (7 tools; no workflow executed)
+
+== Mac: unauthenticated HTTPS ==
+HTTP 401; certificate verification 0
