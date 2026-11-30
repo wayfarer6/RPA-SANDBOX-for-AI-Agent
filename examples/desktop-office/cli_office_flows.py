@@ -1,4 +1,4 @@
-"""Headless LibreOffice UNO workflow. Run inside a dedicated guest, with python3-uno."""
+"""LibreOffice UNO CLI (no MCP). Run in a dedicated guest with python3-uno."""
 import argparse
 from contextlib import contextmanager
 import hashlib
@@ -176,6 +176,7 @@ def main():
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
     scenarios = ("writer", "calc", "impress") if args.scenario == "all" else (args.scenario,)
+    print("Workflow: LibreOffice UNO CLI (no MCP)")
     with desktop(uno, args.soffice) as desk:
         for scenario in scenarios:
             run(uno, desk, work, scenario)

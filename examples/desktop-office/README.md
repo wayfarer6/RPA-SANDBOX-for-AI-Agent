@@ -69,6 +69,8 @@ python office_demo.py mail-draft "${opts[@]}"
 
 ## Writer·Calc·Impress: GUI와 CLI 선택
 
+GUI 워크플로의 설명란(메타데이터와 Robot 설명)에 `MCP-based: RPA Sandbox MCP (VNC + OCR)`를 넣는다. CLI는 `LibreOffice UNO CLI (no MCP)`로 구분하며, 실제 사용하지 않은 MCP는 표기하지 않는다.
+
 | 앱 | GUI 녹화 | CLI 산출물 |
 |---|---|---|
 | Writer | `writer-create`, `writer-edit`: ODT 생성·복사본 편집·재열기 | 문단을 추가한 ODT 복사본과 원본 |

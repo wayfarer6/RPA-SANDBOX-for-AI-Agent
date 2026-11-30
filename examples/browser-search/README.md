@@ -1,5 +1,7 @@
 # RPA Sandbox: DuckDuckGo 순수 GUI 검색
 
+녹화 설명란: `MCP-based: RPA Sandbox MCP (VNC + OCR)`.
+
 Firefox나 Chromium을 최대화한 전용 XFCE/VNC 테스트 화면에서 DuckDuckGo를 연다. 화면 OCR로 검색창 위치를 찾고 VNC 마우스로 클릭한 뒤, `LibreOffice Writer`를 입력해 검색한다. 결과 화면에서 검색어와 `libreoffice.org`가 모두 보일 때만 성공으로 처리하고 RPA 녹화에 OCR 체크포인트 두 개를 추가한다. 검색 결과는 클릭하지 않는다.
 
 Selenium, Playwright, DOM, 웹 검색 API, HTTP 직접 요청은 사용하지 않는다. 검색어는 리플레이에 남으므로 공개 예제만 입력한다. 인식이 모호하거나 CAPTCHA·접속 오류가 보이면 더 조작하지 않는다.

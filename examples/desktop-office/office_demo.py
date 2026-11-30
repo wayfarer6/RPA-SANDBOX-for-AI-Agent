@@ -466,10 +466,20 @@ def main():
         parser.error("--first must not follow --last")
     if args.action == "calendar-add" and not (args.start and args.end and args.title):
         parser.error("calendar-add needs --start, --end and --title")
+    descriptions = {
+        "writer-create": "Create, save and reopen a synthetic Writer document.",
+        "writer-edit": "Edit a Writer copy, reopen it and confirm the original is unchanged.",
+        "calc-macro": "Run the reviewed Python/UNO macro in Calc and verify the saved result.",
+        "calc-sheet": "Create and edit a Calc table; reopen it and verify the SUM formula.",
+        "impress-slides": "Create, save and reopen two ordered Impress slides.",
+        "calendar-read": "Export a local Evolution calendar and verify the fixture's events.",
+        "calendar-add": "Add a synthetic appointment to the local Evolution calendar.",
+        "mail-draft": "Read synthetic Evolution mail and save and reopen a local draft without sending.",
+    }
     guest = args.guest_path.rstrip("/")
     with MCP(args.mcpb_dir.resolve(), work, args.host, args.port) as mcp:
         print("Tools available:",len(mcp.send("tools/list",{})["tools"]))
-        session = mcp.call("rpa_record_start", title=args.action, description="Synthetic office demo",
+        session = mcp.call("rpa_record_start", title=args.action, description="MCP-based: RPA Sandbox MCP (VNC + OCR). " + descriptions[args.action],
                            target_app=("Evolution" if args.action.startswith(("calendar","mail")) else
                                        "LibreOffice Impress" if args.action.startswith("impress") else
                                        "LibreOffice Calc" if args.action.startswith("calc") else "LibreOffice Writer"),

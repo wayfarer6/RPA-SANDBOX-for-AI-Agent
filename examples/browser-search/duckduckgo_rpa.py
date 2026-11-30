@@ -263,7 +263,7 @@ def main():
             print("RPA Sandbox MCP stdio initialized; all five recording tools available.")
             return
         session = mcp.call("rpa_record_start", browser=False, title="DuckDuckGo GUI search",
-                           description="VNC mouse/keyboard + on-screen OCR only",
+                           description="MCP-based: RPA Sandbox MCP (VNC + OCR). Search and verify DuckDuckGo results.",
                            target_app="DuckDuckGo in a desktop browser",
                            preconditions="Disposable English browser profile, maximized on 1920x1080 at 100%")
         d = Desktop(mcp, session["session_id"])
