@@ -13,7 +13,7 @@
 [여러 에이전트와 workspace](docs/multi-workspace.ko.md)
 [English](README.md)
 
-**데스크톱 앱** · [Windows x64 MSI, Linux x86-64 AppImage, macOS DMG 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.11). Tkinter와 venv가 포함된 Python 3.11을 먼저 설치하세요. macOS에서는 Vision을 위해 Xcode Command Line Tools가 필요합니다. Linux에서는 AppImage에 실행 권한을 주세요. Welcome에서 작업 및 녹화 폴더를 선택하고 OCR 설치, 컬렉션 ZIP 교환, 로컬 MCP 서버 설정을 할 수 있습니다. [전체 창과 noVNC 사이드바 안내](docs/desktop-app.ko.md)
+**데스크톱 0.1.12** · [Windows, Linux, macOS 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.12) · [운영체제별 설치 방법](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/docs/quickstart.ko.md). 기본 연결은 로컬 stdio입니다. macOS·Linux에서 인증이 필요한 Streamable HTTP를 쓰려면 [URL 연결 및 선택형 비공개 Tailscale 설정](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/vps/DESKTOP-CONNECT.ko.md)을 참고하세요. 화면 없는 Linux 서버는 [셀프 호스팅 VPS 빠른 시작](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/vps/README.ko.md)을 참고하세요. [전체 창과 noVNC 사이드바 안내](docs/desktop-app.ko.md)
 
 현재 소스 빌드로 처음 실행할 때는 다음 순서로 진행하세요.
 
