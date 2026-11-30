@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -50,6 +51,39 @@ class IsolatedIntegration(unittest.TestCase):
         self.assertFalse(any(name.startswith("rpa_sandbox_") for name in tools))
         self.assertTrue(client.tool("rpa_sandbox_start")["result"]["isError"])
         self.assertFalse((workspace / "sandbox").exists())
+
+    def operator(self, root, *args):
+        command = [sys.executable, self.entrypoint.with_name("isolated.py"), "--root", str(root), *args]
+        return subprocess.run(command, capture_output=True, text=True, timeout=10)
+
+    def test_owner_admin_is_not_an_mcp_tool(self):
+        root = Path(self.tmp.name).resolve() / "operator"
+        create = self.operator(root, "create", "--", "-세이지")
+        self.assertEqual(create.returncode, 0)
+        metadata = json.loads(create.stdout)
+        self.assertEqual(metadata["agent_name"], "-세이지")
+        self.assertNotIn("sandbox_token", metadata)
+        identifier = metadata["sandbox_id"]
+        listed = json.loads(self.operator(root, "list").stdout)["sandboxes"]
+        self.assertEqual(listed, [{"sandbox_id": identifier, "agent_name": "-세이지"}])
+        self.assertNotIn("sandbox_token", json.loads(self.operator(root, "show", identifier).stdout))
+        revealed = self.operator(root, "show", identifier, "--include-token")
+        self.assertEqual(revealed.returncode, 0)
+        token = json.loads(revealed.stdout)["sandbox_token"]
+        escrow = root / "operator-tokens" / (identifier + ".json")
+        self.assertTrue(escrow.is_file())
+        self.assertEqual(escrow.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(escrow.parent.stat().st_mode & 0o777, 0o700)
+        client = self.run_client(root)
+        pair = {"sandbox_id": identifier, "sandbox_token": token}
+        self.assertEqual(tool_data(client.tool("rpa_sandbox_status", pair))["status"], "not_created")
+        self.assertTrue(client.tool("rpa_sandbox_show", {**pair, "include_token": True})["result"]["isError"])
+        remote = tool_data(client.tool("rpa_sandbox_create", {"agent_name": "자동화"}))
+        restored = json.loads(self.operator(root, "show", remote["sandbox_id"], "--include-token").stdout)
+        self.assertTrue(restored["sandbox_token"] == remote["sandbox_token"])
+        tool_data(client.tool("rpa_sandbox_dispose", {**pair, "confirm": True}))
+        self.assertFalse(escrow.exists())
+        self.assertNotEqual(self.operator(root, "show", identifier, "--include-token").returncode, 0)
 
     def test_reconnect_isolation_and_revocation(self):
         root = Path(self.tmp.name).resolve() / "state"
