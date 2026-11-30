@@ -72,8 +72,7 @@ def check(path, root, compose_command):
         assert len(secret) == 43 and result["sandbox_id"] == identifier
         return {"sandbox_id": identifier, "sandbox_token": secret}
 
-    first, second = create("First smoke agent"), create("두 번째 테스트 에이전트")
-    assert first["sandbox_id"] != second["sandbox_id"] and first["sandbox_token"] != second["sandbox_token"]
+    first = create("First smoke agent")
     with connection(path) as (call, tool):
         entries = {entry["name"]: entry for entry in call("tools/list")["result"]["tools"]}
         assert {"rpa_sandbox_status", "rpa_sandbox_start", "rpa_sandbox_stop"} <= entries.keys()
@@ -84,7 +83,16 @@ def check(path, root, compose_command):
         tool("rpa_sandbox_status", {"sandbox_id": "../../default", "sandbox_token": "not-a-token"}, allowed=False)
         tool("rpa_sandbox_create", {"agent_name": "remote create must fail"}, allowed=False)
         tool("rpa_sandbox_dispose", {**first, "confirm": True}, allowed=False)
+        allocated = tool("rpa_sandbox_start", {"action": "allocate", "agent_name": "두 번째 테스트 에이전트"})
+        assert uuid.UUID(allocated["sandbox_id"]).version == 4 and len(allocated["sandbox_token"]) == 43
+        second = {key: allocated[key] for key in ("sandbox_id", "sandbox_token")}
+        assert first["sandbox_id"] != second["sandbox_id"] and first["sandbox_token"] != second["sandbox_token"]
         assert tool("rpa_sandbox_status", first)["status"] == "not_created"
+        assert tool("rpa_sandbox_status", second)["status"] == "not_created"
+        tool("rpa_sandbox_stop", {"action": "dispose", "confirm": True,
+                                 "sandbox_id": first["sandbox_id"], "sandbox_token": second["sandbox_token"]},
+             allowed=False)
+        tool("rpa_sandbox_stop", {**second, "action": "dispose", "confirm": False}, allowed=False)
         tool("rpa_create_collection", {**first, "title": "First sandbox only"})
         tool("rpa_list_collections", {**first, "sandbox_token": second["sandbox_token"]}, allowed=False)
         assert tool("rpa_list_collections", second)["collections"] == []
@@ -96,8 +104,9 @@ def check(path, root, compose_command):
         owner("dispose", first["sandbox_id"], "--confirm")
         tool("rpa_sandbox_status", first, allowed=False)
         assert tool("rpa_list_collections", second)["collections"] == []
-        owner("dispose", second["sandbox_id"], "--confirm")
-    print("Local owner lifecycle, unchanged MCP tool names, token isolation, reconnect, and revocation: OK")
+        tool("rpa_sandbox_stop", {**second, "action": "dispose", "confirm": True})
+        tool("rpa_sandbox_status", second, allowed=False)
+    print("Owner and agent lifecycle, unchanged MCP tool names, token isolation, reconnect, and revocation: OK")
 
 
 if __name__ == "__main__":

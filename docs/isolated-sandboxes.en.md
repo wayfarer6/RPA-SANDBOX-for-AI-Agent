@@ -21,8 +21,8 @@ exec /absolute/path/to/python /absolute/path/to/unpacked/bundle/server/server.py
 
 ## Provision once, then reconnect with the same pair
 
-1. The local owner creates a sandbox and assigns it to the intended agent. This sets up the workspace, not the desktop container. Sandbox creation and permanent disposal are not MCP tools.
-2. The owner passes **`sandbox_id`** and **`sandbox_token`** to the agent through that agent's protected credential store. The server does not map a client name or chat ID to a sandbox. Do not put the token in chat, a prompt, shell history, screenshots, or Git. Some hosts log tool arguments; use this mode only with clients that can keep credentials confidential and separate between agents.
+1. Check the agent's protected store for an existing sandbox. If the user wants a new one, call the existing `rpa_sandbox_start({"action":"allocate","agent_name":"<display name>"})`. This allocates the workspace but does not start a desktop. The owner can also provision it locally and pass the credentials to the intended agent.
+2. Put **`sandbox_id`** and **`sandbox_token`** in that agent's protected credential store. MCP returns the token at allocation and does not map a client name or chat ID to a sandbox. Some hosts log tool arguments and results; use a client that can keep these values private per agent. Do not put the token in chat, prompts, shell history, screenshots, or Git.
 3. On this and later connections, pass the same pair to sandbox tools. The examples use placeholders:
 
    ```text
@@ -31,7 +31,7 @@ exec /absolute/path/to/python /absolute/path/to/unpacked/bundle/server/server.py
    rpa_list_workflows({"sandbox_id":"<saved UUID>","sandbox_token":"<saved token>"})
    ```
 
-4. Use `rpa_sandbox_stop` with the pair to pause without deleting data. For permanent disposal, ask the local owner; they use the owner command with explicit confirmation. The old pair no longer works afterward. If credentials are missing, check the protected store or consult the owner.
+4. Use `rpa_sandbox_stop` with the pair to pause without deleting data. With explicit approval to permanently delete the sandbox, call that same tool with the pair, `"action": "dispose"` and `"confirm": true`. This invalidates the pair. If credentials are missing, check the protected store or consult the owner instead of allocating a replacement.
 
 The agent name is a display label (1–80 characters), not a verified identity or a permission.
 

@@ -125,11 +125,11 @@
     },
     {
       "name": "rpa_sandbox_start",
-      "description": "Private mode: start your sandbox using its UUID and token."
+      "description": "Private mode: allocate your workspace, or start it with its UUID and token."
     },
     {
       "name": "rpa_sandbox_stop",
-      "description": "Private mode: stop your sandbox while preserving its data."
+      "description": "Private mode: stop your sandbox and keep its data, or explicitly confirm permanent disposal."
     },
     {
       "name": "rpa_sandbox_status",

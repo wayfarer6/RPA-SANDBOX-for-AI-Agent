@@ -64,7 +64,7 @@ recording ends.
 
 ## Isolated agent sandboxes
 
-When an existing sandbox tool requires `sandbox_id` and `sandbox_token`, use the pair the local OS owner assigned to the active agent. Reuse it after reconnecting. The agent display name is not proof of identity and cannot grant access. The owner creates or permanently disposes of a sandbox outside MCP, and can reveal or copy its credential through local owner controls after confirmation. If credentials are missing, check the protected store or ask the owner, not another agent. Never put a token in chat, source files, recordings, or logs. The packaged MCP container never auto-provisions a shared/default sandbox or falls back to shared recordings. Do not use an unbound workspace as an agent sandbox.
+When you need a private sandbox and do not have credentials, call the existing `rpa_sandbox_start` with `{"action":"allocate","agent_name":"<display name>"}`. This reserves a workspace and returns its UUID and token once without starting the desktop. The name is not proof of identity. Keep the credentials in that agent's protected store and use the same pair for later tools and reconnects. Use `rpa_sandbox_stop` to stop without deleting. With explicit authorization to permanently delete the sandbox, call that same tool with `action: "dispose"`, `confirm: true` and the pair. The owner may also manage credentials locally. Do not allocate again just because a credential is missing; check the protected store or ask the owner. Never put a token in chat, source files, recordings, or logs. There is no shared/default sandbox or fallback to shared recordings.
 
 ## Author login workflows
 
