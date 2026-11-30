@@ -116,6 +116,13 @@ with tempfile.TemporaryDirectory() as temp:
             headers["Mcp-Session-Id"] = initialized.getheader("Mcp-Session-Id")
             headers["MCP-Protocol-Version"] = response["result"]["protocolVersion"]
             http_call("POST", 202, json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}))
+            _, response = http_call("POST", 200, request("tools/list"))
+            http_tools = {tool["name"] for tool in response["result"]["tools"]}
+            assert http_tools.isdisjoint({"rpa_sandbox_create", "rpa_sandbox_dispose"})
+            for name, arguments in (("rpa_sandbox_create", {"agent_name": "http-attempt"}),
+                                    ("rpa_sandbox_dispose", {**second, "confirm": True})):
+                _, response = http_call("POST", 200, request("tools/call", name=name, arguments=arguments))
+                assert "error" in response or response.get("result", {}).get("isError")
             _, response = http_call("POST", 200, request("tools/call", name="rpa_sandbox_status", arguments=second))
             data(response["result"])
             _, response = http_call("POST", 200, request("tools/call", name="rpa_sandbox_status",
