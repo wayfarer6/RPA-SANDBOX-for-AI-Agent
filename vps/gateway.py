@@ -152,6 +152,9 @@ class Profile:
         credentials = {"sandbox_id", "sandbox_token"}
         if not self.isolated_root or name == "rpa_workflow_guide":
             return not credentials.intersection(arguments)
+        if name == "rpa_sandbox_start" and arguments.get("action") == "allocate":
+            label = arguments.get("agent_name")
+            return arguments.keys() == {"action", "agent_name"} and isinstance(label, str) and 1 <= len(label) <= 80
         identifier, token = (arguments.get(key) for key in ("sandbox_id", "sandbox_token"))
         return (isinstance(identifier, str) and SANDBOX_ID.fullmatch(identifier) is not None
                 and isinstance(token, str) and SANDBOX_TOKEN.fullmatch(token) is not None)
