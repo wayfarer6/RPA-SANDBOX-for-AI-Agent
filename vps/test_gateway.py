@@ -403,6 +403,10 @@ print(json.dumps({"sandboxes": [item]} if sys.argv[7] == "list" else item))
             return result.stderr
 
         self.assertIn("does not identify", admin("--profile", "alpha", "list", success=False))
+        duplicate_root = subprocess.run([*command[:4], "--root", str(self.root / "other"), "sandbox", "list"],
+                                        capture_output=True, text=True)
+        self.assertNotEqual(duplicate_root.returncode, 0)
+        self.assertNotIn("sandbox_id", duplicate_root.stdout)
         self.assertIn("sandbox UUID", admin("show", "../../secrets", success=False))
         created = admin("create", "--", "-Sage")
         identifier = created["sandbox_id"]

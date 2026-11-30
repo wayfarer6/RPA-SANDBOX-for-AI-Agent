@@ -191,7 +191,14 @@ def main():
     p=argparse.ArgumentParser(add_help=False)
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--unit", default="rpa-sandbox")
-    args, cmd=p.parse_known_args()
+    # The installed launcher provides this fixed prefix. Do not parse --root or
+    # --unit again from user-supplied subcommand arguments.
+    argv = sys.argv[1:]
+    if len(argv) < 2 or argv[0] != "--root":
+        p.error("Start with the installed rpa-sandbox launcher.")
+    length = 4 if argv[2:3] == ["--unit"] else 2
+    args = p.parse_args(argv[:length])
+    cmd = argv[length:]
     if not __import__("re").fullmatch(r"rpa-sandbox(?:-[a-z0-9-]{1,32})?", args.unit):
         p.error("Invalid systemd unit name.")
     if cmd in ([],["help"],["--help"],["-h"]):
