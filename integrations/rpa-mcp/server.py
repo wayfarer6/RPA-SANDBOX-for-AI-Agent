@@ -15,11 +15,13 @@ PACKAGED_AS_MCPB = (Path(__file__).parent.parent / "manifest.json").is_file()
 VERSION = "0.1.37" if PACKAGED_AS_MCPB else "0.5.34"
 
 if __name__ == "__main__":
-    from shared_worker import bridge
-
     try:
+        if os.environ.get("RPA_ISOLATED_ROOT"):
+            from isolated import bridge
+        else:
+            from shared_worker import bridge
         sys.exit(bridge(VERSION))
-    except (OSError, RuntimeError) as exc:
+    except (OSError, ValueError, RuntimeError) as exc:
         print(f"RPA Sandbox MCP: {exc}", file=sys.stderr)
         sys.exit(1)
 
@@ -312,7 +314,16 @@ def call_tool(params):
                 or arguments.keys() - schema["properties"].keys()
                 or set(schema["required"]) - arguments.keys()):
             raise ValueError("Arguments do not match the tool schema.")
-        configure_environment()
+        if os.environ.get("RPA_ISOLATED_WORKER") == "1":
+            if name in {"rpa_record_start", "rpa_record_input", "rpa_record_screen",
+                        "rpa_record_preview_region", "rpa_read_screen", "rpa_run_pipeline",
+                        "rpa_replay_workflow"}:
+                from sandbox_runtime import live_connection_info
+                vnc = live_connection_info(os.environ["RPA_WORKSPACE"])
+                os.environ.update(RPA_VNC_HOST=vnc["host"], RPA_VNC_PORT=str(vnc["port"]),
+                                  VNC_PASSWORD=vnc["password"])
+        else:
+            configure_environment()
         if name == PROMPT_NAME:
             return {"content": [{"type": "text", "text": skill_contents()[0]}], "isError": False}
         if name.startswith("rpa_sandbox_"):
@@ -322,6 +333,8 @@ def call_tool(params):
             if not workspace or not Path(workspace).is_absolute():
                 raise ValueError("Set RPA_WORKSPACE to the absolute workspace path.")
             from sandbox_runtime import manage
+            if os.environ.get("RPA_ISOLATED_WORKER") == "1":
+                arguments = {**arguments, "engine": os.environ["RPA_ISOLATED_ENGINE"], "mode": "cpu"}
             result = manage(workspace, name.removeprefix("rpa_sandbox_"), **arguments)
         elif name in AUTHORING_NAMES:
             if name in {"rpa_read_screen", "rpa_record_screen", "rpa_record_preview_region"} and arguments.get("ocr", True) is True:

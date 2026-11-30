@@ -252,7 +252,8 @@ class Session(socketserver.StreamRequestHandler):
             os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
             os.environ.setdefault("OMP_NUM_THREADS", "1")
             try:
-                api.configure_environment()
+                if env.get("RPA_ISOLATED_WORKER") != "1":
+                    api.configure_environment()
             except (OSError, ValueError):
                 pass
             env = dict(os.environ)
@@ -278,6 +279,8 @@ class Session(socketserver.StreamRequestHandler):
                     self.server.owner = None
 
     def dispatch(self, api, request, authoring, version):
+        if request.get("method") == "rpa/internal/recording" and os.environ.get("RPA_ISOLATED_WORKER") == "1":
+            return {"result": {"active": self.server.owner is not None}}
         if request.get("method") == "rpa/internal/status":
             from ocr_service import request as ocr_request
             return {"result": {"pid": os.getpid(), "python": sys.executable,

@@ -16,17 +16,20 @@ if not SOURCE.exists():
     SOURCE = Path(__file__).resolve().parents[2] / "test_environment/Container/ubuntu"
 
 
-def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False, credentials=False):
+def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False, credentials=False, live=False, dispose=False):
     if engine not in ("docker", "podman"):
         raise ValueError("Choose docker or podman.")
     if mode not in ("cpu", "mesa", "nvidia"):
         raise ValueError("Choose CPU, Mesa GPU, or NVIDIA GPU.")
     workspace = Path(workspace).resolve()
-    if status and not (workspace / "sandbox/compose.yml").exists():
-        return {"status": "not_created", "engine": engine, "mode": mode}
+    if not (workspace / "sandbox/compose.yml").exists():
+        if status:
+            return {"status": "not_created", "engine": engine, "mode": mode}
+        if dispose:
+            return None
     folder = workspace / "sandbox"
     recipe = folder / "recipe"
-    if not (status or stop or credentials):
+    if not (status or stop or credentials or live or dispose):
         recipe.mkdir(parents=True, exist_ok=True)
         for file in ("Containerfile", "Containerfile.macos", "start-desktop.sh"):
             (recipe / file).write_bytes((SOURCE / file).read_bytes().replace(b"\r\n", b"\n"))
@@ -84,8 +87,13 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False,
             raise RuntimeError(f"Compose {args[0]} failed. See {logpath}")
         return result
 
-    if credentials:
-        return run(["exec", "-T", service, "sh", "-c", 'cat "/tmp/runtime-$(id -u)/vnc-password"'], output=True).stdout.strip()
+    if credentials or live:
+        password = run(["exec", "-T", service, "sh", "-c", 'cat "/tmp/runtime-$(id -u)/vnc-password"'], output=True).stdout.strip()
+        if not live:
+            return password
+    if dispose:
+        run(["down", "--volumes"])
+        return None
     if status:
         ids = run(["ps", "-q", service], output=True).stdout.split()
         containers = []
@@ -101,7 +109,8 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False,
     if stop:
         run(["stop", service])
         return None
-    run(["up", "-d", "--build", service])
+    if not live:
+        run(["up", "-d", "--build", service])
     binding = run(["port", service, "5900"], output=True).stdout.strip()
     # podman-compose reports only the port for our loopback-only mapping.
     if not docker and binding.isdecimal():
@@ -110,6 +119,10 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False,
     if host != "127.0.0.1":
         raise RuntimeError(f"Could not find the local VNC port. See {logpath}")
     port = int(port_text)
+    if live:
+        if not password:
+            raise ValueError("The sandbox VNC password is not available.")
+        return host, port, password
     for _ in range(40):
         ready = run(["exec", "-T", service, "sh", "-c",
                      'pgrep -x xfwm4 >/dev/null && pgrep -x xfdesktop >/dev/null && pgrep -x xfce4-panel >/dev/null && cat "/tmp/runtime-$(id -u)/vnc-password"'],
@@ -132,6 +145,17 @@ def connection_info(workspace):
         raise ValueError("The workspace sandbox is stopped.")
     password = compose(workspace, engine=state["engine"], mode=state["mode"], credentials=True)
     return {"host": state["host"], "port": state["port"], "password": password}
+
+
+def live_connection_info(workspace):
+    path = Path(workspace) / "config/sandbox.json"
+    if not path.is_file():
+        raise ValueError("Start this sandbox before using desktop tools.")
+    state = json.loads(path.read_text())
+    if state.get("status") != "running" or state.get("mode") != "cpu":
+        raise ValueError("Start this sandbox before using desktop tools.")
+    host, port, password = compose(workspace, engine=state["engine"], mode="cpu", live=True)
+    return {"host": host, "port": port, "password": password}
 
 
 def write_json(path, data):
@@ -158,11 +182,13 @@ def manage(workspace, action, engine="docker", mode="cpu", *, connection=False):
 
 
 def _manage(workspace, action, engine="docker", mode="cpu", *, connection=False):
-    if action not in ("start", "stop", "status"):
-        raise ValueError("Choose start, stop, or status.")
+    if action not in ("start", "stop", "status", "dispose"):
+        raise ValueError("Choose start, stop, status, or dispose.")
     workspace = Path(workspace).resolve()
     state_file = workspace / "config/sandbox.json"
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
+    if action == "dispose":
+        return compose(workspace, engine=engine, mode="cpu", dispose=True)
     if action == "start" and state.get("status") == "running" and (engine, mode) != (state.get("engine"), state.get("mode")):
         raise ValueError("Stop the current workspace container before changing engine or graphics mode.")
     if action != "start":
