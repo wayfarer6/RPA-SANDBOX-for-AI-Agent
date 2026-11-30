@@ -1,16 +1,72 @@
-name: Verify desktop demo recording host
+name: Record synthetic desktop demos
 on:
   push:
     branches: [verify/desktop-demo-recordings]
-    paths: [.github/workflows/verify-desktop-demo-recordings.yml]
+    paths:
+      - .github/workflows/verify-desktop-demo-recordings.yml
+      - examples/recording-check/**
 permissions:
   contents: read
 jobs:
-  host:
+  record:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [browser, office, evolution]
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    container: ubuntu:24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
     steps:
-      - name: Verify Docker and isolated GUI prerequisites
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare disposable Docker desktop
+        env:
+          DEBIAN_FRONTEND: noninteractive
+          SUITE: ${{ matrix.suite }}
         run: |
-          docker version
-          docker run --rm ubuntu:24.04 bash -c 'command -v apt-get; getent hosts archive.ubuntu.com'
+          set -eu
+          apt-get -q update
+          common=(ca-certificates curl git gpg unzip python3 python3-venv xvfb x11vnc x11-utils dbus-x11 xfwm4 xdotool wmctrl fonts-liberation imagemagick ffmpeg libgomp1 libgl1 libglib2.0-0t64)
+          case "$SUITE" in
+            browser) extra=() ;;
+            office) extra=(libreoffice-writer libreoffice-calc libreoffice-gtk3 libreoffice-script-provider-python) ;;
+            evolution) extra=(evolution evolution-plugins) ;;
+          esac
+          apt-get -qy install --no-install-recommends "${common[@]}" "${extra[@]}"
+          if [[ "$SUITE" == browser ]]; then
+            curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /etc/apt/keyrings/mozilla.asc
+            test "$(gpg --show-keys --with-colons /etc/apt/keyrings/mozilla.asc | awk -F: '/^fpr:/ {print $10; exit}')" = 35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3
+            echo 'deb [signed-by=/etc/apt/keyrings/mozilla.asc] https://packages.mozilla.org/apt mozilla main' > /etc/apt/sources.list.d/mozilla.list
+            apt-get -q update
+            apt-get -qy install --no-install-recommends firefox
+          fi
+          useradd -m -s /bin/bash rpadisplay
+          mkdir -p /home/rpadisplay/demo /home/rpadisplay/evidence
+          cp -R examples/{browser-search,desktop-office,recording-check} /home/rpadisplay/demo/
+          chown -R rpadisplay:rpadisplay /home/rpadisplay
+          curl -fsSL --retry 3 https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.33/rpa-sandbox.mcpb -o /tmp/rpa.mcpb
+          echo 'ab86089aaedbea66944723db30298d7a46fea07f5dcb98168b603d8338b5be7b  /tmp/rpa.mcpb' | sha256sum -c
+          unzip -q /tmp/rpa.mcpb -d /opt/rpa-bundle
+          python3 -m venv /opt/rpa-venv
+          /opt/rpa-venv/bin/pip install --disable-pip-version-check             paddleocr==3.7.0 paddlepaddle==3.3.1 'Pillow>=10' 'icalendar>=6,<8'
+      - name: Record and verify synthetic workflows
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          set -uo pipefail
+          runuser -u rpadisplay -- env HOME=/home/rpadisplay SUITE="$SUITE"             dbus-run-session -- bash /home/rpadisplay/demo/recording-check/run.sh
+          result=$?
+          mkdir -p evidence
+          cp -R /home/rpadisplay/evidence/. evidence/
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-rpa-evidence-${{ matrix.suite }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
