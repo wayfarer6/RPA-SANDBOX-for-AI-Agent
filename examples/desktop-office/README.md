@@ -66,3 +66,35 @@ python office_demo.py mail-draft "${opts[@]}"
 흐름: 읽지 않음 필터에서 두 샘플 제목 확인 → 일정 요청 확인 → Evolution에서 캘린더를 ICS로 내보내 충돌 계산 → 보낸 사람에게 답장 → **Save Draft** → Drafts에서 다시 열어 확인. 기본 픽스처의 10:15–10:45(KST) 요청은 10:00–10:30 일정과 겹쳐 10:30–11:00을 제안한다. 종일 표시 일정은 투명(`TRANSP:TRANSPARENT`)이므로 가용시간을 막지 않는다.
 
 전송·Outbox 큐 등록·실제 메일 계정 접근은 범위 밖이다. 이미 같은 제목의 초안이 보이면 중단한다. 미리보기나 초안 자동 저장이 읽음 상태나 Drafts에 영향을 줄 수 있으므로 실패 후 재시도하기 전에 로컬 폴더를 확인한다. 메일 MCP가 연결된 경우 일반 검색에는 활용할 수 있지만, 이 예제는 메일 MCP 없이 Evolution의 로컬 폴더를 시연한다. 아직 실제 Evolution 화면에서 녹화·재생 검증은 하지 않았다.
+
+## Writer·Calc·Impress: GUI와 CLI 선택
+
+| 앱 | GUI 녹화 | CLI 산출물 |
+|---|---|---|
+| Writer | `writer-create`, `writer-edit`: ODT 생성·복사본 편집·재열기 | 문단을 추가한 ODT 복사본과 원본 |
+| Calc | `calc-sheet`: 표와 SUM 수식 생성, 값 변경 후 복사본 저장·재열기. `calc-macro`는 별도 예제 | SUM 수식이 유지된 ODS 원본과 복사본. B4를 75에서 100으로 바꿀 때 B5는 1615에서 1640 |
+| Impress | `impress-slides`: 새 프레젠테이션에 슬라이드 2장 작성, ODP 저장 후 슬라이드 쇼에서 확인 | 슬라이드 1장 ODP 원본과 2장 ODP 복사본 |
+
+### GUI: MCP로 실제 입력·녹화
+
+앞에서 준비한 XFCE/VNC 데스크톱에서 Writer·Calc·Impress를 하나씩 열고 최대화한다. Impress는 새 문서에서 제목 입력칸이 보이는 기본 레이아웃으로 두고 템플릿 선택기만 미리 닫는다. 작업은 VNC와 화면 OCR로만 한다. UI가 예상과 다르면 누르거나 입력하지 않고 중단한다.
+
+```sh
+python office_demo.py writer-create "${opts[@]}"
+python office_demo.py writer-edit "${opts[@]}"
+python office_demo.py calc-sheet "${opts[@]}"
+python office_demo.py impress-slides "${opts[@]}"
+```
+
+GUI의 `recordings/`에는 성공한 실행의 RPA 재생 파일이 담긴다. 실패 후 나온 부분 기록은 진단용이며, 같은 해상도·초기 화면 조건이 아니면 재생을 검증하지 않은 상태로 취급한다.
+
+### CLI: 화면 없이 실행하는 LibreOffice UNO
+
+Linux 게스트에 `libreoffice-writer`, `libreoffice-calc`, `libreoffice-impress`, `python3-uno`를 설치한다. 시스템 Python으로 실행해야 UNO 모듈을 가져올 수 있다.
+
+```sh
+/usr/bin/python3 cli_office_flows.py all --work /absolute/path/to/empty-cli-demo
+# all 대신 writer, calc, impress를 지정하면 한 앱만 실행
+```
+
+CLI는 외부 포트 대신 전용 로컬 UNO 파이프와 버리는 LibreOffice 프로필을 쓴다. 합성 원본을 만들고 다시 연 뒤 복사본을 수정·저장·재열기하며, 원본 체크섬과 각 파일의 내용을 별도로 검사한다. 매크로와 외부 링크 갱신은 끈다. CLI 실행은 화면 조작이나 RPA 리플레이 녹화로 집계하지 않는다. 기존 LibreOffice MCP가 연결돼 있으면 해당 도구로 지원되는 파일 작업을 호출할 수 있지만, 이 예제는 MCP가 없어도 실행된다. RPA Sandbox MCP는 GUI 단계에만 필요하다.
