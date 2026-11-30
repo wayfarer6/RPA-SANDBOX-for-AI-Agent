@@ -9,20 +9,30 @@ In a direct computer-use loop, an agent may need screenshots and input decisions
 Use a self-hosted Rakazo bot to find, inspect, and run saved RPA Sandbox workflows. Rakazo chooses the workflow and reads the result. RPA Sandbox sends the recorded input to an approved VNC desktop and checks what is visible with OCR.
 
 ```text
-Rakazo bot → approved HTTPS MCP gateway → RPA Sandbox → dedicated VNC guest
+Rakazo bot → administrator-allowlisted STDIO command → RPA Sandbox → dedicated VNC guest
 ```
 
 Rakazo's own `/api/mcp` endpoint is for external clients that want to call Rakazo. To give a Rakazo bot RPA Sandbox tools, add an **outbound** MCP integration in Rakazo instead.
 
-## 1. Choose the current connection method
+## 1. Use STDIO on a self-hosted Rakazo server
 
-For new installations, use **Local connection** or **Tailscale remote connection** in the [desktop GUI connection guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/rpa-sandbox-for-vps/vps/DESKTOP-CONNECT.md). For a separate self-hosted app such as Rakazo, an operator can use the [VPS gateway](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/rpa-sandbox-for-vps/vps/README.md) to prepare a private HTTPS address and a dedicated token. The previous Linux stdio installer branch is no longer the new-install path.
+By default, Rakazo rejects MCP connector URLs that resolve to private addresses. HTTPS through Tailscale Serve does not change that. This example assumes **Rakazo and RPA Sandbox run on the same Linux host**. It does not automatically connect a separate Mac's RPA server.
 
-Open a browser inside a dedicated VNC guest and import the [Google recording](../examples/rakazo-google/README.md) into the approved environment. The gateway starts in discovery-only mode. Enable replay only for a dedicated test environment and set up OCR if the workflow requires it.
+1. Have the server operator provide a dedicated RPA Sandbox launcher to both the Rakazo API and worker, with `MCP_STDIO_ENABLED=true` on both.
+2. Add only the launcher's absolute path to `MCP_STDIO_ALLOWED_COMMANDS`. Do not allowlist a general shell or interpreter, or grant private URL access to all users just for this integration.
 
-## 2. Register a remote server in Rakazo
+From the Compose project directory, check that the dedicated launcher is executable inside both containers. The path below is from this example; it is not created automatically on a new install.
 
-Under **Connect apps → MCP server**, enter the Streamable HTTP URL and put the environment token in the private credential field. Test discovery first. The Rakazo application server must be able to reach the HTTPS endpoint. If private endpoints are blocked, check the operator's deployment policy rather than granting a global exception. [Rakazo MCP documentation](https://rakazo.com/docs/self-host-integrations/#mcp-servers)
+```sh
+docker compose exec -T api test -x /rpa-bridge/rpa-mcp-relay
+docker compose exec -T worker test -x /rpa-bridge/rpa-mcp-relay
+```
+
+## 2. Register it as a Rakazo administrator
+
+A verified Rakazo admin opens **Connect apps → Manage MCP servers → Add server**, chooses **STDIO**, and enters the dedicated command the operator has allowlisted. Use **Test connection** to check discovery. To try replay, first import the [Google recording](../examples/rakazo-google/README.md) into a dedicated VNC test environment and configure OCR as required. [Official Rakazo STDIO setup](https://rakazo.com/docs/self-host-integrations/#mcp-servers)
+
+**Validation scope:** The historical test initialized MCP, listed tools, and replayed the recording through the dedicated launcher inside the Rakazo API container. It did not verify account-level registration or a bot chat call. The [two screenshots in the example](../examples/rakazo-google/README.md#what-was-verified) show the VNC browser, not a server terminal.
 
 ## 3. Try it from the bot chat
 
