@@ -92,7 +92,7 @@ class MCP:
             self.p.wait()
         self.p.stdout.close()
 
-    def call(self, name, **args):
+    def call(self, name, /, **args):
         result = self.send("tools/call", {"name": name, "arguments": args})
         blocks = [x["text"] for x in result["content"] if x["type"] == "text"]
         if result.get("isError"):

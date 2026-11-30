@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from datetime import date, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -40,6 +41,27 @@ class OfficeDemoTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,"Ambiguous"):
             s.click("Run")
         self.assertEqual(len(fake.seen),last+1)
+
+    def test_checkpoint_name_is_forwarded_in_mcp_arguments(self):
+        mcp = d.MCP.__new__(d.MCP)
+        calls = []
+        def send(method, payload):
+            calls.append((method, payload))
+            if payload["name"] == "rpa_record_screen":
+                result = dict(frame_id="fresh", width=1920, height=1080,
+                              bbox=[50,100,100,100],
+                              lines=[{"text":"Run","confidence":.94,"xyxy":[7,11,23,25]}])
+            else:
+                result = {"region": {}}
+            return {"content":[{"type":"text","text":json.dumps(result)}]}
+        mcp.send = send
+        d.Screen(mcp,"test").check("Run","macro-ready",bbox=[50,100,100,100])
+        method, payload = calls[-1]
+        self.assertEqual(method,"tools/call")
+        self.assertEqual(payload["name"],"rpa_record_save_region")
+        self.assertEqual(payload["arguments"]["name"],"macro-ready")
+        self.assertEqual(payload["arguments"]["frame_id"],"fresh")
+        self.assertEqual(payload["arguments"]["bbox"],[43,103,44,30])
 
     def test_macro_is_bounded_to_demo_and_sets_expected_value_and_style(self):
         spec = importlib.util.spec_from_file_location("macro_sample",d.FIXTURES/"monthly_total.py")
