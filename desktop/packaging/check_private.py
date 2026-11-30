@@ -95,6 +95,13 @@ with tempfile.TemporaryDirectory() as temp:
         data(tool("rpa_sandbox_status", **second))
         assert tool("rpa_sandbox_status", sandbox_id=second["sandbox_id"],
                     sandbox_token=first["sandbox_token"])["isError"]
+        info = owner("show", second["sandbox_id"])
+        assert info["created_at"].endswith("Z") and info["last_used_at"] is None
+        assert tool("rpa_list_workflows", sandbox_id=second["sandbox_id"],
+                    sandbox_token=first["sandbox_token"])["isError"]
+        assert owner("show", second["sandbox_id"])["last_used_at"] is None
+        data(tool("rpa_list_workflows", **second))
+        assert owner("show", second["sandbox_id"])["last_used_at"].endswith("Z")
         assert owner("dispose", first["sandbox_id"], "--confirm")["status"] == "disposed"
         assert len(owner("list")["sandboxes"]) == 1
         assert tool("rpa_sandbox_status", **first)["isError"]
