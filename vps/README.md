@@ -15,7 +15,7 @@ export PATH="$HOME/.local/bin:$PATH"
 rpa-sandbox status
 ```
 
-The installer shows the ASCII logo and progress, verifies the MCPB checksum, and creates `~/rpa-sandbox/{bin,config,workspaces,recordings,skills,releases}`. It registers, enables and starts a loopback-only `systemd --user` service by default. It does not change Tailscale. Re-running setup preserves existing configuration and credentials.
+The installer shows the ASCII logo and progress, verifies the MCPB checksum, and creates `~/rpa-sandbox/{bin,config,isolated,skills,releases}`. It registers, enables and starts a loopback-only `systemd --user` service by default. It does not change Tailscale. A fresh install provisions only the private `/mcp/agent-sandboxes` profile and its gateway bearer, not a sandbox, default workspace or fixed VNC target. Each agent creates its own sandbox on first use. Re-running setup preserves existing configuration and credentials.
 
 Prerequisites: Python 3.11+, Bash, curl, sha256sum, and working rootless Podman or non-sudo Docker. Setup stops before writing the installation when neither engine works without sudo. On trusted Docker hosts only, `sudo usermod -aG docker "$USER"` grants root-equivalent control; sign out and back in afterward. On Debian/Ubuntu, use `--install-deps` to explicitly allow basic package installation via sudo. Use `--no-start` to defer service registration and startup, `--dry-run` to preview local setup, and `--ocr paddle` on supported hardware/Python to install CPU OCR and Robot Framework at first install.
 
@@ -41,33 +41,19 @@ tailscale serve status
 # Substitute the real HTTPS origin shown by Serve:
 rpa-sandbox manage allow-origin https://vps.example-tailnet.ts.net:8443
 systemctl --user restart rpa-sandbox
-rpa-sandbox doctor https://vps.example-tailnet.ts.net:8443/mcp/default \
-  ~/rpa-sandbox/config/default-agent.token
+rpa-sandbox doctor https://vps.example-tailnet.ts.net:8443/mcp/agent-sandboxes \
+  ~/rpa-sandbox/config/first-agent.token
 ```
 
 Enter the HTTPS URL as a custom **Streamable HTTP** MCP endpoint in Rakazo or OpenBot and add the bearer token using its private credential field. Verify DNS, trusted TLS and discovery from each app server, not just from your desktop. Check Rakazo's deployment-owner/private endpoint rules before considering a deployment-wide private endpoint setting. [Rakazo MCP guide](https://rakazo.com/docs/self-host-integrations/#mcp-servers) · [OpenBot remote MCP example](https://openbot.run/plugins/omnisend)
 
 To stop just this example route: `sudo tailscale serve --https=8443 off`.
 
-## Optional: public HTTPS for clients that cannot join the tailnet
+## Keep managed sandboxes private
 
-If a remote device can join your tailnet, keep using **Serve**. For a client that cannot, [Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel) can publish an HTTPS URL **to the public internet**. Use a separate, discovery-only gateway with clean folders and dedicated bearer tokens. Do not publish private recordings, playback access, VNC, or noVNC. Keep authentication enabled.
+Use private Serve for the managed `agent-sandboxes` endpoint. Do not use public Funnel, forward an engine socket, or publish VNC/noVNC. The legacy tailnet verification report uses historical names and is not a new installation recipe.
 
-```sh
-# Use the installer downloaded in Quick Start:
-RPA_SKIP_PATH_LINK=1 RPA_SERVICE_NAME=rpa-sandbox-public \
-  bash rpa-sandbox-install.sh --home "$HOME/rpa-sandbox-public" --port 8788
-tailscale funnel status
-# Only if 10000 is unused; do not reuse your existing Serve port.
-sudo tailscale funnel --bg --https=10000 http://127.0.0.1:8788
-# Substitute the exact HTTPS origin printed by Funnel:
-"$HOME/rpa-sandbox-public/bin/rpa-sandbox" manage allow-origin https://vps.example-tailnet.ts.net:10000
-systemctl --user restart rpa-sandbox-public
-```
-
-Register `https://…:10000/mcp/default` with this instance's dedicated token. An unauthenticated request must fail. Funnel requires MagicDNS, HTTPS certificates, and permission in tailnet policy. Turn off just this route with `sudo tailscale funnel --https=10000 off`. This option was not enabled for the documented private test.
-
-## Share the gateway, not credentials
+## Optional: explicitly configured personal VNC
 
 ```sh
 rpa-sandbox manage add-environment office-demo
@@ -76,15 +62,15 @@ rpa-sandbox manage add-token openbot-office office-demo
 systemctl --user restart rpa-sandbox
 ```
 
-Profiles are discovery-only by default. Set `"allow_replay": true` in `config/gateway.json` only for a dedicated VNC target and reviewed executable recordings. Use a private `env_file` as shown in [the example](environment.example.json); keep a single canonical endpoint for each desktop. Arbitrary shell and VM lifecycle tools are not exposed.
+This opt-in legacy profile does not create a sandbox. It is discovery-only unless the operator configures a dedicated external VNC host **and** port in a private `env_file` (see [the example](environment.example.json)) and enables `"allow_replay": true` in `config/gateway.json`. There is no implicit VNC target. Keep one canonical endpoint for each desktop and only replay reviewed recordings. Shell and managed sandbox lifecycle tools are not exposed on this fixed profile.
 
 The installed [AGENTS.md](AGENTS.md) and [skill](skills/rpa-sandbox-vps/SKILL.md) teach agents to pause input and open the operator-approved, authenticated HTTPS noVNC viewer in their sandbox browser for human takeover. Wait for the user to return control before resuming. Import those instructions into the agent app if it does not read these files automatically. To create a workflow, record the user's demonstration with the existing RPA Sandbox recorder, review it in the approved workspace, then use the existing replay flow. This installer does not add MCP tools or provide a noVNC service.
 
-## Optional: one MCP endpoint, a sandbox per agent
+## One MCP endpoint, one sandbox per agent
 
-This uses a separate **isolated** profile. The existing `/mcp/default` profile and its data do not change. Use a VPS package and published core MCPB that both include isolated mode. The installer accepts `--bundle-tag vX.Y.Z` to select that published core tag and switch your existing install without replacing credentials or environments. The old v0.5.34 MCPB does not support this mode.
+The fresh install already creates the **isolated** `/mcp/agent-sandboxes` profile. A previous install keeps its explicitly configured profiles and data, including any legacy `/mcp/default`; upgrading the software does not allocate or delete a sandbox. Use a VPS package and published core MCPB that both include isolated mode. The installer accepts `--bundle-tag vX.Y.Z` to select that published core tag and switch your existing install without replacing credentials or environments. The old v0.5.34 MCPB does not support this mode.
 
-On a private, trusted host, with Docker and its Compose plugin available to the service user:
+On a previous install that does not yet have this profile, add it once on a trusted private host (skip the first command on a fresh install). Make sure the service user has access to your Docker/Podman engine and Compose:
 
 ```sh
 rpa-sandbox manage add-isolated-environment agent-sandboxes --engine docker --limit 8
