@@ -234,8 +234,11 @@ function registerIsolatedSandboxes(context, {
     const provider = {
         async getChildren(parent) {
             if (!parent) return snapshot.items.length ? snapshot.items : [{ info: rows[snapshot.state], setup: snapshot.state }];
-            if (parent.kind === 'run') return parent.stages.length ? parent.stages : [{ info: 'No stage details recorded' }];
-            if (parent.kind === 'details') return sandboxDetails(parent.sandbox);
+            if (parent.kind === 'run') return parent.stages.length
+                ? parent.stages.map((stage, index) => ({ ...stage, treeId: `${parent.sandboxId}/${parent.id}/stage/${index}` }))
+                : [{ info: 'No stage details recorded' }];
+            if (parent.kind === 'details') return sandboxDetails(parent.sandbox).map((detail, index) =>
+                ({ ...detail, treeId: `${parent.sandbox.id}/details/${index}` }));
             if (parent.kind || parent.info || !parent.id || vscode.env.remoteName) return [];
             const root = config().get(setting, '');
             const current = configurationRevision;
@@ -243,7 +246,9 @@ function registerIsolatedSandboxes(context, {
             if (disposed || configurationRevision !== current || config().get(setting, '') !== root) return [];
             const details = { kind: 'details', sandbox: parent };
             if (history.state !== 'ready') return [details, { info: 'Cannot read this sandbox’s local run history' }];
-            return [details, ...(history.runs.length ? history.runs : [{ info: 'No workflow runs for this agent yet' }])];
+            return [details, ...(history.runs.length
+                ? history.runs.map(run => ({ ...run, sandboxId: parent.id }))
+                : [{ info: 'No workflow runs for this agent yet' }])];
         },
         onDidChangeTreeData: change.event,
         getTreeItem(data) {
@@ -257,11 +262,13 @@ function registerIsolatedSandboxes(context, {
             }
             if (data.kind === 'details') {
                 const item = new vscode.TreeItem('Sandbox details', vscode.TreeItemCollapsibleState.Collapsed);
+                item.id = `${data.sandbox.id}/details`;
                 item.iconPath = new vscode.ThemeIcon('list-selection');
                 return item;
             }
             if (data.kind === 'detail') {
                 const item = new vscode.TreeItem(data.title);
+                item.id = data.treeId;
                 item.description = data.value;
                 item.tooltip = `${data.title}: ${data.value}`;
                 return item;
@@ -271,6 +278,7 @@ function registerIsolatedSandboxes(context, {
                 const run = data.kind === 'run';
                 const label = run ? data.title : `${data.number}. ${data.title}`;
                 const item = new vscode.TreeItem(label, run ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
+                item.id = run ? `${data.sandboxId}/${data.id}` : data.treeId;
                 item.description = run ? `${status} · ${data.timestamp.slice(0, 16).replace('T', ' ')} UTC`
                     : `${status} · ${data.workflow}`;
                 item.tooltip = run ? `${data.title} — ${status}\n${data.timestamp}\nRun ID: ${data.id}`
