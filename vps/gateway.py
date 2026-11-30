@@ -36,7 +36,7 @@ DISCOVERY_TOOLS = {
 }
 INPUT_TOOLS = {"rpa_replay_workflow", "rpa_run_pipeline"}
 VNC_TOOLS = INPUT_TOOLS | {"rpa_read_screen"}
-ISOLATED_LIFECYCLE = {"rpa_sandbox_status", "rpa_sandbox_start", "rpa_sandbox_stop"}
+ISOLATED_LIFECYCLE = {"rpa_sandbox_status", "rpa_sandbox_start", "rpa_sandbox_stop", "rpa_sandbox_remove"}
 METHODS = {
     "ping", "tools/list", "tools/call", "resources/list", "resources/read",
     "resources/templates/list", "prompts/list", "prompts/get",
@@ -153,8 +153,15 @@ class Profile:
         if not self.isolated_root or name == "rpa_workflow_guide":
             return not credentials.intersection(arguments)
         if name == "rpa_sandbox_start" and arguments.get("action") == "allocate":
-            label = arguments.get("agent_name")
-            return arguments.keys() == {"action", "agent_name"} and isinstance(label, str) and 1 <= len(label) <= 80
+            if not {"action", "agent_name"} <= arguments.keys() <= {"action", "agent_name", "sandbox_name"}:
+                return False
+            return all(isinstance(arguments[key], str) and 1 <= len(arguments[key]) <= 80
+                       for key in arguments.keys() - {"action"})
+        if name == "rpa_sandbox_stop" and arguments.keys() != credentials:
+            return False
+        if name == "rpa_sandbox_remove" and (
+                arguments.keys() != credentials | {"confirm"} or arguments.get("confirm") is not True):
+            return False
         identifier, token = (arguments.get(key) for key in ("sandbox_id", "sandbox_token"))
         return (isinstance(identifier, str) and SANDBOX_ID.fullmatch(identifier) is not None
                 and isinstance(token, str) and SANDBOX_TOKEN.fullmatch(token) is not None)

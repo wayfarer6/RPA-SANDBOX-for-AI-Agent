@@ -189,6 +189,11 @@ def manage_sandbox(config_path, arguments):
                 if not isinstance(name, str):
                     raise ValueError("Unexpected sandbox metadata.")
                 item["agent_name"] = name
+                for key in ("sandbox_name", "created_at", "last_used_at"):
+                    if key in row:
+                        if row[key] is not None and not isinstance(row[key], str):
+                            raise ValueError("Unexpected sandbox identity metadata.")
+                        item[key] = row[key]
                 if row.get("status") in ("not_created", "running", "stopped"):
                     item["status"] = row["status"]
             if selected.operation == "show" and selected.include_token:

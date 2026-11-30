@@ -69,8 +69,11 @@ def main():
             schema = tools.get("rpa_sandbox_status", {})
             if not {"sandbox_id", "sandbox_token"} <= set(schema.get("required", [])):
                 raise RuntimeError("The isolated sandbox status tool does not require sandbox credentials.")
+            remove = tools.get("rpa_sandbox_remove", {})
+            if not {"sandbox_id", "sandbox_token", "confirm"} <= set(remove.get("required", [])):
+                raise RuntimeError("The sandbox removal tool does not require credentials and confirmation.")
             if {"rpa_sandbox_create", "rpa_sandbox_dispose"} & names:
-                raise RuntimeError("The MCP connection must not advertise owner-only sandbox operations.")
+                raise RuntimeError("The MCP connection must not advertise legacy sandbox operation names.")
         print(f"MCP initialize and tools/list: OK ({len(names)} tools; no sandbox created or workflow executed)")
     finally:
         with opener.open(Request(args.endpoint,headers=metadata,method="DELETE"),timeout=15):

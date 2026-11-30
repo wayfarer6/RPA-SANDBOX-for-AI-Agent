@@ -91,15 +91,15 @@ rpa-sandbox doctor http://127.0.0.1:8787/mcp/agent-sandboxes \
 rootless Podman과 Compose를 쓰려면 `--engine podman`을 지정하세요. 다른 기기에서는 동일한 경로를 **비공개** HTTPS Serve 주소 뒤에 붙이고 위 가이드대로 origin을 등록합니다. 이 프로필에는 공개 Funnel을 쓰거나 컨테이너 엔진 소켓을 공개하지 마세요. 게이트웨이 인증과 샌드박스 인증은 별개입니다.
 
 1. 에이전트마다 발급한 게이트웨이 Bearer 토큰을 MCP 연결의 비공개 입력란에 등록합니다.
-2. 보호된 저장소에 자기 UUID·토큰이 없는 에이전트는 기존 `rpa_sandbox_start`에 `{"action":"allocate","agent_name":"Sage"}`처럼 전달합니다. 데스크톱을 켜지 않고 UUID와 전용 토큰을 발급합니다. 이름은 표시용이며 고유값이나 인증 수단이 아닙니다. 반환된 두 값은 에이전트 호스트의 보호된 자격 증명 저장소에 저장합니다. 그런 저장소가 없거나 앱이 도구 인자·결과 원문을 기록한다면 이 프로필을 쓰지 마세요. 토큰은 대화, URL, 공유 파일에 넣지 않습니다.
+2. 보호된 저장소에 자기 UUID·토큰이 없는 에이전트는 기존 `rpa_sandbox_start`에 `{"action":"allocate","agent_name":"Sage","sandbox_name":"Office demo"}`처럼 전달합니다. 데스크톱을 켜지 않고 UUID와 전용 토큰을 발급합니다. `sandbox_name`은 선택 사항이며 두 이름 모두 표시용입니다. 고유값이나 인증 수단이 아닙니다. 반환된 두 값은 에이전트 호스트의 보호된 자격 증명 저장소에 저장합니다. 그런 저장소가 없거나 앱이 도구 인자·결과 원문을 기록한다면 이 프로필을 쓰지 마세요. 토큰은 대화, URL, 공유 파일에 넣지 않습니다.
 3. 재접속 후에도 기존 두 값을 샌드박스 도구 호출마다 전달합니다. `rpa_sandbox_status`로 확인하고, 데스크톱이 필요할 때 `rpa_sandbox_start`를 호출합니다. 다른 샌드박스의 UUID만 알거나 토큰이 맞지 않으면 거부됩니다. 올바른 쌍을 가진 사람은 그 샌드박스를 사용할 수 있으니 다른 에이전트와 공유하지 마세요.
-4. 일반 중지는 데이터를 보존합니다. 영구 삭제를 승인받았을 때만 기존 `rpa_sandbox_stop`에 UUID·토큰과 `{"action":"dispose","confirm":true}`를 넘깁니다. 삭제 후 기존 자격은 무효화됩니다. HTTP 세션이 만료됐다는 이유로 새 샌드박스를 만들지 않습니다.
+4. 일반 중지는 데이터를 보존합니다. 영구 삭제를 승인받았을 때만 `rpa_sandbox_remove`에 UUID·토큰과 `{"confirm":true}`를 넘깁니다. 삭제 후 기존 자격은 무효화됩니다. HTTP 세션이 만료됐다는 이유로 새 샌드박스를 만들지 않습니다.
 
-이 엔드포인트는 기존 MCP 도구만으로 샌드박스를 할당·시작·중지·조회·폐기할 수 있습니다. 화면 읽기와 리플레이가 필요할 때만 프로필 생성 시 `--allow-replay`를 추가하세요. 이 VPS 게이트웨이에서는 녹화 작성이나 임의 셸 실행을 노출하지 않습니다. 첫 데스크톱 빌드에서 시간 초과가 나면 재시도하기 전에 상태를 확인하세요. 이 격리는 애플리케이션 내 샌드박스 접근을 분리하며 호스트나 컨테이너 엔진 관리자까지 차단하는 기능은 아닙니다.
+이 엔드포인트는 `rpa_sandbox_start`는 할당·시작, `rpa_sandbox_status`는 조회, `rpa_sandbox_stop`은 중지만 하고, 영구 폐기는 `rpa_sandbox_remove`로만 합니다. 화면 읽기와 리플레이가 필요할 때만 프로필 생성 시 `--allow-replay`를 추가하세요. 이 VPS 게이트웨이에서는 녹화 작성이나 임의 셸 실행을 노출하지 않습니다. 첫 데스크톱 빌드에서 시간 초과가 나면 재시도하기 전에 상태를 확인하세요. 이 격리는 애플리케이션 내 샌드박스 접근을 분리하며 호스트나 컨테이너 엔진 관리자까지 차단하는 기능은 아닙니다.
 
 ### 서버 계정으로 샌드박스 관리하기
 
-게이트웨이 설정과 격리 프로필 데이터를 소유한 Linux 계정으로 실행합니다. 이 로컬 관리 명령에는 게이트웨이 HTTP Bearer가 필요하지 않으며, 별도의 MCP 도구 이름을 추가하지 않으며, MCP로 기존 샌드박스 토큰을 다시 조회할 수는 없습니다.
+게이트웨이 설정과 격리 프로필 데이터를 소유한 Linux 계정으로 실행합니다. 이 로컬 관리 명령에는 게이트웨이 HTTP Bearer가 필요하지 않으며, MCP로 기존 샌드박스 토큰을 다시 조회할 수는 없습니다.
 
 ```sh
 rpa-sandbox sandbox list
@@ -108,6 +108,6 @@ rpa-sandbox sandbox create Sage
 rpa-sandbox sandbox show YOUR_SANDBOX_UUID
 ```
 
-결과는 JSON으로 표시됩니다. `create`는 UUID를 발급하고 샌드박스 한 자리를 확보하지만 데스크톱을 켜거나 토큰을 출력하지 않습니다. 꼭 필요할 때만 비공개 터미널에서 `sandbox show YOUR_SANDBOX_UUID --include-token`으로 토큰을 보고 에이전트의 보호된 자격 증명 저장소에 바로 넣습니다. 대화, CI 로그, 이슈에는 붙여넣지 마세요. 격리 프로필이 여러 개라면 `rpa-sandbox sandbox --profile agent-sandboxes list`처럼 하위 명령 앞에 프로필을 지정합니다.
+결과는 JSON으로 표시됩니다. 목록과 상세에는 샌드박스 이름, 에이전트 이름, 생성 시각과 마지막 사용 시각(UTC)을 포함하며 사용한 적이 없으면 마지막 사용 시각은 비어 있습니다. `create`는 UUID를 발급하고 샌드박스 한 자리를 확보하지만 데스크톱을 켜거나 토큰을 출력하지 않습니다. 꼭 필요할 때만 비공개 터미널에서 `sandbox show YOUR_SANDBOX_UUID --include-token`으로 토큰을 보고 에이전트의 보호된 자격 증명 저장소에 바로 넣습니다. 대화, CI 로그, 이슈에는 붙여넣지 마세요. 격리 프로필이 여러 개라면 `rpa-sandbox sandbox --profile agent-sandboxes list`처럼 하위 명령 앞에 프로필을 지정합니다.
 
 정말로 데이터를 영구 삭제할 때만 소유자 계정에서 `rpa-sandbox sandbox dispose YOUR_SANDBOX_UUID --confirm`을 실행하세요. 이 명령은 샌드박스 데이터를 지우고 자격 증명을 무효화합니다. 일시 중지는 기존 MCP `rpa_sandbox_stop`을 사용하세요.
