@@ -50,3 +50,5 @@ Ask the connected AI:
 > Use only RPA Sandbox MCP's `rpa_list_workflows` to list recordings. Do not replay anything.
 
 An empty list still proves the connection if the tool call succeeded. If you share screenshots, capture server registration, the discovered tools, and the test result. Redact tokens, the actual hostname and personal filenames.
+
+**Validation scope:** Authenticated tool discovery was verified over Mac loopback HTTP and private Tailscale HTTPS on the home server. Rakazo and ChatGPT app registration and tool calls are not yet verified.

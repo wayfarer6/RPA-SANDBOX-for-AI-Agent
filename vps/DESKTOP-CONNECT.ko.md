@@ -50,3 +50,5 @@ HTTP 주소를 요구하는 앱이라면 macOS·Linux에서 **MCP Server → Con
 > RPA Sandbox MCP의 `rpa_list_workflows`만 실행해서 녹화 목록을 알려줘. 재생은 하지 마.
 
 목록이 비어 있어도 도구 호출이 성공했다면 연결은 된 것입니다. 문서에 제보할 때는 **등록 화면 → 도구 목록 → 테스트 결과**를 캡처하고 토큰, 실제 호스트명, 개인 파일명을 가려주세요.
+
+**검증 범위:** Mac 로컬 HTTP 및 홈서버의 비공개 Tailscale HTTPS에서 인증 후 도구 목록을 확인했습니다. Rakazo·ChatGPT 앱에서의 등록 및 도구 호출은 아직 검증하지 않았습니다.
