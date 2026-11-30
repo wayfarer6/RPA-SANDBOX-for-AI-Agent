@@ -48,7 +48,7 @@ def catalog(env):
 
 def tools():
     import server as api
-    entries = deepcopy(api.TOOLS)
+    entries = deepcopy(api.PERSONAL_TOOLS)
     for entry in entries:
         entry["inputSchema"]["properties"]["workspace_id"] = {
             "type": "string", "description": "Workspace ID from rpa_workspace_list; defaults to this connection's attached workspace."}

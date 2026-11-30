@@ -188,6 +188,8 @@ PIPELINE_TOOLS = [
          ("action",), read_only=False),
 ]
 TOOLS.extend(AUTHORING_TOOLS + COLLECTION_TOOLS + PIPELINE_TOOLS)
+SANDBOX_LIFECYCLE = {"rpa_sandbox_status", "rpa_sandbox_start", "rpa_sandbox_stop"}
+PERSONAL_TOOLS = [entry for entry in TOOLS if entry["name"] not in SANDBOX_LIFECYCLE]
 AUTHORING_NAMES = {item["name"] for item in AUTHORING_TOOLS}
 authoring = Authoring()
 shared_recording_busy = False
@@ -306,7 +308,8 @@ def call_tool(params):
     try:
         if isinstance(name, str) and name in RECORDING_EXCLUSIVE and shared_recording_busy:
             raise ValueError("Another MCP session is recording. Stop that recording before starting this action.")
-        definition = next((item for item in TOOLS if item["name"] == name), None)
+        active_tools = TOOLS if os.environ.get("RPA_ISOLATED_WORKER") == "1" else PERSONAL_TOOLS
+        definition = next((item for item in active_tools if item["name"] == name), None)
         if definition is None:
             raise ValueError("Unknown tool.")
         schema = definition["inputSchema"]
@@ -527,7 +530,7 @@ def dispatch(request):
     elif method == "ping" and not modern:
         response = {"result": {}}
     elif method == "tools/list":
-        response = {"result": {"tools": TOOLS}}
+        response = {"result": {"tools": PERSONAL_TOOLS}}
     elif method == "tools/call":
         response = {"result": call_tool(params)}
     elif method.startswith(("resources/", "prompts/")) or (modern and method.startswith("skills/")):

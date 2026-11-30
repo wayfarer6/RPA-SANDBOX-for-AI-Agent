@@ -38,6 +38,19 @@ class IsolatedIntegration(unittest.TestCase):
         self.addCleanup(client.close)
         return client
 
+    def test_explicit_personal_workspace_has_no_unauthenticated_lifecycle(self):
+        workspace = Path(self.tmp.name).resolve() / "personal"
+        workspace.mkdir()
+        from unittest.mock import patch
+        with patch.dict(os.environ, {"RPA_ISOLATED_ROOT": ""}):
+            client = Client(sys.executable, self.entrypoint, [{"path": str(workspace)}], workspace)
+        self.addCleanup(client.close)
+        tools = {tool["name"] for tool in client.request("tools/list", {})["result"]["tools"]}
+        self.assertIn("rpa_list_workflows", tools)
+        self.assertFalse(any(name.startswith("rpa_sandbox_") for name in tools))
+        self.assertTrue(client.tool("rpa_sandbox_start")["result"]["isError"])
+        self.assertFalse((workspace / "sandbox").exists())
+
     def test_reconnect_isolation_and_revocation(self):
         root = Path(self.tmp.name).resolve() / "state"
         a, b = self.run_client(root), self.run_client(root)
