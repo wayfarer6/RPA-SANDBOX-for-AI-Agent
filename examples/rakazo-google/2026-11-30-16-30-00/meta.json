@@ -1,0 +1,10 @@
+{
+  "title": "Google | Open the public homepage",
+  "target_app": "Firefox or Chromium over VNC",
+  "description": "Open Google using VNC keyboard input and confirm the address and search controls with OCR.",
+  "preconditions": [
+    "Dedicated Linux VNC desktop at 100% scaling; 1280 × 800 used in the documented Chromium run",
+    "Browser focused with the address bar visible and no modal dialog",
+    "Working English or Korean OCR and public internet access"
+  ]
+}

@@ -106,6 +106,8 @@ workflows are available. Wait for my request before replaying anything.
 
 ## Use MCP
 
+[Connect a self-hosted Rakazo bot to RPA Sandbox and replay Google Home with fewer CUA decisions](docs/rakazo-integration.en.md) · [한국어](docs/rakazo-integration.ko.md)
+
 Use the VS Code extension's MCP provider or install the MCPB in a compatible client. Configure the Python interpreter, recordings folder, and VNC target. Local clients using the same build and Python environment share a worker. Each connection keeps its own settings and input values.
 
 The [Juice Shop example](examples/juice-shop/README.md) includes a staged login pipeline and other recordings for a local lab. Choose `examples/juice-shop` as the recordings folder to use that collection. See the [integration guide](integrations/rpa-mcp/README.md) and [bundled agent skill](integrations/rpa-mcp/skills/rpa-sandbox/SKILL.md) for tool details.

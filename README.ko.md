@@ -105,6 +105,8 @@ VNC 비밀번호는 호스트의 보호 설정에 저장해줘.
 
 ## MCP 연결
 
+[자체 호스팅 Rakazo에서 RPA Sandbox로 CUA 호출 줄이기](docs/rakazo-integration.ko.md) · [English](docs/rakazo-integration.en.md)
+
 VS Code 확장의 MCP 공급자나 MCPB 설치를 지원하는 별도 클라이언트를 사용합니다. Python 인터프리터, 녹화 폴더, VNC 대상을 설정하세요. 같은 빌드와 Python 환경을 사용하는 로컬 클라이언트들은 하나의 서버를 공유하며, 연결별 설정과 입력값은 분리됩니다.
 
 [Juice Shop 예제](examples/juice-shop/README.md)에는 로컬 테스트용 단계별 로그인 파이프라인과 다른 녹화가 있습니다. 녹화 폴더에서 `examples/juice-shop`을 선택하세요. 도구 사용법은 [통합 안내](integrations/rpa-mcp/README.md)와 [번들 에이전트 스킬](integrations/rpa-mcp/skills/rpa-sandbox/SKILL.md)을 참고하세요.

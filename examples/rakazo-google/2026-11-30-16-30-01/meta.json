@@ -1,0 +1,10 @@
+{
+  "title": "Google | Send navigation keys (unverified)",
+  "target_app": "Firefox or Chromium over VNC",
+  "description": "Send keyboard navigation over VNC without OCR; inspect the returned image separately.",
+  "preconditions": [
+    "Dedicated Linux VNC desktop; browser focused with visible address bar",
+    "No personal account or unrelated screen content",
+    "Explicit allow_unverified approval; optional screenshot only if approved"
+  ]
+}
