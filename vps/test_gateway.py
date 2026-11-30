@@ -407,7 +407,7 @@ import json, sys
 from pathlib import Path
 assert sys.argv[1:7] == ["--root", sys.argv[2], "--engine", "docker", "--limit", "4"]
 assert Path(sys.argv[2]).name == "isolated-fixture"
-assert sys.argv[7] != "create" or sys.argv[8:] == ["--", "-Sage"]
+assert sys.argv[7] != "create" or sys.argv[8:] == ["--sandbox-name=Room", "--", "-Sage"]
 item = {"sandbox_id": "274b8d33-57ef-4019-84e5-fd2f3d08b09f", "agent_name": "-Sage", "sandbox_token": "s" * 43,
         "sandbox_name": "Room", "created_at": "2026-11-30T00:00:00Z", "last_used_at": None}
 if sys.argv[7] == "dispose":
@@ -432,7 +432,8 @@ print(json.dumps({"sandboxes": [item]} if sys.argv[7] == "list" else item))
         self.assertNotEqual(duplicate_root.returncode, 0)
         self.assertNotIn("sandbox_id", duplicate_root.stdout)
         self.assertIn("sandbox UUID", admin("show", "../../secrets", success=False))
-        created = admin("create", "--", "-Sage")
+        created = admin("create", "--sandbox-name", "Room", "--", "-Sage")
+        self.assertEqual(created["sandbox_name"], "Room")
         identifier = created["sandbox_id"]
         found = admin("list")["sandboxes"]
         self.assertTrue(any(row["sandbox_id"] == identifier and row["agent_name"] == "-Sage" for row in found))

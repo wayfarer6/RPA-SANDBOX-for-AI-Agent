@@ -23,7 +23,7 @@ Usage: rpa-sandbox <command>
   manage ...                Manage fixed or isolated environments, tokens and origins
   sandbox [--profile NAME] list
                             List sandbox IDs and names without revealing tokens
-  sandbox [--profile NAME] create NAME
+  sandbox [--profile NAME] create NAME [--sandbox-name LABEL]
                             Allocate a sandbox without starting a desktop
   sandbox [--profile NAME] show UUID [--include-token]
                             Show details; opt in explicitly to reveal the token
@@ -130,6 +130,7 @@ def manage_sandbox(config_path, arguments):
     subcommands.add_parser("list", help="List sandbox IDs and display names.")
     create = subcommands.add_parser("create", help="Allocate a sandbox without starting its desktop.")
     create.add_argument("name", help="The agent's display name.")
+    create.add_argument("--sandbox-name", help="Optional sandbox display name.")
     show = subcommands.add_parser("show", help="Show the sandbox metadata.")
     show.add_argument("uuid", help="The sandbox UUID.")
     show.add_argument("--include-token", action="store_true",
@@ -159,6 +160,8 @@ def manage_sandbox(config_path, arguments):
                "--engine", profile.env["RPA_ISOLATED_ENGINE"], "--limit", profile.env["RPA_ISOLATED_LIMIT"],
                selected.operation]
     if selected.operation == "create":
+        if selected.sandbox_name is not None:
+            command += ["--sandbox-name=" + selected.sandbox_name]
         command += ["--", selected.name]
     elif selected.operation in {"show", "dispose"}:
         if not SANDBOX_ID.fullmatch(selected.uuid):

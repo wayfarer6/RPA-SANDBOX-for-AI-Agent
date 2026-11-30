@@ -103,7 +103,7 @@ rootless Podman과 Compose를 쓰려면 `--engine podman`을 지정하세요. �
 
 ```sh
 rpa-sandbox sandbox list
-rpa-sandbox sandbox create Sage
+rpa-sandbox sandbox create Sage --sandbox-name 'Office demo'
 # 목록 또는 생성 결과의 UUID로 바꿔서 실행:
 rpa-sandbox sandbox show YOUR_SANDBOX_UUID
 ```

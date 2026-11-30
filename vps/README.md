@@ -96,7 +96,7 @@ Use the Linux account that owns the gateway configuration and private profile da
 
 ```sh
 rpa-sandbox sandbox list
-rpa-sandbox sandbox create Sage
+rpa-sandbox sandbox create Sage --sandbox-name 'Office demo'
 # Substitute the UUID from list or create:
 rpa-sandbox sandbox show YOUR_SANDBOX_UUID
 ```
