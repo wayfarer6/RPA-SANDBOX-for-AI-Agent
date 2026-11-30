@@ -12,9 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [browser]
+        suite: [evolution]
     runs-on: ubuntu-24.04
-    container: ubuntu:24.04
     timeout-minutes: 25
     defaults:
       run:
@@ -23,18 +22,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Prepare disposable Docker desktop
+      - name: Prepare disposable Ubuntu desktop
         env:
           DEBIAN_FRONTEND: noninteractive
           SUITE: ${{ matrix.suite }}
         run: |
+          sudo env SUITE="$SUITE" DEBIAN_FRONTEND=noninteractive bash <<'PROVISION'
           set -eu
           apt-get -q update
           common=(ca-certificates curl git gpg unzip python3 python3-venv xvfb x11vnc x11-utils dbus-x11 xfwm4 xdotool wmctrl fonts-liberation imagemagick ffmpeg libgomp1 libgl1 libglib2.0-0t64)
           case "$SUITE" in
             browser) extra=() ;;
             office) extra=(libreoffice-writer libreoffice-calc libreoffice-gtk3 libreoffice-script-provider-python) ;;
-            evolution) extra=(evolution evolution-plugins) ;;
+            evolution) extra=(evolution evolution-plugins adwaita-icon-theme hicolor-icon-theme) ;;
           esac
           apt-get -qy install --no-install-recommends "${common[@]}" "${extra[@]}"
           if [[ "$SUITE" == browser ]]; then
@@ -55,15 +55,17 @@ jobs:
           unzip -q /tmp/rpa.mcpb -d /opt/rpa-bundle
           python3 -m venv /opt/rpa-venv
           /opt/rpa-venv/bin/pip install --disable-pip-version-check             paddleocr==3.7.0 paddlepaddle==3.3.1 'Pillow>=10' 'icalendar>=6,<8'
+          PROVISION
       - name: Record and verify synthetic workflows
         env:
           SUITE: ${{ matrix.suite }}
         run: |
           set -uo pipefail
           result=0
-          runuser -u rpadisplay -- env HOME=/home/rpadisplay SUITE="$SUITE"             dbus-run-session -- bash /home/rpadisplay/demo/recording-check/run.sh || result=$?
+          sudo -u rpadisplay -- env HOME=/home/rpadisplay SUITE="$SUITE"             dbus-run-session -- bash /home/rpadisplay/demo/recording-check/run.sh || result=$?
           mkdir -p evidence
-          cp -R /home/rpadisplay/evidence/. evidence/
+          sudo cp -R /home/rpadisplay/evidence/. evidence/
+          sudo chown -R "$(id -u):$(id -g)" evidence
           exit "$result"
       - uses: actions/upload-artifact@v4
         if: always()
