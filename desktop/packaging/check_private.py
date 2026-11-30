@@ -1,4 +1,5 @@
 """Test a staged desktop using the local launcher and private HTTP gateway (POSIX)."""
+from http.client import HTTPConnection
 import json
 import os
 from pathlib import Path
@@ -79,6 +80,31 @@ with tempfile.TemporaryDirectory() as temp:
                        server=resources / "server/server.py", env={}, replay=False, isolated_root=root_dir)
     try:
         assert http.check() > 0, "The private HTTP listener did not discover tools."
+        connection = HTTPConnection("127.0.0.1", http.port, timeout=15)
+        headers = {"Authorization": "Bearer " + http.token, "Content-Type": "application/json",
+                   "Accept": "application/json, text/event-stream"}
+
+        def http_call(method, status, message=None):
+            connection.request(method, "/mcp/default", message, headers=headers)
+            reply = connection.getresponse()
+            raw = reply.read()
+            assert reply.status == status, f"HTTP response {reply.status}; expected {status}"
+            return reply, json.loads(raw) if raw else None
+
+        try:
+            initialized, response = http_call("POST", 200, request("initialize",
+                protocolVersion="2025-11-25", capabilities={}, clientInfo={"name": "Desktop package check", "version": "1"}))
+            headers["Mcp-Session-Id"] = initialized.getheader("Mcp-Session-Id")
+            headers["MCP-Protocol-Version"] = response["result"]["protocolVersion"]
+            http_call("POST", 202, json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}))
+            _, response = http_call("POST", 200, request("tools/call", name="rpa_sandbox_status", arguments=second))
+            data(response["result"])
+            _, response = http_call("POST", 200, request("tools/call", name="rpa_sandbox_status",
+                arguments={"sandbox_id": second["sandbox_id"], "sandbox_token": first["sandbox_token"]}))
+            assert response["result"]["isError"]
+            http_call("DELETE", 204)
+        finally:
+            connection.close()
     finally:
         http.close()
-    print("Packaged private MCP mode, fresh stdio reconnect, cross-token denial, disposal and HTTP discovery passed.")
+    print("Packaged private MCP mode, stdio and HTTP reconnect, cross-token denial and disposal passed.")
