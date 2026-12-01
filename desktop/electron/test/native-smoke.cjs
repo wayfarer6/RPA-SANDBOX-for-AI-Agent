@@ -141,6 +141,17 @@ async function run(window) {
         await new Promise(resolve => fixture.close(resolve));
     }
 
+    if (process.env.RPA_ELECTRON_FULL_SMOKE === '1') {
+        await window.webContents.executeJavaScript(`(async()=>{
+            for(let i=0;i<150;i++){
+                if(document.getElementById('error').textContent.includes('Desktop viewer closed')) return;
+                await new Promise(resolve=>setTimeout(resolve,80));
+            }
+            throw Error('The first test viewer did not close.');
+        })()`);
+        answer.recordReplay = await require('./rfb-journey.cjs').run(window);
+    }
+    if (process.env.RPA_ELECTRON_PARITY_SMOKE === '1') answer.parity = await require('./service-parity.cjs').run(window);
     const output = process.env.RPA_ELECTRON_SMOKE_SCREENSHOT;
     if (output) {
         const allowed = path.resolve(process.env.RPA_ELECTRON_TEST_PROFILE);

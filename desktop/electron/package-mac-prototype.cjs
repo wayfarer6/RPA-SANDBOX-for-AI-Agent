@@ -23,10 +23,15 @@ for (const name of ['python', 'rpa', 'vision-cache', 'runtime.json']) {
 }
 const appDir = path.join(dest, 'app');
 fs.mkdirSync(appDir);
-for (const name of ['main.cjs', 'preload.cjs', 'workspace.cjs', 'viewer.cjs', 'library_bridge.py', 'renderer', 'test']) {
+for (const name of ['main.cjs', 'preload.cjs', 'workspace.cjs', 'viewer.cjs', 'services.cjs', 'http_bridge.py', 'library_bridge.py', 'renderer', 'test']) {
     fs.cpSync(path.join(__dirname, name), path.join(appDir, name), { recursive: true });
 }
-fs.copyFileSync(path.resolve(__dirname, '../activity.py'), path.join(appDir, 'activity.py'));
+for (const name of ['activity.py','archives.py','collection_icons.py','http_connection.py']) {
+    fs.copyFileSync(path.resolve(__dirname,'../',name),path.join(appDir,name));
+}
+fs.copyFileSync(path.resolve(__dirname,'../../vps/gateway.py'),path.join(appDir,'http_transport.py'));
+fs.mkdirSync(path.join(dest,'examples'));
+fs.copyFileSync(path.resolve(__dirname,'../collections/juice-shop.zip'),path.join(dest,'examples','juice-shop.zip'));
 fs.writeFileSync(path.join(appDir, 'package.json'), JSON.stringify({
     name: pkg.name, productName: 'RPA Sandbox Prototype', version: pkg.version, main: pkg.main,
 }));

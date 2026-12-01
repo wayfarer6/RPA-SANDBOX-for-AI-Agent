@@ -23,7 +23,7 @@ test('desktop profile never persists a VNC password', async t => {
     t.after(() => fs.rm(dir,{recursive:true,force:true}));
     const store = profile(dir);
     await store.save({ directory: dir, desktop: { label:'Example',host:'::1',port:5900,password:'never-persist-this' } });
-    assert.deepEqual(await store.load(), { directory: dir, desktop: {label:'Example',host:'::1',port:5900} });
+    assert.deepEqual(await store.load(), { directory: dir, desktop: {label:'Example',host:'::1',port:5900}, desktops:[], containerEngine:'docker' });
     assert.doesNotMatch(await fs.readFile(path.join(dir,'shell-settings.json'),'utf8'), /never-persist-this/);
 });
 test('VNC diagnostics require an actual RFB banner', async t => {

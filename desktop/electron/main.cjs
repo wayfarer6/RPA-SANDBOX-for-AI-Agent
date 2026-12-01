@@ -6,6 +6,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { target, probeVnc, profile } = require('./workspace.cjs');
 const { manager } = require('./viewer.cjs');
+const { managedCall, childService } = require('./services.cjs');
 
 const smokeMode = process.env.RPA_ELECTRON_TEST_PROFILE && process.argv.includes('--collection-smoke') &&
     (!app.isPackaged || process.env.RPA_ELECTRON_PACKAGED_SMOKE === '1');
@@ -21,9 +22,27 @@ const libraryOps = new Set(['catalog', 'recordings', 'new-folder', 'rename-folde
     'new-collection', 'edit-collection', 'delete-collection', 'icon', 'add-members', 'remove-members', 'history']);
 let win;
 let root;
-let state = { directory: '', desktop: null }, lastCheck = null, store;
+let state = {directory:'',desktop:null,desktops:[],containerEngine:'docker'}, lastCheck = null, store;
+let containerBusy = false;
+const keyFor = item => item ? item.host + '|' + item.port : '';
+const configuredDesktops = () => state.desktops.length ? state.desktops : (state.desktop ? [state.desktop] : []);
+function bundledExample() {
+    return [path.join(process.resourcesPath,'examples','juice-shop.zip'),
+        path.resolve(__dirname,'../collections/juice-shop.zip')].find(location=>existsSync(location));
+}
+const managedWorkspace = () => path.join(app.getPath('userData'),'managed-desktop');
+async function privateAgentRoot() {
+    const local = path.join(app.getPath('userData'), 'private-agent-sandboxes');
+    await fs.mkdir(local, {mode:0o700, recursive:true});
+    const info = await fs.lstat(local);
+    if (!info.isDirectory() || info.uid !== process.getuid() || (info.mode & 0o077)) {
+        throw Error('The private sandbox directory is not owned and protected by this account.');
+    }
+    return local;
+}
 let writes = Promise.resolve();
 const viewer = manager(BrowserWindow, interpreter, engine, resources);
+const services = childService(BrowserWindow, interpreter, resources, engine, __dirname);
 function persist(change) {
     const pending = writes.then(async () => { state = await store.save({ ...state, ...change }); });
     writes = pending.catch(() => {});
@@ -73,8 +92,11 @@ async function openDemo() {
         if (!catalog.collections.length && !catalog.folders.length) {
             await backend('new-folder', { title: 'Browser Examples' });
             await backend('new-folder', { title: 'Office & Finance' });
-            for (const [title, icon, target] of [['Juice Shop','juice','Browser'],
-                ['Banking Demos','bank','Demo bank'], ['Browser Basics','browser','Browser']]) {
+            const sample = bundledExample();
+            if (sample) await backend('archive-import',{file:sample});
+            const previews = [['Banking Demos','bank','Demo bank'], ['Browser Basics','browser','Browser']];
+            if (!sample) previews.push(['Juice Shop','juice','Browser']);
+            for (const [title, icon, target] of previews) {
                 const item = await backend('new-collection', { title, target, description: 'Prototype collection. No demo recordings added.' });
                 await backend('icon', { id: item.id, icon });
             }
@@ -105,18 +127,71 @@ app.whenReady().then(async () => {
     ipcMain.handle('rpa:workspace', event => {
         senderIsApp(event);
         return {
-            desktop: state.desktop, lastCheck, directoryLabel: root ? path.basename(root) : 'Not selected',
+            desktop: state.desktop, desktops: configuredDesktops(), containerEngine: state.containerEngine, lastCheck, directoryLabel: root ? path.basename(root) : 'Not selected',
             python: existsSync(interpreter), recorder: existsSync(path.join(engine, 'record.py')),
             packagedPython: inBundle, localMcp: process.platform !== 'win32' && existsSync(path.join(engine, 'server.py')) && existsSync(interpreter),
         };
     });
-    ipcMain.handle('rpa:save-desktop', async (event, input) => {
+    ipcMain.handle('rpa:save-desktop', async (event, input, previous) => {
         senderIsApp(event);
-        if (viewer.active()) throw Error('Close the desktop viewer before changing its settings.');
+        if (viewer.active() || services.active()) throw Error('Close the desktop viewer before changing its settings.');
         const desktop = target(input);
-        await persist({ desktop });
+        const desktops = configuredDesktops().filter(item => keyFor(item) !== keyFor(desktop) && keyFor(item) !== previous);
+        if (desktops.length >= 24) throw Error('This library supports up to 24 saved desktops.');
+        desktops.push(desktop);
+        await persist({ desktop, desktops });
         lastCheck = null;
         return true;
+    });
+    ipcMain.handle('rpa:choose-desktop', async (event, key, remove) => {
+        senderIsApp(event);
+        if (viewer.active() || services.active()) throw Error('Close the current viewer before changing the selected desktop.');
+        const item = configuredDesktops().find(entry => keyFor(entry) === key);
+        if (!item) throw Error('Choose a saved desktop.');
+        const changes = remove === true ? {desktops:configuredDesktops().filter(entry=>keyFor(entry)!==key)} : {desktop:item};
+        if (changes.desktops && key === keyFor(state.desktop)) changes.desktop = changes.desktops[0] || null;
+        await persist(changes);
+        lastCheck = null;
+        return true;
+    });
+    ipcMain.handle('rpa:multiview', async (event, keys) => {
+        senderIsApp(event);
+        if (!Array.isArray(keys) || keys.length < 1 || keys.length > 24 || new Set(keys).size !== keys.length ||
+            keys.some(key => typeof key !== 'string')) throw Error('Select saved desktops to view.');
+        const entries = configuredDesktops().filter(item=>keys.includes(keyFor(item)));
+        if (entries.length !== keys.length) throw Error('The selected desktop list changed.');
+        await services.openMulti(win, entries.map((item,i)=>({id:String(i+1),name:item.label,host:item.host,port:item.port})));
+        return true;
+    });
+    ipcMain.handle('rpa:managed', async (event, operation, requestEngine) => {
+        senderIsApp(event);
+        if (!['status','start','stop','open','record'].includes(operation)) throw Error('Invalid managed desktop action.');
+        if (containerBusy) throw Error('Wait for the current container operation to finish.');
+        if (operation !== 'status' && viewer.active()) throw Error('Close the desktop viewer first.');
+        const workspace = managedWorkspace();
+        let containerEngine = state.containerEngine;
+        containerBusy = true;
+        try {
+            await fs.mkdir(workspace,{recursive:true,mode:0o700});
+            if (operation === 'start') {
+                if (!['docker','podman'].includes(requestEngine)) throw Error('Choose Docker or Podman.');
+                containerEngine = requestEngine;
+                const result = await managedCall(interpreter,engine,workspace,operation,containerEngine);
+                await persist({containerEngine});
+                return {status:result.status || 'unknown'};
+            }
+            if (operation === 'open' || operation === 'record') {
+                const result = await managedCall(interpreter,engine,workspace,'connection',containerEngine);
+                if (result.host !== '127.0.0.1' || !Number.isInteger(result.port) || typeof result.password !== 'string') {
+                    throw Error('The managed desktop did not return a local connection.');
+                }
+                await viewer.open(win,root,{host:result.host,port:result.port},operation === 'record' ? 'record' : 'console',
+                    result.password,outcome => { if (win && !win.isDestroyed()) win.webContents.send('rpa:viewer-finished',outcome); });
+                return {status:'opened'};
+            }
+            const result = await managedCall(interpreter,engine,workspace,operation,containerEngine);
+            return {status:result.status || 'unknown'};
+        } finally { containerBusy = false; }
     });
     ipcMain.handle('rpa:probe-desktop', async event => {
         senderIsApp(event);
@@ -143,17 +218,52 @@ app.whenReady().then(async () => {
         if (process.platform === 'win32' || !existsSync(path.join(engine, 'server.py')) || !existsSync(interpreter)) {
             throw Error('This build does not support private local MCP setup.');
         }
-        const isolatedRoot = path.join(app.getPath('userData'), 'private-agent-sandboxes');
-        await fs.mkdir(isolatedRoot, { mode: 0o700, recursive: true });
-        const info = await fs.lstat(isolatedRoot);
-        if (!info.isDirectory() || info.uid !== process.getuid() || (info.mode & 0o077)) {
-            throw Error('The private sandbox directory is not owned and protected by this account.');
-        }
+        const isolatedRoot = await privateAgentRoot();
         clipboard.writeText(JSON.stringify({ mcpServers: { 'rpa-sandbox-private': {
             command: interpreter, args: ['-E', path.join(engine, 'server.py')],
             env: { RPA_ISOLATED_ROOT: isolatedRoot, RPA_ISOLATED_ENGINE: 'docker' },
         } } }, null, 2));
         return true;
+    });
+    ipcMain.handle('rpa:http', async (event, command, input) => {
+        senderIsApp(event);
+        if (process.platform === 'win32') throw Error('This local HTTP listener requires macOS or Linux.');
+        if (command === 'status') return services.httpStatus();
+        if (command === 'stop') { services.stopHttp(); return null; }
+        if (command === 'copy-token') {
+            const token = services.httpToken();
+            if (!token) throw Error('Start the local HTTP listener first.');
+            clipboard.writeText(token);
+            return true;
+        }
+        if (command !== 'start' || !root || !input || !Number.isInteger(input.port) || input.port<1024 || input.port>65535
+            || typeof input.origin !== 'string' || input.origin.length>260 || typeof input.replay !== 'boolean') {
+            throw Error('Enter a local port from 1024 to 65535 and an optional private Tailscale HTTPS address.');
+        }
+        return services.startHttp({port:input.port,origin:input.origin.trim(),replay:input.replay,
+            workspace:root,isolatedRoot:await privateAgentRoot()});
+    });
+    ipcMain.handle('rpa:archive', async (event, mode, identifier) => {
+        senderIsApp(event);
+        if (!root || !['import','export'].includes(mode)) throw Error('Choose a recording library first.');
+        const original = root;
+        if (mode === 'import') {
+            const d = await dialog.showOpenDialog(win,{title:'Import Collection',properties:['openFile'],
+                filters:[{name:'Collection ZIP',extensions:['zip']}]});
+            if (d.canceled || root !== original) return null;
+            return backend('archive-import',{file:d.filePaths[0]});
+        }
+        if (typeof identifier !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(identifier)) throw Error('Select a collection.');
+        const d = await dialog.showSaveDialog(win,{title:'Export Collection',defaultPath:identifier+'.zip',
+            filters:[{name:'Collection ZIP',extensions:['zip']}]});
+        if (d.canceled || root !== original) return null;
+        return backend('archive-export',{id:identifier,file:d.filePath});
+    });
+    ipcMain.handle('rpa:import-example', event => {
+        senderIsApp(event);
+        const file = bundledExample();
+        if (!file) throw Error('The bundled Juice Shop example is missing.');
+        return backend('archive-import',{file});
     });
     ipcMain.handle('rpa:library', (event, op, args) => {
         senderIsApp(event);
@@ -220,5 +330,5 @@ app.whenReady().then(async () => {
 if (smokeMode) {
     app.setPath('userData', path.resolve(process.env.RPA_ELECTRON_TEST_PROFILE));
 }
-app.on('before-quit', () => viewer.stop());
+app.on('before-quit', () => { viewer.stop(); services.close(); });
 app.on('window-all-closed', () => app.quit());

@@ -21,10 +21,28 @@ The initial example collections are synthetic and may be empty.
 ### Local macOS app bundle
 
 With a staged runtime, run `node package-mac-prototype.cjs /absolute/output-dir`.
-The app copies Electron and its Python runtime into the same bundle and uses
-an absolute interpreter path. It is an ad-hoc-signed prototype, not a notarized
-installer or a production release. Windows and Linux still need their own
-bundled runtime and installer tests. The Electron front end supports a saved existing VNC target and uses the Tk-free recorder to open a restricted local viewer. It reads real history from the current library and can copy an opt-in private local MCP configuration on macOS/Linux, but a copied configuration is not a connected client. It does not yet implement Docker/Podman guest management, Multi-View, Quick Start, remote MCP setup, archive controls or cross-platform installer verification.
+The app copies Electron and its Python into the same bundle and uses an absolute
+interpreter path. It is an ad-hoc-signed candidate, not a notarized installer
+or a production release. The supported build environment for this check is
+Apple Silicon macOS; Windows and Linux still need installer tests. No Docker
+daemon is started just by opening the app.
+
+The shell has controls for external VNC record/replay, Docker/Podman CPU sandbox
+setup, Multi-View, private local stdio and optional loopback MCP HTTP, and
+collection ZIP import/export. These actions stay scoped to the chosen recording
+library and Electron app profile. The current shipping Desktop and Electron
+profiles are separate; open the existing recordings folder to use that library.
+
+### Mac test scope
+
+To exercise the app bundle's real noVNC UI through a disposable loopback RFB
+fixture, set `RPA_ELECTRON_TEST_PROFILE` to a freshly created directory and run
+the app binary with `--collection-smoke`, `RPA_ELECTRON_PACKAGED_SMOKE=1`, and
+`RPA_ELECTRON_FULL_SMOKE=1`. This checks that the newly recorded workflow
+contains Python and Robot exports, then replays the same input to that fixture.
+Set `RPA_ELECTRON_PARITY_SMOKE=1` to also check bundled example import, two
+Multi-View tiles and token enforcement on the loopback MCP listener. These
+checks do not boot a Docker image or verify remote access.
 
 The renderer is sandboxed and has no Node access. It can request only named
 collection actions through a narrowly scoped preload bridge and bundle-local

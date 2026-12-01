@@ -9,7 +9,7 @@
     };
     const nav = [...document.querySelectorAll('nav [data-page]')];
     let current = 'home', revision = 0, executorFilter = 'all';
-    let selectedRun = null;
+    let selectedRun = null, managedStatus='Not checked';
 
     function status(label, css) { return node('span', label, 'status-tag' + (css ? ' ' + css : '')); }
     function feature(icon, title, description, controls = [], signal) {
@@ -56,7 +56,7 @@
         const saved = await popup('Desktop Connection', [name, hostLabel, portLabel,
             node('p', 'Use an existing VNC server you control. The password is asked for only when opening it.')],
             'Save Desktop', () => ({ label: label.value, host: host.value, port: port.value }));
-        if (saved) { await api.saveDesktop(saved); await renderPage(); }
+        if (saved) { await api.saveDesktop(saved, existing ? existing.host + '|' + existing.port : ''); await renderPage(); }
     }
     async function openDesktop(mode) {
         const [label, secret] = field('VNC password (optional)', '');
@@ -91,16 +91,62 @@
                 [action('View Run History', () => go('history'))]),
         ]);
     }
+    function desktopKey(item) { return item.host + '|' + item.port; }
+    async function openMulti(ws) {
+        const labels = (ws.desktops || []).map(item => {
+            const label=node('label',item.label,'check'), input=node('input');
+            input.type='checkbox'; input.checked=true; input.value=desktopKey(item);
+            label.append(input); return label;
+        });
+        const keys=await popup('Choose Multi-View Desktops',labels,'Open Multi-View',()=>labels
+            .map(label=>label.querySelector('input')).filter(input=>input.checked).map(input=>input.value));
+        if (keys?.length) await api.multiview(keys);
+    }
+    async function engineAction(op, ws) {
+        let selected;
+        if (op==='start') {
+            const [label, picker]=field('Container engine','','select');
+            for (const [value,name] of [['docker','Docker'],['podman','Podman']]) {
+                const option=node('option',name); option.value=value; picker.append(option);
+            }
+            picker.value=ws.containerEngine;
+            selected=await popup('Start Managed Sandbox',[label,node('p','The first start may download an Ubuntu container image.')],
+                'Start Sandbox',()=>picker.value);
+            if (!selected) return;
+        }
+        $('error').textContent='Working on the managed desktop…';
+        try {
+            const result=await api.managed(op,selected);
+            managedStatus=result.status==='not_created' ? 'Not created' :
+                result.status.charAt(0).toUpperCase()+result.status.slice(1);
+        } finally { $('error').textContent=''; }
+        await renderPage();
+    }
     function sandboxes(ws) {
         const actions = [action(ws.desktop ? 'Edit Connection…' : 'Add Desktop…', () => editDesktop(ws.desktop), ws.desktop ? '' : 'primary')];
         if (ws.desktop) actions.push(action('Check Connection', checkDesktop));
         if (ws.desktop && ws.python && ws.recorder) actions.push(action('Open Desktop…', () => openDesktop('console'), 'primary'),
             action('Record Desktop…', () => openDesktop('record')));
+        if (ws.desktop) actions.push(action('Add Another Desktop…',()=>editDesktop(null)));
+        if (ws.desktops?.length) actions.push(action('Open Multi-View…',()=>openMulti(ws)));
+        const alternatives=(ws.desktops||[]).filter(item=>!ws.desktop || desktopKey(item)!==desktopKey(ws.desktop));
+        const saved = alternatives.map(item=>feature('browser',item.label,item.host+':'+item.port,[
+            action('Select',async()=>{ await api.chooseDesktop(desktopKey(item)); await renderPage(); }),
+            action('Remove Connection…',async()=>{
+                if(await popup('Remove Saved Connection?',[node('p','This removes only the saved address, not the desktop.')],'Remove',()=>true)){
+                    await api.chooseDesktop(desktopKey(item),true); await renderPage();
+                }
+            }),
+        ]));
         return layout([
             feature('browser', ws.desktop?.label || 'Existing VNC desktop',
                 ws.desktop ? ((ws.desktop.host.includes(':') ? '[' + ws.desktop.host + ']' : ws.desktop.host) + ':' + ws.desktop.port)
                     : 'Add the host and port of a desktop you already control.', actions, targetStatus(ws)),
-            feature('automation','Managed sandboxes', 'Creating Docker or Podman guests and opening multiple desktops are not connected in this Electron preview. Use the released Desktop app for those features.'),
+            feature('automation','Managed Ubuntu Sandbox', 'Start a local CPU sandbox through Docker or Podman. Stopping preserves the sandbox.',
+                [action('Check Status',()=>engineAction('status',ws)), action('Start Sandbox…',()=>engineAction('start',ws)),
+                 action('Stop Sandbox',()=>engineAction('stop',ws)), action('Open Managed Desktop',()=>engineAction('open',ws)),
+                 action('Record Managed Desktop',()=>engineAction('record',ws))], status(managedStatus)),
+            ...saved,
         ], [
             feature('document','What the check means', 'Reachable means the address returned a VNC banner. It does not verify the password or open the viewer.',
                 [], ws.lastCheck ? status('Last checked: ' + new Date(ws.lastCheck.checkedAt).toLocaleTimeString('en-US')) : null),
@@ -150,7 +196,19 @@
         if (!selection.value) { selection.value = 'all'; executorFilter = 'all'; }
         redraw(); return wrap;
     }
-    function agents(ws) {
+    async function openHttp() {
+        const [portLabel,port]=field('Local HTTP port','8787');
+        port.inputMode='numeric'; port.pattern='[0-9]{4,5}'; port.required=true;
+        const [urlLabel,url]=field('Private Tailscale HTTPS address (optional)','');
+        url.type='url';
+        const flag=node('input');flag.type='checkbox';
+        const label=node('label','Allow approved replay and screen access','check');label.append(flag);
+        const options=await popup('Start Local MCP Listener',[portLabel,urlLabel,label],'Start Listener',()=>({
+            port:Number(port.value), origin:url.value, replay:flag.checked,
+        }));
+        if(options){await api.http('start',options);await renderPage();}
+    }
+    function agents(ws, httpState) {
         const controls = ws.localMcp ? [action('Copy Local MCP Setup', async () => {
             await api.copyLocalMcp();
             $('error').textContent = 'Local MCP setup copied. Paste it into a trusted client, then check its tool list there.';
@@ -160,7 +218,13 @@
                 ws.localMcp ? 'Copy a private, local stdio setup for an MCP client. The client still needs to be configured; sandbox startup requires Docker.'
                     : 'Private local setup is not available in this build.', controls,
                 status(ws.localMcp ? 'Setup available' : 'Unavailable', ws.localMcp ? 'ok' : 'warn')),
-            feature('browser','Connect by URL', 'Remote server setup has not been ported to this Electron preview. Use the released Desktop app when a client requires a URL.', [], status('Not in this preview')),
+            feature('browser','Connect by URL', httpState?.url ||
+                (ws.localMcp ? 'Start a loopback listener. Use private Tailscale Serve for an optional HTTPS URL. Screen and replay access are off by default.'
+                    : 'The local listener is unavailable in this build.'),
+                !ws.localMcp ? [] : httpState ? [
+                    action('Copy HTTP Token',async()=>{await api.http('copy-token');$('error').textContent='HTTP token copied.';}),
+                    action('Stop Listener',async()=>{await api.http('stop');setTimeout(()=>fire(renderPage),350);}),
+                ] : [action('Start Listener…',openHttp)], status(httpState ? 'Local listener running' : 'Off',httpState ? 'ok' : '')),
         ], [
             feature('document','Verify in your AI app','A copied configuration does not establish a connection. Open the client and verify that it lists the RPA Sandbox tools.'),
         ]);
@@ -178,7 +242,7 @@
         ], [
             feature('calendar','Connection Diagnostics', 'Check the saved VNC address without opening a viewer or changing settings.',
                 ws.desktop ? [action('Run Check',checkDesktop)] : [action('Set Up a Desktop', () => go('sandboxes'))], targetStatus(ws)),
-            feature('document','Preview Scope', 'Docker guest management, Multi-View, remote MCP setup, cross-platform installers and full OCR diagnostics are not yet verified in Electron.'),
+            feature('document','Preview Scope', 'Cross-platform installers and production deployment are not part of this build.'),
         ]);
     }
     async function renderPage() {
@@ -187,11 +251,12 @@
         if (page === 'workflows') return;
         const ws = await api.workspace();
         const rows = page === 'home' || page === 'history' ? await api.request('history').catch(() => []) : [];
+        const httpState = page === 'agents' && ws.localMcp ? await api.http('status').catch(()=>null) : null;
         if (version !== revision || page !== current) return;
         if (page === 'home') show(...panels[page], home(ws,rows));
         else if (page === 'sandboxes') show(...panels[page], sandboxes(ws));
         else if (page === 'history') show(...panels[page], runs(rows));
-        else if (page === 'agents') show(...panels[page], agents(ws));
+        else if (page === 'agents') show(...panels[page], agents(ws,httpState));
         else if (page === 'settings') show(...panels[page], settings(ws));
     }
     async function go(page) {

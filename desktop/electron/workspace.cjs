@@ -47,6 +47,11 @@ function viewerAddress(raw) {
     return address;
 }
 
+function savedDesktops(data) {
+    if (!Array.isArray(data)) return [];
+    return data.slice(0, 24).flatMap(entry => { try { return [target(entry)]; } catch { return []; } });
+}
+
 function profile(dir) {
     const file = path.join(dir, 'shell-settings.json');
     return {
@@ -56,11 +61,14 @@ function profile(dir) {
                 return {
                     directory: typeof data.directory === 'string' && path.isAbsolute(data.directory) ? data.directory : '',
                     desktop: data.desktop ? target(data.desktop) : null,
+                    desktops: savedDesktops(data.desktops),
+                    containerEngine: data.containerEngine === 'podman' ? 'podman' : 'docker',
                 };
-            } catch { return { directory: '', desktop: null }; }
+            } catch { return { directory: '', desktop: null, desktops: [], containerEngine: 'docker' }; }
         },
         async save(current) {
-            const safe = { directory: current.directory ?? '', desktop: current.desktop ? target(current.desktop) : null };
+            const safe = { directory: current.directory ?? '', desktop: current.desktop ? target(current.desktop) : null,
+                desktops: savedDesktops(current.desktops), containerEngine: current.containerEngine === 'podman' ? 'podman' : 'docker' };
             const scratch = file + '.' + require('node:crypto').randomUUID();
             try {
                 await fs.writeFile(scratch, JSON.stringify(safe) + '\n', { mode: 0o600, flag: 'wx' });

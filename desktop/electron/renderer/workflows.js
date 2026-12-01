@@ -193,7 +193,8 @@ function renderDetail(item) {
         text.prepend(c); li.append(text); items.append(li);
     }
     const members = node('div', undefined, 'actions');
-    members.append(action('Add Workflows…', () => addWorkflows(item), 'primary'),
+    members.append(action('Export ZIP…',async()=>{ await api.archive('export',item.id); }),
+        action('Add Workflows…', () => addWorkflows(item), 'primary'),
         action('Remove Selected', async () => {
             const workflows = [...items.querySelectorAll('input:checked')].map(c => c.value);
             if (!workflows.length) return;
@@ -210,6 +211,8 @@ function renderDetail(item) {
 $('prompt-cancel').addEventListener('click', () => $('prompt').close('cancel'));
 $('search').addEventListener('input', render);
 $('root-folder').addEventListener('click', () => { folderId = ''; activeId = ''; render(); });
+$('import-archive').addEventListener('click',()=>fire(async()=>{const item=await api.archive('import');if(item)await refresh(item.id);}));
+$('import-example').addEventListener('click',()=>fire(async()=>{const item=await api.importExample();if(item)await refresh(item.id);}));
 $('new-folder').addEventListener('click', () => fire(() => folderDialog()));
 $('new-collection').addEventListener('click', () => fire(() => editCollection()));
 $('rename-folder').addEventListener('click', () => fire(() => folderDialog(catalog.folders.find(item => item.id === folderId))));

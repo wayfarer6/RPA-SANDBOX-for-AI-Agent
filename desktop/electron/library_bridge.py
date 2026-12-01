@@ -35,7 +35,21 @@ def folder_name(name):
     return value
 
 
+def _desktop_module_path():
+    here = Path(__file__).resolve().parent
+    sys.path.insert(0, str(here if (here / "activity.py").is_file() else here.parent))
+
+
 def handle(root, op, args):
+    if op == "archive-import":
+        _desktop_module_path()
+        from archives import import_collection
+        return import_collection(root, args["file"])
+    if op == "archive-export":
+        _desktop_module_path()
+        from archives import export_collection
+        export_collection(root, args["id"], args["file"])
+        return True
     if op == "history":
         module = Path(__file__).resolve().parent
         sys.path.insert(0, str(module if (module / "activity.py").is_file() else module.parent))
