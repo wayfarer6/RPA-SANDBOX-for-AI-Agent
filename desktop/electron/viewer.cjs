@@ -27,7 +27,7 @@ function manager(BrowserWindow, interpreter, engine, resources) {
         const child = spawn(interpreter, ['-I', '-B', '-c',
             'import runpy,sys; from pathlib import Path; p=Path(sys.argv.pop(1)); sys.path.insert(0,str(p.parent)); runpy.run_path(str(p),run_name="__main__")',
             path.join(engine, 'record.py')], {
-            env: { ...safe, VNC_PASSWORD: password, RPA_VISION_CACHE: path.join(resources, 'vision-cache') },
+            env: { ...safe, PYTHONDONTWRITEBYTECODE: '1', VNC_PASSWORD: password, RPA_VISION_CACHE: path.join(resources, 'vision-cache') },
             cwd: directory, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true,
         });
         const current = { child, viewer: null, outcome: null };

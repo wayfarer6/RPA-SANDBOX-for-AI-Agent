@@ -47,6 +47,7 @@ async function run(window) {
             } catch { return false; }
         }, 'noVNC did not authenticate and render the desktop');
         if (process.env.RPA_ELECTRON_SMOKE_SCREENSHOT) {
+            await delay(850); // Wait for noVNC’s connection overlay to fade.
             await fs.writeFile(process.env.RPA_ELECTRON_SMOKE_SCREENSHOT, (await viewer.webContents.capturePage()).toPNG());
         }
     } finally { viewer.close(); }

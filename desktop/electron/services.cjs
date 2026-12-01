@@ -5,8 +5,9 @@ const { randomUUID } = require('node:crypto');
 const { viewerAddress } = require('./workspace.cjs');
 
 function cleanEnvironment() {
-    return Object.fromEntries(Object.entries(process.env).filter(([key]) =>
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
         /^(HOME|TMPDIR|TMP|TEMP|SystemRoot|WINDIR|USERPROFILE|LOCALAPPDATA|LANG|LC_ALL|PATH|DOCKER_HOST|CONTAINER_HOST|XDG_RUNTIME_DIR)$/i.test(key)));
+    return { ...env, PYTHONDONTWRITEBYTECODE: '1' };
 }
 // Finder does not load the shell profile. Include standard macOS locations for
 // Compose providers and their credentials helpers, without launching a login shell.

@@ -66,7 +66,7 @@ function backend(op, args = {}) {
     const bridge = app.isPackaged && __dirname.includes('.asar') ? path.join(engine, 'library_bridge.py')
         : path.join(__dirname, 'library_bridge.py');
     return new Promise((resolve, reject) => {
-        const child = execFile(interpreter, ['-I', bridge, root],
+        const child = execFile(interpreter, ['-I', '-B', bridge, root],
             { env: { ...inherited, RPA_ELECTRON_ENGINE: engine }, timeout: 16000, maxBuffer: 6 * 1024 * 1024, windowsHide: true },
             (error, stdout) => {
                 if (error) return reject(new Error('The bundled library service could not run. Check the app resources.'));
@@ -220,8 +220,8 @@ app.whenReady().then(async () => {
         }
         const isolatedRoot = await privateAgentRoot();
         clipboard.writeText(JSON.stringify({ mcpServers: { 'rpa-sandbox-private': {
-            command: interpreter, args: ['-E', path.join(engine, 'server.py')],
-            env: { RPA_ISOLATED_ROOT: isolatedRoot, RPA_ISOLATED_ENGINE: 'docker' },
+            command: interpreter, args: ['-E', '-B', path.join(engine, 'server.py')],
+            env: { RPA_ISOLATED_ROOT: isolatedRoot, RPA_ISOLATED_ENGINE: 'docker', PYTHONDONTWRITEBYTECODE: '1' },
         } } }, null, 2));
         return true;
     });
