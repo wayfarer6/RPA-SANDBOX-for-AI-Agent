@@ -31,6 +31,8 @@ jobs:
           git diff --check
           python3 tests/test_recorder_logging.py
           python3 -m unittest discover -s tests -p test_run_actor.py
+          python3 -m unittest discover -s tests -p test_collection_editing.py
+          python3 -m unittest discover -s tests -p test_desktop_activity.py
           python3 -m unittest discover -s tests -p 'test_isolated*.py'
           python3 desktop/packaging/check_archives.py
           python3 -m unittest discover -s tests -p test_juice_auth_helpers.py

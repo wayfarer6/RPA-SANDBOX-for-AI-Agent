@@ -34,15 +34,15 @@ with tempfile.TemporaryDirectory() as temp:
     root = tk.Tk()
     window = Welcome(root)
     root.update()
-    assert "Welcome" in root.title() and len(window.pages) == 6
+    assert "Welcome" in root.title() and len(window.pages) == 8
     from tkinter import ttk
     from archives import import_collection
-    controls = window.pages[1]
+    controls = window.connection_settings
     labels = {button.cget("text") for row in controls.winfo_children() for button in row.winfo_children()
               if isinstance(button, ttk.Button)}
     assert {"Open Recorder GUI", "Open Web UI"} <= labels
     window.vnc_password.set("sample-session-value")
-    assert window.pages[4].master.tab(window.pages[4], "text") == "5  View Sandbox"
+    assert window.pages[4].master.tab(window.pages[4], "text") == "Sandboxes"
     assert {"Containerfile", "Containerfile.macos", "compose.yml", "docker_desktop.py",
             "podman_desktop.py", "start-desktop.sh"} <= {p.name for p in (resources / "ubuntu").iterdir()}
     window.save()

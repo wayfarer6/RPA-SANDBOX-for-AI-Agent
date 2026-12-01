@@ -5,7 +5,6 @@ import os
 from pathlib import Path
 import queue
 import secrets
-import socket
 import subprocess
 import sys
 import threading
@@ -27,6 +26,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 sys.path.insert(0, str(SERVER))
 sys.path.insert(0, str(HERE / "ubuntu" if (HERE / "ubuntu").is_dir() else HERE.parent / "test_environment/Container/ubuntu"))
 from docker_desktop import compose
+from activity import engine_state, history, vnc_banner
 from agent_sandboxes import AgentSandboxes, operator as sandbox_operator
 from archives import export_collection, import_collection
 from collection_icons import from_file as load_collection_icon, portable as portable_icon
@@ -36,7 +36,7 @@ from collection_store import (COLLECTION_ICONS, DEFAULT_ICON, WORKFLOW_ID, creat
 
 
 ICON_GLYPHS = {"folder": "📁", "document": "📄", "spreadsheet": "📊", "mail": "✉",
-               "calendar": "📅", "browser": "🌐", "automation": "⚙"}
+               "calendar": "📅", "browser": "🌐", "automation": "⚙", "juice": "🧃", "bank": "🏦"}
 
 
 def install(workspace, config, report):
@@ -106,7 +106,7 @@ class Welcome:
         self.root = root
         root.tk.call("::msgcat::mclocale", "en")
         root.title("RPA Sandbox · Welcome")
-        root.geometry("920x720")
+        root.geometry("1120x760")
         root.minsize(860, 680)
         root.report_callback_exception = self.show_error
         root.protocol("WM_DELETE_WINDOW", self.close)
@@ -118,11 +118,14 @@ class Welcome:
         self.multiview_url = ""
         self.desktop_snapshot = []
         self.desktop_refreshing = False
+        self.diag_running = False
+        self.checked_desktops = {}
+        self.history_revision = 0
         self.busy = False
         self.target_checked = None
         self.next_step = tk.StringVar()
         self.events = queue.Queue()
-        self.status = tk.StringVar(value="Choose a workspace, then select Set Up Environment.")
+        self.status = tk.StringVar(value="Choose Create Sandbox or Connect Existing Desktop to get started.")
         self.mcp_status = tk.StringVar(value="Off")
         self.workspace = Path(read(PROFILE, {}).get("workspace", Path.home() / "RPA-Sandbox"))
         self.config = settings(self.workspace)
@@ -140,24 +143,54 @@ class Welcome:
         icon = tk.PhotoImage(master=root, file=str(HERE / "icon.png"))
         root.iconphoto(True, icon)
         self.header_icon = icon.subsample(4)
-        ttk.Label(shell, text="  RPA Sandbox", image=self.header_icon, compound="left", font=("TkDefaultFont", 24, "bold")).pack(anchor="w", pady=(0, 12))
-        ttk.Label(shell, text="Set up once, connect a desktop, then choose a workflow to replay.").pack(anchor="w")
-        ttk.Label(shell, textvariable=self.next_step, wraplength=780, foreground="#245b87").pack(anchor="w", pady=(5, 8))
-        notebook = self.notebook = ttk.Notebook(shell)
-        notebook.pack(fill="both", expand=True)
+        self.install_styles()
+        body = ttk.Frame(shell)
+        body.pack(fill="both", expand=True)
+        nav = ttk.Frame(body, padding=(3, 5, 10, 5), style="Nav.TFrame", width=154)
+        nav.pack(side="left", fill="y", padx=(0, 12))
+        ttk.Label(nav, text="RPA Sandbox", image=self.header_icon, compound="left",
+                  style="Brand.TLabel").pack(anchor="w", pady=(5, 22))
+        notebook = self.notebook = ttk.Notebook(body, style="Shell.TNotebook")
+        notebook.pack(side="left", fill="both", expand=True)
         self.pages = []
-        for title in ("1  Environment", "2  Recordings", "3  Collections", "4  MCP Server", "5  View Sandbox",
-                      "6  Agent Sandboxes"):
-            page = ttk.Frame(notebook, padding=18)
+        for title in ("Settings & Diagnostics", "Desktop Connection", "Workflows", "Agent Connection",
+                      "Sandboxes", "Private Agent Sandboxes", "Home", "Run History"):
+            page = ttk.Frame(notebook, padding=(16, 12))
             notebook.add(page, text=title)
             self.pages.append(page)
-        a, b, c, d, e, f = self.pages
+        self.settings_page, old_connection, c, d, e, f, home, runs = self.pages
+        self.nav_choice = tk.IntVar(value=6)
+        self.nav = nav
+        for text, index in (("Home", 6), ("Sandboxes", 4), ("Workflows", 2), ("Run History", 7),
+                            ("Agent Connection", 3), ("Settings & Diagnostics", 0)):
+            ttk.Radiobutton(nav, text=text, variable=self.nav_choice, value=index,
+                            command=lambda i=index: self.navigate(i), style="Nav.TRadiobutton").pack(
+                                side="bottom" if index == 0 else "top", fill="x", pady=3)
+        self.build_home(home)
+        self.build_history(runs)
+        self.heading(self.settings_page, "Settings & Diagnostics",
+                     "Choose a workspace. Checks report status without changing its settings.")
+        self.settings_tabs = ttk.Notebook(self.settings_page)
+        self.settings_tabs.pack(fill="both", expand=True)
+        a = ttk.Frame(self.settings_tabs, padding=12)
+        b = self.connection_settings = ttk.Frame(self.settings_tabs, padding=12)
+        diagnostics = ttk.Frame(self.settings_tabs, padding=12)
+        for tab, label in ((a, "General"), (b, "Advanced"), (diagnostics, "Diagnostics")):
+            self.settings_tabs.add(tab, text=label)
+        self.build_diagnostics(diagnostics)
+        self.heading(c, "Workflows", "Organize recordings into collections. Import a ZIP or try a bundled example.")
+        self.heading(d, "Agent Connection", "Optional. Choose a local app or connect using a server URL.")
+        self.heading(e, "Sandboxes", "Open an existing desktop, start a local sandbox, or manage private agent sandboxes.")
+        self.heading(f, "Private Agent Sandboxes", "Manage sandboxes and access credentials created for agents.")
+        self.button(f, "Back to Sandboxes", lambda: self.navigate(4))
+        self.heading(old_connection, "Desktop Connection", "Connection settings have moved to Settings & Diagnostics.")
+        self.button(old_connection, "Edit Desktop Connection", self.edit_connection)
         ttk.Label(a, text="Personal workspaces · shared OCR").pack(anchor="w")
         self.workspace_picker = ttk.Combobox(a, state="readonly", width=80)
         self.workspace_picker.pack(fill="x", pady=(2, 5))
         self.workspace_picker.bind("<<ComboboxSelected>>", lambda event: self.select_workspace(self.workspace_picker.get()))
-        ttk.Label(a, text="New here? Start with Ubuntu Sandbox below.").pack(anchor="w", pady=(0, 5))
         self.field(a, "Workspace folder", self.path, self.choose_workspace)
+        self.field(a, "Recordings folder", self.recordings, self.choose_recordings)
         ttk.Label(a, text="Packages are installed in .venv. OCR assets are stored in .venv/models.").pack(anchor="w", pady=7)
         if os.name == "nt":
             ttk.Label(a, text="Windows: use Python 3.13 (64-bit) with pip and Tcl/Tk.").pack(anchor="w")
@@ -175,15 +208,18 @@ class Welcome:
         ttk.Button(environment_actions, text="Start with Ubuntu Sandbox", command=self.begin_sandbox).pack(side="left", padx=(0, 6))
         ttk.Button(environment_actions, text="Set Up Environment", command=self.prepare).pack(side="left", padx=(0, 6))
         ttk.Button(environment_actions, text="Reuse Ready Environment…", command=self.reuse_environment).pack(side="left")
-        self.field(b, "Recordings and collections folder", self.recordings, self.choose_recordings)
+        self.python_location = tk.StringVar()
+        ttk.Label(b, textvariable=self.python_location, wraplength=525).pack(anchor="w", pady=(0, 5))
+        self.button(b, "Reuse Ready Python Environment…", self.reuse_environment)
+        ttk.Label(b, text="OCR prepares English and Korean models on supported systems.").pack(anchor="w", pady=(3, 10))
         self.field(b, "VNC host", self.host)
         self.field(b, "VNC port", self.vnc_port)
         self.field(b, "VNC password (optional, this session only)", self.vnc_password, masked=True)
-        ttk.Label(b, text="Using the bundled sandbox? Start it in View Sandbox; its connection is filled in automatically.",
+        ttk.Label(b, text="Managed sandboxes fill in the connection automatically. Enter a VNC address only for an existing desktop.",
                   wraplength=780).pack(anchor="w", pady=(0, 5))
         actions = ttk.Frame(b)
         actions.pack(anchor="w", pady=(6, 0))
-        for label, action in (("Save Settings", self.save), ("Check Connection", self.check_target), ("Open Recorder GUI", self.open_recorder),
+        for label, action in (("Save Settings", self.save), ("Save and Test", self.check_target), ("Open Recorder GUI", self.open_recorder),
                               ("Open Web UI", lambda: self.open_recorder("web"))):
             ttk.Button(actions, text=label, command=action).pack(side="left", padx=(0, 6))
         ttk.Label(b, text="To replay: open the Web UI, choose a script, enter its required inputs, and select Replay.\n"
@@ -218,16 +254,17 @@ class Welcome:
         self.remove_icon_button.pack(side="left")
         self.members = tk.Listbox(c, height=6, exportselection=False)
         self.members.pack(fill="both", expand=True, pady=7)
+        from workflow_collections import install as install_collection_controls
+        self.collection_controls = install_collection_controls(self, c)
         actions = ttk.Frame(c)
         actions.pack(fill="x")
-        for title, action in (("New Collection", self.new_collection), ("Add Recording", self.add_member),
+        for title, action in (("New Collection", self.collection_controls.new),
                               ("Export ZIP", self.export), ("Import ZIP", self.load_zip), ("Refresh", self.refresh)):
             ttk.Button(actions, text=title, command=action).pack(side="left", padx=(0, 4))
         self.dependency_status = tk.StringVar()
         ttk.Label(c, textvariable=self.dependency_status, wraplength=780).pack(anchor="w", pady=(6, 0))
         self.dependency_button = ttk.Button(c, text="Install Collection Packages", command=self.install_collection_packages)
         self.dependency_button.pack(anchor="w", pady=(4, 0))
-        ttk.Label(d, text="Choose how your AI app connects.", wraplength=740).pack(anchor="w", pady=(0, 8))
         self.isolation_toggle = ttk.Checkbutton(d, text="Private sandboxes for agents (UUID + token)",
                                                 variable=self.private_sandboxes, command=self.set_private_sandboxes)
         if os.name == "posix":
@@ -239,7 +276,9 @@ class Welcome:
         self.connection_tabs.add(local, text="On this computer")
         self.connection_tabs.add(remote, text="Connect by URL")
         ttk.Label(local, text="Local stdio. No network port is shared.", wraplength=700).pack(anchor="w", pady=(0, 7))
-        self.field(local, "Shared local MCP port", self.port)
+        local_options = ttk.Frame(local)
+        self.disclosure(local, "Local Server Options", local_options)
+        self.field(local_options, "Shared local MCP port", self.port)
         self.workspace_summary = ttk.Label(local, wraplength=680)
         self.workspace_summary.pack(anchor="w", pady=5)
         ttk.Label(local, textvariable=self.mcp_status).pack(anchor="w", pady=5)
@@ -257,17 +296,21 @@ class Welcome:
         self.http_url = tk.StringVar()
         ttk.Label(remote, text="Choose this when your AI app asks for a server URL (Streamable HTTP).",
                   wraplength=700).pack(anchor="w", pady=(0, 7))
-        self.field(remote, "Local HTTP port", self.http_port)
-        self.field(remote, "Tailscale HTTPS address (optional)", self.http_origin)
+        remote_options = ttk.Frame(remote)
+        self.disclosure(remote, "Advanced URL Options", remote_options)
+        self.field(remote_options, "Local HTTP port", self.http_port)
+        self.field(remote_options, "Tailscale HTTPS address (optional)", self.http_origin)
         ttk.Checkbutton(remote, text="Allow approved replay and screen access",
                         variable=self.http_replay).pack(anchor="w", pady=3)
         controls = ttk.Frame(remote)
         controls.pack(fill="x", pady=6)
         for label, action in (("Start HTTP", self.start_http), ("Stop", self.stop_http),
-                              ("Check locally", self.check_http), ("Copy URL", self.copy_http_url),
-                              ("Copy token", self.copy_http_token)):
+                              ("Check Locally", self.check_http), ("Copy URL", self.copy_http_url),
+                              ("Copy HTTP Token", self.copy_http_token)):
             ttk.Button(controls, text=label, command=action).pack(side="left", padx=(0, 5))
-        ttk.Label(remote, textvariable=self.http_status, wraplength=700).pack(anchor="w", pady=5)
+        ttk.Label(remote, textvariable=self.http_status, wraplength=620).pack(anchor="w", pady=5)
+        ttk.Label(remote, text="External AI app: verify the tool list in the client. A local check does not verify remote access.",
+                  wraplength=510, style="Muted.TLabel").pack(anchor="w", pady=(0, 4))
         ttk.Label(remote, textvariable=self.http_url, wraplength=700).pack(anchor="w", pady=2)
         ttk.Label(remote, text="For remote access, use private Tailscale Serve. The HTTP connection token changes when the server restarts. Agent sandbox tokens do not.",
                   wraplength=700).pack(anchor="w", pady=(6, 2))
@@ -275,6 +318,18 @@ class Welcome:
             "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/rpa-sandbox-for-vps/vps/DESKTOP-CONNECT.md"))
         self.engine = tk.StringVar(value=self.config.get("sandbox_engine", "Docker Desktop"))
         self.graphics = tk.StringVar(value=self.config.get("sandbox_graphics", "CPU"))
+        general_engine = ttk.Frame(a)
+        general_engine.pack(fill="x", pady=(8, 0))
+        ttk.Label(general_engine, text="Container engine").pack(side="left", padx=(0, 6))
+        ttk.Combobox(general_engine, state="readonly", width=19, textvariable=self.engine,
+                     values=("Docker Desktop", "Podman Desktop")).pack(side="left", padx=(0, 6))
+        ttk.Button(general_engine, text="Save Settings", command=self.save).pack(side="left")
+        desktop_actions = ttk.Frame(e)
+        desktop_actions.pack(fill="x", pady=(0, 9))
+        if os.name == "posix":
+            ttk.Button(desktop_actions, text="Private Agent Sandboxes", command=lambda: self.navigate(5)).pack(side="left", padx=(0, 6))
+        ttk.Button(desktop_actions, text="Edit Existing Connection", command=self.edit_connection).pack(side="left", padx=(0, 6))
+        ttk.Button(desktop_actions, text="Add Workspace…", command=self.choose_workspace).pack(side="left")
         ttk.Label(e, text="Active Desktop").pack(anchor="w")
         self.desktop_picker = ttk.Combobox(e, state="readonly")
         self.desktop_picker.pack(fill="x", pady=(2, 10))
@@ -298,7 +353,7 @@ class Welcome:
         actions.pack(fill="x", pady=4)
         for label, action in (("Start Sandbox", self.open_sandbox),
                               ("Stop", lambda: self.open_sandbox(stop=True)),
-                              ("Open Web UI (noVNC)", lambda: self.open_recorder("web"))):
+                              ("Open Desktop", lambda: self.open_recorder("web"))):
             ttk.Button(actions, text=label, command=action).pack(side="left", padx=(0, 6))
         self.button(e, "Open 2x2 Multi-View", self.open_multiview)
         self.desktop_status = ttk.Label(e, wraplength=660)
@@ -307,11 +362,275 @@ class Welcome:
         notebook.bind("<<NotebookTabChanged>>", self.update_agent_sandbox_page)
         self.progress = ttk.Progressbar(shell, mode="indeterminate")
         self.progress.pack(fill="x", pady=(10, 0))
-        ttk.Label(shell, textvariable=self.status, wraplength=780).pack(anchor="w", pady=(6, 0))
-        self.button(shell, "Open Latest Log", self.open_log)
+        footer = ttk.Frame(shell)
+        footer.pack(fill="x")
+        ttk.Label(footer, textvariable=self.status, wraplength=650, style="Muted.TLabel").pack(side="left", fill="x", expand=True)
+        ttk.Button(footer, text="Open Latest Log", command=self.open_log).pack(side="right", padx=(8, 0))
+        self.navigate(6)
         self.populate()
+        self.refresh_history()
         self.root.after(150, self.poll)
         self.root.after(5000, self.refresh_desktops)
+
+    def install_styles(self):
+        style = ttk.Style(self.root)
+        style.layout("Shell.TNotebook.Tab", [])
+        style.configure("Shell.TNotebook", borderwidth=0, tabmargins=0)
+        style.configure("Nav.TFrame", padding=4)
+        style.configure("Brand.TLabel", font=("TkDefaultFont", 15, "bold"))
+        style.configure("Headline.TLabel", font=("TkDefaultFont", 22, "bold"))
+        style.configure("Muted.TLabel", foreground="#64748b" if sys.platform != "darwin" else "#718096")
+        style.configure("Nav.TRadiobutton", padding=(8, 7))
+        # Use native focus, button and entry rendering across OSes; only the shell hides tab chrome.
+
+    def heading(self, parent, name, description):
+        ttk.Label(parent, text=name, style="Headline.TLabel").pack(anchor="w")
+        ttk.Label(parent, text=description, wraplength=545, style="Muted.TLabel").pack(anchor="w", pady=(3, 12))
+
+    def disclosure(self, parent, label, panel):
+        block = ttk.Frame(parent)
+        block.pack(fill="x")
+        shown = tk.BooleanVar(value=False)
+        def toggle():
+            panel.pack(after=block, fill="x", pady=(4, 6)) if shown.get() else panel.pack_forget()
+        ttk.Checkbutton(block, text=label, variable=shown, command=toggle).pack(anchor="w")
+
+    def navigate(self, index):
+        if hasattr(self, "nav_choice"):
+            self.nav_choice.set(4 if index == 5 else index)
+        self.notebook.select(self.pages[index])
+
+    def edit_connection(self):
+        self.navigate(0)
+        self.settings_tabs.select(self.connection_settings)
+
+    def build_home(self, parent):
+        self.heading(parent, "Home", "Open a desktop, capture a workflow, or pick up where you left off.")
+        self.home_workspace = tk.StringVar()
+        ttk.Label(parent, textvariable=self.home_workspace, style="Muted.TLabel").pack(anchor="w", pady=(0, 6))
+        self.home_actions = ttk.Frame(parent)
+        self.home_actions.pack(fill="both", expand=True)
+        self.home_summary = ()
+        self.home_recent = tk.StringVar(value="No runs loaded yet.")
+        ttk.Label(parent, text="Recent Runs", font=("TkDefaultFont", 13, "bold")).pack(anchor="w")
+        ttk.Label(parent, textvariable=self.home_recent, wraplength=515).pack(anchor="w", pady=(3, 4))
+        self.button(parent, "View Run History", lambda: self.navigate(7))
+
+    def render_home(self):
+        if not hasattr(self, "home_actions"):
+            return
+        entries = self.desktop_snapshot
+        current = workspace_identifier(self.workspace)
+        managed = read(self.workspace / "config/sandbox.json", {})
+        active = next((item for item in entries if item["id"] == current), None)
+        managed = managed and (managed.get("host"), managed.get("port")) == (self.config["host"], self.config["vnc_port"])
+        configured = bool(managed) or bool(self.checked_desktops.get(current)) or bool(active and active["state"] == "Running")
+        signature = (current, configured, self.ready(), tuple((i["id"], i["state"], i["name"]) for i in entries))
+        if signature == self.home_summary:
+            return
+        self.home_summary = signature
+        self.home_workspace.set(f"Active workspace: {self.workspace.name}")
+        for widget in self.home_actions.winfo_children():
+            widget.destroy()
+        if not configured:
+            card = ttk.LabelFrame(self.home_actions, text="Start with a desktop", padding=14)
+            card.pack(fill="x", pady=(4, 8))
+            ttk.Label(card, text="Create an Ubuntu desktop using Docker or Podman.", wraplength=485).pack(anchor="w")
+            actions = ttk.Frame(card)
+            actions.pack(fill="x", pady=(8, 0))
+            ttk.Button(actions, text="Create Sandbox", command=self.begin_sandbox).pack(side="left", padx=(0, 7))
+            ttk.Button(actions, text="Connect Existing Desktop", command=self.edit_connection).pack(side="left")
+        else:
+            card = ttk.LabelFrame(self.home_actions, text="Active Desktop", padding=14)
+            card.pack(fill="x", pady=(4, 8))
+            status = active["state"] if active else "Checking"
+            ttk.Label(card, text=f"{self.workspace.name}  ·  {'Reachable' if status == 'Running' and not managed else status}", font=("TkDefaultFont", 13, "bold")).pack(anchor="w")
+            actions = ttk.Frame(card)
+            actions.pack(fill="x", pady=(8, 0))
+            if status == "Running":
+                ttk.Button(actions, text="Open Desktop", command=lambda: self.open_recorder("web")).pack(side="left", padx=(0, 6))
+                ttk.Button(actions, text="Record", command=self.open_recorder).pack(side="left", padx=(0, 6))
+            else:
+                command = self.begin_sandbox if managed else self.edit_connection
+                ttk.Button(actions, text="Start Sandbox" if managed else "Edit Connection", command=command).pack(side="left", padx=(0, 6))
+            ttk.Button(actions, text="2×2 Multi-View", command=self.open_multiview).pack(side="left", padx=(0, 6))
+            ttk.Button(actions, text="All Sandboxes", command=lambda: self.navigate(4)).pack(side="left")
+        other = [item for item in entries if item["id"] != current]
+        if other:
+            roster = ttk.LabelFrame(self.home_actions, text="Other Desktops", padding=(10, 6))
+            roster.pack(fill="x", pady=(2, 8))
+            for item in other[:2]:
+                row = ttk.Frame(roster)
+                row.pack(fill="x", pady=2)
+                status = "Reachable" if item["state"] == "Running" and item.get("type") == "external" else item["state"]
+                ttk.Label(row, text=f'{item["name"]}  ·  {status}').pack(side="left")
+                ttk.Button(row, text="Select", command=lambda target=item["path"]: self.open_workspace_view(target)).pack(side="right")
+        if not self.ready():
+            ttk.Label(self.home_actions, text="Engine and OCR setup are available in Settings & Diagnostics.",
+                      style="Muted.TLabel", wraplength=515).pack(anchor="w", pady=(4, 0))
+
+    def open_workspace_view(self, path):
+        self.select_workspace(path)
+        self.navigate(4)
+
+    def build_diagnostics(self, parent):
+        self.diag_status = tk.StringVar(value="No checks run for this workspace.")
+        ttk.Label(parent, textvariable=self.diag_status).pack(anchor="w", pady=(0, 8))
+        self.diag_rows = ttk.Frame(parent)
+        self.diag_rows.pack(fill="x", expand=True, anchor="n")
+        actions = ttk.Frame(parent)
+        actions.pack(fill="x", pady=(12, 0))
+        self.diag_button = ttk.Button(actions, text="Run Checks", command=self.check_diagnostics)
+        self.diag_button.pack(side="left", padx=(0, 6))
+        ttk.Button(actions, text="Open Latest Log", command=self.open_log).pack(side="left")
+
+    def check_diagnostics(self):
+        if self.diag_running:
+            return
+        workspace, config = self.workspace, dict(self.config)
+        engine = config.get("sandbox_engine", "Docker Desktop")
+        connected = bool(self.gateway or self.http_server)
+        target = (config["host"], config["vnc_port"])
+        self.diag_running = True
+        self.diag_button.state(["disabled"])
+        self.diag_status.set("Checking saved settings…")
+        def run():
+            engine_result = engine_state(engine)
+            try:
+                vnc_banner(*target)
+                screen = "Reachable", "The saved address returned a VNC banner; authentication was not tested."
+            except (OSError, ValueError):
+                screen = "Check connection", f"No VNC response at {target[0]}:{target[1]}."
+            try:
+                have_environment = environment_ready(workspace)
+            except (OSError, ValueError):
+                have_environment = False
+            self.events.put(("diagnostics", (workspace, config, [
+                ("Container Engine", *engine_result, "engine"),
+                ("Desktop Connection", *screen, "vnc"),
+                ("Python & OCR Setup", "Prepared" if have_environment else "Setup required",
+                 "The workspace's setup marker is present." if have_environment else "Prepare the workspace environment first.", "setup"),
+                ("Agent Connection", "Local service running" if connected else "Optional",
+                 "Verify the tool list in your AI app." if connected else "No local MCP service is running in this app.", "agent"),
+            ])))
+        threading.Thread(target=run, daemon=True).start()
+
+    def render_diagnostics(self, rows):
+        from datetime import datetime
+        self.diag_status.set(f"Last checked: {datetime.now():%Y-%m-%d %H:%M:%S} · {self.workspace.name}")
+        for child in self.diag_rows.winfo_children():
+            child.destroy()
+        actions = {"engine": ("Engine Settings", lambda: self.navigate(4)),
+                   "vnc": ("Edit Connection", self.edit_connection),
+                   "setup": ("Environment Setup", self.general_settings),
+                   "agent": ("Connection Settings", lambda: self.navigate(3))}
+        for name, state, detail, page in rows:
+            item = ttk.Frame(self.diag_rows, padding=(4, 5))
+            item.pack(fill="x")
+            label, action = actions[page]
+            ttk.Button(item, text=label, command=action).pack(side="right", padx=(8, 0))
+            ttk.Label(item, text=f"{name}  ·  {state}", font=("TkDefaultFont", 10, "bold")).pack(anchor="w")
+            ttk.Label(item, text=detail, wraplength=365, style="Muted.TLabel").pack(anchor="w")
+
+    def general_settings(self):
+        self.navigate(0)
+        self.settings_tabs.select(0)
+
+    def build_history(self, parent):
+        self.heading(parent, "Run History", "See who ran a workflow, where it ran, and what happened.")
+        filters = ttk.Frame(parent)
+        filters.pack(fill="x")
+        self.run_filter = ttk.Combobox(filters, state="readonly", width=21, values=("All Runs", "Manual", "Agents", "Unknown"))
+        self.run_filter.current(0)
+        self.run_filter.pack(side="left", padx=(0, 5))
+        self.run_filter.bind("<<ComboboxSelected>>", lambda _: self.render_history())
+        ttk.Button(filters, text="Refresh", command=self.refresh_history).pack(side="left")
+        self.run_rows = []
+        self.run_list = []
+        run_table = ttk.Frame(parent)
+        run_table.pack(fill="both", expand=True, pady=8)
+        self.run_tree = ttk.Treeview(run_table, show="headings", selectmode="browse",
+                                    columns=("title", "actor", "target", "status", "time"), height=10)
+        for key, label, width in (("title", "Workflow", 158), ("actor", "Executor", 112), ("target", "Sandbox", 105),
+                                  ("status", "Result", 70), ("time", "Time (UTC)", 119)):
+            self.run_tree.heading(key, text=label)
+            self.run_tree.column(key, width=width, minwidth=40)
+        self.run_tree.pack(side="left", fill="both", expand=True)
+        scroll = ttk.Scrollbar(run_table, orient="vertical", command=self.run_tree.yview)
+        scroll.pack(side="right", fill="y")
+        self.run_tree.configure(yscrollcommand=scroll.set)
+        self.run_detail = tk.StringVar(value="Select a run to see its stages.")
+        ttk.Label(parent, textvariable=self.run_detail, wraplength=545, justify="left").pack(anchor="w")
+        self.run_tree.bind("<<TreeviewSelect>>", self.show_run)
+        self.run_tree.bind("<Double-1>", self.show_run_details)
+        self.button(parent, "Open Run Details", self.show_run_details)
+
+    def refresh_history(self):
+        self.history_revision += 1
+        revision = self.history_revision
+        profile = read(PROFILE, {})
+        entries = workspace_catalog({**profile, "workspaces": list(dict.fromkeys(
+            [*(profile.get("workspaces") or []), str(self.workspace)]))})
+        root = PROFILE.expanduser().resolve().parent / "agent-sandboxes" if os.name == "posix" else None
+        def run():
+            self.events.put(("history", (revision, history(entries, root))))
+        threading.Thread(target=run, daemon=True).start()
+
+    def render_history(self):
+        selection = self.run_filter.get()
+        choices = {}
+        for item in self.run_rows:
+            if item["actor_key"]:
+                choices[f'{item["actor"]} · {item["target"]} ({item["actor_key"][:8]})'] = item["actor_key"]
+        self.run_filter.configure(values=("All Runs", "Manual", "Agents", "Unknown", *sorted(choices)))
+        if selection not in self.run_filter["values"]:
+            self.run_filter.current(0)
+            selection = "All Runs"
+        kind = {"Manual": "manual", "Agents": "agent", "Unknown": "unknown"}.get(selection)
+        self.run_list = [row for row in self.run_rows if (not kind or row["kind"] == kind)
+                         and (selection not in choices or row["actor_key"] == choices[selection])]
+        self.run_tree.delete(*self.run_tree.get_children())
+        for i, row in enumerate(self.run_list):
+            self.run_tree.insert("", "end", iid=str(i), values=(
+                row["title"], row["actor"], row["target"], row["state"], row["time"].strftime("%m-%d %H:%M")))
+        self.run_detail.set("Select a run to see its stages." if self.run_list else "No matching runs.")
+        latest = self.run_rows[:2]
+        self.home_recent.set("\n".join(f'{row["title"]} · {row["actor"]} · {row["state"]}' for row in latest)
+                             if latest else "No recorded runs yet.")
+
+    def show_run(self, _event=None):
+        selected = self.run_tree.selection()
+        if not selected:
+            return
+        row = self.run_list[int(selected[0])]
+        stages = "   •   ".join(f"{name}: {state}" for name, state in row["stages"][:4])
+        self.run_detail.set(stages or "No stage details recorded.")
+
+    def show_run_details(self, _event=None):
+        selected = self.run_tree.selection()
+        if not selected:
+            return
+        row = self.run_list[int(selected[0])]
+        popup = tk.Toplevel(self.root)
+        popup.title("Run Details")
+        popup.transient(self.root)
+        body = ttk.Frame(popup, padding=16)
+        body.pack(fill="both", expand=True)
+        self.heading(body, row["title"], f'{row["actor"]} · {row["target"]} · {row["state"]}')
+        tree = ttk.Treeview(body, columns=("stage", "result"), show="headings", height=12)
+        tree.heading("stage", text="Stage")
+        tree.heading("result", text="Result")
+        tree.column("stage", width=330)
+        tree.column("result", width=105)
+        for name, state in row["stages"]:
+            tree.insert("", "end", values=(name, state))
+        if not row["stages"]:
+            tree.insert("", "end", values=("No stage details recorded.", ""))
+        scroll = ttk.Scrollbar(body, orient="vertical", command=tree.yview)
+        tree.configure(yscrollcommand=scroll.set)
+        tree.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="right", fill="y")
+        popup.bind("<Escape>", lambda _event: popup.destroy())
 
     def prepare_agent_sandbox_command(self, *args):
         interpreter = python(self.workspace) if self.ready() else sys.executable
@@ -322,10 +641,15 @@ class Welcome:
         return self.prepare_agent_sandbox_command(*args)()
 
     def update_agent_sandbox_page(self, event=None):
-        if self.notebook.select() == str(self.pages[5]):
+        current = self.notebook.select()
+        self.nav_choice.set(next((i for i in (0, 2, 3, 4, 6, 7)
+                                  if str(self.pages[i]) == current), 4 if current == str(self.pages[5]) else 0))
+        if current == str(self.pages[5]):
             self.agent_sandboxes.refresh()
         else:
             self.agent_sandboxes.hide()
+        if current == str(self.pages[7]):
+            self.refresh_history()
 
     def field(self, parent, label, variable, chooser=None, *, masked=False):
         ttk.Label(parent, text=label).pack(anchor="w")
@@ -343,8 +667,8 @@ class Welcome:
         messagebox.showerror("RPA Sandbox", str(exc), parent=self.root)
 
     def begin_sandbox(self):
-        self.notebook.select(self.pages[4])
-        self.open_sandbox()
+        self.navigate(4)
+        self.status.set("Choose an engine and select Start Sandbox. Existing recordings are preserved.")
 
     def open_log(self):
         logs = [*self.workspace.glob("config/*.log"), *self.workspace.glob("sandbox/*.log")]
@@ -366,19 +690,10 @@ class Welcome:
         self.status.set("Checking the VNC desktop connection…")
         def run():
             try:
-                with socket.create_connection(target, timeout=4) as connection:
-                    connection.settimeout(4)
-                    banner = b""
-                    while len(banner) < 12:
-                        chunk = connection.recv(12 - len(banner))
-                        if not chunk:
-                            break
-                        banner += chunk
-                    if len(banner) != 12 or not banner.startswith(b"RFB "):
-                        raise ValueError("This port is not a VNC desktop. Check the VNC port and try again.")
+                vnc_banner(*target, timeout=4)
                 self.events.put(("target_ok", target))
-            except (OSError, ValueError) as exc:
-                self.events.put(("target_error", f"Cannot reach the VNC desktop. Start it in View Sandbox or check the host and port. {exc}"))
+            except (OSError, ValueError):
+                self.events.put(("target_error", "Cannot reach the VNC desktop. Check its host and port, or start it in Sandboxes."))
         threading.Thread(target=run, daemon=True).start()
 
     def populate(self):
@@ -396,7 +711,9 @@ class Welcome:
         owner = environment_workspace(self.workspace)
         self.env_status.configure(text=(f"Ready · shared environment: {owner}" if owner != self.workspace.resolve() else "Ready")
                                   if self.ready() else "Setup required")
+        self.python_location.set(f"Python environment: {python(self.workspace)}")
         self.refresh_desktops(schedule=False)
+        self.render_home()
 
     def select_desktop(self, event=None):
         index = self.desktop_picker.current()
@@ -436,9 +753,9 @@ class Welcome:
         def probe():
             for entry in entries:
                 try:
-                    with socket.create_connection((entry["host"], entry["port"]), timeout=0.25):
-                        entry["state"] = "Running"
-                except OSError:
+                    vnc_banner(entry["host"], entry["port"], timeout=0.4)
+                    entry["state"] = "Running"
+                except (OSError, ValueError):
                     if entry["state"] != "Stopped":
                         entry["state"] = "Offline"
             self.events.put(("desktops", entries))
@@ -446,7 +763,9 @@ class Welcome:
 
     def show_desktops(self, entries):
         self.desktop_snapshot = entries
-        labels = [f"#{item['number']} {item['name']} · {item['host']}:{item['port']} ({item['state']})" for item in entries]
+        labels = [f"#{item['number']} {item['name']} · {item['host']}:{item['port']} "
+                  f"({'Reachable' if item['state'] == 'Running' and item.get('type') == 'external' else item['state']})"
+                  for item in entries]
         self.desktop_picker.configure(values=labels)
         active = workspace_identifier(self.workspace)
         index = next((i for i, item in enumerate(entries) if item["id"] == active), -1)
@@ -455,6 +774,7 @@ class Welcome:
         count = sum(item["state"] == "Running" for item in entries)
         self.desktop_status.configure(text=f"{count} desktop(s) reachable. Multi-View shows four desktops per page; select a tile to control it.")
         self.send_multiview_entries()
+        self.render_home()
 
     def multiview_entries(self):
         # HTTP request threads read this snapshot without calling Tk variables.
@@ -559,7 +879,7 @@ class Welcome:
 
     def require_ready(self):
         if not self.ready() or self.busy:
-            self.notebook.select(self.pages[0])
+            self.general_settings()
             raise ValueError("Set up Python and OCR in Environment first, or choose Start with Ubuntu Sandbox. Wait for any current setup to finish.")
 
     @property
@@ -590,6 +910,9 @@ class Welcome:
             raise ValueError("Wait for setup to finish before changing workspace.")
         self.remember_password()
         self.workspace = Path(path).resolve()
+        self.diag_status.set("No checks run for this workspace.")
+        for row in self.diag_rows.winfo_children():
+            row.destroy()
         select(self.workspace)
         self.config = settings(self.workspace)
         saved = self.session_passwords.get(workspace_identifier(self.workspace))
@@ -626,13 +949,19 @@ class Welcome:
         if self.config != new:
             self.editable()
             self.target_checked = None
+            self.checked_desktops.pop(workspace_identifier(self.workspace), None)
         Path(new["recordings"]).mkdir(parents=True, exist_ok=True)
         write(self.workspace / "config/desktop.json", new)
         profile = select(self.workspace)
         profile["mcp_port"] = ports[0]
         write(PROFILE, profile)
+        if self.config != new:
+            self.diag_status.set("Settings changed. Run checks for the saved settings.")
+            for row in self.diag_rows.winfo_children():
+                row.destroy()
         self.config = new
         self.status.set("Settings saved.")
+        self.render_home()
 
     def prepare(self):
         self.editable()
@@ -661,6 +990,10 @@ class Welcome:
         self.status.set("Stopping Ubuntu…" if stop else f"Preparing Ubuntu XFCE. Log: {self.workspace / 'sandbox' / (engine + '-' + mode + '.log')}")
         def run():
             try:
+                if not stop:
+                    state, detail = engine_state(self._sandbox_selection[0])
+                    if state != "Ready":
+                        raise ValueError(detail)
                 if not stop and not self.ready():
                     install(self.workspace, self.config, lambda msg: self.events.put(("progress", msg)))
                 result = compose(self.workspace, mode, stop, engine=engine)
@@ -693,7 +1026,7 @@ class Welcome:
                     "--base-dir", self.config["recordings"], "--host", self.config["host"],
                     "--port", str(self.config["vnc_port"])], stdin=subprocess.PIPE, text=True, encoding="utf-8",
                     stdout=stream, stderr=subprocess.STDOUT,
-                    env=environment(self.workspace, self.config))
+                    env={**environment(self.workspace, self.config), "RPA_UI_MANUAL_HISTORY": "1"})
         command = {"view": view, "password": self.vnc_password.get()}
         self.recorder.stdin.write(json.dumps(command) + "\n")
         self.recorder.stdin.flush()
@@ -733,6 +1066,8 @@ class Welcome:
             self.dependency_status.set("This collection declares extra packages. Install them here if they are not already in this environment."
                                        if requirements else "This collection does not declare extra Python packages.")
             self.dependency_button.configure(state="normal" if requirements and not self.busy else "disabled")
+        if hasattr(self, "collection_controls"):
+            self.collection_controls.refresh()
 
     def show_collection_icon(self, collection):
         has_image = bool(collection and collection.get("has_custom_icon"))
@@ -1016,11 +1351,26 @@ class Welcome:
                 self.desktop_refreshing = False
                 self.show_desktops(value)
                 continue
+            if kind == "diagnostics":
+                workspace, checked_config, rows = value
+                self.diag_running = False
+                self.diag_button.state(["!disabled"])
+                if self.workspace == workspace and self.config == checked_config:
+                    self.render_diagnostics(rows)
+                continue
+            if kind == "history":
+                revision, rows = value
+                if revision == self.history_revision:
+                    self.run_rows = rows
+                    self.render_history()
+                continue
             if kind in ("target_ok", "target_error", "packages_done", "packages_error"):
                 self.busy = False
                 if kind == "target_ok":
                     self.target_checked = value
-                    self.status.set("VNC desktop found. Open the Web UI to connect and choose a workflow.")
+                    self.checked_desktops[workspace_identifier(self.workspace)] = value
+                    self.render_home()
+                    self.status.set("VNC desktop found. Open the desktop to connect and choose a workflow.")
                 else:
                     self.status.set(value)
                 self.show_members()
@@ -1076,6 +1426,7 @@ class Welcome:
                 self.status.set(f"Recorder for {name} exited with code {process.returncode}.")
                 if key == workspace_identifier(self.workspace):
                     self.refresh()
+                self.refresh_history()
         progressing = getattr(self, "_progressing", False)
         if self.busy != progressing:
             self.progress.start(12) if self.busy else self.progress.stop()
@@ -1092,7 +1443,7 @@ class Welcome:
             guidance = "Next: import a bundled example or a collection ZIP in Collections."
         else:
             guidance = "Ready: open the Web UI, choose a workflow, and fill in its inputs. MCP Server is optional for AI agents."
-        self.next_step.set(guidance)
+        self.next_step.set(guidance.replace("View Sandbox", "Sandboxes").replace("in Recordings", "under Settings & Diagnostics").replace("in Collections", "in Workflows"))
         self.root.after(150, self.poll)
 
     def close(self):

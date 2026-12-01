@@ -4,7 +4,7 @@
 
 ![실제 데스크톱 네 개를 동시에 연결한 멀티뷰](docs/media/multiview-independent-input.png)
 
-**Desktop → 5 View Sandbox → Open 2x2 Multi-View** 또는 **VS Code → RPA Sandbox → Setup → Open 2x2 Multi-View**를 누르세요. **Focus & control**로 원하는 화면을 조작하고 **Back to 2×2**로 돌아옵니다. 다섯 개부터는 **Previous / Next**로 넘깁니다. 먼저 워크스페이스마다 별도의 VNC 데스크톱을 준비하세요.
+**Desktop → Sandboxes → Open 2x2 Multi-View** 또는 **VS Code → RPA Sandbox → Sandboxes → Multi-View**를 누르세요. **Focus & control**로 원하는 화면을 조작하고 **Back to 2×2**로 돌아옵니다. 다섯 개부터는 **Previous / Next**로 넘깁니다. 먼저 워크스페이스마다 별도의 VNC 데스크톱을 준비하세요.
 
 [메뉴·준비·직접 조작·페이지 전환을 캡처로 따라 하기](docs/guide.ko.md#여러-가상-데스크톱을-22로-보기) · [English guide](docs/guide.en.md#multi-view)
 

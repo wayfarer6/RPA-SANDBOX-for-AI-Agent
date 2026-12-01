@@ -59,18 +59,16 @@ RPA Sandbox의 Multi-View는 등록된 VNC 데스크톱을 한 페이지에 최�
 
 ### Desktop 앱
 
-1. **1 Environment → Workspace folder → Browse…**에서 사용할 워크스페이스 폴더를 선택합니다. 선택한 폴더는 등록 목록에 남습니다.
+1. **Settings & Diagnostics → General → Workspace folder → Browse…**에서 사용할 워크스페이스 폴더를 선택합니다. 선택한 폴더는 등록 목록에 남습니다.
 2. 처음 사용하는 환경이라면 **Set Up Environment**를 실행합니다. 이미 준비된 환경을 재사용하는 방법은 아래를 참고하세요.
-3. **5 View Sandbox**를 엽니다.
+3. **Sandboxes**를 엽니다.
 4. **Active Desktop**에서 원하는 워크스페이스를 선택합니다. 목록에는 `#번호 이름 · 호스트:포트 (상태)`가 표시됩니다.
 5. **Container engine**과 **Graphics**를 선택한 뒤 **Start Sandbox**를 누릅니다. 기존과 같이 Ubuntu 24.04 XFCE 데스크톱을 준비합니다.
-6. **Open Web UI (noVNC)**는 선택한 워크스페이스의 개별 화면을 엽니다. **Open 2x2 Multi-View**는 등록된 데스크톱들을 모아 보여 줍니다.
+6. **Open Desktop**는 선택한 워크스페이스의 개별 화면을 엽니다. **Open 2x2 Multi-View**는 등록된 데스크톱들을 모아 보여 줍니다.
 
-아래는 첫 번째 데스크톱을 준비한 Desktop 앱입니다. **5 View Sandbox** 탭에서 **Open 2x2 Multi-View** 버튼을 찾을 수 있습니다.
+문제가 있으면 **Settings & Diagnostics → Diagnostics**에서 설정을 바꾸지 않고 상태를 점검할 수 있어요. **Workflows**에서는 컬렉션을 추가·편집·삭제하거나 아이콘을 지정할 수 있습니다. 컬렉션에서 항목을 제거해도 원본 녹화는 남습니다.
 
-![Desktop 앱의 다섯 번째 View Sandbox 탭과 멀티뷰 열기 버튼](media/multiview-desktop-menu.png)
-
-**5 View Sandbox → Open 2x2 Multi-View**를 누르면 아래처럼 첫 네 화면이 함께 열립니다. 각 타일의 **Connected**와 서로 다른 이름·포트를 확인하세요. 오른쪽 위 `5 desktops`는 전체 등록 수이며, 아래 `Page 1 of 2`는 현재 페이지입니다.
+**Sandboxes → Open 2x2 Multi-View**를 누르면 아래처럼 첫 네 화면이 함께 열립니다. 각 타일의 **Connected**와 서로 다른 이름·포트를 확인하세요. 오른쪽 위 `5 desktops`는 전체 등록 수이며, 아래 `Page 1 of 2`는 현재 페이지입니다.
 
 ![Windows에서 서로 다른 VNC 대상 네 개를 동시에 연결한 첫 페이지](media/multiview-four-desktops.png)
 
@@ -82,10 +80,10 @@ RPA Sandbox의 Multi-View는 등록된 VNC 데스크톱을 한 페이지에 최�
 
 예를 들어 첫 번째 폴더가 `C:\Users\USER\RPA-Sandbox`라면 다음과 같이 진행합니다.
 
-1. **1 Environment → Workspace folder → Browse…**에서 두 번째 폴더를 선택하거나 만듭니다. 예: `C:\Users\USER\RPA-Sandbox-2`.
+1. **Settings & Diagnostics → General → Workspace folder → Browse…**에서 두 번째 폴더를 선택하거나 만듭니다. 예: `C:\Users\USER\RPA-Sandbox-2`.
 2. **Reuse Ready Environment…**를 누르고 이미 **Ready**인 첫 번째 워크스페이스 `C:\Users\USER\RPA-Sandbox`를 선택합니다.
 3. 공유 환경이 Ready로 표시되는지 확인합니다. Python 패키지와 OCR 모델을 다시 설치할 필요가 없습니다.
-4. **5 View Sandbox → Podman Desktop → CPU → Start Sandbox**를 누릅니다.
+4. **Sandboxes → Podman Desktop → CPU → Start Sandbox**를 누릅니다.
 5. 세 번째와 네 번째 폴더도 같은 순서로 준비합니다.
 6. **Open 2x2 Multi-View**를 누릅니다.
 

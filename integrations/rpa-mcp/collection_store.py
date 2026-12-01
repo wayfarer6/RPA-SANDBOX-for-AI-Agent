@@ -9,7 +9,7 @@ from uuid import uuid4
 
 WORKFLOW_ID = re.compile(r"\d{4}(?:-\d{2}){5}")
 COLLECTION_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
-COLLECTION_ICONS = ("folder", "document", "spreadsheet", "mail", "calendar", "browser", "automation")
+COLLECTION_ICONS = ("folder", "document", "spreadsheet", "mail", "calendar", "browser", "automation", "juice", "bank")
 DEFAULT_ICON = COLLECTION_ICONS[0]
 MAX_COLLECTION_ICON_BYTES = 64 * 1024
 
@@ -113,19 +113,24 @@ def list_collections(root, collection_id=None):
         return result
 
 
-def create_collection(root, title, target_app="", description="", collection_id=None):
+def _collection_text(title, target_app, description):
     if not isinstance(title, str) or not title.strip() or len(title) > 160:
         raise ValueError("Collection title must be between 1 and 160 characters.")
     if (not isinstance(target_app, str) or len(target_app) > 200
             or not isinstance(description, str) or len(description) > 4000):
         raise ValueError("Collection application and description must be valid text.")
+    return title.strip(), target_app.strip(), description.strip()
+
+
+def create_collection(root, title, target_app="", description="", collection_id=None):
+    metadata = _collection_text(title, target_app, description)
     identifier = collection_id or uuid4().hex
     if not isinstance(identifier, str) or not COLLECTION_ID.fullmatch(identifier):
         raise ValueError("Invalid collection ID.")
     try:
         with closing(_connect(root)) as db, db:
             db.execute("INSERT INTO collections VALUES (?, ?, ?, ?)",
-                       (identifier, title.strip(), target_app.strip(), description.strip()))
+                       (identifier, *metadata))
     except sqlite3.IntegrityError as exc:
         raise ValueError("A collection with that ID already exists.") from exc
     return list_collections(root, identifier)[0]
@@ -138,6 +143,34 @@ def require_collection(root, collection_id):
     if not collections:
         raise ValueError("Collection not found.")
     return collections[0]
+
+
+def update_collection(root, collection_id, title, target_app="", description=""):
+    """Edit metadata without replacing the collection, its membership or its icons."""
+    if not isinstance(collection_id, str) or not COLLECTION_ID.fullmatch(collection_id):
+        raise ValueError("Select a valid collection.")
+    metadata = _collection_text(title, target_app, description)
+    with closing(_connect(root)) as db, db:
+        if not db.execute("UPDATE collections SET title=?, target_app=?, description=? WHERE id=?",
+                          (*metadata, collection_id)).rowcount:
+            raise ValueError("Collection not found.")
+
+
+def delete_collection(root, collection_id):
+    """Delete the collection and its database metadata, not recording or support files."""
+    if not isinstance(collection_id, str) or not COLLECTION_ID.fullmatch(collection_id):
+        raise ValueError("Select a valid collection.")
+    with closing(_connect(root)) as db, db:
+        if not db.execute("DELETE FROM collections WHERE id=?", (collection_id,)).rowcount:
+            raise ValueError("Collection not found.")
+
+
+def recordings_list(root):
+    directory = Path(root)
+    if not directory.is_dir():
+        return []
+    return [workflow_details(directory, entry.name) for entry in sorted(directory.iterdir(), reverse=True)
+            if WORKFLOW_ID.fullmatch(entry.name) and _recording(directory, entry.name)]
 
 
 def _write_icon(db, collection_id, icon):
@@ -179,20 +212,29 @@ def set_collection_icon_image(root, collection_id, png):
     return require_collection(root, collection_id)
 
 
-def set_member(root, collection_id, workflow, action):
-    require_collection(root, collection_id)
-    if action == "add":
-        if not _recording(root, workflow):
-            raise ValueError("Recording not found in this recordings folder.")
-        sql = "INSERT OR IGNORE INTO members VALUES (?, ?)"
-    elif action == "remove":
+def set_members(root, collection_id, workflows, action):
+    """Apply a selection together or leave every membership unchanged on error."""
+    if not isinstance(collection_id, str) or not COLLECTION_ID.fullmatch(collection_id):
+        raise ValueError("Select a valid collection.")
+    if action not in ("add", "remove"):
+        raise ValueError("Choose add or remove.")
+    workflows = tuple(workflows)
+    for workflow in workflows:
         if not isinstance(workflow, str) or not WORKFLOW_ID.fullmatch(workflow):
             raise ValueError("Select a timestamped recording ID.")
-        sql = "DELETE FROM members WHERE collection_id = ? AND workflow = ?"
-    else:
-        raise ValueError("Choose add or remove.")
+        if action == "add" and not _recording(root, workflow):
+            raise ValueError("Recording not found in this recordings folder.")
+    sql = ("INSERT OR IGNORE INTO members VALUES (?, ?)" if action == "add" else
+           "DELETE FROM members WHERE collection_id = ? AND workflow = ?")
     with closing(_connect(root)) as db, db:
-        db.execute(sql, (collection_id, workflow))
+        db.execute("BEGIN IMMEDIATE")
+        if not db.execute("SELECT 1 FROM collections WHERE id=?", (collection_id,)).fetchone():
+            raise ValueError("Collection not found.")
+        db.executemany(sql, ((collection_id, workflow) for workflow in workflows))
+
+
+def set_member(root, collection_id, workflow, action):
+    set_members(root, collection_id, (workflow,), action)
     return require_collection(root, collection_id)
 
 
@@ -203,8 +245,7 @@ def main():
     if action == "list":
         result = list_collections(root)
     elif action == "recordings":
-        result = [workflow_details(root, entry.name) for entry in sorted(Path(root).iterdir(), reverse=True)
-                  if WORKFLOW_ID.fullmatch(entry.name) and _recording(root, entry.name)]
+        result = recordings_list(root)
     elif action == "create":
         result = create_collection(root, *args)
     else:

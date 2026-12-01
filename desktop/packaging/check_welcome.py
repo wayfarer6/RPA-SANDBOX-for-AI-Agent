@@ -21,6 +21,26 @@ with tempfile.TemporaryDirectory() as temp:
     errors = []
     root.report_callback_exception = lambda typ, exc, tb: errors.append(str(exc))
     try:
+        root.update()
+        assert app.notebook.select() == str(app.pages[6]), "Home must be the initial page."
+        app.edit_connection()
+        root.update()
+        assert app.notebook.select() == str(app.pages[0])
+        assert app.settings_tabs.select() == str(app.connection_settings)
+        before_settings = app.config.copy()
+        from unittest.mock import patch
+        with patch("welcome.engine_state", return_value=("Ready", "Fixture ready")), \
+             patch("welcome.vnc_banner", side_effect=OSError):
+            app.settings_tabs.select(2)
+            app.check_diagnostics()
+            deadline = time.monotonic() + 5
+            while app.diag_running and time.monotonic() < deadline:
+                root.update()
+                time.sleep(.02)
+        assert "Last checked" in app.diag_status.get()
+        assert app.config == before_settings
+        assert not (workspace / "sandbox").exists()
+        app.navigate(6)
         app.poll()
         root.update()
         root.geometry("860x680")
@@ -44,8 +64,8 @@ with tempfile.TemporaryDirectory() as temp:
         from PIL import Image
         from collection_store import get_collection_icon_image
         app.notebook.select(app.pages[2])
-        assert app.collection.get().startswith("📁")
-        app.collection_icon.current(5)
+        assert app.collection.get().startswith("🧃")
+        app.collection_icon.current(list(app.collection_icon["values"]).index("🌐  Browser"))
         app.collection_icon.event_generate("<<ComboboxSelected>>")
         root.update()
         assert app.current()["icon"] == "browser" and app.collection.get().startswith("🌐")
@@ -69,7 +89,7 @@ with tempfile.TemporaryDirectory() as temp:
         assert not app.current().get("has_custom_icon")
         assert app.collection.get().startswith("🌐") and app.remove_icon_button.instate(["disabled"])
 
-        assert app.notebook.tab(app.pages[5], "text") == "6  Agent Sandboxes"
+        assert app.notebook.tab(app.pages[5], "text") == "Private Agent Sandboxes"
         if os.name == "posix":
             from uuid import UUID
             manager = app.agent_sandboxes

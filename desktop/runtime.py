@@ -168,8 +168,10 @@ def desktop_entries(profile=None):
         workspace = Path(item["path"])
         config = settings(workspace)
         sandbox = read(workspace / "config/sandbox.json", {})
+        managed = bool(sandbox) and (sandbox.get("host"), sandbox.get("port")) == (config["host"], config["vnc_port"])
         entries.append({"id": workspace_identifier(workspace), "number": index,
                         "path": str(workspace), "recordings": config["recordings"],
                         "name": workspace.name, "host": config["host"], "port": int(config["vnc_port"]),
-                        "state": "Stopped" if sandbox.get("status") == "stopped" else "Checking"})
+                        "type": "managed" if managed else "external",
+                        "state": "Stopped" if managed and sandbox.get("status") == "stopped" else "Checking"})
     return entries

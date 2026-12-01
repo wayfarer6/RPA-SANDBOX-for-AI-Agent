@@ -57,21 +57,19 @@ This section covers **Desktop 0.1.8 / VSIX 0.5.26**. The screenshots show actual
 
 ### Desktop app
 
-1. Open **1 Environment → Workspace folder → Browse…** and select a workspace. Selected folders remain in the registered list.
+1. Open **Settings & Diagnostics → General → Workspace folder → Browse…** and select a workspace. Selected folders remain in the registered list.
 2. Run **Set Up Environment** for the first workspace.
-3. Open **5 View Sandbox** and select the workspace under **Active Desktop**. Each entry shows its name, host, port, and status.
+3. Open **Sandboxes** and select the workspace under **Active Desktop**. Each entry shows its name, host, port, and status.
 4. Choose **Container engine** and **Graphics**, then click **Start Sandbox** to prepare Ubuntu 24.04 XFCE.
-5. **Open Web UI (noVNC)** opens the selected desktop. **Open 2x2 Multi-View** opens the registered desktops together.
+5. **Open Desktop** opens the selected desktop. **Open 2x2 Multi-View** opens the registered desktops together.
 
-The first desktop is ready in this screenshot. Find the viewer button under **5 View Sandbox**.
-
-![Desktop app View Sandbox tab and Open 2x2 Multi-View button](media/multiview-desktop-menu.png)
+Use **Sandboxes → Open 2x2 Multi-View**. For setup errors, open **Settings & Diagnostics → Diagnostics** and run a read-only check. Use **Workflows** to add, edit, delete, import, or customize collections. Changing collection membership does not delete a recording.
 
 To prepare additional workspaces without reinstalling Python packages and OCR models:
 
-1. Under **1 Environment → Workspace folder → Browse…**, select or create another folder, such as `C:\Users\USER\RPA-Sandbox-2`.
+1. Under **Settings & Diagnostics → General → Workspace folder → Browse…**, select or create another folder, such as `C:\Users\USER\RPA-Sandbox-2`.
 2. Click **Reuse Ready Environment…** and select the first workspace whose environment is **Ready**.
-3. Confirm that the shared environment is Ready, then select **5 View Sandbox → Podman Desktop → CPU → Start Sandbox**.
+3. Confirm that the shared environment is Ready, then select **Sandboxes → Podman Desktop → CPU → Start Sandbox**.
 4. Repeat for the third and fourth workspaces, then click **Open 2x2 Multi-View**.
 
 Only the Python environment and OCR models are shared. Recordings, containers, and desktop files remain separate. Keep the original workspace's `.venv` in place. Each container still uses its own CPU and memory. Switching workspaces leaves other recorder windows open; **Stop** stops only the selected workspace's container.

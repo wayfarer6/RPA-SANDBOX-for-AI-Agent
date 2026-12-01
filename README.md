@@ -4,7 +4,7 @@
 
 ![Four live desktops in Multi-View](docs/media/multiview-independent-input.png)
 
-Open **Desktop → 5 View Sandbox → Open 2x2 Multi-View**, or **VS Code → RPA Sandbox → Setup → Open 2x2 Multi-View**. Choose **Focus & control** to operate one desktop, then **Back to 2×2** to return. With five or more desktops, use **Previous / Next**. Prepare a separate VNC target for each workspace first.
+Open **Desktop → Sandboxes → Open 2x2 Multi-View**, or **VS Code → RPA Sandbox → Sandboxes → Multi-View**. Choose **Focus & control** to operate one desktop, then **Back to 2×2** to return. With five or more desktops, use **Previous / Next**. Prepare a separate VNC target for each workspace first.
 
 [Step-by-step screenshots: menus, setup, control, and page navigation](docs/guide.en.md#multi-view) · [한국어 안내](docs/guide.ko.md#여러-가상-데스크톱을-22로-보기)
 

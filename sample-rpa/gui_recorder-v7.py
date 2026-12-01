@@ -8301,7 +8301,7 @@ class RecorderGUI:
                 self._last_replay_result = _web_replay_result(1, str(e))
                 self.root.after(0, lambda e=e: self.log_msg(f"Replay error: {e}"))
             finally:
-                if os.environ.get("RPA_VSIX_MANUAL_HISTORY") == "1":
+                if any(os.environ.get(key) == "1" for key in ("RPA_UI_MANUAL_HISTORY", "RPA_VSIX_MANUAL_HISTORY")):
                     try:
                         from pipelines import save_run
                         workflow = Path(script).stem
