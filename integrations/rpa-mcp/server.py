@@ -12,7 +12,7 @@ import sqlite3
 import sys
 
 PACKAGED_AS_MCPB = (Path(__file__).parent.parent / "manifest.json").is_file()
-VERSION = "0.1.44" if PACKAGED_AS_MCPB else "0.5.41"
+VERSION = "0.1.45" if PACKAGED_AS_MCPB else "0.5.42"
 
 if __name__ == "__main__":
     try:

@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "rpa-sandbox",
   "display_name": "RPA Sandbox",
-  "version": "0.1.44",
+  "version": "0.1.45",
   "license": "MIT",
   "description": "Inspect and replay recorded RPA workflows through an existing VNC server.",
   "author": {
