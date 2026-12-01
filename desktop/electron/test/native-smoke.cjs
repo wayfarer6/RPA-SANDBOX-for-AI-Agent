@@ -49,7 +49,8 @@ async function run(window) {
             pages.push(label);
         }
         page('workflows').click();
-        await waitFor(() => collection('Juice Shop') && collection('Banking Demos'));
+        await waitFor(() => !$('workflows-page').hidden && collection('Juice Shop') && collection('Banking Demos') &&
+            document.querySelector('#collections .icon')?.getBoundingClientRect().width > 0);
         const iconCount = document.querySelectorAll('#collections .icon').length;
         const iconSize = document.querySelector('#collections .icon').getBoundingClientRect().width;
         const folders = document.querySelectorAll('#folders .card').length;
