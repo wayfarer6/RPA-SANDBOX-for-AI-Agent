@@ -3,7 +3,7 @@ set -euo pipefail
 umask 077
 
 PRODUCT=rpa-sandbox-for-vps
-VERSION=v0.5.40
+VERSION=v0.5.41
 SWITCH_BUNDLE=0
 ROOT="${HOME:?}/rpa-sandbox"
 PYTHON="${PYTHON:-python3}"

@@ -140,7 +140,7 @@ jobs:
 
           **Check what failed:** **Settings & Diagnostics** reports the container engine, VNC reachability, and environment setup separately. **Agent Connection** distinguishes a local server response from verification in the external AI app.
 
-          The self-hosted VPS package includes the same guided, opt-in remote access capabilities as before. [VPS setup](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.md) · [한국어](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.ko.md)
+          The self-hosted VPS package adds operator takeover and return of control for isolated agent sandboxes. Agent MCP input is blocked during takeover, and interrupted replays do not restart automatically. The traditional desktop installers do not include the experimental Electron Recorder Studio. [VPS setup](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.md) · [한국어](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.ko.md)
           EOF
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             tag_options=(--verify-tag)

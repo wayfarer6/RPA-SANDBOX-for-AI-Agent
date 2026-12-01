@@ -13,7 +13,7 @@
 [여러 에이전트와 workspace](docs/multi-workspace.ko.md)
 [English](README.md)
 
-**데스크톱 0.1.17** · [Windows, Linux, macOS 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.17) · [운영체제별 설치 방법](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.17/docs/quickstart.ko.md). 기본 연결은 로컬 stdio입니다. macOS·Linux에서 인증이 필요한 Streamable HTTP를 쓰려면 [URL 연결 및 선택형 비공개 Tailscale 설정](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.17/vps/DESKTOP-CONNECT.ko.md)을 참고하세요. 화면 없는 Linux 서버는 [셀프 호스팅 VPS 빠른 시작](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.17/vps/README.ko.md)을 참고하세요. [전체 창과 noVNC 사이드바 안내](docs/desktop-app.ko.md) · [OpenBot 스마트폰 조작과 SSH 설정](docs/openbot-ssh-viewer.ko.md)
+**데스크톱 0.1.18** · [Windows, Linux, macOS 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.18) · [운영체제별 설치 방법](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.18/docs/quickstart.ko.md). 기본 연결은 로컬 stdio입니다. macOS·Linux에서 인증이 필요한 Streamable HTTP를 쓰려면 [URL 연결 및 선택형 비공개 Tailscale 설정](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.18/vps/DESKTOP-CONNECT.ko.md)을 참고하세요. 화면 없는 Linux 서버는 [셀프 호스팅 VPS 빠른 시작](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.18/vps/README.ko.md)을 참고하세요. [전체 창과 noVNC 사이드바 안내](docs/desktop-app.ko.md) · [OpenBot 스마트폰 조작과 SSH 설정](docs/openbot-ssh-viewer.ko.md)
 
 [Tailscale 없이 같은 Mac에서 OpenBot과 RPA Sandbox 연결하기](docs/openbot-local.ko.md).
 
