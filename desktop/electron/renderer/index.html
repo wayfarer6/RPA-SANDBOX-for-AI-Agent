@@ -7,19 +7,29 @@
 <title>RPA Sandbox · Workflows</title>
 <link rel="stylesheet" href="workflows.css">
 <script src="workflows.js" defer></script>
+<script src="shell.js" defer></script>
 </head>
 <body>
 <aside class="nav">
     <div class="brand"><span class="logo" aria-hidden="true">▣</span>RPA Sandbox</div>
-    <nav aria-label="Workspace"><span class="nav-current" aria-current="page">Workflows</span></nav>
+    <nav aria-label="Workspace">
+        <button type="button" data-page="home">Home</button>
+        <button type="button" data-page="sandboxes">Sandboxes</button>
+        <button type="button" data-page="workflows">Workflows</button>
+        <button type="button" data-page="history">Run History</button>
+        <button type="button" data-page="agents">Agent Connection</button>
+        <button type="button" data-page="settings">Settings &amp; Diagnostics</button>
+    </nav>
     <span class="prototype">Electron prototype</span>
 </aside>
 <main>
+    <p id="error" role="status"></p>
+    <section id="shell-page" hidden></section>
+    <section id="workflows-page">
     <header class="page-head">
         <div><p class="kicker">WORKFLOW LIBRARY</p><h1>Workflows</h1></div>
         <button id="open-directory">Open Recordings Folder…</button>
     </header>
-    <p id="error" role="status"></p>
     <div class="split">
         <section class="catalog" aria-label="Browse workflow library">
             <div class="toolbar">
@@ -43,6 +53,7 @@
         </section>
         <section class="detail" id="detail" aria-label="Collection details"></section>
     </div>
+    </section>
 </main>
 <dialog id="prompt" aria-labelledby="prompt-title">
     <form id="prompt-form">

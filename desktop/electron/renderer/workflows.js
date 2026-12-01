@@ -215,7 +215,7 @@ $('new-collection').addEventListener('click', () => fire(() => editCollection())
 $('rename-folder').addEventListener('click', () => fire(() => folderDialog(catalog.folders.find(item => item.id === folderId))));
 $('delete-folder').addEventListener('click', () => fire(removeFolder));
 $('open-directory').addEventListener('click', () => fire(async () => {
-    if (await api.chooseFolder()) { folderId = ''; activeId = ''; await refresh(); }
+    if (await api.chooseFolder()) { folderId = ''; activeId = ''; await refresh(); document.dispatchEvent(new Event('library-changed')); }
 }));
 fire(async () => {
     if (!(await api.boot()).ready) throw new Error('The bundled Python resources are not ready.');

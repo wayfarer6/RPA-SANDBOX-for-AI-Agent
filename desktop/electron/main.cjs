@@ -1,9 +1,11 @@
-const { app, BrowserWindow, dialog, ipcMain, nativeImage } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, nativeImage, clipboard } = require('electron');
 const { execFile } = require('node:child_process');
 const fs = require('node:fs/promises');
 const { existsSync } = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const { target, probeVnc, profile } = require('./workspace.cjs');
+const { manager } = require('./viewer.cjs');
 
 const smokeMode = process.env.RPA_ELECTRON_TEST_PROFILE && process.argv.includes('--collection-smoke') &&
     (!app.isPackaged || process.env.RPA_ELECTRON_PACKAGED_SMOKE === '1');
@@ -16,9 +18,17 @@ const resources = inBundle || app.isPackaged ? process.resourcesPath :
 const interpreter = path.join(resources, pythonLocation);
 const engine = path.join(resources, 'rpa');
 const libraryOps = new Set(['catalog', 'recordings', 'new-folder', 'rename-folder', 'delete-folder', 'move-collection',
-    'new-collection', 'edit-collection', 'delete-collection', 'icon', 'add-members', 'remove-members']);
+    'new-collection', 'edit-collection', 'delete-collection', 'icon', 'add-members', 'remove-members', 'history']);
 let win;
 let root;
+let state = { directory: '', desktop: null }, lastCheck = null, store;
+let writes = Promise.resolve();
+const viewer = manager(BrowserWindow, interpreter, engine, resources);
+function persist(change) {
+    const pending = writes.then(async () => { state = await store.save({ ...state, ...change }); });
+    writes = pending.catch(() => {});
+    return pending;
+}
 
 function senderIsApp(event) {
     if (!win || event.sender !== win.webContents || !event.senderFrame ||
@@ -76,13 +86,74 @@ async function openDemo() {
 app.whenReady().then(async () => {
     if (process.env.RPA_ELECTRON_TEST_PROFILE) await fs.mkdir(app.getPath('userData'), { recursive: true });
     let setupError;
-    try { await openDemo(); } catch (err) {
+    store = profile(app.getPath('userData'));
+    state = await store.load();
+    try {
+        if (state.directory) {
+            const canonical = await fs.realpath(state.directory);
+            if (!(await fs.stat(canonical)).isDirectory()) throw Error('Invalid recordings folder.');
+            root = canonical;
+        } else await openDemo();
+    } catch (err) {
         setupError = true;
         if (smokeMode) console.error('Bundled library startup:', err.message, { inBundle, packaged: app.isPackaged });
     }
     ipcMain.handle('rpa:boot', event => {
         senderIsApp(event);
         return { ready: !setupError };
+    });
+    ipcMain.handle('rpa:workspace', event => {
+        senderIsApp(event);
+        return {
+            desktop: state.desktop, lastCheck, directoryLabel: root ? path.basename(root) : 'Not selected',
+            python: existsSync(interpreter), recorder: existsSync(path.join(engine, 'record.py')),
+            packagedPython: inBundle, localMcp: process.platform !== 'win32' && existsSync(path.join(engine, 'server.py')) && existsSync(interpreter),
+        };
+    });
+    ipcMain.handle('rpa:save-desktop', async (event, input) => {
+        senderIsApp(event);
+        if (viewer.active()) throw Error('Close the desktop viewer before changing its settings.');
+        const desktop = target(input);
+        await persist({ desktop });
+        lastCheck = null;
+        return true;
+    });
+    ipcMain.handle('rpa:probe-desktop', async event => {
+        senderIsApp(event);
+        if (!state.desktop) throw Error('Save a VNC desktop first.');
+        const snapshot = state.desktop;
+        const result = await probeVnc(snapshot);
+        if (snapshot !== state.desktop) throw Error('The saved address changed. Check it again.');
+        lastCheck = result;
+        return result;
+    });
+    ipcMain.handle('rpa:open-desktop', async (event, mode, password) => {
+        senderIsApp(event);
+        if (!root || !state.desktop) throw Error('Save a VNC desktop first.');
+        if (!['record', 'console'].includes(mode) || typeof password !== 'string' || password.length > 512 || password.includes('\0')) {
+            throw Error('Invalid desktop request.');
+        }
+        await viewer.open(win, root, state.desktop, mode, password, result => {
+            if (win && !win.isDestroyed()) win.webContents.send('rpa:viewer-finished', result);
+        });
+        return true;
+    });
+    ipcMain.handle('rpa:copy-local-mcp', async event => {
+        senderIsApp(event);
+        if (process.platform === 'win32' || !existsSync(path.join(engine, 'server.py')) || !existsSync(interpreter)) {
+            throw Error('This build does not support private local MCP setup.');
+        }
+        const isolatedRoot = path.join(app.getPath('userData'), 'private-agent-sandboxes');
+        await fs.mkdir(isolatedRoot, { mode: 0o700, recursive: true });
+        const info = await fs.lstat(isolatedRoot);
+        if (!info.isDirectory() || info.uid !== process.getuid() || (info.mode & 0o077)) {
+            throw Error('The private sandbox directory is not owned and protected by this account.');
+        }
+        clipboard.writeText(JSON.stringify({ mcpServers: { 'rpa-sandbox-private': {
+            command: interpreter, args: ['-E', path.join(engine, 'server.py')],
+            env: { RPA_ISOLATED_ROOT: isolatedRoot, RPA_ISOLATED_ENGINE: 'docker' },
+        } } }, null, 2));
+        return true;
     });
     ipcMain.handle('rpa:library', (event, op, args) => {
         senderIsApp(event);
@@ -95,7 +166,11 @@ app.whenReady().then(async () => {
         senderIsApp(event);
         const selection = await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: 'Choose an RPA recordings folder' });
         if (selection.canceled) return false;
-        root = await fs.realpath(selection.filePaths[0]);
+        if (viewer.active()) throw Error('Close the desktop viewer before changing recording folders.');
+        const directory = await fs.realpath(selection.filePaths[0]);
+        if (!(await fs.stat(directory)).isDirectory()) throw Error('Choose an existing recordings folder.');
+        await persist({ directory });
+        root = directory;
         return true;
     });
     ipcMain.handle('rpa:choose-icon', async (event, id) => {
@@ -145,4 +220,5 @@ app.whenReady().then(async () => {
 if (smokeMode) {
     app.setPath('userData', path.resolve(process.env.RPA_ELECTRON_TEST_PROFILE));
 }
+app.on('before-quit', () => viewer.stop());
 app.on('window-all-closed', () => app.quit());

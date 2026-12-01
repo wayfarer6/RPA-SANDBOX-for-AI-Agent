@@ -36,6 +36,12 @@ def folder_name(name):
 
 
 def handle(root, op, args):
+    if op == "history":
+        module = Path(__file__).resolve().parent
+        sys.path.insert(0, str(module if (module / "activity.py").is_file() else module.parent))
+        from activity import history
+        return [{**item, "time": item["time"].isoformat()}
+                for item in history([{"path": str(root), "recordings": str(root)}])]
     if op == "catalog":
         with closing(library_db(root)) as db:
             folders = [{"id": i, "title": title, "count": count} for i, title, count in db.execute("""
