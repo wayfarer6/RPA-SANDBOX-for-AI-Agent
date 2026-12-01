@@ -1,5 +1,13 @@
 # RPA-SANDBOX for AI Agent
 
+**MCP directory listings**
+
+[![Glama](https://glama.ai/mcp/servers/wayfarer6/RPA-SANDBOX-for-AI-Agent/badges/score.svg)](https://glama.ai/mcp/servers/wayfarer6/RPA-SANDBOX-for-AI-Agent)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/wayfarer6/rpa-sandbox-for-ai-agent)
+[![Listed on mcp.site](https://mcp.site/badge/rpa-sandbox)](https://mcp.site/servers/rpa-sandbox)
+
+Listing approvals were received on November 30, 2026 (KST). Glama's separate quality checks and search visibility have not been verified.
+
 ## View four desktops at once
 
 ![Four live desktops in Multi-View](docs/media/multiview-independent-input.png)

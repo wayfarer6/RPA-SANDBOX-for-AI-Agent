@@ -1,5 +1,13 @@
 # RPA-SANDBOX for AI Agent
 
+**MCP 디렉터리 등록**
+
+[![Glama](https://glama.ai/mcp/servers/wayfarer6/RPA-SANDBOX-for-AI-Agent/badges/score.svg)](https://glama.ai/mcp/servers/wayfarer6/RPA-SANDBOX-for-AI-Agent)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/wayfarer6/rpa-sandbox-for-ai-agent)
+[![Listed on mcp.site](https://mcp.site/badge/rpa-sandbox)](https://mcp.site/servers/rpa-sandbox)
+
+2026년 11월 30일(한국 시간)에 등록 승인을 받았습니다. Glama의 별도 품질 검사 통과 여부와 검색 노출은 확인하지 않았습니다.
+
 ## 네 데스크톱을 한 화면에서 보기
 
 ![실제 데스크톱 네 개를 동시에 연결한 멀티뷰](docs/media/multiview-independent-input.png)
