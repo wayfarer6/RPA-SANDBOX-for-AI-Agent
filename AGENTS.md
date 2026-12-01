@@ -32,7 +32,7 @@ Each recording session writes one folder `sample-rpa/<timestamp>/`:
 ## First-time setup
 
 Use the [English guide](docs/guide.en.md) or [Korean guide](docs/guide.ko.md) for screenshots and
-VNC configuration. In VS Code, open **RPA Sandbox → Setup**. Create the Python environment,
+VNC configuration. In VS Code, open **RPA Sandbox → Setup & Diagnostics**. Create the Python environment,
 install the required packages, choose the recordings folder, then configure and check the VNC
 target. For the default CPU setup from the repository root:
 

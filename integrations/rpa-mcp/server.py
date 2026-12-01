@@ -363,7 +363,7 @@ def call_tool(params):
             options = dict(arguments)
             values = options.pop("runtime_values", {})
             consent = options.pop("allow_secret_arguments", False)
-            result = run_pipeline(root, **options, runtime_values=values, check_inputs=lambda paths:
+            result = run_pipeline(root, **options, runtime_values=values, actor=run_actor(), check_inputs=lambda paths:
                 validate_run_inputs([item for path in paths for item in runtime_inputs(inspect(root, path))],
                                     values, consent))
             if "missing_inputs" in result:
@@ -438,7 +438,7 @@ def call_tool(params):
                     except (ValueError, OSError) as exc:
                         result["failure_error"] = str(exc)
                 if "exit_code" in result:
-                    attach_run(root, info.get("title") or path.stem, result)
+                    attach_run(root, info.get("title") or path.stem, result, actor=run_actor())
         failed = result.get("exit_code", 0) != 0
     except subprocess.TimeoutExpired as exc:
         result = {"error": f"Replay exceeded {exc.timeout} seconds and was stopped."}
@@ -453,6 +453,15 @@ def call_tool(params):
     if image:
         content.append({"type": "image", "mimeType": "image/png", "data": image})
     return {"content": content, "isError": failed}
+
+
+def run_actor():
+    actor = {"kind": "agent"}
+    if os.environ.get("RPA_ISOLATED_WORKER") == "1":
+        name = os.environ.get("RPA_ISOLATED_RUN_ACTOR")
+        if name:
+            actor["name"] = name
+    return actor
 
 
 def error(code, message, data=None):

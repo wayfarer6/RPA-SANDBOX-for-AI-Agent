@@ -35,6 +35,7 @@ import os
 os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 
+from pathlib import Path
 import platform
 import pprint
 import re
@@ -8254,6 +8255,7 @@ class RecorderGUI:
         def run_script() -> None:
             if should_open_screen:
                 time.sleep(2.5)
+            history_exit = 1
             try:
                 env = os.environ.copy()
                 env["PYTHONIOENCODING"] = "utf-8"
@@ -8276,6 +8278,7 @@ class RecorderGUI:
                     cwd=os.path.dirname(script),
                     env=env,
                 )
+                history_exit = r.returncode
                 out = (r.stdout or "").strip()
                 err = (r.stderr or "").strip()
                 self._last_replay_result = _web_replay_result(r.returncode, err)
@@ -8298,6 +8301,14 @@ class RecorderGUI:
                 self._last_replay_result = _web_replay_result(1, str(e))
                 self.root.after(0, lambda e=e: self.log_msg(f"Replay error: {e}"))
             finally:
+                if os.environ.get("RPA_VSIX_MANUAL_HISTORY") == "1":
+                    try:
+                        from pipelines import save_run
+                        workflow = Path(script).stem
+                        save_run(Path(self.base_dir).resolve(), info.get("title") or workflow,
+                                 {"workflow": workflow, "exit_code": history_exit}, actor={"kind": "manual"})
+                    except (ImportError, OSError, ValueError):
+                        self.root.after(0, lambda: self.log_msg("Could not save the manual replay to Run History."))
                 self.root.after(0, self._end_replay)
 
         threading.Thread(target=run_script, daemon=True).start()

@@ -46,7 +46,7 @@ def _load(path):
 
 
 def _write_json(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False) as file:
         tmp = Path(file.name)
     try:
@@ -191,7 +191,7 @@ def save_failure(root, result, pipeline=None, stage=None):
 
 
 
-def save_run(root, title, result, stages=None):
+def save_run(root, title, result, stages=None, *, actor=None):
     identifier = uuid4().hex
     if stages is None:
         stages = [{"name": title, "number": 1, "workflow": result["workflow"]}]
@@ -213,13 +213,15 @@ def save_run(root, title, result, stages=None):
         "exit_code": result["exit_code"], "pipeline_id": result.get("pipeline_id"),
         "failure_id": (result.get("failure") or {}).get("id"), "stages": rows,
     }
+    if actor is not None:
+        run["actor"] = actor
     _write_json(_storage(root, "rpa-runs") / f"{identifier}.json", run)
     return run
 
 
-def attach_run(root, title, result, stages=None):
+def attach_run(root, title, result, stages=None, *, actor=None):
     try:
-        result["run"] = save_run(root, title, result, stages)
+        result["run"] = save_run(root, title, result, stages, actor=actor)
     except (ValueError, OSError) as exc:
         result["history_error"] = str(exc)
     return result
@@ -247,7 +249,7 @@ def run_stage(plan_path, number):
     return 0 if not result["exit_code"] else 1
 
 
-def run_pipeline(root, pipeline_id, start_stage=1, *, check_inputs=None, runtime_values=None):
+def run_pipeline(root, pipeline_id, start_stage=1, *, check_inputs=None, runtime_values=None, actor=None):
     path = pipeline_path(root, pipeline_id)
     plan = _load(path)
     if type(start_stage) is not int or not 1 <= start_stage <= len(plan["stages"]):
@@ -297,7 +299,7 @@ def run_pipeline(root, pipeline_id, start_stage=1, *, check_inputs=None, runtime
         response["error"] = "Robot Framework stopped without a stage result."
         if not runtime_values:
             response["details"] = (completed.stderr or completed.stdout)[-2000:]
-    return attach_run(root, plan["name"], response, plan["stages"])
+    return attach_run(root, plan["name"], response, plan["stages"], actor=actor)
 
 
 def repair_workflow(root, args):

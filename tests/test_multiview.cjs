@@ -11,20 +11,23 @@ const workspacePath = name => path.resolve('/workspace', name);
 const interpreterPath = name => path.join(workspacePath(name), '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const workspaceId = name => createHash('sha256').update(workspacePath(name)).digest('hex').slice(0, 16);
 
-function harness(responses = []) {
+function harness(responses = [], { privateDesktops = [], choose, integrated = false } = {}) {
     const registered = new Map();
     const children = [];
     const opened = [];
     const errors = [];
+    const integratedCalls = [];
     const vscode = {
         workspace: {
             workspaceFolders: ['one', 'two'].map(name => ({ name, uri: { fsPath: workspacePath(name) } })),
             getConfiguration: () => ({ get: () => undefined }),
         },
-        commands: { registerCommand(name, fn) { registered.set(name, fn); return { dispose() {} }; } },
+        commands: { getCommands: async () => integrated ? ["workbench.action.browser.open"] : [],
+            executeCommand: async (...args) => integratedCalls.push(args),
+            registerCommand(name, fn) { registered.set(name, fn); return { dispose() {} }; } },
         Uri: { file: fsPath => ({ fsPath }), parse: value => value },
         env: { asExternalUri: async value => value, openExternal: async value => { opened.push(value); return true; } },
-        window: { showInformationMessage: async () => {}, showErrorMessage: async message => errors.push(message) },
+        window: { showQuickPick: async (items, opts) => choose?.(items, opts), showInformationMessage: async () => {}, showErrorMessage: async message => errors.push(message) },
     };
     function spawn(command, args, options) {
         const child = new EventEmitter();
@@ -43,6 +46,7 @@ function harness(responses = []) {
         vscode,
         'node:child_process': { spawn },
         'node:fs/promises': { realpath: async value => value },
+        './isolated_sandboxes': { localDesktopCatalog: async () => privateDesktops },
         './setup': {
             pythonCommand: uri => path.join(uri.fsPath, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'),
             workspaceVncConfig: async uri => ({ fsPath: uri.fsPath, get: key => key === 'vncHost' ? '127.0.0.1' : 5900 }),
@@ -54,7 +58,7 @@ function harness(responses = []) {
     });
     const context = { subscriptions: [], asAbsolutePath: name => path.resolve('/extension', name) };
     module.exports.registerMultiView(context);
-    return { ...module.exports, registered, children, opened, errors, context };
+    return { ...module.exports, registered, children, opened, errors, context, integratedCalls };
 }
 
 test('multi-view passes scoped credentials only over stdin and reuses its service', async () => {
@@ -90,7 +94,8 @@ test('startup URLs cannot send users or credentials to another host', async () =
 test('sidebar and command palette declare multi-view with packaged assets', () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../integrations/rpa-mcp/package.json')));
     assert.equal(manifest.contributes.commands.filter(item => item.command === 'rpaSandbox.openMultiView').length, 1);
-    assert.ok(manifest.contributes.menus['view/title'].some(item => item.command === 'rpaSandbox.openMultiView'));
+    assert.ok(manifest.contributes.menus['view/title'].some(item => item.command === 'rpaSandbox.selectMultiView'
+        && item.when === 'view == rpaSandbox.isolatedSandboxes'));
     assert.ok(manifest.files.includes('workspaces.js'));
     assert.ok(manifest.files.includes('server/*.py'));
     assert.equal(manifest.files.includes('multiview.js'), false);
@@ -125,6 +130,28 @@ test('a failed startup is cleaned up and retry does not reuse a stale URL', asyn
     assert.equal(h.children.length, 2);
     assert.equal(h.opened.length, 1);
     for (const item of h.context.subscriptions) item.dispose();
+});
+
+test('chooses only the requested desktops and opens the Integrated Browser editor tab', async t => {
+    const privateDesktop = { id: 'atlas', name: 'Atlas', python: '/usr/bin/python3',
+        path: '/private/sandbox', host: '127.0.0.1', port: 5901 };
+    const h = harness([{ url: 'http://127.0.0.1:12345/session/first' }, { url: 'http://127.0.0.1:12346/session/second' }], {
+        privateDesktops: [privateDesktop], choose: items => items.filter(item => item.id === 'atlas'), integrated: true,
+    });
+    t.after(() => h.context.subscriptions.forEach(item => item.dispose()));
+    await h.registered.get('rpaSandbox.openMultiView')();
+    await h.registered.get('rpaSandbox.selectMultiView')();
+    assert.equal(h.children.length, 2);
+    assert.deepEqual(h.children[0].child.writes[0].map(item => item.name), ['one', 'two']);
+    assert.deepEqual(h.children[1].child.writes[0], [privateDesktop]);
+    assert.equal(h.opened.length, 0);
+    assert.deepEqual(h.integratedCalls, [
+        ['workbench.action.browser.open', 'http://127.0.0.1:12345/session/first'],
+        ['workbench.action.browser.open', 'http://127.0.0.1:12346/session/second'],
+    ]);
+    await h.registered.get('rpaSandbox.openMultiView')({ desktopId: 'atlas' });
+    assert.match(h.integratedCalls[2][1], /#workspace=atlas$/);
+    assert.equal(h.children[0].child.writes.length, 1);
 });
 
 }
@@ -234,5 +261,6 @@ test('zero desktops and exactly four desktops do not enable phantom pages', asyn
         assert.equal(app.instances.length, count);
     }
 });
+
 
 }

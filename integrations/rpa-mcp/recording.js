@@ -1,3 +1,8 @@
+const fs = require("node:fs/promises");
+const path = require("node:path");
+
+const { readIsolatedMetadata, readIsolatedRuns, localDesktopCatalog } = require("./isolated_sandboxes");
+const { normalizeRun, registerRunHistory } = require("./run_history");
 const { execFile, spawn } = require("node:child_process");
 const { once } = require("node:events");
 const readline = require("node:readline");
@@ -121,6 +126,7 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
     const output = vscode.window.createOutputChannel("RPA Sandbox Recording");
     let panel;
     let child;
+    let panelTarget;
     let recorderGui;
     let openingRecorderGui = false;
     let browserUrl;
@@ -165,23 +171,40 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
         )?.folder;
     }
 
-    async function startSession(directory, mode, metadata, send, isCurrent = () => true, collectionId = "") {
+    async function startSession(directory, mode, metadata, send, isCurrent = () => true, collectionId = "", targetId) {
         if (child || starting) {
             return;
         }
         starting = true;
         try {
-            const python = await ensureOcr(pythonCommand(directory), directory);
+            const target = targetId && (await localDesktopCatalog(vscode)).find(item => item.id === targetId);
+            if (targetId && (!target || path.join(target.path, "recordings") !== directory.fsPath)) {
+                throw new Error("This local sandbox is no longer available. Start it before recording or replaying.");
+            }
+            const python = await ensureOcr(target?.python || pythonCommand(directory), directory);
             await ensureViewer(python, output);
             const config = await workspaceVncConfig(directory);
-            const password = await vncPassword(context, python, config, directory);
+            let password;
+            if (target) {
+                const { stdout } = await execute(python, ["-E", context.asAbsolutePath("server/sandbox_runtime.py"),
+                    target.path, "connection"], { timeout: 45000, windowsHide: true }).catch(() => {
+                    throw new Error("Could not obtain this local desktop connection.");
+                });
+                const current = JSON.parse(stdout);
+                if (current.host !== target.host || current.port !== target.port || typeof current.password !== "string") {
+                    throw new Error("This sandbox's desktop connection changed. Reopen it and try again.");
+                }
+                password = current.password;
+            } else {
+                password = await vncPassword(context, python, config, directory);
+            }
             if (!isCurrent()) {
                 return;
             }
             const request = {
                 directory: directory.fsPath,
-                host: config.get("vncHost"),
-                port: config.get("vncPort"),
+                host: target?.host || config.get("vncHost"),
+                port: target?.port || config.get("vncPort"),
                 speed: config.get("replaySpeed"),
                 scale: config.get("displayScale"),
                 ocrRetries: config.get("ocrRetries"),
@@ -253,9 +276,10 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
         }
     }
 
-    const createRecording = async () => {
+    const createRecording = async (target) => {
         if (panel) {
-            panel.reveal();
+            if (panelTarget === target?.id) panel.reveal();
+            else await vscode.window.showInformationMessage("Close the current recording editor before switching sandboxes.");
             return;
         }
         if (opening || starting || child) {
@@ -264,22 +288,24 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
         }
         opening = true;
         try {
-            const directory = await chooseDirectory();
+            const directory = target ? vscode.Uri.file(path.join(target.path, "recordings")) : await chooseDirectory();
             if (!directory) {
                 return;
             }
             const config = await workspaceVncConfig(directory);
-            const target = `${config.get("vncHost")}:${config.get("vncPort")}`;
+            const display = target ? `${target.name} · ${target.host}:${target.port}` : `${config.get("vncHost")}:${config.get("vncPort")}`;
             const media = vscode.Uri.joinPath(context.extensionUri, "media");
             let collections = [];
             try {
-                collections = await collectionCommand(directory, "list");
+                collections = target ? await collectionCommandWithPython(target.python, directory, "list")
+                    : await collectionCommand(directory, "list");
             } catch (error) {
                 output.appendLine(error.stderr || error.message);
             }
             const editor = vscode.window.createWebviewPanel("rpaSandbox.recording", "Create Recording",
                 vscode.ViewColumn.Beside, { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [media] });
             panel = editor;
+            panelTarget = target?.id;
             editor.iconPath = vscode.Uri.joinPath(media, "icon.png");
             const isCurrent = () => panel === editor;
             const send = message => {
@@ -294,7 +320,7 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
                             field, typeof message.metadata?.[field] === "string" ? message.metadata[field].trim().slice(0, 4000) : "",
                         ]));
                         const collectionId = typeof message.metadata?.collection_id === "string" ? message.metadata.collection_id : "";
-                        await startSession(directory, "record", metadata, send, isCurrent, collectionId);
+                        await startSession(directory, "record", metadata, send, isCurrent, collectionId, target?.id);
                     } else if (message?.action === "stop") {
                         stopRecording();
                     } else if (message?.action === "browser") {
@@ -309,8 +335,9 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
             editor.onDidDispose(() => {
                 stopRecording();
                 panel = undefined;
+                panelTarget = undefined;
             });
-            editor.webview.html = recordingPage(editor.webview, media, directory.fsPath, target, collections);
+            editor.webview.html = recordingPage(editor.webview, media, directory.fsPath, display, collections);
         } finally {
             opening = false;
         }
@@ -345,7 +372,7 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
                 "--ocr-retries", String(config.get("ocrRetries")),
             ], {
                 stdio: ["ignore", "pipe", "pipe"],
-                env: password === undefined ? process.env : { ...process.env, VNC_PASSWORD: password },
+                env: { ...process.env, RPA_VSIX_MANUAL_HISTORY: "1", ...(password === undefined ? {} : { VNC_PASSWORD: password }) },
             });
             recorderGui = gui;
             let loadError = "";
@@ -374,75 +401,45 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
         }
     }
 
-    const agentActions = {
-        openAgentGuide: ["Open AI Agent Guide", "book"],
-        browsePipelines: ["Browse Robot Pipelines", "list-tree"],
-        browseFailures: ["Browse Replay Failures", "issue-opened"],
-    };
     const agentChanges = new vscode.EventEmitter();
-    const runIcons = {
-        passed: ["testing-passed-icon", "testing.iconPassed"],
-        failed: ["testing-failed-icon", "testing.iconFailed"],
-        skipped: ["testing-skipped-icon", "testing.iconSkipped"],
-    };
     async function readAgentFiles(directory, kind) {
         const { stdout } = await execute(pythonCommand(directory), [
-            context.asAbsolutePath("server/pipelines.py"), "--browse", directory.fsPath, kind,
+            context.asAbsolutePath("server/pipelines.py"), directory.fsPath, kind,
         ], { timeout: 15000, windowsHide: true });
         return JSON.parse(stdout);
     }
 
-    const agentView = {
-        onDidChangeTreeData: agentChanges.event,
-        async getChildren(node) {
-            if (!node) {
-                return [{ kind: "runs" }, ...Object.keys(agentActions).map(action => ({ kind: "action", action }))];
-            }
-            if (node.kind === "run") {
-                return node.run.stages.map(stage => ({ kind: "stage", stage, path: node.run.path }));
-            }
-            if (node.kind !== "runs") {
+    async function readRuns() {
+        const folders = vscode.workspace.workspaceFolders ?? [];
+        const byDirectory = new Map();
+        for (const folder of folders) {
+            const location = vscode.workspace.getConfiguration("rpaSandbox", folder.uri).get("recordingsDirectory")
+                || path.join(folder.uri.fsPath, "sample-rpa");
+            byDirectory.set(path.resolve(location), folder.name);
+        }
+        const directories = await recordingDirectories();
+        const root = vscode.env.remoteName ? '' : vscode.workspace.getConfiguration("rpaSandbox").get("isolatedSandboxRoot", '');
+        const normalizedPath = async dir => await fs.realpath(dir).catch(() => path.resolve(dir));
+        const { items } = await readIsolatedMetadata(root);
+        const identities = new Map(items.map(item => [path.join(root, "sandboxes", item.id, "recordings"), item]));
+        const local = await Promise.all([...new Map(directories.map(dir => [dir.fsPath, dir])).values()].map(async directory => {
+            if (identities.has(await normalizedPath(directory.fsPath))) return [];
+            try {
+                const runs = await readAgentFiles(directory, "runs");
+                const name = byDirectory.get(path.resolve(directory.fsPath)) || path.basename(directory.fsPath);
+                return runs.map(run => normalizeRun(run, { name }));
+            } catch {
                 return [];
             }
-            const directories = await recordingDirectories();
-            const batches = await Promise.all(directories.map(async directory => {
-                try {
-                    return await readAgentFiles(directory, "runs");
-                } catch (error) {
-                    output.appendLine(error.stderr || error.message);
-                    return [];
-                }
-            }));
-            return batches.flat().sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 20)
-                .map(run => ({ kind: "run", run }));
-        },
-        getTreeItem(node) {
-            if (node.kind === "runs") {
-                const item = new vscode.TreeItem("Recent Runs", vscode.TreeItemCollapsibleState.Expanded);
-                item.id = "rpa-sandbox-recent-runs";
-                item.iconPath = new vscode.ThemeIcon("history");
-                return item;
-            }
-            if (node.kind === "run" || node.kind === "stage") {
-                const entry = node.run || node.stage;
-                const title = node.run ? entry.title : `Stage ${entry.number} · ${entry.name}`;
-                const item = new vscode.TreeItem(title, node.run
-                    ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
-                const [icon, color] = runIcons[entry.status] || runIcons.skipped;
-                item.iconPath = new vscode.ThemeIcon(icon, new vscode.ThemeColor(color));
-                item.description = entry.status === "skipped" ? "Not run"
-                    : (entry.status === "passed" ? "Passed" : `Failed · exit ${entry.exit_code}`);
-                item.id = node.run ? entry.id : `${node.path}:${entry.number}`;
-                item.command = { command: "vscode.open", title: "Open run details", arguments: [vscode.Uri.file(entry.path || node.path)] };
-                return item;
-            }
-            const [label, icon] = agentActions[node.action];
-            const item = new vscode.TreeItem(label);
-            item.iconPath = new vscode.ThemeIcon(icon);
-            item.command = { command: `rpaSandbox.${node.action}`, title: label };
-            return item;
-        },
-    };
+        }));
+        const privateRuns = await Promise.all(items.map(async item => {
+            const { runs } = await readIsolatedRuns(root, item.id);
+            return runs.map(run => normalizeRun(run, { name: item.sandboxName || item.name, sandboxId: item.id }));
+        }));
+        return [...local.flat(), ...privateRuns.flat()].filter(Boolean)
+            .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+    }
+    registerRunHistory(context, vscode, agentChanges, readRuns);
 
     let watcherGeneration = 0;
     let runWatchers = [];
@@ -463,6 +460,17 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
             watcher.onDidDelete(() => agentChanges.fire());
             return watcher;
         });
+        if (!vscode.env.remoteName) {
+            const root = vscode.workspace.getConfiguration("rpaSandbox").get("isolatedSandboxRoot", "");
+            if (path.isAbsolute(root)) {
+                const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(
+                    vscode.Uri.file(root), "sandboxes/*/recordings/rpa-runs/*.json"));
+                watcher.onDidCreate(() => agentChanges.fire());
+                watcher.onDidChange(() => agentChanges.fire());
+                watcher.onDidDelete(() => agentChanges.fire());
+                runWatchers.push(watcher);
+            }
+        }
         agentChanges.fire();
     }
 
@@ -491,12 +499,14 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
     }
 
     const collectionChanges = new vscode.EventEmitter();
-    async function collectionCommand(directory, action, ...args) {
-        const { stdout } = await execute(pythonCommand(directory), [
+    async function collectionCommandWithPython(python, directory, action, ...args) {
+        const { stdout } = await execute(python, [
             context.asAbsolutePath("server/collection_store.py"), directory.fsPath, action, ...args,
         ], { timeout: 15000, windowsHide: true });
         return JSON.parse(stdout);
     }
+
+    const collectionCommand = (directory, ...args) => collectionCommandWithPython(pythonCommand(directory), directory, ...args);
 
     const collectionView = {
         onDidChangeTreeData: collectionChanges.event,
@@ -607,12 +617,11 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
             collectionChanges.fire();
         }),
         vscode.workspace.onDidChangeConfiguration(event => {
-            if (event.affectsConfiguration("rpaSandbox.recordingsDirectory")) {
+            if (event.affectsConfiguration("rpaSandbox.recordingsDirectory") || event.affectsConfiguration("rpaSandbox.isolatedSandboxRoot")) {
                 refreshRunWatchers();
                 collectionChanges.fire();
             }
         }),
-        vscode.window.registerTreeDataProvider("rpaSandbox.agent", agentView),
         vscode.commands.registerCommand("rpaSandbox.openAgentGuide", () =>
             vscode.commands.executeCommand("markdown.showPreview", vscode.Uri.joinPath(
                 context.extensionUri, "skills", "rpa-sandbox", "SKILL.md"))),
@@ -631,7 +640,18 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
                 showError(error);
             }
         }),
-        vscode.commands.registerCommand("rpaSandbox.createRecording", createRecording),
+        vscode.commands.registerCommand("rpaSandbox.createRecording", () => createRecording()),
+        ...["record", "replay"].map(mode => vscode.commands.registerCommand(
+            `rpaSandbox.${mode}IsolatedDesktop`, async item => {
+                const target = (await localDesktopCatalog(vscode)).find(desktop => desktop.id === item?.id);
+                if (!target) return vscode.window.showInformationMessage("Start this local sandbox first.");
+                if (mode === "record") return createRecording(target);
+                if (opening || starting || child) {
+                    return vscode.window.showInformationMessage("Close the current RPA web session before switching sandboxes.");
+                }
+                return startSession(vscode.Uri.file(path.join(target.path, "recordings")), "console", {}, () => {},
+                    () => true, "", target.id);
+            })),
         vscode.commands.registerCommand("rpaSandbox.openRecorderGui", openRecorderGui),
         vscode.commands.registerCommand("rpaSandbox.openConsole", async () => {
             try {

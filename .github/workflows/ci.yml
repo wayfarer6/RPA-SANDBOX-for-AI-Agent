@@ -30,6 +30,7 @@ jobs:
           for file in integrations/rpa-mcp/*.js; do node --check "$file"; done
           git diff --check
           python3 tests/test_recorder_logging.py
+          python3 -m unittest discover -s tests -p test_run_actor.py
           python3 -m unittest discover -s tests -p 'test_isolated*.py'
           python3 desktop/packaging/check_archives.py
           python3 -m unittest discover -s tests -p test_juice_auth_helpers.py
@@ -40,10 +41,11 @@ jobs:
           "$RUNNER_TEMP/robot/bin/python" -m robot --dryrun --output NONE --log NONE --report NONE examples/juice-shop
       - name: Build and verify the packages
         run: |
-          node --test tests/test_isolated_sandboxes.cjs
+          node --test tests/test_isolated_sandboxes.cjs tests/test_run_history.cjs
           bash integrations/rpa-mcp/build.sh
           unzip -tq dist/rpa-sandbox.vsix
           unzip -p dist/rpa-sandbox.vsix extension/isolated_sandboxes.js | cmp - integrations/rpa-mcp/isolated_sandboxes.js
+          unzip -p dist/rpa-sandbox.vsix extension/run_history.js | cmp - integrations/rpa-mcp/run_history.js
           unzip -tq dist/rpa-sandbox.mcpb
           unzip -p dist/rpa-sandbox.mcpb server/isolated.py | cmp - integrations/rpa-mcp/isolated.py
           unzip -p dist/rpa-sandbox.mcpb server/isolated_viewer.py | cmp - integrations/rpa-mcp/isolated_viewer.py

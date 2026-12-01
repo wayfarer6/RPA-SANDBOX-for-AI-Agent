@@ -13,6 +13,7 @@ from types import SimpleNamespace
 
 from collection_store import create_collection, list_collections, require_collection, set_member
 from ocr_runtime import require_ocr
+from pipelines import save_run
 
 engine = importlib.import_module("gui_recorder-v7")
 
@@ -138,6 +139,16 @@ class WorkspaceToolbar(engine.RecorderGUI):
         environment["VNC_PASSWORD"] = self.password
         environment["RPA_CONTROL_URL"] = self.control_url
         environment["RPA_RECORDER_FILE"] = engine.__file__
+        # This entry point is the human-facing recorder/replay toolbar, not an MCP call.
+        title = self.selected_script_info.get("title") or Path(script_path).stem
+
+        def log_run(code):
+            try:
+                save_run(Path(self.base_dir), title, {"exit_code": code, "workflow": Path(script_path).stem},
+                         actor={"kind": "manual"})
+            except (OSError, ValueError):
+                self.log_msg("Could not save the manual replay to Run History.")
+
         try:
             self.replay_process = subprocess.Popen(
                 args, env=environment, cwd=Path(script_path).parent,
@@ -146,12 +157,14 @@ class WorkspaceToolbar(engine.RecorderGUI):
         except (OSError, ValueError):
             self.is_replaying = False
             self._last_replay_result = engine._web_replay_result(1)
+            log_run(1)
             raise
 
         process = self.replay_process
 
         def wait_for_replay():
             code = process.wait()
+            log_run(code)
             with self.replay_lock:
                 self._last_replay_result = engine._web_replay_result(code)
                 self.is_replaying = False

@@ -111,8 +111,7 @@ function validateViewerUrl(value) {
 }
 
 function registerMultiView(context) {
-    let service;
-    let starting;
+    const services = new Map();
     let disposed = false;
     async function catalogWithCredentials() {
         const catalog = await workspaceCatalog();
@@ -126,19 +125,19 @@ function registerMultiView(context) {
     }
     function stop() {
         disposed = true;
-        if (service) {
-            service.child.stdin.end();
-            service.child.kill();
-            service = undefined;
+        for (const state of services.values()) {
+            state.service?.child.stdin.end();
+            state.service?.child.kill();
         }
+        services.clear();
     }
-    async function start(catalog) {
+    async function start(catalog, state) {
         const child = spawn(catalog[0].python, [context.asAbsolutePath('server/multiview.py'), '--catalog-stdin'], {
             stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true,
             env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
         });
         const instance = { child, url: undefined };
-        service = instance;
+        state.service = instance;
         // Diagnostics can contain credentials supplied by external libraries; do not log them.
         child.stderr.resume();
         const url = await new Promise((resolve, reject) => {
@@ -149,18 +148,18 @@ function registerMultiView(context) {
                 clearTimeout(timer);
                 lines.close();
                 child.kill();
-                if (service === instance) service = undefined;
+                if (state.service === instance) state.service = undefined;
                 reject(error);
             }
             child.once('error', () => fail(new Error('Could not start multi-view. Check the selected workspace Python interpreter.')));
             child.once('exit', () => {
-                if (service === instance) service = undefined;
+                if (state.service === instance) state.service = undefined;
                 if (!ready) fail(new Error('Multi-view exited before opening. Install the required Python packages for the workspace.'));
             });
             child.stdin.on('error', () => {
                 if (!ready) fail(new Error('Could not send the workspace list to multi-view.'));
                 else {
-                    if (service === instance) service = undefined;
+                    if (state.service === instance) state.service = undefined;
                     child.kill();
                 }
             });
@@ -180,31 +179,73 @@ function registerMultiView(context) {
         instance.url = url;
         return instance;
     }
-    async function open(workspacePath) {
-        const catalog = await catalogWithCredentials();
+    async function open(workspacePath, pick = false) {
+        let catalog = await catalogWithCredentials();
+        const privateId = workspacePath?.desktopId;
+        if (pick || privateId) {
+            const { localDesktopCatalog } = require('./isolated_sandboxes');
+            catalog.push(...await localDesktopCatalog(vscode));
+        }
         if (!catalog.length) {
-            await vscode.window.showInformationMessage('Add a workspace folder before opening multi-view.');
+            await vscode.window.showInformationMessage('Add a workspace or start a local agent sandbox before opening Multi-View.');
             return;
         }
-        if (!service?.url) {
-            starting ||= start(catalog).finally(() => { starting = undefined; });
-            await starting;
+        let focus;
+        let scoped = false;
+        if (pick && catalog.length > 1) {
+            const chosen = await vscode.window.showQuickPick(catalog.map(item => ({
+                label: item.name, description: item.host ? 'Agent sandbox' : 'Workspace', picked: true, id: item.id,
+            })), { title: 'Open 2×2 Multi-View', placeHolder: 'Select the desktops to include (4 per page)', canPickMany: true });
+            if (!chosen?.length) return;
+            const ids = new Set(chosen.map(item => item.id));
+            catalog = catalog.filter(item => ids.has(item.id));
+            scoped = true;
+        } else if (workspacePath) {
+            const selected = catalog.find(item => privateId ? item.id === privateId : item.path === workspacePath);
+            if (!selected) throw new Error('The selected desktop is no longer available.');
+            focus = selected.id;
+            if (privateId) {
+                catalog = [selected];
+                scoped = true;
+            }
+        }
+        // Do not give an already-open viewer access to a newly selected desktop.
+        const key = scoped || catalog.some(item => item.host) ? catalog.map(item => item.id).sort().join(',') : 'workspaces';
+        if (!services.has(key)) {
+            // Also prune failed and exited workers; don't evict a live viewer behind the user's back.
+            for (const [id, state] of services) if (!state.service && !state.starting) services.delete(id);
+            if (services.size >= 12) throw new Error('Too many viewer groups. Reload the VS Code window to close active viewers.');
+            services.set(key, {});
+        }
+        const state = services.get(key);
+        if (!state.service?.url) {
+            state.starting ||= start(catalog, state).finally(() => { state.starting = undefined; });
+            await state.starting;
         } else {
-            service.child.stdin.write(JSON.stringify(catalog) + '\n');
+            state.service.child.stdin.write(JSON.stringify(catalog) + '\n');
         }
-        if (!service?.url) throw new Error('The multi-view service is no longer running. Open it again to retry.');
-        const url = new URL(service.url);
-        if (workspacePath) {
-            const selected = catalog.find(item => item.path === workspacePath);
-            if (!selected) throw new Error('The selected workspace is no longer open.');
-            url.hash = 'workspace=' + encodeURIComponent(selected.id);
-        }
+        if (!state.service?.url) throw new Error('The multi-view service is no longer running. Open it again to retry.');
+        const url = new URL(state.service.url);
+        if (focus) url.hash = 'workspace=' + encodeURIComponent(focus);
         const address = await vscode.env.asExternalUri(vscode.Uri.parse(url.toString()));
+        // The Integrated Browser uses a top-level navigation, so the viewer's frame-ancestors
+        // and loopback/CSRF protections stay intact. Older VS Code versions use the external browser.
+        const browserCommand = 'workbench.action.browser.open';
+        if (!vscode.env.remoteName && (await vscode.commands.getCommands?.(true))?.includes(browserCommand)) {
+            try {
+                await vscode.commands.executeCommand(browserCommand, address.toString());
+                return;
+            } catch { /* The integrated browser can be disabled by policy. */ }
+        }
         if (!await vscode.env.openExternal(address)) throw new Error('Could not open the multi-view browser.');
     }
     context.subscriptions.push(
         vscode.commands.registerCommand('rpaSandbox.openMultiView', async workspacePath => {
             try { await open(workspacePath); }
+            catch (error) { await vscode.window.showErrorMessage(`RPA Sandbox: ${error.message}`); }
+        }),
+        vscode.commands.registerCommand('rpaSandbox.selectMultiView', async () => {
+            try { await open(undefined, true); }
             catch (error) { await vscode.window.showErrorMessage(`RPA Sandbox: ${error.message}`); }
         }),
         { dispose: stop },

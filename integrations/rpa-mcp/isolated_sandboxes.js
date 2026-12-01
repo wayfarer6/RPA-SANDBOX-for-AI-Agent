@@ -7,6 +7,7 @@ const executeFile = promisify(execFile);
 
 const viewId = 'rpaSandbox.isolatedSandboxes';
 const setting = 'isolatedSandboxRoot';
+const openDesktopCommand = "rpaSandbox.openIsolatedDesktop";
 const refreshCommand = 'rpaSandbox.refreshIsolatedSandboxes';
 const configureCommand = 'rpaSandbox.configureIsolatedSandboxes';
 const createCommand = 'rpaSandbox.createIsolatedSandbox';
@@ -98,6 +99,41 @@ function historyLabel(value, fallback) {
     return [...clean].slice(0, 100).join('') || fallback;
 }
 
+function historyActor(actor) {
+    const name = actor?.kind === 'agent' && labelValid(actor.name) ? actor.name : undefined;
+    return actor?.kind === 'manual' ? { kind: 'manual' }
+        : actor?.kind === 'agent' ? { kind: 'agent', ...(name ? { name } : {}) } : { kind: 'unknown' };
+}
+
+async function readLocalDesktop(root, item, uid = process.getuid?.()) {
+    if (typeof uid !== 'number' || !UUID.test(item.id)) return;
+    const directory = path.join(root, 'sandboxes', item.id);
+    const config = path.join(directory, 'config');
+    const recordings = path.join(directory, 'recordings');
+    if (!await privateDirectory(directory, uid).catch(() => false)
+        || !await privateDirectory(config, uid).catch(() => false)
+        || !await privateDirectory(recordings, uid).catch(() => false)) return;
+    const meta = await readPrivateJson(config, path.join(config, 'sandbox.json'), uid, MAX_METADATA);
+    if (!meta || !['running', 'stopped'].includes(meta.status)) return;
+    return { status: meta.status, ...((meta.status === 'running'
+        && ['localhost', '127.0.0.1', '::1'].includes(meta.host)
+        && Number.isInteger(meta.port) && meta.port >= 1 && meta.port <= 65535) ?
+        { target: { id: item.id, name: item.sandboxName || item.name, path: directory, host: meta.host, port: meta.port } } : {}) };
+}
+
+async function localDesktopCatalog(vscode) {
+    if (vscode.env.remoteName) return [];
+    const config = vscode.workspace.getConfiguration('rpaSandbox');
+    const root = config.get(setting, '');
+    const { items } = await readIsolatedMetadata(root);
+    const python = config.inspect('python')?.globalValue || 'python3';
+    if (python !== 'python3' && (typeof python !== 'string' || !path.isAbsolute(python) || python !== path.resolve(python))) return [];
+    return (await Promise.all(items.map(async item => {
+        const desktop = await readLocalDesktop(root, item);
+        return desktop?.target && { ...desktop.target, python };
+    }))).filter(Boolean);
+}
+
 function historyRun(data, id) {
     if (!data || data.id !== id || !['passed', 'failed', 'unverified'].includes(data.status)
         || typeof data.timestamp !== 'string' || !TIMESTAMP.test(data.timestamp)
@@ -110,7 +146,8 @@ function historyRun(data, id) {
             status: stage.status, workflow: stage.workflow }];
     });
     const timestamp = new Date(data.timestamp).toISOString();
-    return { kind: 'run', id, timestamp, title: historyLabel(data.title, 'Workflow run'), status: data.status, stages };
+    return { kind: 'run', id, timestamp, title: historyLabel(data.title, 'Workflow run'), status: data.status, stages,
+        ...(data.actor ? { actor: historyActor(data.actor) } : {}) };
 }
 
 async function readIsolatedRuns(root, id, uid = process.getuid?.()) {
@@ -199,6 +236,9 @@ async function isolatedOperatorRequest({ python, script, root, operation, argume
         args.push('--', argument);
     } else if (operation === 'show' && typeof argument === 'string' && UUID.test(argument)) {
         args.push('show', argument, '--include-token');
+    } else if (['stop', 'dispose'].includes(operation) && typeof argument === 'string' && UUID.test(argument)) {
+        args.push(operation, argument);
+        if (operation === 'dispose') args.push('--confirm');
     } else {
         throw new Error('Invalid operator operation');
     }
@@ -218,6 +258,14 @@ async function isolatedOperatorRequest({ python, script, root, operation, argume
             if (!row?.createdAt || row.lastUsedAt !== null || row.name !== argument
                 || (sandboxName !== undefined && row.sandboxName !== sandboxName) || status !== 'not_created') throw new Error();
             return row;
+        }
+        if (operation === 'stop') {
+            if (!['stopped', 'not_created'].includes(data?.status)) throw new Error();
+            return { status: data.status };
+        }
+        if (operation === 'dispose') {
+            if (data?.status !== 'disposed' || data.sandbox_id !== argument) throw new Error();
+            return { status: data.status, cleanupPending: data.cleanup_pending === true };
         }
         const { sandbox_token: token, ...identity } = data;
         if (!identityMetadata(identity, argument) || typeof token !== 'string' || !TOKEN.test(token)) throw new Error();
@@ -251,6 +299,7 @@ function registerIsolatedSandboxes(context, {
             if (parent.kind === 'run') return parent.stages.length
                 ? parent.stages.map((stage, index) => ({ ...stage, treeId: `${parent.sandboxId}/${parent.id}/stage/${index}` }))
                 : [{ info: 'No stage details recorded' }];
+            if (parent.kind === 'recent') return parent.runs;
             if (parent.kind === 'details') return sandboxDetails(parent.sandbox).map((detail, index) =>
                 ({ ...detail, treeId: `${parent.sandbox.id}/details/${index}` }));
             if (parent.kind || parent.info || !parent.id || vscode.env.remoteName) return [];
@@ -259,10 +308,11 @@ function registerIsolatedSandboxes(context, {
             const history = await readIsolatedRuns(root, parent.id);
             if (disposed || configurationRevision !== current || config().get(setting, '') !== root) return [];
             const details = { kind: 'details', sandbox: parent };
-            if (history.state !== 'ready') return [details, { info: 'Cannot read this sandbox’s local run history' }];
-            return [details, ...(history.runs.length
-                ? history.runs.map(run => ({ ...run, sandboxId: parent.id }))
-                : [{ info: 'No workflow runs for this agent yet' }])];
+            const actions = [{ kind: 'desktop', sandbox: parent }, { kind: 'record', sandbox: parent }, { kind: 'replay', sandbox: parent }];
+            if (history.state !== 'ready') return [...actions, details, { info: 'Cannot read this sandbox’s local run history' }];
+            const runs = history.runs.slice(0, 5).map(run => ({ ...run, sandboxId: parent.id }));
+            return [...actions, details, { kind: 'runHistory', sandbox: parent },
+                ...(runs.length ? [{ kind: 'recent', sandbox: parent, runs }] : [])];
         },
         onDidChangeTreeData: change.event,
         getTreeItem(data) {
@@ -272,6 +322,27 @@ function registerIsolatedSandboxes(context, {
                 if (['unconfigured', 'unavailable'].includes(data.setup)) {
                     item.command = { command: configureCommand, title: 'Choose a local directory' };
                 }
+                return item;
+            }
+            if (['desktop', 'record', 'replay'].includes(data.kind)) {
+                const [title, icon, command] = {
+                    desktop: ['Open Desktop', 'vm', openDesktopCommand],
+                    record: ['Start Recording', 'record', 'rpaSandbox.recordIsolatedDesktop'],
+                    replay: ['Open Replay Console', 'play', 'rpaSandbox.replayIsolatedDesktop'],
+                }[data.kind];
+                const item = new vscode.TreeItem(title);
+                item.iconPath = new vscode.ThemeIcon(icon);
+                item.command = { command, title, arguments: [data.sandbox] };
+                return item;
+            }
+            if (data.kind === 'runHistory' || data.kind === 'recent') {
+                const recent = data.kind === 'recent';
+                const item = new vscode.TreeItem(recent ? 'Recent Runs' : 'View Run History', recent
+                    ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
+                item.id = `${data.sandbox.id}/${data.kind}`;
+                item.iconPath = new vscode.ThemeIcon('history');
+                if (!recent) item.command = { command: 'rpaSandbox.openRunHistory', title: item.label,
+                    arguments: [{ kind: 'all', sandboxId: data.sandbox.id }] };
                 return item;
             }
             if (data.kind === 'details') {
@@ -303,7 +374,8 @@ function registerIsolatedSandboxes(context, {
             const item = new vscode.TreeItem(data.name, vscode.TreeItemCollapsibleState.Collapsed);
             item.id = data.id;
             item.contextValue = 'rpaIsolatedSandbox';
-            item.description = [data.sandboxName, data.id.slice(0, 8)].filter(Boolean).join(' · ');
+            item.description = [data.status === 'running' ? 'Running (last known)' : data.status === 'stopped' ? 'Stopped' : 'Not started',
+                data.sandboxName || data.id.slice(0, 8)].filter(Boolean).join(' · ');
             item.tooltip = sandboxDetails(data).map(detail => `${detail.title}: ${detail.value}`).join('\n')
                 + '\nDisplay names do not grant access.';
             item.iconPath = new vscode.ThemeIcon('vm');
@@ -322,6 +394,12 @@ function registerIsolatedSandboxes(context, {
         const next = vscode.env.remoteName
             ? { state: 'unsupported', items: [] }
             : await readIsolatedMetadata(config().get(setting, ''));
+        if (next.state === 'ready') {
+            const root = config().get(setting, '');
+            next.items = await Promise.all(next.items.map(async item => ({
+                ...item, status: (await readLocalDesktop(root, item))?.status,
+            })));
+        }
         if (disposed || current !== revision || (!force && JSON.stringify(next) === JSON.stringify(snapshot))) return;
         snapshot = next;
         change.fire();
@@ -405,6 +483,27 @@ function registerIsolatedSandboxes(context, {
         return { ...item, root: selected.root };
     }
 
+    async function lifecycleAction(data, remove) {
+        const item = await selectedSandbox(data);
+        if (!item) return;
+        const name = item.sandboxName || item.name;
+        if (remove && await vscode.window.showWarningMessage(
+            `Permanently remove ${name}?`,
+            { modal: true, detail: 'This deletes the sandbox, its private recordings and run history, and revokes its token. This cannot be undone.' },
+            'Remove Sandbox',
+        ) !== 'Remove Sandbox') return;
+        if (config().get(setting, '') !== item.root) return;
+        try {
+            const result = await localRequest(item.root, remove ? 'dispose' : 'stop', item.id);
+            await refresh(false, true);
+            const notice = remove ? (result.cleanupPending ? 'Sandbox removed; local cleanup remains pending.' : 'Sandbox removed.')
+                : 'Sandbox stopped. Recordings and credentials are preserved.';
+            await vscode.window.showInformationMessage(notice);
+        } catch {
+            await vscode.window.showErrorMessage('Could not change this local sandbox. Close any active recording and check the container engine.');
+        }
+    }
+
     async function tokenAction(data, reveal) {
         const item = await selectedSandbox(data);
         if (!item) return;
@@ -456,6 +555,18 @@ function registerIsolatedSandboxes(context, {
         view.onDidChangeVisibility(refreshWhileVisible),
         vscode.commands.registerCommand(refreshCommand, () => refresh(false, true)),
         vscode.commands.registerCommand(createCommand, createSandbox),
+        vscode.commands.registerCommand('rpaSandbox.stopIsolatedDesktop', data => lifecycleAction(data, false)),
+        vscode.commands.registerCommand('rpaSandbox.removeIsolatedDesktop', data => lifecycleAction(data, true)),
+        vscode.commands.registerCommand(openDesktopCommand, async data => {
+            const item = await selectedSandbox(data);
+            if (!item) return;
+            const desktop = await readLocalDesktop(item.root, item);
+            if (!desktop?.target) {
+                await vscode.window.showInformationMessage('Start this local sandbox before opening its desktop.');
+                return;
+            }
+            await vscode.commands.executeCommand('rpaSandbox.openMultiView', { desktopId: item.id });
+        }),
         vscode.commands.registerCommand(copyUuidCommand, async data => {
             const item = await selectedSandbox(data);
             if (!item) return;
@@ -489,4 +600,4 @@ function registerIsolatedSandboxes(context, {
     refreshWhileVisible();
 }
 
-module.exports = { readIsolatedMetadata, readIsolatedRuns, isolatedOperatorRequest, registerIsolatedSandboxes };
+module.exports = { readIsolatedMetadata, readIsolatedRuns, readLocalDesktop, localDesktopCatalog, historyActor, isolatedOperatorRequest, registerIsolatedSandboxes };

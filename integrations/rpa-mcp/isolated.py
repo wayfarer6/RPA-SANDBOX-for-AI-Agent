@@ -195,7 +195,8 @@ class Isolated:
         if root not in self.clients:
             self.clients[root] = WorkspaceConnection({
                 "path": str(root), "recordings": str(root / "recordings"), "python": sys.executable,
-                "env": {**self.engine_env, "RPA_ISOLATED_WORKER": "1", "RPA_ISOLATED_ENGINE": engine},
+                "env": {**self.engine_env, "RPA_ISOLATED_WORKER": "1", "RPA_ISOLATED_ENGINE": engine,
+                    "RPA_ISOLATED_RUN_ACTOR": self.identity(root.name)["agent_name"]},
             }, self.env, self.version, None, self)
         return self.clients[root]
 
@@ -350,6 +351,24 @@ class Isolated:
         return {"sandbox_id": identifier, "sandbox_name": label, "agent_name": agent,
                 "created_at": created, "last_used_at": used}
 
+    def operator_stop(self, identifier):
+        if not UUID.fullmatch(identifier):
+            raise ValueError("Use the sandbox's full UUID.")
+        with locked(self.locks / identifier[:3]):
+            root = self.workspaces / identifier
+            self.identity(identifier)
+            engine = read_private_json(root / "capability.json").get("engine")
+            if engine not in ("docker", "podman"):
+                raise ValueError("This sandbox has an invalid engine.")
+            response = self.forward(root, engine, {
+                "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                "params": {"name": "rpa_sandbox_stop", "arguments": {}},
+            })
+            result = response.get("result", {})
+            if result.get("isError") is not False:
+                raise ValueError("Could not stop this sandbox. Check for an active recording or engine error.")
+            return json.loads(result["content"][0]["text"])
+
     def operator_dispose(self, identifier):
         if not UUID.fullmatch(identifier):
             raise ValueError("Use the sandbox's full UUID.")
@@ -432,6 +451,8 @@ def operator_main():
     show = verbs.add_parser("show")
     show.add_argument("uuid")
     show.add_argument("--include-token", action="store_true")
+    stop = verbs.add_parser("stop")
+    stop.add_argument("uuid")
     dispose = verbs.add_parser("dispose")
     dispose.add_argument("uuid")
     dispose.add_argument("--confirm", action="store_true")
@@ -450,6 +471,8 @@ def operator_main():
                 data.pop("sandbox_token")
         elif args.verb == "show":
             data = service.operator_show(args.uuid, args.include_token)
+        elif args.verb == "stop":
+            data = service.operator_stop(args.uuid)
         elif args.verb == "dispose":
             if not args.confirm:
                 raise ValueError("Permanent deletion requires --confirm.")

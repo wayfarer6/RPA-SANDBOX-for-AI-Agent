@@ -9,7 +9,7 @@ mkdir -p "$stage/bundle/server" "$stage/extension/server" "$root/dist"
 cp "$source_dir/manifest.json" "$stage/bundle/"
 cp "$source_dir/server.py" "$source_dir/shared_worker.py" "$source_dir/authoring.py" "$source_dir/collection_store.py" "$source_dir/pipelines.py" "$source_dir/replay_runtime.py" "$source_dir/vnc_profile.py" "$source_dir/ocr_runtime.py" "$root/sample-rpa/gui_recorder-v7.py" "$root/sample-rpa/apple_vision.py" "$root/sample-rpa/apple_vision.swift" "$source_dir/record.py" "$stage/bundle/server/"
 cp "$source_dir/server.py" "$source_dir/shared_worker.py" "$source_dir/authoring.py" "$source_dir/collection_store.py" "$source_dir/pipelines.py" "$source_dir/replay_runtime.py" "$source_dir/vnc_profile.py" "$source_dir/ocr_runtime.py" "$source_dir/record.py" "$root/sample-rpa/gui_recorder-v7.py" "$root/sample-rpa/apple_vision.py" "$root/sample-rpa/apple_vision.swift" "$stage/extension/server/"
-cp "$source_dir/package.json" "$source_dir/extension.js" "$source_dir/setup.js" "$source_dir/ocr.js" "$source_dir/recording.js" "$source_dir/README.md" "$stage/extension/"
+cp "$source_dir/package.json" "$source_dir/extension.js" "$source_dir/setup.js" "$source_dir/ocr.js" "$source_dir/recording.js" "$source_dir/run_history.js" "$source_dir/README.md" "$stage/extension/"
 cp -R "$source_dir/media" "$source_dir/skills" "$stage/extension/"
 
 for dest in "$stage/bundle/server" "$stage/extension/server"; do

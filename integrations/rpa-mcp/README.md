@@ -192,3 +192,23 @@ metadata is generated from the exact GitHub release asset.
 The VS Code Welcome walkthrough includes **Start a workspace sandbox container**. Choose a workspace, install/select its Python, and start the user's Docker or Podman engine. **Start Workspace Container** builds an Ubuntu XFCE desktop and saves its VNC endpoint in workspace settings. **Workspace Container Status** and **Stop Workspace Container** inspect or stop it; the guest home remains under `sandbox/volumes/`. Build logs are under `sandbox/`. No sudo is invoked.
 
 Standalone MCP hosts can set `RPA_WORKSPACE` to the absolute workspace path and call `rpa_sandbox_status`, `rpa_sandbox_start` (`engine`: `docker` or `podman`, `mode`: `cpu`, `mesa`, or `nvidia`), and `rpa_sandbox_stop`. Start automatically connects later MCP screen reads and replays to the container. The desktop app uses the same workspace configuration and Compose controller. Stop before changing engine or graphics mode. Docker Compose or a Podman Compose provider must be installed. VM lifecycle management is outside this feature.
+
+### Sandboxes and Run History
+
+Open **RPA Sandbox → Sandboxes**. Select a named local sandbox to open its
+desktop, start recording, or open its replay console. The grid button lets you
+select desktops for Multi-View (four per page); the desktop opens in VS Code's
+Integrated Browser when available, or in your browser otherwise. Grid previews
+are view-only until you focus a tile. Use the sandbox's context menu to stop it
+without deleting its data or to permanently remove it after confirmation.
+Workspaces and connection setup remain available in the view's overflow menu
+and in **Setup & Diagnostics**.
+
+**Run History** lists recent manual replays from the VSIX recorder/console and
+MCP replay or pipeline runs. Use **Manual Runs** or expand **Agent Runs** to
+filter the editor tab. The executor is independent of the sandbox's owner. A
+named isolated MCP run uses the agent label associated with its authenticated
+sandbox; a shared MCP connection without a known agent name displays
+**Agent · Name not recorded**. Older records without executor metadata remain
+**Unknown**. Expanding a script in the editor tab shows its recorded stages.
+Direct terminal runs outside the extension are not captured by this view.

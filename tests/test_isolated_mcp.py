@@ -116,6 +116,11 @@ class IsolatedIntegration(unittest.TestCase):
         client = self.run_client(root)
         pair = {"sandbox_id": identifier, "sandbox_token": token}
         self.assertEqual(tool_data(client.tool("rpa_sandbox_status", pair))["status"], "not_created")
+        stopped = self.operator(root, "stop", identifier)
+        self.assertEqual(stopped.returncode, 0, stopped.stderr)
+        self.assertEqual(json.loads(stopped.stdout)["status"], "not_created")
+        self.assertTrue((root / "sandboxes" / identifier / "recordings").is_dir())
+        self.assertTrue(escrow.is_file())
         self.assertTrue(client.tool("rpa_sandbox_show", {**pair, "include_token": True})["result"]["isError"])
         remote = tool_data(client.tool("rpa_sandbox_start", {"action": "allocate", "agent_name": "자동화", "sandbox_name": "정산"}))
         restored = json.loads(self.operator(root, "show", remote["sandbox_id"], "--include-token").stdout)

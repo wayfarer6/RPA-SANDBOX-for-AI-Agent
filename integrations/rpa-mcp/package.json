@@ -41,6 +41,7 @@
     "setup.js",
     "ocr.js",
     "recording.js",
+    "run_history.js",
     "media/*",
     "server/*.py",
     "server/requirements.txt",
@@ -140,20 +141,21 @@
     "views": {
       "rpaSandbox": [
         {
-          "id": "rpaSandbox.setup",
-          "name": "Setup"
+          "id": "rpaSandbox.isolatedSandboxes",
+          "name": "Sandboxes"
+        },
+        {
+          "id": "rpaSandbox.agent",
+          "name": "Run History"
         },
         {
           "id": "rpaSandbox.collections",
           "name": "Collections"
         },
         {
-          "id": "rpaSandbox.agent",
-          "name": "AI Agent"
-        },
-        {
-          "id": "rpaSandbox.isolatedSandboxes",
-          "name": "Agent Sandboxes"
+          "id": "rpaSandbox.setup",
+          "name": "Setup & Diagnostics",
+          "visibility": "collapsed"
         }
       ]
     },
@@ -167,7 +169,7 @@
         {
           "command": "rpaSandbox.copyIsolatedSandboxUuid",
           "when": "view == rpaSandbox.isolatedSandboxes && viewItem == rpaIsolatedSandbox",
-          "group": "inline@1"
+          "group": "credentials@0"
         },
         {
           "command": "rpaSandbox.copyIsolatedSandboxToken",
@@ -178,6 +180,21 @@
           "command": "rpaSandbox.revealIsolatedSandboxToken",
           "when": "view == rpaSandbox.isolatedSandboxes && viewItem == rpaIsolatedSandbox",
           "group": "credentials@2"
+        },
+        {
+          "command": "rpaSandbox.openIsolatedDesktop",
+          "when": "view == rpaSandbox.isolatedSandboxes && viewItem == rpaIsolatedSandbox",
+          "group": "inline@0"
+        },
+        {
+          "command": "rpaSandbox.stopIsolatedDesktop",
+          "when": "view == rpaSandbox.isolatedSandboxes && viewItem == rpaIsolatedSandbox",
+          "group": "lifecycle@1"
+        },
+        {
+          "command": "rpaSandbox.removeIsolatedDesktop",
+          "when": "view == rpaSandbox.isolatedSandboxes && viewItem == rpaIsolatedSandbox",
+          "group": "lifecycle@2"
         }
       ],
       "commandPalette": [
@@ -200,28 +217,78 @@
         {
           "command": "rpaSandbox.revealIsolatedSandboxToken",
           "when": "false"
+        },
+        {
+          "command": "rpaSandbox.openIsolatedDesktop",
+          "when": "false"
+        },
+        {
+          "command": "rpaSandbox.recordIsolatedDesktop",
+          "when": "false"
+        },
+        {
+          "command": "rpaSandbox.replayIsolatedDesktop",
+          "when": "false"
+        },
+        {
+          "command": "rpaSandbox.stopIsolatedDesktop",
+          "when": "false"
+        },
+        {
+          "command": "rpaSandbox.removeIsolatedDesktop",
+          "when": "false"
         }
       ],
       "view/title": [
         {
-          "command": "rpaSandbox.openMultiView",
-          "when": "view == rpaSandbox.setup",
-          "group": "navigation"
-        },
-        {
-          "command": "rpaSandbox.refreshIsolatedSandboxes",
+          "command": "rpaSandbox.selectMultiView",
           "when": "view == rpaSandbox.isolatedSandboxes",
           "group": "navigation@1"
         },
         {
+          "command": "rpaSandbox.refreshIsolatedSandboxes",
+          "when": "view == rpaSandbox.isolatedSandboxes",
+          "group": "manage@1"
+        },
+        {
           "command": "rpaSandbox.configureIsolatedSandboxes",
           "when": "view == rpaSandbox.isolatedSandboxes",
-          "group": "navigation@2"
+          "group": "manage@2"
         },
         {
           "command": "rpaSandbox.createIsolatedSandbox",
           "when": "view == rpaSandbox.isolatedSandboxes",
           "group": "navigation@0"
+        },
+        {
+          "command": "rpaSandbox.workspaceConnections",
+          "when": "view == rpaSandbox.isolatedSandboxes",
+          "group": "manage@3"
+        },
+        {
+          "command": "rpaSandbox.createRecording",
+          "when": "view == rpaSandbox.isolatedSandboxes",
+          "group": "manage@4"
+        },
+        {
+          "command": "rpaSandbox.openConsole",
+          "when": "view == rpaSandbox.isolatedSandboxes",
+          "group": "manage@5"
+        },
+        {
+          "command": "rpaSandbox.openAgentGuide",
+          "when": "view == rpaSandbox.agent",
+          "group": "manage@1"
+        },
+        {
+          "command": "rpaSandbox.browsePipelines",
+          "when": "view == rpaSandbox.agent",
+          "group": "manage@2"
+        },
+        {
+          "command": "rpaSandbox.browseFailures",
+          "when": "view == rpaSandbox.agent",
+          "group": "manage@3"
         }
       ]
     },
@@ -405,6 +472,44 @@
       {
         "command": "rpaSandbox.sandboxStatus",
         "title": "Workspace Container Status",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.openRunHistory",
+        "title": "Open Run History",
+        "category": "RPA Sandbox",
+        "icon": "$(history)"
+      },
+      {
+        "command": "rpaSandbox.openIsolatedDesktop",
+        "title": "Open Desktop",
+        "category": "RPA Sandbox",
+        "icon": "$(vm)"
+      },
+      {
+        "command": "rpaSandbox.selectMultiView",
+        "title": "Choose Desktops for Multi-View",
+        "category": "RPA Sandbox",
+        "icon": "$(layout)"
+      },
+      {
+        "command": "rpaSandbox.recordIsolatedDesktop",
+        "title": "Start Recording",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.replayIsolatedDesktop",
+        "title": "Open Replay Console",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.stopIsolatedDesktop",
+        "title": "Stop Sandbox",
+        "category": "RPA Sandbox"
+      },
+      {
+        "command": "rpaSandbox.removeIsolatedDesktop",
+        "title": "Remove Sandbox…",
         "category": "RPA Sandbox"
       }
     ],
