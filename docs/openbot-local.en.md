@@ -48,3 +48,5 @@ A successful connection test is not the same as a successful agent tool call. Ch
 - **Test connection passes but the agent cannot call the tool:** Check that the MCP connection is enabled and available to that agent, then try again in a new chat.
 
 **Validation scope:** The same-Mac setup used OpenBot Desktop 0.81.2 and RPA Sandbox Desktop 0.1.12 on macOS. This guide covers local connectivity and discovery, not remote deployments or workflow replay.
+
+For live viewing in the embedded browser on a self-hosted OpenBot, see [SSH viewer setup](openbot-ssh-viewer.en.md).

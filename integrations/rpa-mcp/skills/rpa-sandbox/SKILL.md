@@ -1,6 +1,6 @@
 ---
 name: rpa-sandbox
-description: Find, inspect, and replay a saved RPA Sandbox workflow on the configured VNC target. Use when asked to run a recorded desktop workflow, create a new VNC recording, organize website collections, build a staged Robot Framework workflow, or review and repair a replay failure.
+description: Find, inspect, and replay a saved RPA Sandbox workflow on the configured VNC target. Use when asked to run a recorded desktop workflow, create a new VNC recording, organize website collections, build a staged Robot Framework workflow, review and repair a replay failure, or open the sandbox screen inside OpenBot.
 ---
 
 # Run a saved RPA workflow
@@ -91,3 +91,21 @@ When the existing sandbox and workflow tools require `sandbox_id` and `sandbox_t
 Call `rpa_sandbox_status`, then `rpa_sandbox_start` with the pair to start the desktop. The administrator has already selected the engine and CPU profile. Do not request the external browser listener when recording. Use `rpa_sandbox_stop` with the pair for a reversible stop. To permanently remove the sandbox and revoke its token, call `rpa_sandbox_remove` with the pair and `confirm: true` following explicit approval. A lost token is not permission to allocate a replacement.
 
 There is no shared/default sandbox. If isolated provisioning is not available, do not start a personal or unbound workspace container. An explicitly configured personal VNC target and recordings folder can still be used for existing recordings; never assume they belong to the current agent.
+
+### Open the sandbox screen in OpenBot
+
+When the user asks to see or take over their sandbox, first check `rpa_sandbox_status`
+using your own saved UUID and token. If `viewer_available` is true and the tool schema
+offers `open_viewer`, set it to `true` and open the returned `viewer_url` directly in
+the OpenBot server's built-in browser (not a shell, a remote screenshot service, or
+the user's phone browser). The link is single-use, lasts 60 seconds, and allows live
+input once redeemed. Do not include the URL, UUID/token pair, or viewer credentials
+in chat or logs. Pause agent input before handing control to the user. Files, tokens,
+and configurations of other agents are not substitutes for your own.
+
+The operator provides the loopback viewer and SSH forward; do not create SSH keys,
+start tunnels, expose ports, or change the network yourself. If the viewer option is
+missing, the link expires, or the page cannot connect, check the sandbox status,
+request a fresh link if it expired, and otherwise ask the operator to check the
+configured viewer and forward. Use the MCP VNC tools for ordinary agent actions;
+use the existing viewer UI for a local desktop/VS Code installation.

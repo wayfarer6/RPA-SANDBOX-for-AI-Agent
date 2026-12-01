@@ -48,3 +48,5 @@ OpenBot에 연결된 RPA Sandbox MCP의 rpa_list_workflows를 실제로 한 번 
 - **연결 테스트만 통과:** 연결이 켜져 있고 해당 에이전트에 허용되어 있는지 확인한 후 새 채팅에서 다시 조회하세요.
 
 **확인 범위:** macOS의 OpenBot Desktop 0.81.2와 RPA Sandbox Desktop 0.1.12를 사용했습니다. 이 가이드는 같은 Mac에서의 연결과 조회에 한정되며 원격 서버나 워크플로 재생을 다루지 않습니다.
+
+홈서버의 OpenBot 내장 브라우저에서 샌드박스 화면을 열려면 [SSH 뷰어 설정](openbot-ssh-viewer.ko.md)을 참고하세요.

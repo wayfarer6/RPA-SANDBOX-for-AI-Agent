@@ -8,6 +8,7 @@ services:
       - "${RPA_DOCKER_GID:?Set this to the Docker socket numeric group ID}"
     environment:
       DOCKER_HOST: unix:///var/run/docker.sock
+      RPA_VIEWER_PORT: "${RPA_VIEWER_PORT:-}"
     volumes:
       - type: bind
         source: "${RPA_DOCKER_SOCKET:-/var/run/docker.sock}"

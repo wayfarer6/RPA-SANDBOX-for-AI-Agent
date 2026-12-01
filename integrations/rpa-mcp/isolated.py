@@ -19,6 +19,7 @@ from uuid import uuid4
 
 import server as api
 from broker import WorkspaceConnection, WorkspaceTransportError
+from isolated_viewer import configured_port, Grants, TICKET_TTL
 from sandbox_runtime import manage, write_json
 from shared_worker import MAX_LINE, locked, request_environment
 
@@ -52,7 +53,7 @@ AUTH = {
 }
 
 
-def definitions():
+def definitions(viewer_port=None):
     entries = deepcopy([t for t in api.TOOLS if t["name"] != "rpa_record_credential"])
     for entry in entries:
         name = entry["name"]
@@ -74,6 +75,9 @@ def definitions():
             continue
         if name == "rpa_record_start":
             schema["properties"].pop("browser", None)
+        if name == "rpa_sandbox_status" and viewer_port:
+            schema["properties"]["open_viewer"] = {"type": "boolean", "description":
+                "Explicitly request a short-lived interactive noVNC link for your sandbox. Do not put it in chat or logs."}
         schema["properties"].update(AUTH)
         schema["required"].extend(AUTH)
     remove = api.tool(REMOVE, "Permanently delete this sandbox, desktop and recordings; revoke its token.",
@@ -143,7 +147,9 @@ class Isolated:
             "XDG_RUNTIME_DIR", "RPA_REPLAY_TIMEOUT")}
         self.engine_env = {key: value for key, value in self.env.items()
                            if key in ("DOCKER_HOST", "CONTAINER_HOST", "XDG_RUNTIME_DIR")}
-        self.defs = definitions()
+        self.viewer_port = configured_port(env)
+        self.grants = Grants(self.root) if self.viewer_port else None
+        self.defs = definitions(self.viewer_port)
         self.clients = {}
         self.dispatch_lock = threading.Lock()
         self.workspace_python = {}
@@ -242,6 +248,11 @@ class Isolated:
                     if "serverInfo" in result:
                         result["serverInfo"].update(name="rpa-sandbox-isolated", version=self.version)
                     result["instructions"] = INSTRUCTIONS
+                    if self.grants:
+                        result["instructions"] += (
+                            " For live viewing by request, call rpa_sandbox_status with open_viewer=true, "
+                            "then open viewer_url in the embedded browser without posting it in chat."
+                        )
                 if method == "tools/list":
                     result["tools"] = list(self.defs.values())
             return response
@@ -284,8 +295,21 @@ class Isolated:
                             values.update(engine=engine, mode="cpu")
                         if name == "rpa_record_start":
                             values["browser"] = False
+                        open_viewer = values.pop("open_viewer", False) if name == "rpa_sandbox_status" else False
+                        if not isinstance(open_viewer, bool):
+                            raise ValueError("Set open_viewer to true or false.")
                         forwarded = {**request, "params": {**params, "arguments": values}}
                         response = self.forward(root, engine, forwarded)
+                        if name == "rpa_sandbox_status" and self.grants and response.get("result", {}).get("isError") is False:
+                            status = json.loads(response["result"]["content"][0]["text"])
+                            status["viewer_available"] = status["status"] == "running"
+                            if open_viewer:
+                                if not status["viewer_available"]:
+                                    raise ValueError("Start the sandbox before opening its viewer.")
+                                grant = self.grants.issue(root)
+                                status.update(viewer_url=f"http://127.0.0.1:{self.viewer_port}/open/#{grant}",
+                                              viewer_link_expires_in=TICKET_TTL)
+                            response = tool_result(status)
                         if name != "rpa_sandbox_status" and response.get("result", {}).get("isError") is False:
                             # Metadata is ancillary. A successful action must not look failed if storage is full.
                             try:

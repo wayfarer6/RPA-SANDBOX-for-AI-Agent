@@ -1,0 +1,277 @@
+"""Opt-in loopback noVNC viewer for capability-scoped POSIX sandboxes."""
+from contextlib import suppress
+from hashlib import sha256
+from http.cookies import CookieError, SimpleCookie
+import json
+import mimetypes
+import os
+from pathlib import Path
+import re
+import secrets
+import socket
+from socketserver import TCPServer
+from subprocess import SubprocessError
+import threading
+import time
+
+from sandbox_runtime import live_connection_info, write_json
+from shared_worker import locked
+
+TICKET_TTL = 60
+SESSION_TTL = 900
+MAX_GRANTS = 128
+SECRET = re.compile(r"[A-Za-z0-9_-]{43}")
+VIEW = re.compile(r"/view/([a-f0-9]{32})/(.*)")
+COOKIE = "rpa_view_session"
+HTML = b'''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>RPA Sandbox</title><style>body{margin:0;background:#18181b;color:#fff;font:14px system-ui}#status{padding:8px}#screen{height:calc(100dvh - 40px)}</style><div id="status" role="status">Connecting to RPA Sandbox...</div>
+<div id="screen"></div><script type="module" src="./viewer.js"></script>'''
+BOOT = b'''const token = location.hash.slice(1);
+history.replaceState(null, "", location.pathname);
+const status = document.querySelector("#status");
+try {
+  const r = await fetch("/redeem", {method: "POST", headers: {"Content-Type": "text/plain"},
+    body: token, credentials: "same-origin"});
+  if (!r.ok) throw Error();
+  location.replace((await r.json()).url);
+} catch { status.textContent = "This viewer link is invalid, expired, or already used. Request a new link."; }
+'''
+CLIENT = b'''import RFB from "./core/rfb.js";
+const status = document.querySelector("#status");
+try {
+  const r = await fetch("./credentials", {credentials: "same-origin"});
+  if (!r.ok) throw Error();
+  const url = new URL("./ws", location.href);
+  url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+  const rfb = new RFB(document.querySelector("#screen"), url.href, {credentials: await r.json()});
+  rfb.scaleViewport = true;
+  rfb.addEventListener("connect", () => { status.textContent = "RPA Sandbox connected"; });
+  rfb.addEventListener("disconnect", () => { status.textContent = "Viewer disconnected. Request a new link if needed."; });
+  rfb.addEventListener("securityfailure", () => { status.textContent = "Desktop authentication failed."; });
+} catch { status.textContent = "Desktop unavailable. Request a new viewer link."; }
+'''
+
+
+def configured_port(env):
+    value = env.get("RPA_VIEWER_PORT", "")
+    if not value:
+        return None
+    if not value.isascii() or not value.isdecimal() or not 1024 <= int(value) <= 65535:
+        raise ValueError("RPA_VIEWER_PORT must be between 1024 and 65535.")
+    return int(value)
+
+
+def generation(workspace):
+    state = workspace / "config" / "sandbox.json"
+    try:
+        with state.open(encoding="utf-8") as stream:
+            metadata = os.fstat(stream.fileno())
+            if json.load(stream).get("status") == "running":
+                return [metadata.st_ino, metadata.st_mtime_ns]
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+class Grants:
+    def __init__(self, root):
+        self.root = root
+        self.folder = root / "viewer-grants"
+        self.folder.mkdir(mode=0o700, exist_ok=True)
+        if self.folder.is_symlink() or self.folder.stat().st_mode & 0o077:
+            raise ValueError("Viewer grants directory must be private.")
+
+    def issue(self, workspace):
+        current = generation(workspace)
+        if not current:
+            raise ValueError("Start the sandbox before opening its viewer.")
+        now = time.time()
+        with locked(self.folder / ".lock"):
+            total = 0
+            for entry in self.folder.glob("*.json"):
+                if now - entry.stat().st_mtime >= TICKET_TTL:
+                    entry.unlink()
+                else:
+                    total += 1
+            if total >= MAX_GRANTS:
+                raise ValueError("Too many pending viewer links. Try again in a minute.")
+            secret = secrets.token_urlsafe(32)
+            write_json(self.path(secret), {"sandbox": workspace.name, "generation": current, "expires": now + TICKET_TTL})
+            return secret
+
+    def path(self, secret):
+        return self.folder / (sha256(secret.encode("ascii")).hexdigest() + ".json")
+
+    def consume(self, secret):
+        if not SECRET.fullmatch(secret):
+            return None
+        with locked(self.folder / ".lock"):
+            path = self.path(secret)
+            try:
+                record = json.loads(path.read_text())
+            except FileNotFoundError:
+                return None
+            path.unlink()
+        if record["expires"] <= time.time():
+            return None
+        workspace = self.root / "sandboxes" / record["sandbox"]
+        if generation(workspace) != record["generation"]:
+            return None
+        return workspace, record["generation"]
+
+
+def serve(root, port, *, web_assets=None, resolve=live_connection_info):
+    """Serve HTTP and WebSocket over the same fixed loopback port."""
+    from websockify.websocketproxy import LibProxyServer, ProxyRequestHandler
+    if web_assets is None:
+        from novnc import server_path
+        web_assets = Path(server_path)
+    web_assets = web_assets.resolve()
+    if not (web_assets / "core/rfb.js").is_file():
+        raise RuntimeError("noVNC assets are missing.")
+    grants = Grants(root)
+    sessions = {}
+    guard = threading.Lock()
+
+    class Handler(ProxyRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def valid_host(self, require_origin=False):
+            host = f"127.0.0.1:{self.server.server_port}"
+            origin = self.headers.get("Origin")
+            return self.headers.get("Host") == host and (
+                origin == f"http://{host}" if require_origin else origin in (None, f"http://{host}"))
+
+        def body(self, status, payload=b"", kind="text/plain; charset=utf-8", cookie=None):
+            self.send_response(status)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy",
+                             "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                             "connect-src 'self' ws://127.0.0.1:" + str(self.server.server_port) +
+                             "; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'")
+            if cookie:
+                self.send_header("Set-Cookie", cookie)
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def lookup(self):
+            match = VIEW.fullmatch(self.path)
+            if not match:
+                return None
+            try:
+                cookie = SimpleCookie(self.headers.get("Cookie", "")).get(COOKIE)
+            except CookieError:
+                return None
+            if cookie is None:
+                return None
+            with guard:
+                session = sessions.get(match[1])
+            if not session:
+                return None
+            secret, deadline, workspace, epoch, target = session
+            if (not SECRET.fullmatch(cookie.value) or not secrets.compare_digest(secret, cookie.value)
+                    or deadline <= time.monotonic() or generation(workspace) != epoch):
+                return None
+            return match[2], deadline, target
+
+        def do_POST(self):
+            if self.path != "/redeem" or not self.valid_host(require_origin=True):
+                return self.body(403)
+            if self.headers.get("Content-Length") != "43":
+                return self.body(400)
+            try:
+                grant = grants.consume(self.rfile.read(43).decode("ascii"))
+                if grant is None:
+                    return self.body(403)
+                workspace, epoch = grant
+                target = resolve(workspace)
+                if (target["host"] != "127.0.0.1" or not 1 <= target["port"] <= 65535
+                        or generation(workspace) != epoch):
+                    return self.body(503)
+            except (OSError, ValueError, RuntimeError, KeyError, SubprocessError):
+                return self.body(503)
+            with guard:
+                now = time.monotonic()
+                for key in list(sessions):
+                    if sessions[key][1] <= now:
+                        del sessions[key]
+                if len(sessions) >= MAX_GRANTS:
+                    return self.body(429)
+                handle, secret = secrets.token_hex(16), secrets.token_urlsafe(32)
+                sessions[handle] = secret, now + SESSION_TTL, workspace, epoch, target
+            path = f"/view/{handle}/"
+            self.body(200, json.dumps({"url": path}).encode(), "application/json",
+                      f"{COOKIE}={secret}; HttpOnly; SameSite=Strict; Max-Age={SESSION_TTL}; Path={path}")
+
+        def do_GET(self):
+            if not self.valid_host():
+                return self.body(403)
+            if self.path == "/open/":
+                return self.body(200, HTML, "text/html; charset=utf-8")
+            if self.path == "/open/viewer.js":
+                return self.body(200, BOOT, "text/javascript")
+            result = self.lookup()
+            if result is None:
+                return self.body(403)
+            name, _, target = result
+            if not name:
+                return self.body(200, HTML, "text/html; charset=utf-8")
+            if name == "viewer.js":
+                return self.body(200, CLIENT, "text/javascript")
+            if name == "credentials":
+                if self.headers.get("Sec-Fetch-Site") not in (None, "same-origin"):
+                    return self.body(403)
+                return self.body(200, json.dumps({"password": target["password"]}).encode(), "application/json")
+            if name.startswith(("core/", "vendor/")) and "%" not in name:
+                file = (web_assets / name).resolve()
+                if file.is_relative_to(web_assets) and file.is_file():
+                    kind = "text/javascript" if file.suffix == ".js" else mimetypes.guess_type(str(file))[0]
+                    return self.body(200, file.read_bytes(), kind or "application/octet-stream")
+            return self.body(404)
+
+        def do_HEAD(self):
+            self.body(405)
+
+        def handle_upgrade(self):
+            self.viewer = self.lookup() if self.valid_host(require_origin=True) else None
+            if not self.viewer or self.viewer[0] != "ws":
+                self.body(403)
+                return
+            super().handle_upgrade()
+
+        def new_websocket_client(self):
+            _, deadline, target = self.viewer
+            try:
+                peer = socket.create_connection(("127.0.0.1", target["port"]), timeout=5)
+            except OSError as exc:
+                raise self.CClose(1011, "Desktop unavailable") from exc
+            peer.settimeout(None)
+
+            def expire():
+                with suppress(OSError):
+                    peer.shutdown(socket.SHUT_RDWR)
+
+            timer = threading.Timer(max(0, deadline - time.monotonic()), expire)
+            timer.daemon = True
+            timer.start()
+            try:
+                self.do_proxy(peer)
+            finally:
+                timer.cancel()
+                peer.close()
+
+    class Loopback(LibProxyServer):
+        def server_bind(self):
+            TCPServer.server_bind(self)
+            self.server_name = "localhost"
+            self.server_port = self.server_address[1]
+
+    server = Loopback(Handler, listen_host="127.0.0.1", listen_port=port, web="")
+    server.only_upgrade = False
+    server.daemon_threads = True
+    return server

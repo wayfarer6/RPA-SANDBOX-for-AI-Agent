@@ -258,3 +258,10 @@ A human can watch every replay there — the replay itself does not require it.
   patch coordinates.
 - **The GUI needs a display and `tkinter`.** Headless replay does not (import falls back to
   `tk = None`; only GUI mode exits `1` with the tkinter hint).
+
+## OpenBot SSH viewer
+
+Use the [OpenBot SSH viewer guide](docs/openbot-ssh-viewer.en.md) for the opt-in
+server viewer. Keep SSH credentials out of agents, MCP arguments, and browser
+URLs. Maintain the same sandbox authentication for viewer requests as for all
+other MCP tools. Keep the combined HTTP and WebSocket listener on loopback.

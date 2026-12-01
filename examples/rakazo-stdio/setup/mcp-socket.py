@@ -6,6 +6,7 @@ import os
 import pathlib
 import stat
 import sys
+import threading
 
 MAX_CLIENTS = asyncio.Semaphore(4)
 
@@ -77,12 +78,25 @@ async def main(socket_path, server_script):
             writer.close()
             await writer.wait_closed()
             raise RuntimeError(f"An RPA MCP adapter is already listening at {socket_path}")
+    viewer = None
+    if os.environ.get("RPA_VIEWER_PORT"):
+        sys.path.insert(0, str(server_script.resolve().parent))
+        from isolated import Isolated
+        from isolated_viewer import serve
+        service = Isolated(os.environ, "viewer")
+        viewer = serve(service.root, service.viewer_port)
+        threading.Thread(target=viewer.serve_forever, daemon=True).start()
     async with await asyncio.start_unix_server(
         lambda reader, writer: session(reader, writer, server_script),
         path=socket_path, limit=65536, start_serving=False,
     ) as server:
         socket_path.chmod(0o600)
-        await server.serve_forever()
+        try:
+            await server.serve_forever()
+        finally:
+            if viewer:
+                viewer.shutdown()
+                viewer.server_close()
 
 
 if __name__ == "__main__":
