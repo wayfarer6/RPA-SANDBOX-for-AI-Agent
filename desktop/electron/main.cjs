@@ -318,7 +318,8 @@ app.whenReady().then(async () => {
     await win.loadFile(renderer);
     if (smokeMode) {
         try {
-            const result = await require('./test/native-smoke.cjs').run(win);
+            const test = process.env.RPA_ELECTRON_MANAGED_SMOKE ? './test/managed-desktop-smoke.cjs' : './test/native-smoke.cjs';
+            const result = await require(test).run(win);
             process.stdout.write(JSON.stringify({ ...result, packaged: app.isPackaged, interpreterInApp: interpreter.startsWith(process.resourcesPath + path.sep) }) + '\n');
             app.exit(0);
         } catch (error) {

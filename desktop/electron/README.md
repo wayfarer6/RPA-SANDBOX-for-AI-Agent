@@ -42,7 +42,25 @@ the app binary with `--collection-smoke`, `RPA_ELECTRON_PACKAGED_SMOKE=1`, and
 contains Python and Robot exports, then replays the same input to that fixture.
 Set `RPA_ELECTRON_PARITY_SMOKE=1` to also check bundled example import, two
 Multi-View tiles and token enforcement on the loopback MCP listener. These
-checks do not boot a Docker image or verify remote access.
+checks do not boot a container or verify remote access.
+
+For a real container test, start Docker Desktop or `podman machine start`
+first, then use the following command for each engine (prefer one running
+engine at a time on low-memory machines). The fresh profile keeps test
+containers and app state separate from existing sandboxes.
+
+```sh
+export RPA_ELECTRON_TEST_PROFILE="$(mktemp -d "$HOME/rpa-smoke.XXXXXX")"
+export RPA_ELECTRON_PACKAGED_SMOKE=1
+export RPA_ELECTRON_MANAGED_SMOKE=docker  # or podman
+"/absolute/output/RPA Sandbox Prototype.app/Contents/MacOS/Electron" --collection-smoke
+```
+
+The test starts the Ubuntu CPU sandbox from the app's **Sandboxes** page,
+checks that its password-protected noVNC viewer renders the guest desktop,
+and stops it without deleting its files. Podman on macOS uses an installed
+Compose provider; the app includes the standard macOS tool locations in the
+backend search path, even when launched without a shell profile.
 
 The renderer is sandboxed and has no Node access. It can request only named
 collection actions through a narrowly scoped preload bridge and bundle-local

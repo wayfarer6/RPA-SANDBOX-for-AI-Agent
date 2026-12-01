@@ -8,6 +8,16 @@ function cleanEnvironment() {
     return Object.fromEntries(Object.entries(process.env).filter(([key]) =>
         /^(HOME|TMPDIR|TMP|TEMP|SystemRoot|WINDIR|USERPROFILE|LOCALAPPDATA|LANG|LC_ALL|PATH|DOCKER_HOST|CONTAINER_HOST|XDG_RUNTIME_DIR)$/i.test(key)));
 }
+// Finder does not load the shell profile. Include standard macOS locations for
+// Compose providers and their credentials helpers, without launching a login shell.
+function managedEnvironment() {
+    const env = cleanEnvironment();
+    if (process.platform === 'darwin') {
+        env.PATH = [...new Set([...(env.PATH || '/usr/bin:/bin:/usr/sbin:/sbin').split(':').filter(Boolean),
+            '/usr/local/bin', '/opt/homebrew/bin', '/Applications/Docker.app/Contents/Resources/bin', '/opt/podman/bin'])].join(':');
+    }
+    return env;
+}
 const bootstrap = 'import runpy,sys; from pathlib import Path; p=Path(sys.argv.pop(1)); sys.path.insert(0,str(p.parent)); runpy.run_path(str(p),run_name="__main__")';
 function managedCall(python, engine, cwd, action, containerEngine) {
     if (!['status','start','stop','connection'].includes(action) || !['docker','podman'].includes(containerEngine)) {
@@ -16,7 +26,7 @@ function managedCall(python, engine, cwd, action, containerEngine) {
     return new Promise((resolve,reject) => {
         execFile(python, ['-I','-B','-c', bootstrap, path.join(engine,'sandbox_runtime.py'), cwd,
             action,'--engine',containerEngine,'--mode','cpu'],
-        {env:cleanEnvironment(),timeout:action === 'start' ? 20*60*1000 : 45000,maxBuffer:1024*1024,windowsHide:true},
+        {env:managedEnvironment(),timeout:action === 'start' ? 20*60*1000 : 45000,maxBuffer:1024*1024,windowsHide:true},
         (error,stdout) => {
             if (error) return reject(Error('The container backend did not complete this action. Check that Docker or Podman is running and supports Compose.'));
             try { resolve(JSON.parse(stdout)); }
