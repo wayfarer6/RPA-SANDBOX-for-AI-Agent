@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none';">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RPA Sandbox · Workflows</title>
+<link rel="stylesheet" href="workflows.css">
+<script src="workflows.js" defer></script>
+</head>
+<body>
+<aside class="nav">
+    <div class="brand"><span class="logo" aria-hidden="true">▣</span>RPA Sandbox</div>
+    <nav aria-label="Workspace"><span class="nav-current" aria-current="page">Workflows</span></nav>
+    <span class="prototype">Electron prototype</span>
+</aside>
+<main>
+    <header class="page-head">
+        <div><p class="kicker">WORKFLOW LIBRARY</p><h1>Workflows</h1></div>
+        <button id="open-directory">Open Recordings Folder…</button>
+    </header>
+    <p id="error" role="status"></p>
+    <div class="split">
+        <section class="catalog" aria-label="Browse workflow library">
+            <div class="toolbar">
+                <input id="search" type="search" placeholder="Search folders and collections" aria-label="Search folders and collections">
+                <button id="new-folder">New Folder</button>
+                <button id="new-collection" class="primary">New Collection</button>
+            </div>
+            <div class="path"><button id="root-folder" class="quiet">Library</button><span id="trail"></span></div>
+            <section id="folders-section">
+                <div class="section-head"><h2>Folders</h2><span id="folder-count"></span></div>
+                <div class="grid" id="folders"></div>
+            </section>
+            <div id="folder-actions" class="actions" hidden>
+                <button id="rename-folder">Rename Folder…</button>
+                <button id="delete-folder">Remove Folder…</button>
+            </div>
+            <section>
+                <div class="section-head"><h2>Collections</h2><span id="collection-count"></span></div>
+                <div class="grid" id="collections"></div>
+            </section>
+        </section>
+        <section class="detail" id="detail" aria-label="Collection details"></section>
+    </div>
+</main>
+<dialog id="prompt" aria-labelledby="prompt-title">
+    <form id="prompt-form">
+        <h2 id="prompt-title"></h2><div id="prompt-fields"></div>
+        <div class="actions prompt-actions">
+            <button id="prompt-cancel" type="button">Cancel</button>
+            <button id="prompt-save" type="submit" class="primary">Save</button>
+        </div>
+    </form>
+</dialog>
+</body>
+</html>

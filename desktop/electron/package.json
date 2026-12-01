@@ -1,0 +1,14 @@
+{
+  "name": "rpa-sandbox-electron",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototype of the RPA Sandbox Electron workflow library",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.5.0"
+  }
+}

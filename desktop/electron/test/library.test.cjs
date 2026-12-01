@@ -1,0 +1,41 @@
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+test('bundled Python persists folders, icons and collection membership without changing recordings', t => {
+    const resources = process.env.RPA_ELECTRON_RESOURCES;
+    if (!resources) return t.skip('Set RPA_ELECTRON_RESOURCES to a staged bundled runtime.');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'electron-library-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const script = path.resolve(__dirname, '../library_bridge.py');
+    const bin = path.join(resources, process.platform === 'win32' ? 'python/python.exe' : 'python/bin/python3');
+    const env = { SystemRoot: process.env.SystemRoot, PATH: '', RPA_ELECTRON_ENGINE: path.join(resources,'rpa') };
+    const call = (op,args={}) => {
+        const response = spawnSync(bin,['-I',script,root],{input:JSON.stringify({op,args}),env,encoding:'utf8'});
+        assert.equal(response.status,0,response.stderr);
+        const data = JSON.parse(response.stdout);
+        assert.equal(data.error,undefined,data.error);
+        return data.result;
+    };
+    const recording = '2026-12-01-15-30-00';
+    const file = path.join(root,recording,recording+'.py');
+    fs.mkdirSync(path.dirname(file)); fs.writeFileSync(file,'# Recording data\n');
+    call('new-folder',{title:'Demos'});
+    const folder=call('catalog').folders[0];
+    const c=call('new-collection',{title:'Juice Shop',target:'Browser',description:''});
+    call('move-collection',{id:c.id,folder_id:folder.id});
+    call('icon',{id:c.id,icon:'juice'});
+    call('add-members',{id:c.id,workflows:[recording]});
+    assert.equal(call('catalog').folders[0].count,1);
+    assert.equal(call('catalog').collections[0].icon,'juice');
+    assert.deepEqual(call('catalog').collections[0].workflows,[recording]);
+    call('delete-folder',{id:folder.id});
+    assert.equal(call('catalog').collections[0].folder_id,null);
+    call('remove-members',{id:c.id,workflows:[recording]});
+    call('delete-collection',{id:c.id});
+    assert.ok(fs.existsSync(file));
+    assert.deepEqual(call('catalog').collections,[]);
+});
