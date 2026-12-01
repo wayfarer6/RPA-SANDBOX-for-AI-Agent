@@ -95,7 +95,8 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False,
         run(["down", "--volumes"])
         return None
     if status:
-        ids = run(["ps", "-q", service], output=True).stdout.split()
+        ids = (run(["ps", "-q", service], output=True).stdout.split() if docker else
+               _podman_container_ids(engine_command, project, service, env, include_stopped=True))
         containers = []
         if ids:
             result = subprocess.run(engine_command + ["inspect", *ids], env=env,
@@ -111,14 +112,7 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False,
         return None
     if not live:
         run(["up", "-d", "--build", service])
-    binding = run(["port", service, "5900"], output=True).stdout.strip()
-    # podman-compose reports only the port for our loopback-only mapping.
-    if not docker and binding.isdecimal():
-        binding = f"127.0.0.1:{binding}"
-    host, _, port_text = binding.rpartition(":")
-    if host != "127.0.0.1":
-        raise RuntimeError(f"Could not find the local VNC port. See {logpath}")
-    port = int(port_text)
+    host, port = _vnc_binding(run, engine_command, project, service, docker, env, logpath)
     if live:
         if not password:
             raise ValueError("The sandbox VNC password is not available.")
@@ -137,6 +131,51 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False,
         time.sleep(.5)
     run(["logs", "--tail", "30", service], check=False)
     raise RuntimeError(f"Ubuntu XFCE did not become ready. See {logpath}")
+
+
+
+def _podman_container_ids(engine_command, project, service, env, *, include_stopped=False):
+    args = ["ps"]
+    if include_stopped:
+        args.append("--all")
+    result = subprocess.run(
+        engine_command + args + ["--filter", f"label=com.docker.compose.project={project}",
+                                 "--filter", f"label=com.docker.compose.service={service}",
+                                 "--quiet"],
+        env=env, capture_output=True, text=True, timeout=45, check=True,
+    )
+    ids = result.stdout.split()
+    if any(not container.isascii() or not container.isalnum() for container in ids):
+        raise RuntimeError("Podman returned an invalid container ID.")
+    return ids
+
+
+def _vnc_binding(run, engine_command, project, service, docker, env, logpath):
+    result = run(["port", service, "5900"], output=True, check=docker)
+    binding = result.stdout.strip() if result.returncode == 0 else ""
+    if not docker and not binding:
+        # podman-compose 1.3.0 cannot parse a blank published port in
+        # 127.0.0.1::5900; the engine knows which ephemeral port it assigned.
+        # Resolve the ID using exact project and service labels. Older providers
+        # also reject a service argument in Compose ps.
+        container_ids = _podman_container_ids(engine_command, project, service, env)
+        if len(container_ids) == 1:
+            result = subprocess.run(
+                engine_command + ["port", container_ids[0], "5900/tcp"],
+                env=env, capture_output=True, text=True, timeout=45,
+            )
+            if result.returncode == 0:
+                binding = result.stdout.strip()
+    # Some Compose versions return only the port for the loopback-only mapping.
+    if not docker and binding.isdecimal():
+        binding = f"127.0.0.1:{binding}"
+    host, _, port_text = binding.rpartition(":")
+    if host != "127.0.0.1" or not port_text.isascii() or not port_text.isdecimal():
+        raise RuntimeError(f"Could not find the local VNC port. See {logpath}")
+    port = int(port_text)
+    if not 1 <= port <= 65535:
+        raise RuntimeError(f"Invalid local VNC port. See {logpath}")
+    return host, port
 
 
 def connection_info(workspace):

@@ -32,6 +32,7 @@ jobs:
           python3 tests/test_recorder_logging.py
           python3 -m unittest discover -s tests -p test_run_actor.py
           python3 -m unittest discover -s tests -p test_recorder_studio.py
+          python3 tests/test_sandbox_runtime.py
           python3 -m unittest discover -s tests -p test_collection_editing.py
           python3 -m unittest discover -s tests -p test_desktop_activity.py
           python3 -m unittest discover -s tests -p 'test_isolated*.py'
