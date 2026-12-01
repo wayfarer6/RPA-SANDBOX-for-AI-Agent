@@ -13,7 +13,7 @@ Open **Desktop → 5 View Sandbox → Open 2x2 Multi-View**, or **VS Code → RP
 [Multiple agents and workspaces](docs/multi-workspace.en.md)
 [한국어](README.ko.md)
 
-**Desktop 0.1.12** · [Download for Windows, Linux, or macOS](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.12) · [Platform-specific setup](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/docs/quickstart.en.md). Local stdio is the default. For authenticated Streamable HTTP on macOS or Linux, see [Connect by URL and optional private Tailscale access](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/vps/DESKTOP-CONNECT.md). For a headless Linux server, see the [self-hosted VPS quick start](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.12/vps/README.md). [Full window and noVNC sidebar guide](docs/desktop-app.en.md)
+**Desktop 0.1.16** · [Download for Windows, Linux, or macOS](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.16) · [Platform-specific setup](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.16/docs/quickstart.en.md). Local stdio is the default. For authenticated Streamable HTTP on macOS or Linux, see [Connect by URL and optional private Tailscale access](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.16/vps/DESKTOP-CONNECT.md). For a headless Linux server, see the [self-hosted VPS quick start](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.16/vps/README.md). [Full window and noVNC sidebar guide](docs/desktop-app.en.md) · [OpenBot phone handoff over SSH](docs/openbot-ssh-viewer.en.md)
 
 [Connect OpenBot and RPA Sandbox on the same Mac, without Tailscale](docs/openbot-local.en.md).
 
@@ -96,7 +96,7 @@ workflows are available. Wait for my request before replaying anything.
 
 ## Set up VS Code
 
-1. Install the VSIX from [GitHub Releases](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest), or [build it locally](#build-the-packages). Open a trusted workspace in VS Code 1.102 or later.
+1. Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=wayfarer6.rpa-sandbox). For manual installation, download the VSIX from [GitHub Releases](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest), or [build it locally](#build-the-packages). Open a trusted workspace in VS Code 1.102 or later.
 2. In **RPA Sandbox → Setup**, use **Create Python Environment** to create a workspace `.venv` with OCR, or select an existing Python 3.10+ interpreter. Use **Install Required Python Packages** to install the viewer and Robot Framework. Use **Install OCR Packages** to select or repair the CPU/CUDA backend.
 3. Use **Choose Recordings Folder** and **Configure VNC Target**. Leave the VNC password blank if the server does not require one.
 4. Set the VNC guest to **1920 × 1080**, **100% display scaling**, and recorder **Display Scale 1.0**. Start the VNC server separately. The recorder's local x11vnc auto-start is off by default.

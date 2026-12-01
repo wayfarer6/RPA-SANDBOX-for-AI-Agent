@@ -1,12 +1,14 @@
 # RPA Sandbox
 
-**Agents stall on logins, passkey prompts and apps without an API. Record once by hand, and they replay it at zero token cost.**
+**Agents stall on logins, passkey prompts and apps without an API. Record the routine once, then replay its recorded steps locally without model calls.**
 
 RPA Sandbox turns a driven screen session into a deterministic RPA workflow that an AI agent can find, run and report on through MCP. You say what needs to be done, the agent picks up the recorded scripts and carries it through to the end; nobody has to click the same screens again.
 
+![A recorded browser workflow running in the RPA Sandbox desktop](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/juice-shop-demo.jpg)
+
 ## What you get
 
-- **Zero-token replays.** After one recording, running the workflow costs no model tokens. It is a Python and Robot Framework replay, not a vision model staring at the screen every step.
+- **Local playback.** Recorded clicks, keystrokes and local OCR do not call a model. An agent may still use model tokens to choose the workflow, supply inputs, handle exceptions or summarize results.
 - **The agent finishes the task.** You ask for the outcome, not a step. The agent lists your recordings, reads what inputs each one needs, chains the right stages into a pipeline and runs them in order until the job is done. When a stage fails it proposes a replacement recording for your approval instead of rewriting the original.
 - **A sandbox, not your desktop.** The bundled workspace container runs the replay in an Ubuntu XFCE desktop with its own home volume, so a wrong click lands inside the container instead of on your machine.
 - **A trail you can read afterwards.** Every recording keeps its event log, every replay returns an exit code and the tail of its output, and **Recent Runs** lists passed, failed and skipped stages. A failure comes back with a stage number and a failure ID instead of a vague "it broke".
@@ -63,7 +65,7 @@ Linux and Windows use PaddleOCR with PP-OCRv5 recognition models for 80+ languag
 ## Install
 
 - **MCPB**. Install `dist/rpa-sandbox.mcpb` in an MCPB-compatible desktop client. Select the repository's `sample-rpa` directory in the bundle settings and enter the existing VNC server's host and port.
-- **VS Code 1.102+**. Run `code --install-extension dist/rpa-sandbox.vsix` or use **Extensions → Install from VSIX…**. Open a trusted workspace and click the **RPA Sandbox** monitor icon in the Activity Bar. **How to Use** reopens the Welcome walkthrough.
+- **VS Code 1.102+**. Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=wayfarer6.rpa-sandbox). For a manual install, run `code --install-extension dist/rpa-sandbox.vsix` or use **Extensions → Install from VSIX…**. Open a trusted workspace and click the **RPA Sandbox** monitor icon in the Activity Bar. **How to Use** reopens the Welcome walkthrough.
 
 **macOS support.** Use macOS 13+ with Xcode Command Line Tools. The first OCR-dependent operation prepares a native Swift helper and automatically selects Apple Vision OCR. On Apple Silicon, the helper runs as ARM64 even when Python is translated. Vision manages hardware selection.
 
