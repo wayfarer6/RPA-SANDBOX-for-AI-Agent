@@ -21,6 +21,10 @@ for (const name of ['python', 'rpa', 'vision-cache', 'runtime.json']) {
     const source = path.join(resources, name);
     if (fs.existsSync(source)) execFileSync('/usr/bin/ditto', [source, path.join(dest, name)], { stdio: 'inherit' });
 }
+// The bundled MCP looks for its skills next to rpa/, not inside it.
+const project = path.resolve(__dirname, '../..');
+execFileSync('/usr/bin/ditto', [path.join(project, 'integrations/rpa-mcp/skills'), path.join(dest, 'skills')], { stdio: 'inherit' });
+fs.copyFileSync(path.join(project, 'AGENTS.md'), path.join(dest, 'AGENTS.md'));
 const appDir = path.join(dest, 'app');
 fs.mkdirSync(appDir);
 for (const name of ['main.cjs', 'preload.cjs', 'workspace.cjs', 'viewer.cjs', 'services.cjs', 'http_bridge.py', 'library_bridge.py', 'renderer', 'test']) {

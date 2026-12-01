@@ -44,6 +44,9 @@ async function run(window) {
     let credential;
     const button = label=>`[...document.querySelectorAll('button')].find(b=>!b.hidden&&b.textContent.trim()===${JSON.stringify(label)})`;
     try {
+        const guide=await mcp.call('rpa_workflow_guide',{});
+        assert.equal(guide.failed,false,'Bundled MCP guide could not be opened');
+        assert.match(guide.data.guide,/Human control handoff/);
         const allocated=await mcp.call('rpa_sandbox_start',{action:'allocate',agent_name:'QA operator fixture'});
         assert.equal(allocated.failed,false,'Allocation failed');
         const {sandbox_id,sandbox_token}=allocated.data; credential={sandbox_id,sandbox_token};
