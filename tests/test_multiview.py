@@ -264,6 +264,13 @@ class DesktopMultiView(unittest.TestCase):
         app.status = Variable()
         app.next_step = Variable()
         app.target_checked = None
+        app.checked_desktops = {}
+        app.diag_status = Variable()
+        app.diag_rows = Mock()
+        app.diag_rows.winfo_children.return_value = []
+        app.notebook = Mock()
+        app.notebook.select.return_value = "home"
+        app.pages = [str(i) for i in range(9)]
         app.collections = []
         app.save = Mock()
         app.require_ready = Mock()
@@ -402,7 +409,7 @@ class DesktopMultiView(unittest.TestCase):
         runtime.write(self.first / "config/sandbox.json", {"status": "running"})
         with patch.object(welcome, "PROFILE", profile), \
                 patch.object(welcome.threading, "Thread") as thread, \
-                patch.object(welcome.socket, "create_connection", side_effect=OSError):
+                patch.object(welcome, "vnc_banner", side_effect=OSError):
             app.refresh_desktops(schedule=False)
             thread.call_args.kwargs["target"]()
         kind, entries = app.events.get()
