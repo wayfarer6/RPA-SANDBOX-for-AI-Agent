@@ -31,6 +31,7 @@ jobs:
           git diff --check
           python3 tests/test_recorder_logging.py
           python3 -m unittest discover -s tests -p test_run_actor.py
+          python3 -m unittest discover -s tests -p test_recorder_studio.py
           python3 -m unittest discover -s tests -p test_collection_editing.py
           python3 -m unittest discover -s tests -p test_desktop_activity.py
           python3 -m unittest discover -s tests -p 'test_isolated*.py'
@@ -50,6 +51,8 @@ jobs:
           unzip -p dist/rpa-sandbox.vsix extension/run_history.js | cmp - integrations/rpa-mcp/run_history.js
           unzip -tq dist/rpa-sandbox.mcpb
           unzip -p dist/rpa-sandbox.mcpb server/isolated.py | cmp - integrations/rpa-mcp/isolated.py
+          unzip -p dist/rpa-sandbox.mcpb server/human_control.py | cmp - integrations/rpa-mcp/human_control.py
+          unzip -p dist/rpa-sandbox.vsix extension/server/human_control.py | cmp - integrations/rpa-mcp/human_control.py
           unzip -p dist/rpa-sandbox.mcpb server/isolated_viewer.py | cmp - integrations/rpa-mcp/isolated_viewer.py
           unzip -p dist/rpa-sandbox.vsix extension/server/isolated.py | cmp - integrations/rpa-mcp/isolated.py
           unzip -p dist/rpa-sandbox.vsix extension/server/isolated_viewer.py | cmp - integrations/rpa-mcp/isolated_viewer.py
