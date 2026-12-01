@@ -23,6 +23,27 @@ with tempfile.TemporaryDirectory() as temp:
     try:
         root.update()
         assert app.notebook.select() == str(app.pages[6]), "Home must be the initial page."
+        app.navigate(8)
+        root.update()
+        assert app.quick_new.winfo_ismapped()
+        assert app.quick_record.instate(["disabled"])
+        app.quick_path.set("existing")
+        app.refresh_quick_choice()
+        root.update()
+        assert app.quick_existing.winfo_ismapped() and not app.quick_new.winfo_ismapped()
+        app.target_checked = (app.config["host"], app.config["vnc_port"])
+        from unittest.mock import patch
+        with patch.object(app, "ready", return_value=True):
+            app.refresh_quick_status()
+            assert not app.quick_record.instate(["disabled"])
+            saved_port = app.vnc_port.get()
+            app.vnc_port.set("5901")
+            app.refresh_quick_status()
+            assert app.quick_record.instate(["disabled"])
+            app.vnc_port.set(saved_port)
+        app.target_checked = None
+        app.quick_path.set("new")
+        app.refresh_quick_choice()
         app.edit_connection()
         root.update()
         assert app.notebook.select() == str(app.pages[0])

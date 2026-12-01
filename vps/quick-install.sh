@@ -13,7 +13,7 @@ EOF
 fi
 if (( EUID == 0 )); then echo 'Run as your regular user, without sudo.' >&2; exit 1; fi
 for command in curl sha256sum mktemp; do command -v "$command" >/dev/null || { echo "Missing $command" >&2; exit 1; }; done
-base=https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/desktop-v0.1.16/vps
+base=https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/desktop-v0.1.17/vps
 files=(install.sh gateway.py cli.py manage.py smoke.py AGENTS.md skills/rpa-sandbox-vps/SKILL.md)
 tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT

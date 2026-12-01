@@ -8,12 +8,12 @@ Open **Desktop → Sandboxes → Open 2x2 Multi-View**, or **VS Code → RPA San
 
 [Step-by-step screenshots: menus, setup, control, and page navigation](docs/guide.en.md#multi-view) · [한국어 안내](docs/guide.ko.md#여러-가상-데스크톱을-22로-보기)
 
-[Quick Start: Windows / macOS / Linux](docs/quickstart.en.md)
+[Desktop Quick Start](docs/quick-start-desktop.en.md) · [VS Code Quick Start](docs/quick-start-vsix.en.md) · [Platform install guide](docs/quickstart.en.md)
 
 [Multiple agents and workspaces](docs/multi-workspace.en.md)
 [한국어](README.ko.md)
 
-**Desktop 0.1.16** · [Download for Windows, Linux, or macOS](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.16) · [Platform-specific setup](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.16/docs/quickstart.en.md). Local stdio is the default. For authenticated Streamable HTTP on macOS or Linux, see [Connect by URL and optional private Tailscale access](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.16/vps/DESKTOP-CONNECT.md). For a headless Linux server, see the [self-hosted VPS quick start](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.16/vps/README.md). [Full window and noVNC sidebar guide](docs/desktop-app.en.md) · [OpenBot phone handoff over SSH](docs/openbot-ssh-viewer.en.md)
+**Desktop 0.1.17** · [Download for Windows, Linux, or macOS](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.17) · [Platform-specific setup](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.17/docs/quickstart.en.md). Local stdio is the default. For authenticated Streamable HTTP on macOS or Linux, see [Connect by URL and optional private Tailscale access](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.17/vps/DESKTOP-CONNECT.md). For a headless Linux server, see the [self-hosted VPS quick start](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.17/vps/README.md). [Full window and noVNC sidebar guide](docs/desktop-app.en.md) · [OpenBot phone handoff over SSH](docs/openbot-ssh-viewer.en.md)
 
 [Connect OpenBot and RPA Sandbox on the same Mac, without Tailscale](docs/openbot-local.en.md).
 
@@ -22,9 +22,9 @@ Open **Desktop → Sandboxes → Open 2x2 Multi-View**, or **VS Code → RPA San
 
 For a first run with the current source build:
 
-1. Start Docker Desktop or Podman Desktop. In Welcome, choose **Start with Ubuntu Sandbox**, select your engine, and use **CPU**. This prepares Python/OCR and opens a 1920 × 1080 test desktop. The first download can take several minutes.
-2. In **Collections**, use **Import Bundled Example** or import a collection ZIP. Shared Python helpers travel with new collection exports. If **Install Collection Packages** is enabled, install the collection's declared packages before running it.
-3. In **Recordings**, open the **Web UI**, choose a workflow, read its starting conditions, and fill its inputs. Juice Shop needs a running test site and its base URL as reachable from the guest; the example ZIP does not host the website. Prefer a full-screen browser with a stable toolbar and the same layout as the recording.
+1. Start Docker Desktop or Podman Desktop. In Welcome, choose **Home → Quick Start → Create an Ubuntu Sandbox**, select your engine, and use **CPU**. This prepares Python/OCR and opens a 1920 × 1080 test desktop. The first download can take several minutes.
+2. In **Workflows**, use **Import Bundled Example** or import a collection ZIP. Shared Python helpers travel with new collection exports. If **Install Collection Packages** is enabled, install the collection's declared packages before running it.
+3. In **Sandboxes**, select **Open Desktop**, choose a workflow, read its starting conditions, and fill its inputs. Juice Shop needs a running test site and its base URL as reachable from the guest; the example ZIP does not host the website. Prefer a full-screen browser with a stable toolbar and the same layout as the recording.
 4. Select **Run Workflow** and review the result. If a screen check fails, inspect the page before retrying a submission. **Open Latest Log** in Welcome helps diagnose setup failures. **MCP Server** is optional when replaying from the Web UI; start it after connecting the desktop to let an AI agent run workflows.
 
 [![▶ Sign in with a saved passkey](docs/media/passkey-play-en.jpg)](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4)

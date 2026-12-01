@@ -12,7 +12,7 @@ npm이나 Codex CLI 없이 시작할 수 있습니다. RPA Sandbox는 녹화와 
 ## 1. RPA Sandbox 데스크톱 앱 준비
 
 1. [데스크톱 설치 안내](../docs/desktop-app.ko.md)에 맞춰 RPA Sandbox 앱을 설치하고 **Welcome**을 엽니다.
-2. 워크스페이스를 고르고 사용할 샌드박스에 연결합니다. **Collections**에서 승인된 예제나 기존 녹화를 골라 목록에 표시되는지 먼저 확인하세요.
+2. 워크스페이스를 고르고 사용할 샌드박스에 연결합니다. **Workflows**에서 승인된 예제나 기존 녹화를 골라 목록에 표시되는지 먼저 확인하세요.
 3. AI 앱을 아직 연결하지 않았다면 RPA Sandbox의 **Recordings** 또는 **Web UI**에서 직접 확인할 수 있습니다.
 
 ![RPA Sandbox 데스크톱의 Welcome과 연결 탭](../docs/media/desktop-welcome.png)

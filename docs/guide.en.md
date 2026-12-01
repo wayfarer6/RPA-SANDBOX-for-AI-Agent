@@ -57,6 +57,8 @@ This section covers **Desktop 0.1.8 / VSIX 0.5.26**. The screenshots show actual
 
 ### Desktop app
 
+New here? Follow the [Desktop Quick Start](quick-start-desktop.en.md) to record and replay your first workflow.
+
 1. Open **Settings & Diagnostics → General → Workspace folder → Browse…** and select a workspace. Selected folders remain in the registered list.
 2. Run **Set Up Environment** for the first workspace.
 3. Open **Sandboxes** and select the workspace under **Active Desktop**. Each entry shows its name, host, port, and status.

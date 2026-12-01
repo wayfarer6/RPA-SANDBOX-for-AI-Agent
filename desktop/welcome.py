@@ -154,11 +154,11 @@ class Welcome:
         notebook.pack(side="left", fill="both", expand=True)
         self.pages = []
         for title in ("Settings & Diagnostics", "Desktop Connection", "Workflows", "Agent Connection",
-                      "Sandboxes", "Private Agent Sandboxes", "Home", "Run History"):
+                      "Sandboxes", "Private Agent Sandboxes", "Home", "Run History", "Quick Start"):
             page = ttk.Frame(notebook, padding=(16, 12))
             notebook.add(page, text=title)
             self.pages.append(page)
-        self.settings_page, old_connection, c, d, e, f, home, runs = self.pages
+        self.settings_page, old_connection, c, d, e, f, home, runs, quick = self.pages
         self.nav_choice = tk.IntVar(value=6)
         self.nav = nav
         for text, index in (("Home", 6), ("Sandboxes", 4), ("Workflows", 2), ("Run History", 7),
@@ -358,6 +358,7 @@ class Welcome:
         self.button(e, "Open 2x2 Multi-View", self.open_multiview)
         self.desktop_status = ttk.Label(e, wraplength=660)
         self.desktop_status.pack(anchor="w", pady=(8, 0))
+        self.build_quick_start(quick)
         self.agent_sandboxes = AgentSandboxes(f, self.prepare_agent_sandbox_command, lambda: not self.busy)
         notebook.bind("<<NotebookTabChanged>>", self.update_agent_sandbox_page)
         self.progress = ttk.Progressbar(shell, mode="indeterminate")
@@ -397,7 +398,7 @@ class Welcome:
 
     def navigate(self, index):
         if hasattr(self, "nav_choice"):
-            self.nav_choice.set(4 if index == 5 else index)
+            self.nav_choice.set({5: 4, 8: 6}.get(index, index))
         self.notebook.select(self.pages[index])
 
     def edit_connection(self):
@@ -408,6 +409,7 @@ class Welcome:
         self.heading(parent, "Home", "Open a desktop, capture a workflow, or pick up where you left off.")
         self.home_workspace = tk.StringVar()
         ttk.Label(parent, textvariable=self.home_workspace, style="Muted.TLabel").pack(anchor="w", pady=(0, 6))
+        self.button(parent, "Quick Start", lambda: self.navigate(8))
         self.home_actions = ttk.Frame(parent)
         self.home_actions.pack(fill="both", expand=True)
         self.home_summary = ()
@@ -472,6 +474,89 @@ class Welcome:
     def open_workspace_view(self, path):
         self.select_workspace(path)
         self.navigate(4)
+
+    def build_quick_start(self, page):
+        self.heading(page, "Quick Start", "Set up a desktop, then make your first recording. No AI account is required.")
+        first = ttk.LabelFrame(page, text="1. Choose a desktop", padding=(10, 5))
+        first.pack(fill="x", pady=(0, 7))
+        self.quick_path = tk.StringVar(value="new")
+        modes = ttk.Frame(first)
+        modes.pack(fill="x")
+        for label, mode in (("Create an Ubuntu Sandbox", "new"), ("Connect an Existing Desktop", "existing")):
+            ttk.Radiobutton(modes, text=label, value=mode, variable=self.quick_path,
+                            command=self.refresh_quick_choice).pack(side="left", padx=(0, 8))
+        self.quick_workspace = tk.StringVar()
+        ttk.Label(first, textvariable=self.quick_workspace, style="Muted.TLabel").pack(side="left", pady=(4, 0))
+        ttk.Button(first, text="Change Workspace…", command=self.choose_workspace).pack(side="right")
+
+        self.quick_setup = ttk.LabelFrame(page, text="2. Get the desktop ready", padding=(10, 6))
+        self.quick_setup.pack(fill="x", pady=(0, 7))
+        self.quick_new = ttk.Frame(self.quick_setup)
+        ttk.Label(self.quick_new, text="Choose a running container engine. The first setup may take a while.",
+                  wraplength=510).pack(anchor="w")
+        actions = ttk.Frame(self.quick_new)
+        actions.pack(fill="x", pady=(4, 0))
+        ttk.Combobox(actions, values=("Docker Desktop", "Podman Desktop"), textvariable=self.engine,
+                     width=18, state="readonly").pack(side="left", padx=(0, 6))
+        ttk.Button(actions, text="Set Up Sandbox", command=lambda: self.open_sandbox(open_when_ready=False)).pack(side="left")
+        self.quick_existing = ttk.Frame(self.quick_setup)
+        ttk.Label(self.quick_existing, text="Use the VNC address of a desktop you already manage.",
+                  wraplength=510).pack(anchor="w")
+        fields = ttk.Frame(self.quick_existing)
+        fields.pack(fill="x", pady=4)
+        fields.columnconfigure(0, weight=3)
+        fields.columnconfigure(1, weight=1)
+        fields.columnconfigure(2, weight=2)
+        for i, (label, variable) in enumerate((("Host", self.host), ("Port", self.vnc_port), ("Password (optional)", self.vnc_password))):
+            ttk.Label(fields, text=label).grid(row=0, column=i, sticky="w", padx=(0, 6))
+            ttk.Entry(fields, textvariable=variable, width=12 if i == 1 else 20,
+                      show="•" if i == 2 else "").grid(row=1, column=i, sticky="ew", padx=(0, 6))
+        actions = ttk.Frame(self.quick_existing)
+        actions.pack(fill="x")
+        ttk.Button(actions, text="Save and Test", command=self.check_target).pack(side="left", padx=(0, 5))
+        ttk.Button(actions, text="Prepare Recording Tools", command=lambda: self.prepare(allow_sandbox=False)).pack(side="left")
+
+        final = ttk.LabelFrame(page, text="3. Make your first recording", padding=(10, 5))
+        final.pack(fill="x", pady=(0, 6))
+        self.quick_status = tk.StringVar()
+        ttk.Label(final, textvariable=self.quick_status, wraplength=510).pack(anchor="w")
+        controls = ttk.Frame(final)
+        controls.pack(fill="x", pady=(4, 0))
+        self.quick_record = ttk.Button(controls, text="Record a Workflow", command=self.open_recorder, state="disabled")
+        self.quick_record.pack(side="left", padx=(0, 4))
+        self.quick_open = ttk.Button(controls, text="Open Desktop", command=lambda: self.open_recorder("web"), state="disabled")
+        self.quick_open.pack(side="left")
+        ttk.Button(controls, text="Back to Home", command=lambda: self.navigate(6)).pack(side="right")
+        self.refresh_quick_choice()
+
+    def refresh_quick_choice(self):
+        is_new = self.quick_path.get() == "new"
+        self.quick_new.pack_forget()
+        self.quick_existing.pack_forget()
+        (self.quick_new if is_new else self.quick_existing).pack(fill="x")
+        self.refresh_quick_status()
+
+    def refresh_quick_status(self):
+        self.quick_workspace.set(f"Workspace: {self.workspace.name}")
+        target = self.config["host"], self.config["vnc_port"]
+        matched_form = (self.host.get().strip(), self.vnc_port.get().strip()) == (target[0], str(target[1]))
+        # An earlier connection result is about the saved target, not unsaved edits.
+        reached = matched_form and (self.target_checked == target or any(
+            item["id"] == workspace_identifier(self.workspace) and item["state"] == "Running"
+            and (item["host"], item["port"]) == target for item in self.desktop_snapshot))
+        if self.busy:
+            detail = "Working… Watch the status at the bottom of the window."
+        elif not reached:
+            detail = "Set up the sandbox or test the existing desktop before recording."
+        elif not self.ready():
+            detail = ("Desktop found. Select Prepare Recording Tools to finish setup."
+                      if self.quick_path.get() == "existing" else "Select Set Up Sandbox to prepare the recording tools.")
+        else:
+            detail = "Ready. Record a simple action, such as typing a line in a blank text editor."
+        self.quick_status.set(detail)
+        state = ["!disabled"] if not self.busy and reached and self.ready() else ["disabled"]
+        self.quick_record.state(state)
+        self.quick_open.state(state)
 
     def build_diagnostics(self, parent):
         self.diag_status = tk.StringVar(value="No checks run for this workspace.")
@@ -643,7 +728,7 @@ class Welcome:
     def update_agent_sandbox_page(self, event=None):
         current = self.notebook.select()
         self.nav_choice.set(next((i for i in (0, 2, 3, 4, 6, 7)
-                                  if str(self.pages[i]) == current), 4 if current == str(self.pages[5]) else 0))
+                                  if str(self.pages[i]) == current), 4 if current == str(self.pages[5]) else 6 if current == str(self.pages[8]) else 0))
         if current == str(self.pages[5]):
             self.agent_sandboxes.refresh()
         else:
@@ -910,6 +995,7 @@ class Welcome:
             raise ValueError("Wait for setup to finish before changing workspace.")
         self.remember_password()
         self.workspace = Path(path).resolve()
+        self.target_checked = None
         self.diag_status.set("No checks run for this workspace.")
         for row in self.diag_rows.winfo_children():
             row.destroy()
@@ -963,8 +1049,9 @@ class Welcome:
         self.status.set("Settings saved.")
         self.render_home()
 
-    def prepare(self):
+    def prepare(self, *, allow_sandbox=True):
         self.editable()
+        self._setup_can_start_sandbox = allow_sandbox
         self.save()
         self.busy = True
         self.env_status.configure(text="Setting up…")
@@ -976,7 +1063,7 @@ class Welcome:
                 self.events.put(("failed", str(exc)))
         threading.Thread(target=run, daemon=True).start()
 
-    def open_sandbox(self, stop=False):
+    def open_sandbox(self, stop=False, *, open_when_ready=True):
         if self.busy:
             return
         # Check before a potentially long image build, not after the target changes.
@@ -985,6 +1072,7 @@ class Welcome:
             self.save()
         engine = "docker" if self.engine.get() == "Docker Desktop" else "podman"
         mode = {"CPU": "cpu", "Mesa GPU": "mesa", "NVIDIA GPU": "nvidia"}[self.graphics.get()]
+        self._open_after_setup = open_when_ready
         self._sandbox_selection = (self.engine.get(), self.graphics.get())
         self.busy = True
         self.status.set("Stopping Ubuntu…" if stop else f"Preparing Ubuntu XFCE. Log: {self.workspace / 'sandbox' / (engine + '-' + mode + '.log')}")
@@ -1392,9 +1480,14 @@ class Welcome:
                         self.host.set(host)
                         self.vnc_port.set(str(port))
                         self.vnc_password.set(password)
-                        self.open_recorder("web")
+                        self.save()
                         self.target_checked = (host, port)
-                        self.status.set("Ubuntu desktop is ready. Import an example in Collections, then choose its script in the Web UI.")
+                        self.checked_desktops[workspace_identifier(self.workspace)] = (host, port)
+                        self.remember_password()
+                        if getattr(self, "_open_after_setup", True):
+                            self.open_recorder("web")
+                        self.status.set("Ubuntu desktop is ready. Open it or record your first workflow.")
+                        self.refresh_desktops(schedule=False)
                     except (OSError, ValueError) as exc:
                         self.status.set(f"Ubuntu is ready on {host}:{port}. {exc}")
                 continue
@@ -1411,7 +1504,7 @@ class Welcome:
                 if kind in ("done", "failed"):
                     self.busy = False
                     self.env_status.configure(text="Ready" if kind == "done" else "Check the setup log.")
-                    if kind == "done" and self.include_sandbox.get():
+                    if kind == "done" and getattr(self, "_setup_can_start_sandbox", True) and self.include_sandbox.get():
                         self.open_sandbox()
         if self.gateway and self.gateway.poll() is not None:
             self.stop()
@@ -1444,6 +1537,8 @@ class Welcome:
         else:
             guidance = "Ready: open the Web UI, choose a workflow, and fill in its inputs. MCP Server is optional for AI agents."
         self.next_step.set(guidance.replace("View Sandbox", "Sandboxes").replace("in Recordings", "under Settings & Diagnostics").replace("in Collections", "in Workflows"))
+        if self.notebook.select() == str(self.pages[8]):
+            self.refresh_quick_status()
         self.root.after(150, self.poll)
 
     def close(self):

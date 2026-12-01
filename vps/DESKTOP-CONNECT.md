@@ -12,7 +12,7 @@ You can get started without npm or the Codex CLI. RPA Sandbox manages recordings
 ## 1. Set up RPA Sandbox Desktop
 
 1. Follow the [desktop app installation guide](../docs/desktop-app.en.md) and open **Welcome**.
-2. Select your workspace and connect to the sandbox you want to use. Under **Collections**, check that an approved example or existing recording appears.
+2. Select your workspace and connect to the sandbox you want to use. Under **Workflows**, check that an approved example or existing recording appears.
 3. You can inspect the workflow in **Recordings** or the **Web UI** before connecting an AI app.
 
 ![RPA Sandbox Desktop Welcome window and connection tabs](../docs/media/desktop-welcome.png)

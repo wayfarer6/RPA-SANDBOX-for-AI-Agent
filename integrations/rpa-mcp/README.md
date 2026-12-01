@@ -1,48 +1,48 @@
 # RPA Sandbox
 
-**Agents stall on logins, passkey prompts and apps without an API. Record the routine once, then replay its recorded steps locally without model calls.**
-
-RPA Sandbox turns a driven screen session into a deterministic RPA workflow that an AI agent can find, run and report on through MCP. You say what needs to be done, the agent picks up the recorded scripts and carries it through to the end; nobody has to click the same screens again.
+**Record a desktop task once, then replay it locally or let an AI agent run it through MCP.** Start with a dedicated Ubuntu sandbox or connect an existing VNC desktop. Your first recording does not require an AI account.
 
 ![A recorded browser workflow running in the RPA Sandbox desktop](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/juice-shop-demo.jpg)
 
+## Quick start in VS Code
+
+[Step-by-step guide in English](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/quick-start-vsix.en.md) · [한국어 빠른 시작](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/quick-start-vsix.ko.md)
+
+1. Install **RPA Sandbox**, open a trusted folder you control, and click the monitor icon in the Activity Bar.
+2. Expand **Setup & Diagnostics**. Run **Create Python Environment** and **Install Required Python Packages**. Select a recordings folder if the workspace does not have `sample-rpa`.
+3. Choose **Start Workspace Container** for a local Ubuntu desktop (Docker or Podman with Compose required), or **Configure VNC Target** for an existing desktop. Run **Check Environment and VNC** to check the connection.
+4. Choose **Create Recording** from the **Sandboxes** menu, or search for **RPA Sandbox: Create Recording** in the Command Palette. Start recording and perform a simple task in a disposable desktop app, then choose **Stop and Save**.
+5. Close the recording session, open **Open Web Console / Replay**, select the recording, and replay from the same starting screen. Check **Run History → Manual Runs**.
+
+These instructions follow the updated sidebar. If your installed version still shows **Setup** or **AI Agent**, use the Command Palette for the same setup, recording, and replay commands. Update once the new sidebar is available in your registry.
+
+## Find your way around
+
+| Sidebar view | Use it to |
+|---|---|
+| **Sandboxes** | Open desktops, choose targets for the 2×2 Multi-View, or manage named local agent sandboxes. **Workspace Connections**, **Create Recording**, and **Open Web Console / Replay** are in this view’s menu. |
+| **Run History** | Browse recent manual and MCP runs by executor; expand a workflow in the editor to see its recorded stages. Older records without an executor appear as **Unknown**. |
+| **Collections** | Organize recordings and browse saved workflows. |
+| **Setup & Diagnostics** | Prepare the Python environment, choose a recordings folder, configure VNC, and diagnose connection or OCR issues. |
+
+![RPA Sandbox in VS Code showing the Sandboxes, Run History, Collections, and Setup & Diagnostics views, with sample manual and agent runs in the editor](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/vscode-run-history.png)
+
 ## What you get
 
-- **Local playback.** Recorded clicks, keystrokes and local OCR do not call a model. An agent may still use model tokens to choose the workflow, supply inputs, handle exceptions or summarize results.
-- **The agent finishes the task.** You ask for the outcome, not a step. The agent lists your recordings, reads what inputs each one needs, chains the right stages into a pipeline and runs them in order until the job is done. When a stage fails it proposes a replacement recording for your approval instead of rewriting the original.
-- **A sandbox, not your desktop.** The bundled workspace container runs the replay in an Ubuntu XFCE desktop with its own home volume, so a wrong click lands inside the container instead of on your machine.
-- **A trail you can read afterwards.** Every recording keeps its event log, every replay returns an exit code and the tail of its output, and **Recent Runs** lists passed, failed and skipped stages. A failure comes back with a stage number and a failure ID instead of a vague "it broke".
-- **Several agents, several desktops.** Each workspace gets its own VNC port and its own volume. The 2×2 Multi-View watches four of them at once and gives mouse and keyboard to the one you choose.
-- **Deterministic steps with an escape hatch.** Routine actions replay without asking anything. When an OCR checkpoint fails, the run stops and hands the live screen to an agent with computer-use access, so it can look before touching a form that may already be submitted.
-
-Python 3.10 or newer runs the bundled recorder's headless replay entry point. Start the target VNC server separately before replay. The recorder's **Auto-start local x11vnc** option is off by default.
-
-## What it looks like
-
-### VS Code sidebar
-
-Setup, recording collections, and recent agent runs are available from the RPA Sandbox view.
-
-![RPA Sandbox sidebar in VS Code with Setup, Collections and AI Agent views](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/vscode-sidebar.png)
+- **Local playback.** Recorded clicks, keystrokes, and local OCR do not call a model. An agent may still use a model to select a workflow, give it inputs, or summarize the result.
+- **A separate desktop.** A workspace container runs Ubuntu XFCE with its own guest home. An existing VNC desktop also works if you configure it yourself.
+- **Run history.** See the executor, sandbox, outcome, and recorded stage results. A sandbox’s owner and the executor of a run are separate.
+- **Optional MCP and Robot workflows.** An agent can discover recordings and execute ordered stages. Review the live desktop after an OCR failure before retrying a step that may already have run.
 
 ### Live 2×2 Multi-View
 
-Watch four workspace desktops together and select one to control. These screenshots show the running Windows installation with five workspace desktops.
-
-1. Open your first workspace folder in VS Code. Use **RPA Sandbox → Setup → Add Workspace Folder** to add each additional folder, then prepare its Python environment and start its workspace container. For an existing VNC desktop, configure that folder's VNC target instead.
-2. Choose **RPA Sandbox → Setup → Open 2x2 Multi-View**. The browser viewer uses the folders open in this VS Code window. **Workspace Connections → Open Web UI** opens a particular workspace directly.
-
-![VS Code RPA Sandbox Setup menu with Open 2x2 Multi-View selected](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/multiview-vsix-menu.png)
-
-3. Check the workspace name, VNC endpoint, and connection status above each live preview. Click **Focus & control** to enlarge one desktop and send mouse and keyboard input to it. Choose **Back to 2×2** to return to the grid. Grid previews are view-only.
+1. Open each workspace folder in VS Code and prepare its Python environment. Start its workspace container or set its own VNC target. Find **Workspace Connections** in the **Sandboxes** menu, or use the Command Palette; choose **Open Web UI** in a workspace card to open it directly.
+2. Use the grid icon in **Sandboxes** (**Choose Desktops for Multi-View**) and select the desktops to include. The viewer opens in VS Code's Integrated Browser when available locally, or in your browser.
+3. Grid previews are view-only. Choose **Focus & control** to operate one desktop and **Back to 2×2** to return. With more than four desktops, use **Next** and **Previous**.
 
 ![Four connected workspace desktops displayed together in the 2×2 Multi-View grid](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/multiview-four-desktops.png)
 
-4. With more than four desktops, use **Next** and **Previous** below the grid to move between pages. This second page contains the fifth connected desktop; unused slots stay empty.
-
-![Second Multi-View page showing the fifth connected workspace desktop and pagination controls](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/multiview-second-page.png)
-
-The desktop app opens the same viewer from **5 View Sandbox → Open 2x2 Multi-View**. See the [English illustrated guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.en.md) or [한국어 그림 가이드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.ko.md) for the desktop menu and individual control screenshots.
+See the [English illustrated guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.en.md) or [한국어 그림 가이드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.ko.md) for the desktop app and individual control screenshots.
 
 ### Recorder GUI
 
@@ -74,6 +74,8 @@ Linux and Windows use PaddleOCR with PP-OCRv5 recognition models for 80+ languag
 Set the **VNC guest** to **1920 × 1080 (Full HD)** with **100% display scaling**. Set the recorder’s **Display Scale** to **1.0** before recording or replaying, and keep the application layout consistent.
 
 ## Set up from the VS Code sidebar
+
+Open **Setup & Diagnostics** or search for these command names in the Command Palette.
 
 1. Choose **Create Python Environment** to create or reuse and select `.venv` in the open workspace folder and install or verify OCR. On Windows this automatically finds Python 3.13 (64-bit), preserves incompatible environments as backups, and uses only the workspace `.venv`. On Linux/macOS, Python 3.10+ is supported and **Select Python Interpreter** selects an existing interpreter.
 2. Choose **Install Required Python Packages** to prepare noVNC, its WebSocket dependencies, and Robot Framework.
@@ -112,7 +114,7 @@ that agent disconnects. Other agents can browse their recordings during that tim
 
 ## Record a workflow in VS Code
 
-Choose **Create Recording** in the RPA Sandbox sidebar. Fill in the title, description, target application, tags, and preconditions in the editor on the right. **Start Recording** opens the recorder’s noVNC toolbar in your browser. The first session installs the noVNC dependency into the selected virtual environment if needed. **Open noVNC in Browser** reopens a running session.
+Choose **Create Recording** from the **Sandboxes** menu or the Command Palette. Fill in the title, description, target application, tags, and preconditions in the editor on the right. **Start Recording** opens the recorder’s noVNC toolbar in your browser. The first session installs the noVNC dependency into the selected virtual environment if needed. **Open noVNC in Browser** reopens a running session.
 
 The toolbar keeps the Python recorder’s credential masking, virtual keyboard region selection, OCR region reading and verification, and metadata editing. Use **Stop Recording** in the browser or **Stop and Save** in the editor to generate the replay script, Robot wrapper, event log, and metadata. Closing the editor also saves an active recording.
 
@@ -131,9 +133,9 @@ Use `rpa_record_start` to create a session in the configured recordings folder. 
 
 ## Robot pipelines and AI-guided repair
 
-Connect the bundled MCP server to your AI agent. The VS Code **AI Agent** sidebar opens the guide, generated Robot suites, and persisted failure summaries. **Recent Runs** displays passed, failed, and skipped stages using the VS Code testing icons.
+Connect the bundled MCP server to your AI agent. The **Run History** view menu opens the agent guide, generated Robot suites, and saved failure summaries. Select a recent run in the editor to see its stage outcomes.
 
-On local macOS or Linux, use **Agent Sandboxes** to pick the private MCP data directory and manually create a named sandbox. Copy the full UUID from its row. **Copy Sandbox Token…** and **Reveal Sandbox Token…** are explicit owner-only actions for handing a token to its intended agent. The list never displays a token by default. [Agent sandbox guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/isolated-sandboxes.en.md) · [한국어](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/isolated-sandboxes.ko.md)
+On local macOS or Linux, use **Sandboxes** to pick the private MCP data directory and manually create a named sandbox. Copy the full UUID from its row. **Copy Sandbox Token…** and **Reveal Sandbox Token…** are explicit owner-only actions for handing a token to its intended agent. The list never displays a token by default. [Agent sandbox guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/isolated-sandboxes.en.md) · [한국어](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/isolated-sandboxes.ko.md)
 
 1. Record each logical action via the approved VNC target and save it as a separate Python workflow.
 2. Call `rpa_create_pipeline` with an ordered list of `{name, workflow, comment}` stages. The generated `workflow.robot` includes numbered stage comments. Use `rpa_run_pipeline` to run it and get the failed stage number and failure ID if replay stops.
@@ -205,7 +207,7 @@ Workspaces and connection setup remain available in the view's overflow menu
 and in **Setup & Diagnostics**.
 
 **Run History** lists recent manual replays from the VSIX recorder/console and
-MCP replay or pipeline runs. Use **Manual Runs** or expand **Agent Runs** to
+MCP replay or pipeline runs. Select **Manual Runs**, or expand **Agent Runs** and select an agent, to
 filter the editor tab. The executor is independent of the sandbox's owner. A
 named isolated MCP run uses the agent label associated with its authenticated
 sandbox; a shared MCP connection without a known agent name displays

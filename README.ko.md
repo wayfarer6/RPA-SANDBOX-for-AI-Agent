@@ -8,12 +8,12 @@
 
 [메뉴·준비·직접 조작·페이지 전환을 캡처로 따라 하기](docs/guide.ko.md#여러-가상-데스크톱을-22로-보기) · [English guide](docs/guide.en.md#multi-view)
 
-[빠른 시작: Windows / macOS / Linux](docs/quickstart.ko.md)
+[데스크톱 빠른 시작](docs/quick-start-desktop.ko.md) · [VS Code 빠른 시작](docs/quick-start-vsix.ko.md) · [운영체제별 설치 안내](docs/quickstart.ko.md)
 
 [여러 에이전트와 workspace](docs/multi-workspace.ko.md)
 [English](README.md)
 
-**데스크톱 0.1.16** · [Windows, Linux, macOS 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.16) · [운영체제별 설치 방법](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.16/docs/quickstart.ko.md). 기본 연결은 로컬 stdio입니다. macOS·Linux에서 인증이 필요한 Streamable HTTP를 쓰려면 [URL 연결 및 선택형 비공개 Tailscale 설정](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.16/vps/DESKTOP-CONNECT.ko.md)을 참고하세요. 화면 없는 Linux 서버는 [셀프 호스팅 VPS 빠른 시작](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.16/vps/README.ko.md)을 참고하세요. [전체 창과 noVNC 사이드바 안내](docs/desktop-app.ko.md) · [OpenBot 스마트폰 조작과 SSH 설정](docs/openbot-ssh-viewer.ko.md)
+**데스크톱 0.1.17** · [Windows, Linux, macOS 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.17) · [운영체제별 설치 방법](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.17/docs/quickstart.ko.md). 기본 연결은 로컬 stdio입니다. macOS·Linux에서 인증이 필요한 Streamable HTTP를 쓰려면 [URL 연결 및 선택형 비공개 Tailscale 설정](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.17/vps/DESKTOP-CONNECT.ko.md)을 참고하세요. 화면 없는 Linux 서버는 [셀프 호스팅 VPS 빠른 시작](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.17/vps/README.ko.md)을 참고하세요. [전체 창과 noVNC 사이드바 안내](docs/desktop-app.ko.md) · [OpenBot 스마트폰 조작과 SSH 설정](docs/openbot-ssh-viewer.ko.md)
 
 [Tailscale 없이 같은 Mac에서 OpenBot과 RPA Sandbox 연결하기](docs/openbot-local.ko.md).
 
@@ -22,7 +22,7 @@
 
 현재 소스 빌드로 처음 실행할 때는 다음 순서로 진행하세요.
 
-1. Docker Desktop 또는 Podman Desktop을 먼저 켭니다. Welcome에서 **Start with Ubuntu Sandbox**를 누르고 사용할 엔진과 **CPU**를 선택합니다. Python·OCR과 1920 × 1080 테스트 데스크톱을 준비합니다. 첫 다운로드는 몇 분 걸릴 수 있습니다.
+1. Docker Desktop 또는 Podman Desktop을 먼저 켭니다. Welcome에서 **Home → Quick Start → Create an Ubuntu Sandbox**를 누르고 사용할 엔진과 **CPU**를 선택합니다. Python·OCR과 1920 × 1080 테스트 데스크톱을 준비합니다. 첫 다운로드는 몇 분 걸릴 수 있습니다.
 2. **Collections → Import Bundled Example**로 예제를 가져오거나 컬렉션 ZIP을 선택합니다. 새로 내보낸 ZIP에는 참조하는 공용 Python 파일도 포함됩니다. **Install Collection Packages**가 활성화되면 실행 전에 해당 컬렉션의 추가 패키지를 설치하세요.
 3. **Recordings → Open Web UI**에서 워크플로를 선택하고 시작 조건과 필요한 입력을 확인합니다. Juice Shop 예제에는 별도로 실행 중인 테스트 사이트와 게스트에서 접속할 기본 URL이 필요합니다. ZIP이 웹사이트 서버를 시작해 주지는 않습니다. 브라우저는 가급적 전체화면으로 열고, 툴바가 고정된 상태에서 녹화와 같은 화면 배치를 사용하세요.
 4. **Run Workflow**를 누르고 결과를 확인합니다. 화면 검사가 실패하면 재제출하기 전에 현재 페이지를 먼저 확인하세요. 설치 오류는 Welcome의 **Open Latest Log**로 확인합니다. 웹 UI에서 직접 재생할 때 **MCP Server**는 선택 사항이며, AI 에이전트를 연결하려면 데스크톱 연결을 마친 뒤 시작합니다.

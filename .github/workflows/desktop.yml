@@ -134,20 +134,13 @@ jobs:
             if [ -f rpa-sandbox-for-vps.tar.gz ]; then sha256sum rpa-sandbox-for-vps.tar.gz >> SHA256SUMS; fi
           )
           cat > "$RUNNER_TEMP/desktop-release-notes.md" <<EOF
-          The opt-in OpenBot viewer supports direct mobile handoff through an SSH tunnel, without publishing a VNC port. It runs on the Linux Docker MCP service. See the [English guide](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/openbot-ssh-viewer.en.md) and [한국어 가이드](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/openbot-ssh-viewer.ko.md).
+          **Start your first recording:** The English desktop UI now opens to Home. Use **Quick Start** to create a local Ubuntu sandbox or connect an existing VNC desktop, then begin recording. AI connection is optional. [English quick start](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/quick-start-desktop.en.md) · [한국어 빠른 시작](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/quick-start-desktop.ko.md)
 
-          If the local OCR process fails, opted-in screenshots remain available and are explicitly marked unverified. The same GUI connection stays usable. Required OCR checkpoints are not bypassed.
+          **Find and organize your work:** **Workflows** supports editing collection details, changing membership without deleting original recordings, and uploading collection images. Juice Shop and bank examples have distinct icons. **Run History** separates the executor from the sandbox and keeps older unattributed runs labeled Unknown.
 
-          New macOS/Linux MCP connections support private agent sandboxes over local STDIO and authenticated URL connections. In **Agent Sandboxes** (tab 6), an operator can create one manually or inspect its UUID and explicitly reveal the token. Existing explicitly configured personal VNC can still be used. In **Collections**, use the file chooser to add a portable image icon.
+          **Check what failed:** **Settings & Diagnostics** reports the container engine, VNC reachability, and environment setup separately. **Agent Connection** distinguishes a local server response from verification in the external AI app.
 
-          MCP guidance now specifies separate Vault keys for each agent's sandbox UUID and token. See the [OpenBot Vault setup](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/openbot-local.en.md#important-assign-each-agent-its-own-vault-uuid-and-token).
-
-          The Linux VPS package includes the gateway, user systemd setup and Korean/English guides. Fresh installs start with an empty isolated profile, not a shared desktop. Use the local rpa-sandbox sandbox commands for operator actions.
-
-          - [Desktop guide (English)](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/DESKTOP-CONNECT.md) · [한국어](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/DESKTOP-CONNECT.ko.md)
-          - [VPS guide (English)](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.md) · [한국어](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.ko.md)
-
-          The isolation and operator flows were verified on macOS. Remote app registration and container desktop startup are separate checks. No public exposure is enabled by default.
+          The self-hosted VPS package includes the same guided, opt-in remote access capabilities as before. [VPS setup](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.md) · [한국어](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.ko.md)
           EOF
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             tag_options=(--verify-tag)

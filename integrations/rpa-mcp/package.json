@@ -1,8 +1,8 @@
 {
   "name": "rpa-sandbox",
   "displayName": "RPA Sandbox",
-  "description": "Agents stall on logins, passkey prompts and apps without an API. Record once by hand, and they replay it at zero token cost.",
-  "version": "0.5.39",
+  "description": "Record and replay desktop workflows in VNC sandboxes. Manage desktops, collections, and run history in VS Code, with optional MCP agent access.",
+  "version": "0.5.40",
   "repository": {
     "type": "git",
     "url": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent.git"

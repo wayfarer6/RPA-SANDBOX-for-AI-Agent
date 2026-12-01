@@ -21,8 +21,8 @@ chmod +x RPA-Sandbox-linux-x86_64.AppImage
 
 1. In **Environment**, choose a workspace and select **Set Up Environment**. The app installs Python packages in that workspace's `.venv` and prepares OCR. Select the checkbox if you also want the Ubuntu GUI container.
 2. In **Recordings**, enter the recordings folder and VNC host and port, then select **Save Settings**. Enter the VNC password for the current app session. **Open Recorder GUI** opens the Tkinter recorder; **Open Web UI** opens the browser view.
-3. In **Collections**, import or export collection ZIP files. The screenshot below shows the eight recordings from the bundled Juice Shop collection.
-4. In **MCP Server**, select **Start Server**, then copy the connection settings with **Copy Codex Configuration** or **Copy MCP Client JSON**. Keep the app open and the server running while an MCP client connects.
+3. In **Workflows**, import or export collection ZIP files. The screenshot below shows the eight recordings from the bundled Juice Shop collection.
+4. In **Agent Connection**, select **Start Server**, then copy the connection settings with **Copy Codex Configuration** or **Copy MCP Client JSON**. Keep the app open and the server running while an MCP client connects.
 5. In **View Sandbox**, select Docker or Podman and a CPU or GPU mode to start or stop the Ubuntu XFCE VNC desktop. To use an external VM, enter its VNC endpoint in Recordings.
 
 ![Collections tab of the Welcome window showing eight Juice Shop recordings](media/desktop-collections.png)

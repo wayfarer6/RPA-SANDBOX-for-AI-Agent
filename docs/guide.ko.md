@@ -59,6 +59,8 @@ RPA Sandbox의 Multi-View는 등록된 VNC 데스크톱을 한 페이지에 최�
 
 ### Desktop 앱
 
+처음이라면 [데스크톱 Quick Start](quick-start-desktop.ko.md)에서 첫 녹화와 재생을 따라 해보세요.
+
 1. **Settings & Diagnostics → General → Workspace folder → Browse…**에서 사용할 워크스페이스 폴더를 선택합니다. 선택한 폴더는 등록 목록에 남습니다.
 2. 처음 사용하는 환경이라면 **Set Up Environment**를 실행합니다. 이미 준비된 환경을 재사용하는 방법은 아래를 참고하세요.
 3. **Sandboxes**를 엽니다.
