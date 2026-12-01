@@ -1,4 +1,4 @@
-"""Desktop-only recorder state, durable drafts, and OCR from the displayed framebuffer."""
+"""Local recorder state, durable drafts, and OCR from the displayed framebuffer."""
 import base64
 import collections
 import importlib
@@ -91,8 +91,9 @@ class Capture(engine.Recorder):
         return round(max(0, super()._rel_t_locked() - self.excluded), 4)
 
     def set_resolution(self, w, h):
-        super().set_resolution(w, h)
-        atomic_json(Path(self.base_dir) / "frame.json", {"resolution": [w, h]})
+        with self.mode_lock:
+            super().set_resolution(w, h)
+            atomic_json(Path(self.base_dir) / "frame.json", {"resolution": [w, h]})
 
     def pause(self, enabled):
         with self.mode_lock:
@@ -154,7 +155,10 @@ def add_agent_entries(entries, root):
 class Studio:
     def __init__(self, viewer, entries, library, drafts):
         self.viewer = viewer
-        self.entries = {str(item["id"]): dict(item) for item in entries}
+        # Workspace catalog entries declare host/port via env; isolated catalog
+        # entries declare them directly. Keep the native owner metadata as well.
+        targets = viewer.targets()
+        self.entries = {str(item["id"]): {**targets[str(item["id"])], **item} for item in entries}
         self.library = Path(library).resolve(strict=True)
         self.drafts = Path(drafts)
         self.drafts.mkdir(exist_ok=True, mode=0o700)
@@ -168,6 +172,8 @@ class Studio:
         self.worker = None
         self.current = ""
         self.interrupted = False
+        self.replay_session = None
+        self.replay_target = None
 
     def _scoped(self, draft):
         if not DRAFT.fullmatch(draft):
@@ -187,6 +193,8 @@ class Studio:
     def start(self, target_id):
         if self.capture:
             raise ValueError("Stop the current recording before switching desktops.")
+        if self.replay_session:
+            raise ValueError("Close the replay console before recording.")
         target = self.entries[target_id]
         operator = target.get("operator_workspace")
         if operator and not operator_status(operator)["human_control"]:
@@ -295,14 +303,21 @@ class Studio:
         w, h = json.loads((draft / "frame.json").read_text())["resolution"]
         credentials = {}
         ocr_regions = {}
+        vkbd_regions = {}
         for event in events:
             kind = event["type"]
             if kind == "credential":
                 name = event["var_name"]
                 credentials[name] = {"var": name, "type": event["cred_type"], "label": event["label"],
                                      "env": f"RPA_VAR_{name}", "used_vkbd": event["used_vkbd"]}
-            elif kind == "ocr_region":
-                ocr_regions[event["name"]] = {key: value for key, value in event.items() if key not in ("type", "t")}
+            elif kind in ("ocr_region", "vkbd_region"):
+                region = {key: value for key, value in event.items() if key not in ("type", "t")}
+                (ocr_regions if kind == "ocr_region" else vkbd_regions)[event["name"]] = region
+                if kind == "ocr_region" and region.get("masked"):
+                    name = region["var_name"]
+                    credentials[name] = {"var": name, "type": "ocr_expect", "label": "Expected OCR text",
+                                         "env": f"RPA_VAR_{name}", "used_vkbd": False, "used_ocr": True,
+                                         "region": region["name"]}
         stamp = source.name
         destination = self.library / stamp
         if destination.exists() or destination.is_symlink():
@@ -310,7 +325,12 @@ class Studio:
                 raise ValueError("A workflow with this timestamp already exists. The draft was retained.")
         else:
             with tempfile.TemporaryDirectory(prefix=".rpa-publish-", dir=self.library) as temporary:
-                rec = engine.Recorder(temporary, metadata={"title": title, "target_app": target_app})
+                rec = engine.Recorder(temporary, metadata={
+                    "title": title, "target_app": target_app,
+                    "description": str(data.get("description", ""))[:4000],
+                    "preconditions": str(data.get("preconditions", ""))[:4000],
+                    "tags": str(data.get("tags", ""))[:1000],
+                })
                 # The runtime normally derives its filename from a new timestamp. Publish under the
                 # reserved draft name so a retry after a collection error cannot duplicate it.
                 rec.fp.close()
@@ -325,6 +345,7 @@ class Studio:
                 rec.set_resolution(w, h)
                 rec.credentials = list(credentials.values())
                 rec.ocr_regions = ocr_regions
+                rec.vkbd_regions = vkbd_regions
                 rec.finalize(extra={"studio_draft": draft_id, "verification": "unverified"})
                 if destination.exists() or destination.is_symlink():
                     raise ValueError("A workflow with this timestamp already exists. The draft was retained.")
@@ -340,10 +361,10 @@ class Studio:
             pass
         return {"workflow": stamp, "verification": "unverified"}
 
-    def checkpoint(self, data):
+    def region(self, data):
         cap = self.capture
         if cap is None or cap.paused_since is not None or self.protect_input:
-            raise ValueError("Screen checks require active, unprotected recording.")
+            raise ValueError("Region selection requires active, unprotected recording.")
         frame, box = data["frame"], data["box"]
         if (not cap.resolution_detected or frame != [cap.screen_w, cap.screen_h] or
                 not isinstance(box, list) or len(box) != 4 or not all(type(value) is int for value in box)):
@@ -351,11 +372,61 @@ class Studio:
         x, y, w, h = box
         if min(x, y) < 0 or min(w, h) < 3 or x + w > frame[0] or y + h > frame[1]:
             raise ValueError("Choose a region inside the desktop image.")
+        return cap, frame, box
+
+    def keypad(self, data):
+        cap, frame, box = self.region(data)
+        name = str(data.get("name", "")).strip()
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,63}", name) or name in cap.vkbd_regions:
+            raise ValueError("Choose a unique keypad name using letters, digits, underscores or hyphens.")
+        with cap.mode_lock:
+            if frame != [cap.screen_w, cap.screen_h]:
+                raise ValueError("The desktop size changed. Select the region again.")
+            cap.pause(True)
+            try:
+                result = cap.add_vkbd_region(name, *box)
+                if result["bbox"] != box or result["resolution"] != frame:
+                    raise ValueError("The desktop size changed. Select the region again.")
+                with cap.lock:
+                    event = {"t": cap._rel_t_locked(), "type": "virtual_keyboard_pause", "region_name": result["name"]}
+                    cap.fp.write(json.dumps(event) + "\n")
+                    cap.fp.flush()
+                    cap.events.append(event)
+            except Exception:
+                cap.pause(False)
+                raise
+        return self.state()
+
+    def checkpoint(self, data):
+        cap, frame, box = self.region(data)
+        x, y, w, h = box
         expected = str(data.get("expected", "")).strip()
+        confidence = data.get("confidence", 0.45)
+        retries = data.get("retries", engine.DEFAULT_OCR_RETRIES)
+        name = str(data.get("name") or f"Screen check {len(cap.ocr_regions) + 1}").strip()
+        if not name or len(name) > 64 or re.sub(r"\s+", "_", name) in cap.ocr_regions:
+            raise ValueError("Choose a unique checkpoint name (up to 64 characters).")
+        if type(confidence) not in (float, int) or not 0.10 <= confidence <= 1 or type(retries) is not int or not 0 <= retries <= 50:
+            raise ValueError("Use confidence 0.10–1.00 and 0–50 retries.")
+        if data.get("language") not in ("en", "ko"):
+            raise ValueError("Choose English or Korean.")
+        if data.get("masked") is True:
+            var = str(data.get("var", ""))
+            if data.get("add") is not True or expected or not re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", var):
+                raise ValueError("Use a variable name and don't enter its secret value here.")
+            with cap.mode_lock:
+                if frame != [cap.screen_w, cap.screen_h]:
+                    raise ValueError("The desktop size changed. Select the region again.")
+                cap.add_ocr_region(name, *box, var_name=var, mask_secret=True, languages=[data["language"]],
+                                   min_confidence=confidence, retries=retries)
+            return {"verdict": "masked", "box": box}
         language = data.get("language")
         if language not in ("en", "ko") or not expected or len(expected) > 220:
             raise ValueError("Enter expected text and choose English or Korean.")
-        from PIL import Image
+        try:
+            from PIL import Image
+        except ImportError:
+            return {"verdict": "unavailable", "box": box}
         raw = base64.b64decode(data["png"], validate=True)
         if len(raw) > 4 * 1024 * 1024 or w * h > 4_000_000:
             raise ValueError("Choose a smaller OCR region.")
@@ -365,19 +436,59 @@ class Studio:
             # A short-lived private file is needed by the existing OCR backends.
             with tempfile.TemporaryDirectory(prefix="rpa-ocr-") as folder:
                 png = Path(folder) / "crop.png"
-                image.save(png)
+                # Match the generated replay's VNC ROI preprocessing: short
+                # or narrow regions need padding/upscaling, especially on Vision.
+                scale, pad = engine.ocr_region_image_layout(w, h)
+                pixels, width, height = engine._upscale_rgb_bilinear(image.convert("RGB").tobytes(), w, h, scale)
+                pixels, width, height = engine._pad_rgb_edge(pixels, width, height, pad)
+                engine._write_png_rgb(str(png), width, height, pixels)
                 try:
-                    lines = engine.recognize(str(png), languages=[language], min_confidence=0.45)
+                    lines = engine.recognize(str(png), languages=[language], min_confidence=confidence,
+                                             allow_rec_fallback=True)
                 except Exception:
                     return {"verdict": "unavailable", "box": box}
         normalize = lambda text: "".join(text.casefold().split())
-        found = normalize(expected) in normalize(" ".join(item["text"] for item in lines))
+        recognized = " ".join(item["text"] for item in lines)
+        found = normalize(expected) in normalize(recognized)
         if found and data.get("add") is True:
-            result = cap.add_ocr_region(f"Screen check {len(cap.ocr_regions) + 1}", x, y, w, h,
-                                        expected_text=expected, languages=[language], min_confidence=0.45)
-            if result["bbox"] != box:
-                raise ValueError("The desktop size changed. Select the region again.")
-        return {"verdict": "matched" if found else "not_matched", "box": box}
+            with cap.mode_lock:
+                if frame != [cap.screen_w, cap.screen_h]:
+                    raise ValueError("The desktop size changed. Select the region again.")
+                cap.add_ocr_region(name, x, y, w, h, expected_text=expected, languages=[language],
+                                   min_confidence=confidence, retries=retries)
+        return {"verdict": "matched" if found else "not_matched", "box": box,
+                **({"recognized": recognized[:350]} if self.viewer.vscode_studio else {})}
+
+    def open_replay(self, identifier):
+        if self.capture:
+            raise ValueError("Stop the recording before opening the replay console.")
+        target = self.entries[identifier]
+        owner = target.get("operator_workspace")
+        if owner and not operator_status(owner)["human_control"]:
+            raise ValueError("Take over this sandbox before opening the replay console.")
+        if self.replay_session and self.replay_target != identifier:
+            raise ValueError("Close the previous replay console before switching desktops.")
+        if not self.replay_session:
+            from record import RecordingSession
+            self.replay_session = RecordingSession({
+                "directory": str(self.library), "host": target["host"], "port": target["port"],
+                "password": self.viewer.password(identifier) or "", "mode": "console",
+            })
+            self.replay_target = identifier
+        return {"url": self.replay_session.url}
+
+    def close_replay(self, identifier=None):
+        if self.replay_session and (identifier is None or self.replay_target == identifier):
+            self.replay_session.close()
+            self.replay_session = self.replay_target = None
+        return {"closed": self.replay_session is None}
+
+    def shutdown(self):
+        with self.lock:
+            try:
+                self.close_replay()
+            finally:
+                self.stop(interrupted=True)
 
     def action(self, data):
         with self.lock:
@@ -391,7 +502,13 @@ class Studio:
                     return operator_status(root)
                 if self.capture:
                     raise ValueError("Stop the current recording before changing control.")
+                if action == "release":
+                    self.close_replay(str(data["id"]))
                 return set_owner(root, action == "takeover")
+            if action == "replay_console" and self.viewer.vscode_studio:
+                return self.open_replay(str(data["id"]))
+            if action == "close_replay" and self.viewer.vscode_studio:
+                return self.close_replay(str(data["id"]))
             if action == "state":
                 return self.state()
             if action == "drafts":
@@ -406,6 +523,9 @@ class Studio:
                 if self.current == data["draft"]:
                     self.current = ""
                 return {"discarded": True}
+            if action == "export_index":
+                engine.save_script_index(str(self.library))
+                return {"exported": True}
             if action == "start":
                 return self.start(str(data["id"]))
             if action == "stop":
@@ -421,7 +541,11 @@ class Studio:
                 with self.capture.mode_lock:
                     if self.capture.paused_since is not None or self.protect_input or self.capture.keys or self.capture.buttons:
                         raise ValueError("Resume capture and release inputs before using protected input.")
-                    self.capture.begin_credential("pw", var)
+                    cred_type = data.get("cred_type", "pw")
+                    label = str(data.get("label", "")).strip()
+                    if cred_type not in ("id", "pw", "token", "otp", "pin", "email", "secret") or len(label) > 140:
+                        raise ValueError("Choose a credential type and an optional short label.")
+                    self.capture.begin_credential(cred_type, var, label)
                     self.protect_input = var
             elif action == "unprotect":
                 with self.capture.mode_lock:
@@ -429,6 +553,8 @@ class Studio:
                         raise ValueError("Release keys and mouse buttons before ending protected input.")
                     self.capture.end_credential()
                     self.protect_input = ""
+            elif action == "keypad":
+                return self.keypad(data)
             elif action == "ocr":
                 return self.checkpoint(data)
             else:

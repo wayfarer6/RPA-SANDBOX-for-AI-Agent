@@ -11,7 +11,7 @@ const workspacePath = name => path.resolve('/workspace', name);
 const interpreterPath = name => path.join(workspacePath(name), '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const workspaceId = name => createHash('sha256').update(workspacePath(name)).digest('hex').slice(0, 16);
 
-function harness(responses = [], { privateDesktops = [], choose, integrated = false } = {}) {
+function harness(responses = [], { privateDesktops = [], choose, integrated = false, trusted = true } = {}) {
     const registered = new Map();
     const children = [];
     const opened = [];
@@ -19,13 +19,14 @@ function harness(responses = [], { privateDesktops = [], choose, integrated = fa
     const integratedCalls = [];
     const vscode = {
         workspace: {
+            isTrusted: trusted,
             workspaceFolders: ['one', 'two'].map(name => ({ name, uri: { fsPath: workspacePath(name) } })),
             getConfiguration: () => ({ get: () => undefined }),
         },
         commands: { getCommands: async () => integrated ? ["workbench.action.browser.open"] : [],
             executeCommand: async (...args) => integratedCalls.push(args),
             registerCommand(name, fn) { registered.set(name, fn); return { dispose() {} }; } },
-        Uri: { file: fsPath => ({ fsPath }), parse: value => value },
+        Uri: { joinPath: (uri,...segments) => ({fsPath:path.join(uri.fsPath,...segments)}), file: fsPath => ({ fsPath }), parse: value => value },
         env: { asExternalUri: async value => value, openExternal: async value => { opened.push(value); return true; } },
         window: { showQuickPick: async (items, opts) => choose?.(items, opts), showInformationMessage: async () => {}, showErrorMessage: async message => errors.push(message) },
     };
@@ -44,8 +45,8 @@ function harness(responses = [], { privateDesktops = [], choose, integrated = fa
     const module = { exports: {} };
     const stubs = {
         vscode,
-        'node:child_process': { spawn },
-        'node:fs/promises': { realpath: async value => value },
+        'node:child_process': { spawn, execFile: (_name,_args,_opts,cb) => cb(null,'','') },
+        'node:fs/promises': { realpath: async value => value, mkdir: async () => {} },
         './isolated_sandboxes': { localDesktopCatalog: async () => privateDesktops },
         './setup': {
             pythonCommand: uri => path.join(uri.fsPath, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'),
@@ -56,7 +57,7 @@ function harness(responses = [], { privateDesktops = [], choose, integrated = fa
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../integrations/rpa-mcp/workspaces.js'), 'utf8'), {
         module, require: name => stubs[name] || require(name), URL, process, setTimeout, clearTimeout,
     });
-    const context = { subscriptions: [], asAbsolutePath: name => path.resolve('/extension', name) };
+    const context = { globalStorageUri:{fsPath:workspacePath("storage")}, subscriptions: [], asAbsolutePath: name => path.resolve('/extension', name) };
     module.exports.registerMultiView(context);
     return { ...module.exports, registered, children, opened, errors, context, integratedCalls };
 }
@@ -152,6 +153,35 @@ test('chooses only the requested desktops and opens the Integrated Browser edito
     await h.registered.get('rpaSandbox.openMultiView')({ desktopId: 'atlas' });
     assert.match(h.integratedCalls[2][1], /#workspace=atlas$/);
     assert.equal(h.children[0].child.writes.length, 1);
+});
+
+
+test('studio opens in Integrated Browser without falling back or replacing legacy multi-view', async () => {
+    const h = harness([], { integrated:true, choose: items => items[0] });
+    await h.registered.get('rpaSandbox.openRecorderStudio')();
+    assert.equal(h.children.length, 1);
+    assert.equal(h.children[0].args.at(-1), '--studio-stdin');
+    const request=h.children[0].child.writes[0];
+    assert.equal(request.vscode, true);
+    assert.equal(request.entries.length, 2);
+    assert.equal(request.library, path.join(workspacePath('one'), 'sample-rpa'));
+    assert.equal(request.entries[0].env.RPA_SESSION_VNC_PASSWORD, 'secret:' + workspacePath('one'));
+    assert.deepEqual(h.integratedCalls[0], ['workbench.action.browser.open','http://127.0.0.1:12345/session/local-token']);
+    assert.deepEqual(h.opened, []);
+    assert.deepEqual(h.errors, []);
+    await h.registered.get('rpaSandbox.toggleRecorderStudioFullScreen')();
+    assert.deepEqual(h.integratedCalls[1], ['workbench.action.toggleFullScreen']);
+    for (const item of h.context.subscriptions) item.dispose();
+});
+
+test('studio fails closed in untrusted windows or without Integrated Browser', async () => {
+    for (const opts of [{integrated:true,trusted:false},{integrated:false}]) {
+        const h=harness([], opts);
+        await h.registered.get('rpaSandbox.openRecorderStudio')();
+        assert.equal(h.children.length,0);
+        assert.equal(h.errors.length,1);
+        assert.deepEqual(h.opened, []);
+    }
 });
 
 }
@@ -261,6 +291,4 @@ test('zero desktops and exactly four desktops do not enable phantom pages', asyn
         assert.equal(app.instances.length, count);
     }
 });
-
-
 }

@@ -44,6 +44,30 @@ These instructions follow the updated sidebar. If your installed version still s
 
 See the [English illustrated guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.en.md) or [한국어 그림 가이드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.ko.md) for the desktop app and individual control screenshots.
 
+### Recorder Studio (Preview)
+
+In a trusted local VS Code window, search for **RPA Sandbox: Open Recorder Studio (Preview)**,
+or open it for a running agent sandbox from **Sandboxes**. The preview requires the VS Code
+Integrated Browser and the workspace Python environment with noVNC. It does not require Tk.
+The existing **Create Recording**, **Open Recorder GUI**, and **Open Web Console / Replay**
+commands remain available.
+
+1. **Multi-View → Focus:** the grid and focused view are read-only at first. Select **Full Screen**
+   to enlarge the same desktop. If the Integrated Browser only expands its editor area,
+   use **RPA Sandbox: Toggle VS Code Full Screen** to expand the entire VS Code window.
+   Leaving either full-screen mode does not return control.
+2. **Take Over:** enable mouse and keyboard input. On a local agent-owned sandbox, this also
+   blocks agent input; an interrupted agent replay does not resume automatically. On a plain VNC
+   workspace, the button only controls this viewer. Use **Return Control** explicitly.
+3. **Start Recording:** pause ordinary capture when necessary. Use **Protected Input** for runtime
+   variables, or draw a **Virtual Keypad** region to pause capture before entering a code.
+   **Screen Checkpoint** can test OCR on a selected region; saved checkpoints remain strict.
+4. **Stop & Review:** inspect the draft, select a collection and save Python plus Robot files.
+   If the connection drops, look under **Review Drafts**. **Test Replay** opens the existing noVNC
+   replay console for the selected desktop. Saving a workflow never starts replay.
+5. Use **RPA Sandbox: Close Recorder Studio** to stop the preview service while preserving drafts.
+   The command does not release an agent sandbox that is still under human control.
+
 ### Recorder GUI
 
 Configure your VNC target, select a recording, review its metadata, and supply runtime inputs before replaying.

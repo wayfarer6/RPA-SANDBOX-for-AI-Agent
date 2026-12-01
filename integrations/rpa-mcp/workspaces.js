@@ -2,7 +2,9 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const vscode = require('vscode');
-const { spawn } = require('node:child_process');
+const { spawn, execFile } = require('node:child_process');
+const { promisify } = require('node:util');
+const execute = promisify(execFile);
 const readline = require('node:readline');
 const { pythonCommand, workspaceVncConfig, selectWorkspace, vncPassword } = require('./setup');
 
@@ -112,6 +114,85 @@ function validateViewerUrl(value) {
 
 function registerMultiView(context) {
     const services = new Map();
+    let studioPending = false;
+    let studioWindow;
+
+    async function openStudio(requestedId) {
+        if (studioPending) return;
+        studioPending = true;
+        try {
+            if (vscode.env.remoteName || !vscode.workspace.isTrusted) {
+                throw new Error('Recorder Studio requires a trusted local VS Code window.');
+            }
+            const command = 'workbench.action.browser.open';
+            if (!(await vscode.commands.getCommands(true)).includes(command)) {
+                throw new Error('This VS Code window has no Integrated Browser. Use Create Recording or Open Recorder GUI instead.');
+            }
+            const folders = vscode.workspace.workspaceFolders || [];
+            let catalog = await catalogWithCredentials();
+            const { localDesktopCatalog } = require('./isolated_sandboxes');
+            catalog.push(...(await localDesktopCatalog(vscode)).map(item =>
+                ({ ...item, operator: true, operator_workspace: item.path, recordings: path.join(item.path, 'recordings') })));
+            if (!catalog.length) throw new Error('Open a workspace or start a local agent sandbox first.');
+            if (disposed) return;
+            const initial = requestedId && catalog.find(item => item.id === requestedId);
+            if (requestedId && !initial) throw new Error('The selected local sandbox is no longer running.');
+            let destination = initial;
+            if (!destination && catalog.length > 1) {
+                destination = (await vscode.window.showQuickPick(catalog.map(item => ({
+                    label: item.name, description: item.recordings, item,
+                })), { title: 'Recorder Studio: choose the workflow library' }))?.item;
+                if (!destination) return;
+            }
+            destination ||= catalog[0];
+            // Run one Studio per window. Do not silently restart an active recorder
+            // (the Python worker has durable drafts, but a live capture should finish explicitly).
+            const key = destination.id;
+            let state = studioWindow;
+            if (state?.service?.url && state.key !== key) {
+                throw new Error('Close Recorder Studio before switching the workflow library.');
+            }
+            if (!state?.service?.url) {
+                const library = path.resolve(destination.recordings);
+                if (!folders.length && !destination.operator) throw new Error('Open a local workflow library first.');
+                await fs.mkdir(library, { recursive: true });
+                const draftRoot = vscode.Uri.joinPath(context.globalStorageUri, 'recorder-drafts', key).fsPath;
+                await fs.mkdir(draftRoot, { recursive: true, mode: 0o700 });
+                const python = destination.python;
+                try {
+                    await execute(python, ['-E', '-c', 'import novnc, websockify'], { timeout: 15000, windowsHide: true });
+                } catch {
+                    throw new Error('Install the noVNC dependencies via Setup & Diagnostics, then reopen Recorder Studio.');
+                }
+                if (disposed) return;
+                state = { key };
+                studioWindow = state;
+                await start(catalog, state, { library, drafts: draftRoot, vscode: true });
+            }
+            const url = new URL(state.service.url);
+            // An already-open studio is tied to a single recorder stream.
+            // Opening a second editor on its URL could connect a second VNC client.
+            const openTab = state.tabOpened && vscode.window.tabGroups?.all?.flatMap(group => group.tabs).some(tab =>
+                (tab.label === 'RPA Sandbox · Recorder Studio' || tab.label.includes(`RPA Sandbox · Recorder Studio (${url.host})`)));
+            if (openTab) {
+                await vscode.window.showInformationMessage('Recorder Studio is already open. Switch to its editor tab.');
+                return;
+            }
+            if (initial) url.hash = 'workspace=' + encodeURIComponent(initial.id);
+            await vscode.commands.executeCommand(command, url.toString());
+            state.tabOpened = true;
+        } finally { studioPending = false; }
+    }
+
+    async function closeStudio() {
+        const state = studioWindow;
+        if (!state?.service) return;
+        const answer = await vscode.window.showWarningMessage(
+            'Close Recorder Studio? Captured actions will remain available as a draft.', 'Close Studio');
+        if (answer !== 'Close Studio' || studioWindow !== state) return;
+        studioWindow = undefined;
+        state.service.child.stdin.end();
+    }
     let disposed = false;
     async function catalogWithCredentials() {
         const catalog = await workspaceCatalog();
@@ -130,9 +211,11 @@ function registerMultiView(context) {
             state.service?.child.kill();
         }
         services.clear();
+        studioWindow?.service?.child.stdin.end();
     }
-    async function start(catalog, state) {
-        const child = spawn(catalog[0].python, [context.asAbsolutePath('server/multiview.py'), '--catalog-stdin'], {
+    async function start(catalog, state, studioOptions) {
+        const python = studioOptions ? catalog.find(item => item.id === state.key).python : catalog[0].python;
+        const child = spawn(python, [...(studioOptions ? ['-E'] : []), context.asAbsolutePath('server/multiview.py'), studioOptions ? '--studio-stdin' : '--catalog-stdin'], {
             stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true,
             env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
         });
@@ -173,7 +256,7 @@ function registerMultiView(context) {
                     resolve(address);
                 } catch { fail(new Error('Multi-view returned an invalid startup response.')); }
             });
-            child.stdin.write(JSON.stringify(catalog) + '\n');
+            child.stdin.write(JSON.stringify(studioOptions ? { entries: catalog, ...studioOptions } : catalog) + '\n');
         });
         if (disposed) { child.kill(); throw new Error('The extension was closed.'); }
         instance.url = url;
@@ -247,6 +330,20 @@ function registerMultiView(context) {
         vscode.commands.registerCommand('rpaSandbox.selectMultiView', async () => {
             try { await open(undefined, true); }
             catch (error) { await vscode.window.showErrorMessage(`RPA Sandbox: ${error.message}`); }
+        }),
+        vscode.commands.registerCommand('rpaSandbox.openRecorderStudio', async item => {
+            try { await openStudio(item?.id); }
+            catch (error) { await vscode.window.showErrorMessage(`RPA Sandbox: ${error.message}`); }
+        }),
+        vscode.commands.registerCommand('rpaSandbox.closeRecorderStudio', closeStudio),
+        vscode.commands.registerCommand('rpaSandbox.toggleRecorderStudioFullScreen', async () => {
+            if (!studioWindow?.service?.url) {
+                await vscode.window.showInformationMessage('Open Recorder Studio before toggling its VS Code window.');
+                return;
+            }
+            // The browser button expands the preview. This fixed native command
+            // controls the entire VS Code window and never changes mouse ownership.
+            await vscode.commands.executeCommand('workbench.action.toggleFullScreen');
         }),
         { dispose: stop },
     );

@@ -67,6 +67,7 @@ class MultiViewServer:
         self._connections = {}
         self.web_assets = Path(web_assets) if web_assets else None
         self.studio = None
+        self.vscode_studio = False
 
     def set_entries(self, entries):
         parsed = normalize_entries(entries)
@@ -241,6 +242,11 @@ class MultiViewServer:
                     html = HTML
                     if owner.studio:
                         from recorder_studio_ui import SECTION
+                        if owner.vscode_studio:
+                            html = html.replace('<body>', '<body class="vscode-studio">').replace(
+                                'RPA Sandbox · Multi-View', 'RPA Sandbox · Recorder Studio').replace(
+                                'Focus &amp; control', 'Focus').replace(
+                                'Select a desktop to focus and control it.', 'Select a desktop to focus it.')
                         html = html.replace("</head>", '<link rel="stylesheet" href="/studio.css"></head>').replace(
                             '<main id="grid"', SECTION + '<main id="grid"')
                     self.send_body(200, html.encode("utf-8"), "text/html; charset=utf-8")
@@ -404,6 +410,7 @@ def main():
             from recorder_studio import Studio, add_agent_entries
             entries = add_agent_entries(options["entries"], options.get("agent_root"))
             viewer = MultiViewServer(entries)
+            viewer.vscode_studio = options.get("vscode") is True
             viewer.studio = Studio(viewer, entries, options["library"], options["drafts"])
         else:
             viewer = MultiViewServer(options)
@@ -424,7 +431,7 @@ def main():
         if viewer:
             try:
                 if viewer.studio:
-                    viewer.studio.action({"action": "stop"})
+                    viewer.studio.shutdown()
             finally:
                 viewer.stop()
     return 0

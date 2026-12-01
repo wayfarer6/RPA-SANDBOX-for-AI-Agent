@@ -45,6 +45,41 @@ class DraftTests(unittest.TestCase):
             self.assertFalse(draft.exists())
             self.assertEqual(len(read_events(home / "events.jsonl")), 2)
 
+    def test_keypad_pause_masks_clicks_and_reconstructs_review_metadata(self):
+        with tempfile.TemporaryDirectory() as location:
+            base = Path(location).resolve()
+            library = base / "library"
+            library.mkdir()
+            studio = Studio(MultiViewServer(), [], library, base / "drafts")
+            draft = studio.drafts / ("b" * 32)
+            draft.mkdir(mode=0o700)
+            cap = Capture(draft)
+            studio.capture = cap
+            cap.set_resolution(800, 600)
+            self.assertEqual(studio.action({"action": "keypad", "name": "secure_pin",
+                "frame": [800, 600], "box": [10, 20, 30, 40]})["phase"], "paused")
+            cap.record_pointer(1, 15, 24)
+            cap.record_pointer(0, 15, 24)
+            self.assertEqual([e["type"] for e in cap.events], ["virtual_keyboard_pause"])
+            studio.action({"action": "resume"})
+            result = studio.action({"action":"ocr","name":"signed_in", "frame":[800,600],
+                "box":[100,120,150,25],"confidence":0.86,"retries":7,"language":"en",
+                "expected":"","masked":True,"var":"EXPECTED_NAME","add":True})
+            self.assertEqual(result["verdict"], "masked")
+            cap.fp.close()
+            studio.capture = None
+            result = studio.action({"action":"save","draft": draft.name,"title":"Private keypad",
+                "description":"Review-safe sample", "tags":"demo, test", "preconditions":"Signed in"})
+            home = library / result["workflow"]
+            meta = json.loads((home / "meta.json").read_text())
+            self.assertEqual(meta["virtual_keyboards"][0]["bbox"], [10,20,30,40])
+            self.assertEqual(meta["ocr_regions"][0]["retries"], 7)
+            self.assertEqual(meta["credentials"][0]["env"], "RPA_VAR_EXPECTED_NAME")
+            replay = (home / (home.name + ".py")).read_text()
+            self.assertIn("wait_for_virtual_keyboard_input('secure_pin'", replay)
+            self.assertEqual(meta["description"], "Review-safe sample")
+            self.assertIn(r"Review-safe\ sample", (home / (home.name + ".robot")).read_text())
+
 
 @unittest.skipUnless(os.name == "posix", "Private workspaces use POSIX locks.")
 class ControlTests(unittest.TestCase):

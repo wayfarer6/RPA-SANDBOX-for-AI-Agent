@@ -294,6 +294,18 @@
     },
     "commands": [
       {
+        "command": "rpaSandbox.toggleRecorderStudioFullScreen",
+        "title": "RPA Sandbox: Toggle VS Code Full Screen"
+      },
+      {
+        "command": "rpaSandbox.closeRecorderStudio",
+        "title": "RPA Sandbox: Close Recorder Studio"
+      },
+      {
+        "command": "rpaSandbox.openRecorderStudio",
+        "title": "RPA Sandbox: Open Recorder Studio (Preview)"
+      },
+      {
         "command": "rpaSandbox.createIsolatedSandbox",
         "title": "Create Local Agent Sandbox",
         "category": "RPA Sandbox",
@@ -600,7 +612,7 @@
           {
             "id": "record",
             "title": "Create a recording",
-            "description": "[Create Recording](command:rpaSandbox.createRecording)\n[Open Recorder GUI](command:rpaSandbox.openRecorderGui)",
+            "description": "[Open Recorder Studio (Preview)](command:rpaSandbox.openRecorderStudio)\n[Create Recording](command:rpaSandbox.createRecording)\n[Open Recorder GUI](command:rpaSandbox.openRecorderGui)",
             "media": {
               "markdown": "media/welcome-record.md"
             },

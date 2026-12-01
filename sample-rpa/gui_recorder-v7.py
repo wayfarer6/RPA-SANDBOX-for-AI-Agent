@@ -1564,6 +1564,17 @@ def capture_vnc_framebuffer(
             pass
 
 
+
+def ocr_region_image_layout(width: int, height: int) -> tuple[int, int]:
+    """Return the common OCR crop scale and edge padding."""
+    if width >= 320 and height >= 120:
+        return 1, 0
+    scale = min(4, max(2, (119 + height) // height))
+    while scale > 1 and (width * scale > 960 or height * scale > 480):
+        scale -= 1
+    return scale, 24
+
+
 def ocr_read_vnc_region(
     host: str = "127.0.0.1",
     port: int = 5900,
@@ -1579,11 +1590,7 @@ def ocr_read_vnc_region(
     pad = 0
     if bbox and len(bbox) == 4:
         bw, bh = max(1, int(bbox[2])), max(1, int(bbox[3]))
-        if bw < 320 or bh < 120:
-            up_scale = min(4, max(2, (119 + bh) // bh))
-            while up_scale > 1 and (bw * up_scale > 960 or bh * up_scale > 480):
-                up_scale -= 1
-            pad = 24
+        up_scale, pad = ocr_region_image_layout(bw, bh)
     cap_info: dict = {}
     try:
         png_path, _w, _h = capture_vnc_framebuffer(

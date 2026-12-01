@@ -17,6 +17,7 @@ for dest in "$stage/bundle/server" "$stage/extension/server"; do
     mkdir -p "$dest/sandbox"
     cp "$root/test_environment/Container/ubuntu/"{Containerfile,Containerfile.macos,compose.yml,start-desktop.sh} "$dest/sandbox/"
 done
+cp "$source_dir/recorder_studio.py" "$source_dir/recorder_studio_ui.py" "$stage/extension/server/"
 cp "$source_dir/sandbox.js" "$source_dir/workspaces.js" "$source_dir/isolated_sandboxes.js" "$stage/extension/"
 
 cp "$root/LICENSE" "$root/THIRD_PARTY_NOTICES.md" "$stage/extension/"

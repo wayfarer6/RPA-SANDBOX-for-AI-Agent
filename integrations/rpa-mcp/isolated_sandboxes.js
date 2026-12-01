@@ -308,7 +308,7 @@ function registerIsolatedSandboxes(context, {
             const history = await readIsolatedRuns(root, parent.id);
             if (disposed || configurationRevision !== current || config().get(setting, '') !== root) return [];
             const details = { kind: 'details', sandbox: parent };
-            const actions = [{ kind: 'desktop', sandbox: parent }, { kind: 'record', sandbox: parent }, { kind: 'replay', sandbox: parent }];
+            const actions = [{ kind: 'desktop', sandbox: parent }, { kind: 'studio', sandbox: parent }, { kind: 'record', sandbox: parent }, { kind: 'replay', sandbox: parent }];
             if (history.state !== 'ready') return [...actions, details, { info: 'Cannot read this sandbox’s local run history' }];
             const runs = history.runs.slice(0, 5).map(run => ({ ...run, sandboxId: parent.id }));
             return [...actions, details, { kind: 'runHistory', sandbox: parent },
@@ -324,9 +324,10 @@ function registerIsolatedSandboxes(context, {
                 }
                 return item;
             }
-            if (['desktop', 'record', 'replay'].includes(data.kind)) {
+            if (['desktop', 'studio', 'record', 'replay'].includes(data.kind)) {
                 const [title, icon, command] = {
                     desktop: ['Open Desktop', 'vm', openDesktopCommand],
+                    studio: ['Open Recorder Studio (Preview)', 'record', 'rpaSandbox.openRecorderStudio'],
                     record: ['Start Recording', 'record', 'rpaSandbox.recordIsolatedDesktop'],
                     replay: ['Open Replay Console', 'play', 'rpaSandbox.replayIsolatedDesktop'],
                 }[data.kind];

@@ -1,13 +1,16 @@
-"""Additional assets for the trusted Electron workspace, not the web-only viewer."""
+"""Recorder assets for the trusted Electron and VS Code views."""
 SECTION = """
 <section id="studio" aria-label="Recorder">
   <div id="studio-controls">
     <strong id="studio-status" aria-live="polite">Grid · View only</strong>
     <button id="study-drafts">Review Drafts</button>
-    <button id="study-takeover" hidden>Take Control</button>
+    <button id="study-fullscreen" hidden>Full Screen</button>
+    <button id="study-takeover" hidden>Take Over</button>
+    <button id="study-replay" hidden>Test Replay…</button>
     <button id="study-start" class="primary" hidden>Start Recording</button>
     <button id="study-pause" hidden>Pause Capture</button>
     <button id="study-secret" hidden>Protected Input</button>
+    <button id="study-keypad" hidden>Virtual Keypad</button>
     <button id="study-ocr" hidden>Screen Checkpoint</button>
     <button id="study-stop" class="primary" hidden>Stop &amp; Review</button>
   </div>
@@ -38,10 +41,31 @@ dialog select,dialog input{font:inherit;padding:6px;border:1px solid #aac1db;bor
 .studio-select{position:absolute;inset:0;z-index:3;cursor:crosshair;touch-action:none}
 .studio-box{position:absolute;border:2px solid #69b2ff;background:#438aff22;pointer-events:none;z-index:4}
 .studio-roi{border-color:#48bb9a}
+.vscode-studio {color-scheme:dark;color:#dce6f4;background:#1c2430}
+.vscode-studio header.top,.vscode-studio #studio,.vscode-studio .tile {background:#222d3b;color:#dce6f4;border-color:#405069}
+.vscode-studio .top h1 span,.vscode-studio .top p,.vscode-studio #studio-note {color:#b0c5de}
+.vscode-studio button,.vscode-studio .toolbar {background:#29394d;color:#e3eefb;border-color:#506684}
+.vscode-studio button.primary {background:#225f9d;color:white}
+.vscode-studio button:not(.preview):hover {background:#355473}
+.vscode-studio #studio-status[data-recording=true] {color:#ffacb7}
+.vscode-studio .studio-owned {color:#f9d893;border-color:#ae884b}
+.studio-immersive #grid {padding:0}
+.studio-immersive .top,.studio-immersive footer,.studio-immersive #studio-activity {display:none}
+.studio-immersive #studio-controls {padding:5px 0}
+.studio-immersive .tile.focused {border:0;border-radius:0}
+.studio-immersive .tile.focused>header {min-height:30px}
+dialog textarea {font:inherit;min-height:44px;padding:6px;border:1px solid #aac1db;border-radius:5px}
+.vscode-studio dialog {background:#243144;color:#e5eefb;overflow:auto}
+.vscode-studio dialog .dialog-actions {position:sticky;bottom:-19px;background:#243144;padding:9px 0;z-index:1}
+.studio-ocr-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+.studio-ocr-fields label {margin:5px 0}
+
 """
 
 SCRIPT = r"""
 let live = {phase:'idle'}, studioBusy = false, recordingAt = null, revision = 0;
+const vscodeStudio = document.body.classList.contains('vscode-studio');
+let workspaceInput = null, ownershipBusy = false, ownershipVersion = 0;
 let selection = null, latestBox = null, operator = null, studioDialog = $('studio-dialog');
 const note = message => { $('studio-note').textContent = message || ''; };
 const h = (tag, text) => {
@@ -98,7 +122,21 @@ function focusView() { return viewers.get(focused); }
 function active() { return live.phase !== 'idle'; }
 function connected(view) { return Boolean(view?.status.classList.contains('connected')); }
 function operatorOwned(view) { return Boolean(operator?.id===view?.desktop.id && operator?.human_control); }
-canSendInput = view => focused === view.desktop.id && (!view.desktop.operator || operatorOwned(view));
+canSendInput = view => focused === view.desktop.id && (view.desktop.operator ? operatorOwned(view) : (!vscodeStudio || workspaceInput === view.desktop.id));
+function immersive(next) {
+    document.body.classList.toggle('studio-immersive', next);
+    $('study-fullscreen').textContent = next ? 'Exit Full Screen' : 'Full Screen';
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+}
+$('study-fullscreen').addEventListener('click', () => runStudio(async()=>{
+    if (!focusView()) return;
+    const entering = !document.fullscreenElement && !document.body.classList.contains('studio-immersive');
+    immersive(entering);
+    if (entering && document.fullscreenEnabled) {
+        try { await document.documentElement.requestFullscreen(); } catch { /* Keep editor-area fullscreen if native fullscreen is unavailable. */ }
+    } else if (!entering && document.fullscreenElement) await document.exitFullscreen();
+}));
+document.addEventListener('fullscreenchange', () => immersive(Boolean(document.fullscreenElement)));
 function syncStudio() {
     const view = focusView();
     const busy = active();
@@ -109,32 +147,44 @@ function syncStudio() {
         : view ? 'Focus · ' + view.desktop.name + (connected(view) ? ' · Ready' : ' · Connect first') : 'Grid · View only';
     $('studio-status').dataset.recording = String(busy);
     $('study-start').hidden = busy || !connected(view) || !canSendInput(view);
-    $('study-takeover').hidden = busy || !view?.desktop.operator || !connected(view);
-    $('study-takeover').textContent = operatorOwned(view) ? 'Return Control' : 'Take Control';
-    if(view?.desktop.operator && !busy) $('studio-status').textContent += operatorOwned(view) ? ' · You control' : ' · View only';
+    const owns = view && (view.desktop.operator ? operatorOwned(view) : workspaceInput === view.desktop.id);
+    $('study-fullscreen').hidden = !vscodeStudio || !view;
+    $('study-takeover').hidden = !view || (!view.desktop.operator && !vscodeStudio) || (!vscodeStudio && busy) || (!owns && !connected(view));
+    $('study-takeover').disabled = busy || ownershipBusy;
+    $('study-takeover').title = busy ? 'Stop and review the recording before returning control.' : '';
+    $('study-takeover').classList.toggle('studio-owned', Boolean(owns));
+    $('study-takeover').textContent = owns ? 'Return Control' : vscodeStudio ? 'Take Over' : 'Take Control';
+    $('study-replay').hidden = !vscodeStudio || busy || !connected(view) || !canSendInput(view);
+    if(view && (view.desktop.operator || vscodeStudio)) $('studio-status').textContent += owns ? ' · You control' : ' · View only';
+    if(vscodeStudio) $('hint').textContent = view ? 'Focus changes the view only. Take Over to send input.' : 'Select a sandbox to focus it. Grid previews are view-only.';
     for(const tile of viewers.values()) if(tile.rfb) tile.rfb.viewOnly = !canSendInput(tile);
     $('study-drafts').hidden = busy;
     $('study-pause').hidden = !busy || live.phase === 'protected';
     $('study-pause').textContent = live.phase === 'paused' ? 'Resume Capture' : 'Pause Capture';
-    $('study-ocr').hidden = live.phase !== 'recording' || !connected(view);
+    $('study-keypad').hidden = !vscodeStudio || live.phase !== 'recording' || !connected(view) || !live.resolution;
+    $('study-ocr').hidden = live.phase !== 'recording' || !connected(view) || !live.resolution;
     $('study-secret').hidden = !busy || live.phase === 'paused';
     $('study-secret').textContent = live.phase === 'protected' ? 'End Protected Input' : 'Protected Input';
     $('study-stop').hidden = !busy;
     $('back').disabled = busy;
     $('refresh').disabled = busy;
-    for (const id of ['study-start','study-stop','study-pause','study-secret','study-ocr']) $(id).disabled = studioBusy;
+    for (const id of ['study-start','study-stop','study-pause','study-secret','study-ocr','study-keypad']) $(id).disabled = studioBusy;
     $('studio-activity').hidden = !busy;
     $('studio-steps').replaceChildren(...(live.steps || []).map(item=>h('li', item.time.toFixed(1) + ' s · ' + item.label)));
     if (latestBox) drawSavedBox();
 }
-studioFocusAllowed = id => !active() || id === live.target;
+studioFocusAllowed = id => !ownershipBusy && (!active() || id === live.target);
 async function refreshOperator() {
-    const id=focused;
+    const id=focused, version=ownershipVersion;
     if (!focusView()?.desktop.operator) { operator=null; return; }
     const status=await apiStudio('control_state',{id});
-    if(focused===id) operator={id,...status};
+    if(focused===id && !ownershipBusy && version===ownershipVersion) operator={id,...status};
 }
 studioFocusChanged = () => {
+    if (!focused && document.body.classList.contains('studio-immersive')) {
+        immersive(false);
+        if (document.fullscreenElement) void document.exitFullscreen().catch(()=>{});
+    }
     cancelSelect(); latestBox?.boxNode.remove(); latestBox = null;
     if (operator?.id!==focused) operator=null;
     syncStudio(); runStudio(async()=>{await refreshOperator();syncStudio();});
@@ -144,7 +194,7 @@ async function refreshStudio() {
     if (studioBusy) return;
     const serial = revision;
     const next = await apiStudio('state');
-    if (!active() && focusView()?.desktop.operator) await refreshOperator();
+    if (!ownershipBusy && focusView()?.desktop.operator) await refreshOperator();
     if (studioBusy || serial !== revision) return;
     const wasActive = active();
     live = next;
@@ -167,14 +217,25 @@ async function change(action, data = {}) {
 }
 $('study-takeover').addEventListener('click', () => runStudio(async()=>{
     const view=focusView();
-    if(!view?.desktop.operator || !connected(view) || active()) return;
-    const reclaim=operatorOwned(view);
+    if(!view || active() || ownershipBusy) return;
+    const reclaim=view.desktop.operator ? operatorOwned(view) : workspaceInput === view.desktop.id;
+    if(!reclaim && !connected(view)) return;
+    if(!view.desktop.operator && vscodeStudio) {
+        if (reclaim) await apiStudio('close_replay',{id:view.desktop.id});
+        workspaceInput=reclaim?null:view.desktop.id;
+        syncStudio();
+        note(reclaim?'Input returned to view-only.':'Input enabled for this workspace. External agents are not managed by this viewer.');
+        return;
+    }
+    ownershipBusy=true;
+    ownershipVersion+=1;
+    syncStudio();
     if(reclaim && view.rfb) view.rfb.viewOnly=true;
     try {
         operator={id:view.desktop.id,...await apiStudio(reclaim?'release':'takeover',{id:view.desktop.id})};
         note(reclaim?'Control returned. An interrupted agent workflow does not resume automatically.'
             :'You control this sandbox. Agent MCP input is blocked; an active replay stops at its next input boundary.');
-    } finally { syncStudio(); }
+    } finally { ownershipBusy=false; syncStudio(); }
 }));
 $('study-start').addEventListener('click', () => runStudio(async () => {
     const view = focusView();
@@ -209,10 +270,12 @@ $('study-pause').addEventListener('click', () => runStudio(async () => {
 $('study-secret').addEventListener('click', () => runStudio(async () => {
     if (live.phase === 'protected') { await change('unprotect'); note('Protected input ended. Only the variable binding was recorded.'); return; }
     const [label, variable] = inputField('Variable name', null, 'LOGIN_PASSWORD');
+    const [typeLabel, type] = inputField('Credential type',[['id','Username'],['pw','Password'],['token','API token'],['otp','One-time code'],['pin','PIN'],['email','Email'],['secret','Other secret']],'pw');
+    const [stepLabel, step] = inputField('Step note (optional)');
     showDialog('Protected keyboard input', [
         h('p','After enabling, type directly into the desktop. Keystrokes and pointer events are excluded. Do not use this for on-screen keypads.'),
-        label, dialogActions(controlButton('Cancel',reviewClose),controlButton('Enable Protected Input',async()=>{
-            await change('protect',{var:variable.value.trim()}); reviewClose();
+        label, ...(vscodeStudio ? [typeLabel,stepLabel] : []), dialogActions(controlButton('Cancel',reviewClose),controlButton('Enable Protected Input',async()=>{
+            await change('protect',{var:variable.value.trim(),cred_type:type.value,label:step.value}); reviewClose();
             note('Protected input is on. Enter the value in the desktop, then select End Protected Input.');
         },true))]);
 }));
@@ -245,7 +308,7 @@ function drawSavedBox() {
 }
 window.addEventListener('resize', () => { if(selection) { cancelSelect(); note('Window resized. Select the region again.'); } drawSavedBox(); });
 window.addEventListener('keydown',e=>{if(e.key==='Escape' && selection) {cancelSelect();note('Selection canceled.');}});
-$('study-ocr').addEventListener('click',()=>runStudio(() => {
+function selectRegion(kind) {
     cancelSelect();
     const view = focusView(), canvas = view?.viewport.querySelector('canvas');
     if (!connected(view) || !canvas || !live.resolution) throw Error('Wait for the recorded desktop to connect.');
@@ -255,7 +318,7 @@ $('study-ocr').addEventListener('click',()=>runStudio(() => {
     overlay.className = 'studio-select'; boxNode.className = 'studio-box'; boxNode.hidden=true;
     view.viewport.append(overlay,boxNode);
     selection={overlay,boxNode};
-    note('Drag around the expected text. Escape cancels.');
+    note(kind==='keypad'?'Drag around the guest keypad. Escape cancels.':'Drag around the expected text. Escape cancels.');
     let start = null;
     overlay.addEventListener('pointerdown',event=>{
         const r = canvas.getBoundingClientRect();
@@ -275,24 +338,59 @@ $('study-ocr').addEventListener('click',()=>runStudio(() => {
         const box=point(event);
         cancelSelect();
         if (!box || canvas.width!==frame[0] || canvas.height!==frame[1]) throw Error('Drag a region inside the image.');
-        await ocrDialog(view,canvas,frame,box);
+        if(kind==='keypad') await keypadDialog(view,canvas,frame,box);
+        else await ocrDialog(view,canvas,frame,box);
     }));
-}));
+}
+$('study-ocr').addEventListener('click',()=>runStudio(()=>selectRegion('ocr')));
+$('study-keypad').addEventListener('click',()=>runStudio(()=>selectRegion('keypad')));
+async function keypadDialog(view,canvas,frame,box) {
+    const [label,name]=inputField('Region name',null,'security_keypad');
+    showDialog('Virtual Keypad Region',[h('p','This adds a manual-input step and pauses capture immediately. Use the keypad in the desktop, then select Resume Capture. The clicks will not be recorded.'),
+        h('p','Framebuffer pixels: '+box.join(', ')),label,dialogActions(controlButton('Redraw',()=>{reviewClose();selectRegion('keypad');}),
+        controlButton('Add Step and Pause Capture',async()=>{
+            if (!connected(view) || focusView()!==view || canvas.width!==frame[0] || canvas.height!==frame[1]) throw Error('The desktop changed. Select the region again.');
+            const result=await change('keypad',{name:name.value,frame,box});
+            if (!result) return;
+            latestBox?.boxNode.remove();
+            const boxNode=h('div'); boxNode.className='studio-box studio-roi';view.viewport.append(boxNode);
+            latestBox={canvas,box,boxNode,frame,viewport:view.viewport};drawSavedBox();
+            note('Capture is paused. Enter the code in the desktop, then select Resume Capture.');
+            reviewClose();
+        },true))]);
+}
 async function ocrDialog(view,canvas,frame,box) {
     const [x,y,w,height]=box;
     if (w*height > 4000000) throw Error('Choose a smaller region.');
     const [expectedLabel, expected] = inputField('Expected text');
     const [languageLabel, language] = inputField('Language',[['en','English'],['ko','Korean']],'en');
+    const [nameLabel,name]=inputField('Region name',null,'Screen check '+(live.events+1));
+    const [confLabel,conf]=inputField('Minimum confidence',null,'0.45');
+    const [retryLabel,retries]=inputField('Retries',null,'3');
+    const [modeLabel,mode]=inputField('Expected value',[['plain','Plain text'],['masked','Masked runtime variable']],'plain');
+    const [varLabel,variable]=inputField('Variable name',null,'OCR_CHECK_EXPECT');
+    varLabel.hidden=true;
+    const settings = h('div'); settings.className='studio-ocr-fields';
+    settings.append(nameLabel,modeLabel,varLabel,confLabel,retryLabel);
+    conf.type='number';conf.min='0.10';conf.max='1.00';conf.step='0.01';
+    retries.type='number';retries.min='0';retries.max='50';retries.step='1';
+    const crop=h('canvas'); crop.width=w; crop.height=height;
+    crop.getContext('2d').drawImage(canvas,x,y,w,height,0,0,w,height);
+    crop.style.maxWidth='100%'; crop.style.maxHeight='92px';
+    mode.addEventListener('change',()=>{expected.value='';expectedLabel.hidden=mode.value==='masked';varLabel.hidden=!expectedLabel.hidden;crop.hidden=expectedLabel.hidden;});
     const outcome = h('p', 'Test the selection first. Saved checks are strict.');
     const test = async add => {
         if (!connected(view) || focusView()!==view || canvas.width!==frame[0] || canvas.height!==frame[1]) throw Error('The desktop changed. Select the region again.');
-        const crop = h('canvas'); crop.width=w; crop.height=height;
-        crop.getContext('2d').drawImage(canvas,x,y,w,height,0,0,w,height);
-        const png = crop.toDataURL('image/png').split(',')[1];
-        const result = await apiStudio('ocr',{frame,box,expected:expected.value,language:language.value,png,add});
+        const masked=mode.value==='masked';
+        if(masked && !add) throw Error('Masked values are supplied and checked only during replay.');
+        const png = masked ? undefined : crop.toDataURL('image/png').split(',')[1];
+        const result = await apiStudio('ocr',{frame,box,expected:masked?'':expected.value,language:language.value,png,add,
+            ...(vscodeStudio ? {name:name.value,confidence:Number(conf.value),retries:Number(retries.value),masked,var:variable.value} : {})});
         outcome.textContent = (result.verdict==='matched'?'Matched':result.verdict==='unavailable'?'OCR unavailable. No checkpoint added.':'Text did not match. No checkpoint added.') + ' · ' + box.join(', ');
         outcome.dataset.verdict = result.verdict;
-        if(add && result.verdict==='matched'){
+        $('studio-dialog-error')?.remove();
+        if(!masked && vscodeStudio && result.recognized) outcome.append(h('small',' · Read: '+result.recognized));
+        if(add && ['matched','masked'].includes(result.verdict)){
             latestBox?.boxNode.remove();
             const boxNode=h('div'); boxNode.className='studio-box studio-roi'; view.viewport.append(boxNode);
             latestBox={canvas,box,boxNode,frame,viewport:view.viewport}; drawSavedBox();
@@ -300,7 +398,7 @@ async function ocrDialog(view,canvas,frame,box) {
         }
     };
     showDialog('Screen Checkpoint', [h('p','Framebuffer pixels: '+box.join(', ')),expectedLabel,languageLabel,
-        outcome,dialogActions(controlButton('Cancel',reviewClose),controlButton('Test Region',()=>test(false)),controlButton('Add Checkpoint',()=>test(true),true))]);
+        ...(vscodeStudio ? [crop,settings] : []),outcome,dialogActions(controlButton('Cancel',reviewClose),controlButton('Test Region',()=>test(false)),controlButton('Add Checkpoint',()=>test(true),true))]);
     expected.focus();
 }
 async function listDrafts(selected = '') {
@@ -310,6 +408,9 @@ async function listDrafts(selected = '') {
         const [nameLabel,name]=inputField('Workflow name',null,'Desktop recording');
         const [targetLabel,target]=inputField('Target app (optional)');
         const [collLabel,coll]=inputField('Collection',[['','No collection'],...data.collections.map(item=>[item.id,item.title])],'');
+        const [descLabel,desc]=inputField('Description');
+        const [preLabel,pre]=inputField('Prerequisites');
+        const [tagsLabel,tags]=inputField('Tags');
         const steps=h('ol'); steps.className='draft-steps';
         for(const step of item.steps) steps.append(h('li',step.time.toFixed(1)+' s · '+step.label));
         const discard=()=>showDialog('Discard this draft?',[
@@ -318,10 +419,10 @@ async function listDrafts(selected = '') {
                 await apiStudio('discard',{draft:selected}); reviewClose(); note('Draft discarded.');
             },true))]);
         showDialog(item.status==='interrupted'?'Review Recovered Draft':'Review Recording',[
-            h('p',item.events+' events · Not replay verified'),steps,nameLabel,targetLabel,collLabel,
+            h('p',item.events+' events · Not replay verified'),steps,nameLabel,targetLabel,collLabel,...(vscodeStudio?[descLabel,preLabel,tagsLabel,h('p','Export: Python (.py) + Robot (.robot)')]:[]),
             dialogActions(controlButton('Keep Draft',reviewClose),controlButton('Discard…',discard),
                 controlButton('Save Workflow',async()=>{
-                    await apiStudio('save',{draft:item.id,title:name.value,targetApp:target.value,collection:coll.value});
+                    await apiStudio('save',{draft:item.id,title:name.value,targetApp:target.value,collection:coll.value,description:desc.value,preconditions:pre.value,tags:tags.value});
                     reviewClose(); note('Workflow saved in the library. Replay has not been verified.');
                 },true))
         ]);
@@ -329,8 +430,23 @@ async function listDrafts(selected = '') {
     }
     const content = data.drafts.map(item=>controlButton((item.status==='interrupted'?'Recovered · ':'Draft · ')+item.time,
         ()=>listDrafts(item.id)));
-    showDialog('Recording Drafts', [...(content.length?content:[h('p','No recording drafts.')]),dialogActions(controlButton('Close',reviewClose))]);
+    showDialog('Recording Drafts', [...(content.length?content:[h('p','No recording drafts.')]),dialogActions(
+        ...(vscodeStudio?[controlButton('Export Index',async()=>{await apiStudio('export_index');reviewClose();note('Workflow index exported.');})]:[]),
+        controlButton('Close',reviewClose))]);
 }
+$('study-replay').addEventListener('click',()=>runStudio(async()=>{
+    const view=focusView();
+    if(!vscodeStudio || active() || !connected(view) || !canSendInput(view)) return;
+    showDialog('Test Replay',[h('p','Open the replay console for this sandbox. Pick a saved workflow and start replay explicitly.'),
+        dialogActions(controlButton('Cancel',reviewClose),controlButton('Open Replay Console',async()=>{
+            const result=await apiStudio('replay_console',{id:view.desktop.id});
+            const uri=new URL(result.url);
+            if(uri.protocol!=='http:'||uri.hostname!=='127.0.0.1'||!uri.port||uri.username||uri.password) throw Error('Invalid replay console address.');
+            const link=h('a','Open Replay Console'); link.href=uri.href;link.target='_blank';link.rel='noopener noreferrer';link.className='toolbar';
+            showDialog('Replay Console',[h('p','Select and run a saved workflow in the console. Close the console session before taking another recording.'),
+                link,dialogActions(controlButton('Close Console Session',async()=>{await apiStudio('close_replay',{id:view.desktop.id});reviewClose();note('Replay console closed.');}),controlButton('Back',reviewClose))]);
+        },true))]);
+}));
 $('study-drafts').addEventListener('click',()=>runStudio(()=>listDrafts()));
 syncStudio();
 setInterval(()=>{ if (!studioBusy) refreshStudio().catch(error=>note(error.message)); },650);
