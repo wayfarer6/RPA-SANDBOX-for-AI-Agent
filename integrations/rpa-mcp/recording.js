@@ -404,7 +404,7 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
     const agentChanges = new vscode.EventEmitter();
     async function readAgentFiles(directory, kind) {
         const { stdout } = await execute(pythonCommand(directory), [
-            context.asAbsolutePath("server/pipelines.py"), directory.fsPath, kind,
+            context.asAbsolutePath("server/pipelines.py"), "--browse", directory.fsPath, kind,
         ], { timeout: 15000, windowsHide: true });
         return JSON.parse(stdout);
     }
