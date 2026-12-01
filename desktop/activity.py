@@ -12,7 +12,7 @@ import sys
 
 RUN = re.compile(r"[0-9a-f]{32}\.json")
 SANDBOX = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
-STATES = {"passed": "Passed", "failed": "Failed", "skipped": "Skipped", "unverified": "Unverified"}
+STATES = {"passed": "Passed", "failed": "Failed", "skipped": "Skipped", "unverified": "Unverified", "human_control": "Human took control"}
 
 
 def vnc_banner(host, port, timeout=1.0):

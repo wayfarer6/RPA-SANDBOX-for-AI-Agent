@@ -265,3 +265,7 @@ Use the [OpenBot SSH viewer guide](docs/openbot-ssh-viewer.en.md) for the opt-in
 server viewer. Keep SSH credentials out of agents, MCP arguments, and browser
 URLs. Maintain the same sandbox authentication for viewer requests as for all
 other MCP tools. Keep the combined HTTP and WebSocket listener on loopback.
+
+### Human control handoff
+
+Treat `status: "human_control"`, `human_control: true`, or `control_owner: "human"` as an operator taking over that sandbox. Stop sending input or reading the desktop during the handoff, and tell the user you are waiting. Do not open a second viewer or try another control tool to work around it. Read `rpa_sandbox_status` on request or before continuing; only resume after the operator explicitly returns control. Inspect what the person changed and confirm where to continue. An interrupted replay or pipeline does not restart automatically; do not rerun a stage whose effects are unknown.

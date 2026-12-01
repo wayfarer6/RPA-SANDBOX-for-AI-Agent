@@ -1,3 +1,4 @@
+const { WebContentsView } = require('electron');
 const { spawn, execFile } = require('node:child_process');
 const readline = require('node:readline');
 const path = require('node:path');
@@ -36,7 +37,7 @@ function managedCall(python, engine, cwd, action, containerEngine) {
     });
 }
 function childService(BrowserWindow, python, resources, engine, packagedDir) {
-    let multi = null, http = null;
+    let multi = null, http = null, studio = null;
     function stop(slot) {
         if (!slot) return;
         slot.child.stdin.end();
@@ -107,6 +108,77 @@ function childService(BrowserWindow, python, resources, engine, packagedDir) {
             throw err;
         }
     }
+    function leaveStudio() {
+        if (!studio) return;
+        const slot = studio;
+        if (slot.surface) {
+            slot.parent.contentView.removeChildView(slot.surface);
+            if (!slot.surface.webContents.isDestroyed()) slot.surface.webContents.close();
+            slot.surface = null;
+        }
+        stop(slot);
+    }
+    function placeStudio(bounds) {
+        if (!studio?.surface) return;
+        if (!bounds.width || !bounds.height) studio.surface.setVisible(false);
+        else { studio.surface.setBounds(bounds); studio.surface.setVisible(true); }
+    }
+    async function openStudio(parent, bounds, options, initial, onUnexpectedClose) {
+        if (studio) throw Error('Close the current Recorder workspace first.');
+        const slot = launch(path.join(engine,'multiview.py'), ['--studio-stdin'], options, closed => {
+            if (studio !== closed) return;
+            if (closed.surface) {
+                if (!parent.isDestroyed()) parent.contentView.removeChildView(closed.surface);
+                if (!closed.surface.webContents.isDestroyed()) closed.surface.webContents.close();
+                if (!parent.isDestroyed()) onUnexpectedClose();
+            }
+            studio = null;
+            closed.resolveClosed();
+        });
+        slot.parent = parent;
+        slot.closed = new Promise(resolve => { slot.resolveClosed = resolve; });
+        studio = slot;
+        try {
+            const {url} = await slot.ready;
+            const address = viewerAddress(url);
+            if (initial) address.hash = 'workspace=' + encodeURIComponent(initial);
+            const surface = new WebContentsView({ webPreferences:{
+                sandbox:true, contextIsolation:true, nodeIntegration:false, webSecurity:true,
+                partition:'rpa-recorder-studio-' + randomUUID()
+            } });
+            slot.surface = surface;
+            const contents = surface.webContents;
+            contents.setWindowOpenHandler(() => ({action:'deny'}));
+            contents.session.setPermissionRequestHandler((_web,_permission,cb)=>cb(false));
+            contents.session.webRequest.onBeforeRequest((details, callback) => {
+                try {
+                    const u = new URL(details.url);
+                    const valid = u.origin === address.origin || (u.protocol === 'ws:' && u.host === address.host);
+                    callback({cancel:!valid});
+                } catch { callback({cancel:true}); }
+            });
+            const restrict = event => {
+                try { if (new URL(event.url).origin === address.origin) return; } catch {}
+                event.preventDefault();
+            };
+            contents.on('will-frame-navigate',restrict);
+            contents.on('will-redirect',restrict);
+            contents.on('render-process-gone',() => {
+                if(studio===slot && slot.surface && !parent.isDestroyed()){
+                    leaveStudio(); onUnexpectedClose();
+                }
+            });
+            parent.contentView.addChildView(surface);
+            placeStudio(bounds);
+            await contents.loadURL(address.href);
+        } catch (error) { leaveStudio(); throw error; }
+    }
+    function closeStudio() {
+        if (!studio) return;
+        const pending=studio.closed;
+        leaveStudio();
+        return pending;
+    }
     async function startHttp(options) {
         if (http) throw Error('Stop the current HTTP listener first.');
         const slot = launch(path.join(packagedDir,'http_bridge.py'), [], options, closed => {
@@ -126,7 +198,7 @@ function childService(BrowserWindow, python, resources, engine, packagedDir) {
         } catch (error) { stop(slot); throw error; }
     }
     function stopHttp() { stop(http); }
-    return {openMulti,startHttp,stopHttp,active:()=>Boolean(multi),httpStatus:()=>http?.public||null,
-        httpToken:()=>http?.token, close:()=>{stop(multi);stop(http);}};
+    return {openMulti,openStudio,placeStudio,closeStudio,startHttp,stopHttp,active:()=>Boolean(multi || studio),httpStatus:()=>http?.public||null,
+        httpToken:()=>http?.token, close:()=>{stop(multi);stop(http);leaveStudio();}};
 }
 module.exports = { managedCall, childService };

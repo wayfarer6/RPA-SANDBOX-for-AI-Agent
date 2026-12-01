@@ -92,6 +92,38 @@
         ]);
     }
     function desktopKey(item) { return item.host + '|' + item.port; }
+    let studioPanel = null, studioObserver = null;
+    function studioBounds() {
+        const {x,y,width,height}=studioPanel.getBoundingClientRect();
+        return {x,y,width,height};
+    }
+    async function leaveStudio() {
+        if (!studioPanel) return;
+        studioObserver.disconnect();
+        studioPanel=null;
+        await api.closeStudio();
+    }
+    async function openStudio(options) {
+        if (studioPanel) throw Error('Close the current workspace first.');
+        const page = $('shell-page');
+        const viewport=node('div',undefined,'studio-frame');
+        viewport.setAttribute('aria-label','Integrated desktop workspace');
+        const back=action('Close Workspace', async()=>{
+            await leaveStudio(); await renderPage();
+        });
+        const header=node('header',undefined,'page-head');
+        const title=node('h1',options.focus?'Recorder':'Desktop Workspace');
+        header.append(title,back); page.replaceChildren(header,viewport);
+        studioPanel=viewport;
+        studioObserver=new ResizeObserver(()=>{ if(studioPanel===viewport) api.placeStudio(studioBounds()).catch(()=>{}); });
+        try {
+            await api.studio(options,studioBounds());
+            if(studioPanel===viewport) {
+                studioObserver.observe(viewport);
+                await api.placeStudio(studioBounds());
+            }
+        } catch(error) { await leaveStudio(); await renderPage(); throw error; }
+    }
     async function openMulti(ws) {
         const labels = (ws.desktops || []).map(item => {
             const label=node('label',item.label,'check'), input=node('input');
@@ -100,7 +132,7 @@
         });
         const keys=await popup('Choose Multi-View Desktops',labels,'Open Multi-View',()=>labels
             .map(label=>label.querySelector('input')).filter(input=>input.checked).map(input=>input.value));
-        if (keys?.length) await api.multiview(keys);
+        if (keys?.length) await openStudio({keys,focus:false});
     }
     async function engineAction(op, ws) {
         let selected;
@@ -126,7 +158,7 @@
         const actions = [action(ws.desktop ? 'Edit Connection…' : 'Add Desktop…', () => editDesktop(ws.desktop), ws.desktop ? '' : 'primary')];
         if (ws.desktop) actions.push(action('Check Connection', checkDesktop));
         if (ws.desktop && ws.python && ws.recorder) actions.push(action('Open Desktop…', () => openDesktop('console'), 'primary'),
-            action('Record Desktop…', () => openDesktop('record')));
+            action('Record Desktop…', () => openStudio({keys:[desktopKey(ws.desktop)],focus:true})));
         if (ws.desktop) actions.push(action('Add Another Desktop…',()=>editDesktop(null)));
         if (ws.desktops?.length) actions.push(action('Open Multi-View…',()=>openMulti(ws)));
         const alternatives=(ws.desktops||[]).filter(item=>!ws.desktop || desktopKey(item)!==desktopKey(ws.desktop));
@@ -145,7 +177,10 @@
             feature('automation','Managed Ubuntu Sandbox', 'Start a local CPU sandbox through Docker or Podman. Stopping preserves the sandbox.',
                 [action('Check Status',()=>engineAction('status',ws)), action('Start Sandbox…',()=>engineAction('start',ws)),
                  action('Stop Sandbox',()=>engineAction('stop',ws)), action('Open Managed Desktop',()=>engineAction('open',ws)),
-                 action('Record Managed Desktop',()=>engineAction('record',ws))], status(managedStatus)),
+                 action('Record Managed Desktop',()=>openStudio({keys:[],managed:true,focus:true}))], status(managedStatus)),
+            feature('document','Recording Drafts','Recover or review unsaved captures without opening a desktop.',
+                [action('Open Draft Workspace',()=>openStudio({keys:[],focus:false})),
+                 ...(ws.localMcp ? [action('View Local Agent Sandboxes',()=>openStudio({keys:[],agents:true,focus:false}))] : [])]),
             ...saved,
         ], [
             feature('document','What the check means', 'Reachable means the address returned a VNC banner. It does not verify the password or open the viewer.',
@@ -248,7 +283,7 @@
     async function renderPage() {
         const page = current;
         const version = ++revision;
-        if (page === 'workflows') return;
+        if (page === 'workflows' || studioPanel) return;
         const ws = await api.workspace();
         const rows = page === 'home' || page === 'history' ? await api.request('history').catch(() => []) : [];
         const httpState = page === 'agents' && ws.localMcp ? await api.http('status').catch(()=>null) : null;
@@ -260,6 +295,7 @@
         else if (page === 'settings') show(...panels[page], settings(ws));
     }
     async function go(page) {
+        await leaveStudio();
         current = page;
         nav.forEach(button => {
             if (button.dataset.page === page) button.setAttribute('aria-current','page');
@@ -273,6 +309,7 @@
     }
     nav.forEach(button => button.addEventListener('click', () => fire(() => go(button.dataset.page))));
     document.addEventListener('library-changed', () => fire(renderPage));
+    api.onStudioClosed(()=>fire(async()=>{await leaveStudio(); await renderPage(); $('error').textContent='Desktop workspace closed. Unsaved recordings remain in Recording Drafts.';}));
     api.onViewerFinished(result => {
         $('error').textContent = result.status === 'saved' ? 'Recording saved. Add it to a collection in Workflows.'
             : result.status === 'error' ? 'The viewer closed unexpectedly.' : 'Desktop viewer closed.';

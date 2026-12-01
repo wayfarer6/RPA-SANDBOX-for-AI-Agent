@@ -139,6 +139,9 @@ def manage_sandbox(config_path, arguments):
     dispose.add_argument("uuid", help="The sandbox UUID.")
     dispose.add_argument("--confirm", action="store_true", required=True,
                          help="Confirm permanent deletion of the sandbox and its data.")
+    for verb, help_text in (("takeover", "Block agent control of a sandbox."),
+                            ("release-control", "Return control without restarting workflows.")):
+        subcommands.add_parser(verb, help=help_text).add_argument("uuid")
     selected = parser.parse_args(arguments)
     try:
         profiles = load_config(config_path)[2]
@@ -163,13 +166,13 @@ def manage_sandbox(config_path, arguments):
         if selected.sandbox_name is not None:
             command += ["--sandbox-name=" + selected.sandbox_name]
         command += ["--", selected.name]
-    elif selected.operation in {"show", "dispose"}:
+    elif selected.operation in {"show", "dispose", "takeover", "release-control"}:
         if not SANDBOX_ID.fullmatch(selected.uuid):
             parser.error("Use the sandbox UUID returned by sandbox list or create.")
         command.append(selected.uuid)
         if selected.operation == "dispose":
             command.append("--confirm")
-        elif selected.include_token:
+        elif selected.operation == "show" and selected.include_token:
             command.append("--include-token")
     try:
         deadline = 90 if selected.operation == "dispose" else 15
@@ -182,7 +185,12 @@ def manage_sandbox(config_path, arguments):
             if not SANDBOX_ID.fullmatch(identifier):
                 raise ValueError("Unexpected sandbox metadata.")
             item = {"sandbox_id": identifier}
-            if selected.operation == "dispose":
+            if selected.operation in ("takeover", "release-control"):
+                expected = selected.operation == "takeover"
+                if row.get("human_control") is not expected or row.get("control_owner") != ("human" if expected else "agent"):
+                    raise ValueError("Unexpected sandbox control result.")
+                item.update(human_control=expected, control_owner=row["control_owner"])
+            elif selected.operation == "dispose":
                 if row.get("status") != "disposed":
                     raise ValueError("Unexpected sandbox deletion result.")
                 item["status"] = "disposed"

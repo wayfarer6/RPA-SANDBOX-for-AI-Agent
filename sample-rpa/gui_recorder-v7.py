@@ -312,6 +312,10 @@ _conn_port: int = 5900
 _conn_password: str = ""
 _normalizer = CoordinateNormalizer(_remote_w, _remote_h, 1.0)
 _replay_vars: dict[str, str] = {}
+_operator_guard = None
+_operator_keys = set()
+_operator_pointer = None
+_operator_interrupted = False
 
 
 def _recv_exact(n: int) -> bytes:
@@ -331,11 +335,63 @@ def _recv_exact(n: int) -> bytes:
     return bytes(buf)
 
 
+def _release_operator_inputs():
+    global _operator_pointer, _operator_interrupted
+    _operator_interrupted = True
+    # Called with _sock_lock held. Only release keys/buttons sent by this replay.
+    if _sock is not None:
+        for keysym in _operator_keys:
+            try:
+                _sock.sendall(struct.pack(">BBHI", 4, 0, 0, keysym))
+            except OSError:
+                break
+        if _operator_pointer:
+            try:
+                _sock.sendall(bytes((5, 0)) + _operator_pointer)
+            except OSError:
+                pass
+    _operator_keys.clear()
+    _operator_pointer = None
+
+
+def _check_operator():
+    if _operator_guard is None:
+        return
+    from human_control import HumanControl, input_guard
+    with _sock_lock:
+        try:
+            with input_guard(*_operator_guard[:2]):
+                pass
+        except HumanControl:
+            _release_operator_inputs()
+            raise
+
+
 def _send(m: bytes) -> None:
+    global _operator_pointer
     with _sock_lock:
         if _sock is None:
             raise ConnectionError("The VNC socket is disconnected.")
-        _sock.sendall(m)
+        message = m[0] if m else -1
+        action = (message == 4 and len(m) == 8) or (message == 5 and len(m) == 6) or (message == 6 and len(m) >= 8)
+        if _operator_guard is None or not action or not _operator_guard[2]:
+            _sock.sendall(m)
+            return
+        from human_control import HumanControl, input_guard
+        try:
+            with input_guard(*_operator_guard[:2]):
+                _sock.sendall(m)
+                if message == 4:
+                    keysym = int.from_bytes(m[4:], "big")
+                    if m[1]:
+                        _operator_keys.add(keysym)
+                    else:
+                        _operator_keys.discard(keysym)
+                elif message == 5:
+                    _operator_pointer = m[2:] if m[1] & 7 else None
+        except HumanControl:
+            _release_operator_inputs()
+            raise
 
 
 def _drain_loop(sock: socket.socket, stop_ev: threading.Event) -> None:
@@ -366,6 +422,8 @@ def connect_vnc(host="127.0.0.1", port=5900, password="", timeout=10.0):
     """RFB 3.3 / 3.7 / 3.8 범용 핸드셰이크 (QEMU / VirtualBox / VMware / x11vnc)."""
     global _sock, _drain_stop, _drain_thread, _remote_w, _remote_h, _conn_host, _conn_port, _conn_password
     disconnect_vnc()
+    if _operator_guard is not None:
+        _operator_guard[2] = False
     try:
         s = socket.create_connection((host, port), timeout=timeout)
     except OSError as e:
@@ -473,6 +531,8 @@ def connect_vnc(host="127.0.0.1", port=5900, password="", timeout=10.0):
             target=_drain_loop, args=(_sock, _drain_stop), daemon=True
         )
         _drain_thread.start()
+        if _operator_guard is not None:
+            _operator_guard[2] = True
     except Exception:
         disconnect_vnc()
         raise
@@ -610,6 +670,10 @@ def type_text(t: str, delay: float = 0.015):
 
 
 _browser_replay_vars: dict[str, str] = {}
+_operator_guard = None
+_operator_keys = set()
+_operator_pointer = None
+_operator_interrupted = False
 
 
 def set_replay_vars(vars_dict: dict[str, str] | None) -> None:
@@ -707,6 +771,7 @@ _last_pause_poll_ts: float = 0.0
 def check_replay_pause(force: bool = False) -> None:
     """RPA_CONTROL_URL 이 설정된 경우 수동 일시정지 상태인지 확인하고 Resume/Abort 까지 대기한다."""
     global _last_pause_poll_ts
+    _check_operator()
     ctrl_url = os.environ.get("RPA_CONTROL_URL", "").strip().rstrip("/")
     if not ctrl_url:
         return
@@ -742,7 +807,7 @@ def check_replay_pause(force: bool = False) -> None:
 def wait_with_pause(sec: float) -> None:
     """대기 중 일시정지 요청을 감지해 멈추고 Resume 시 남은 대기를 이어간다."""
     ctrl_url = os.environ.get("RPA_CONTROL_URL", "").strip().rstrip("/")
-    if not ctrl_url:
+    if not ctrl_url and _operator_guard is None:
         if sec > 0:
             time.sleep(sec)
         return
@@ -752,7 +817,7 @@ def wait_with_pause(sec: float) -> None:
         chunk = min(0.2, remaining)
         time.sleep(chunk)
         remaining -= chunk
-        if remaining > 0.01:
+        if remaining > 0.01 or _operator_guard:
             check_replay_pause(force=False)
 
 
@@ -8353,6 +8418,7 @@ class RecorderGUI:
 
 
 def _exec_replay_cli(argv: list[str]) -> int:
+    global _operator_guard, _operator_interrupted
     if not argv:
         print("Usage: --exec-replay <script.py> [args...]", file=sys.stderr)
         return 2
@@ -8372,6 +8438,17 @@ def _exec_replay_cli(argv: list[str]) -> int:
     raw_browser_vars = os.environ.pop("RPA_REPLAY_VARS_JSON", "")
     if raw_browser_vars:
         _browser_replay_vars.update(json.loads(raw_browser_vars))
+    control_workspace = os.environ.get("RPA_OPERATOR_WORKSPACE")
+    if control_workspace:
+        from human_control import input_guard, HumanControl, EXIT
+        _operator_guard = [control_workspace, os.environ["RPA_OPERATOR_EPOCH"], False]
+        _operator_interrupted = False
+        try:
+            with input_guard(_operator_guard[0], _operator_guard[1]):
+                pass
+        except HumanControl as exc:
+            print(str(exc), file=sys.stderr)
+            return EXIT
     try:
         runpy.run_path(script, run_name="__main__")
     except OcrAssertionError as exc:
@@ -8380,11 +8457,26 @@ def _exec_replay_cli(argv: list[str]) -> int:
         print(str(exc), file=sys.stderr)
         return CUA_HANDOVER_EXIT_CODE
     except SystemExit as exc:
+        if _operator_interrupted:
+            return 75
         if exc.code is None:
             return 0
         if isinstance(exc.code, int):
             return exc.code
         return 1
+    except RuntimeError as exc:
+        if _operator_interrupted:
+            print(str(exc), file=sys.stderr)
+            return 75
+        raise
+    if _operator_interrupted:
+        return 75
+    if _operator_guard:
+        try:
+            with input_guard(_operator_guard[0], _operator_guard[1]):
+                pass
+        except HumanControl:
+            return EXIT
     return 0
 
 

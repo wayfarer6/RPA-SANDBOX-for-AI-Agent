@@ -81,7 +81,7 @@ class WorkspaceConnection:
         if os.name == "nt":
             # Run setup outside the broker process; never mutate its process-wide environment.
             import subprocess
-            prepared = subprocess.run([interpreter, str(Path(__file__).with_name("python_environment.py")),
+            prepared = subprocess.run([interpreter, "-B", str(Path(__file__).with_name("python_environment.py")),
                                        "--prepare", str(root)], capture_output=True, text=True)
             if prepared.returncode:
                 raise RuntimeError(prepared.stderr.strip())

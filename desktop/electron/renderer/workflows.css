@@ -21,3 +21,5 @@ dialog{border:1px solid #9fb5c9;border-radius:12px;max-width:min(92vw,520px);pad
 .history-table{min-width:495px}
 .history-table th:nth-child(4),.history-table td:nth-child(4){white-space:nowrap}
 #shell-page .actions label{display:flex;align-items:center;gap:8px}
+.studio-frame{height:max(255px,calc(100vh - 138px));margin-top:8px;border:1px solid var(--border);border-radius:9px;background:#f4f8fc}
+@media(max-width:715px){.studio-frame{height:max(205px,calc(100vh - 205px));}}

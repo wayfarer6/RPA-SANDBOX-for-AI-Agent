@@ -302,6 +302,22 @@ def require_input_only_recording(path, info):
 
 
 def call_tool(params):
+    from human_control import MUTATING, SCREEN, SHORT_INPUT, HumanControl, input_guard, result, status, workspace
+    root = workspace()
+    name = params.get("name")
+    try:
+        if root and isinstance(name, str) and name in (MUTATING | SCREEN):
+            if name in (SHORT_INPUT | SCREEN):
+                with input_guard(root):
+                    return _call_tool(params)
+            if status(root)["human_control"]:
+                raise HumanControl()
+        return _call_tool(params)
+    except HumanControl:
+        return {"content": [{"type": "text", "text": json.dumps(result())}], "isError": True}
+
+
+def _call_tool(params):
     name = params.get("name")
     arguments = params.get("arguments", {})
     image = None
@@ -427,12 +443,14 @@ def call_tool(params):
                             result["verification"] = "No screen verification was performed."
                         if include_image:
                             try:
-                                result["screenshot"], image = authoring.call(
+                                from human_control import input_guard, workspace
+                                with input_guard(workspace()):
+                                    result["screenshot"], image = authoring.call(
                                     "rpa_read_screen", None, {"ocr": False, "include_image": True}
                                 )
                             except (OSError, ValueError, RuntimeError) as exc:
                                 result["screenshot_error"] = str(exc)
-                if result.get("exit_code"):
+                if result.get("exit_code") and result.get("status") != "human_control":
                     try:
                         result["failure"] = save_failure(root, result)
                     except (ValueError, OSError) as exc:

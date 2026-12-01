@@ -10,8 +10,8 @@ async function until(check, message, attempts = 166) {
     for (let i=0;i<attempts;i++) { const value = await check(); if (value) return value; await wait(90); }
     throw Error(message);
 }
-function peer(socket, keys) {
-    const width=320,height=180;
+function peer(socket, keys, pixels) {
+    const width=pixels?.width || 320, height=pixels?.height || 180;
     const name=Buffer.from('RPA Electron Mac fixture');
     const init=Buffer.alloc(24+name.length);
     init.writeUInt16BE(width,0); init.writeUInt16BE(height,2);
@@ -22,6 +22,7 @@ function peer(socket, keys) {
     frame.writeUInt16BE(1,2);
     frame.writeUInt16BE(width,8);frame.writeUInt16BE(height,10);
     for (let i=16;i<frame.length;i+=4) frame.set([240,246,252,0],i);
+    if (pixels) pixels.data.copy(frame, 16);
     let state=0, pending=Buffer.alloc(0), framebufferScheduled = false;
     socket.on('error',()=>{});
     socket.write('RFB 003.008\n');
@@ -80,7 +81,9 @@ async function run(window) {
                 !candidate.webContents.isLoading() && candidate.webContents.getURL().startsWith('http://127.0.0.1:')),
                 'Bundled desktop viewer did not open');
         }
-        const recording=await action('Record Desktop…');
+        await window.webContents.executeJavaScript("window.rpaLibrary.openDesktop('record','')");
+        const recording=await until(()=>BrowserWindow.getAllWindows().find(candidate=>candidate.id!==window.id &&
+            candidate.webContents.getURL().startsWith('http://127.0.0.1:')), 'Legacy recording viewer did not open');
         const noVnc = await until(async()=>{
             const frame = recording.webContents.mainFrame.frames.find(child=>child.url.includes('/vnc.html'));
             if (!frame) return null;
@@ -134,4 +137,4 @@ async function run(window) {
         await new Promise(resolve=>service.close(resolve));
     }
 }
-module.exports={run};
+module.exports={run,peer};

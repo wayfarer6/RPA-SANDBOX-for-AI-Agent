@@ -9,7 +9,7 @@ import sys
 
 def replay(recorder, path, arguments, *, runtime_values=None):
     command = [
-        sys.executable, str(recorder), "--exec-replay", str(path),
+        sys.executable, "-B", str(recorder), "--exec-replay", str(path),
         "--host", os.environ.get("RPA_VNC_HOST", "127.0.0.1"),
         "--port", os.environ.get("RPA_VNC_PORT", "5900"),
     ]
@@ -28,7 +28,14 @@ def replay(recorder, path, arguments, *, runtime_values=None):
     timeout = int(os.environ.get("RPA_REPLAY_TIMEOUT", "120"))
     if timeout <= 0:
         raise ValueError("RPA_REPLAY_TIMEOUT must be a positive number of seconds.")
-    env = dict(os.environ, RPA_RECORDER_FILE=str(recorder), PYTHONIOENCODING="utf-8")
+    env = dict(os.environ, RPA_RECORDER_FILE=str(recorder), PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
+    from human_control import HumanControl, epoch, result as takeover_result, workspace, EXIT
+    root = workspace()
+    if root:
+        try:
+            env.update(RPA_OPERATOR_WORKSPACE=root, RPA_OPERATOR_EPOCH=os.environ.get("RPA_PIPELINE_CONTROL_EPOCH") or epoch(root))
+        except HumanControl:
+            return {"workflow": path.stem, "exit_code": EXIT, **takeover_result()}
     if runtime_values:
         env["RPA_REPLAY_VARS_JSON"] = json.dumps(runtime_values)
     has_run_values = bool(env.get("RPA_REPLAY_VARS_JSON"))
@@ -40,6 +47,8 @@ def replay(recorder, path, arguments, *, runtime_values=None):
     except subprocess.TimeoutExpired:
         return {"workflow": path.stem, "exit_code": 124,
                 "error": f"Replay exceeded {timeout} seconds and was stopped."}
+    if completed.returncode == EXIT and root:
+        return {"workflow": path.stem, "exit_code": EXIT, **takeover_result()}
     result = {
         "workflow": path.stem,
         "exit_code": completed.returncode,

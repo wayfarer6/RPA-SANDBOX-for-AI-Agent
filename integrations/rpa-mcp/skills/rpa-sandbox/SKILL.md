@@ -109,3 +109,7 @@ missing, the link expires, or the page cannot connect, check the sandbox status,
 request a fresh link if it expired, and otherwise ask the operator to check the
 configured viewer and forward. Use the MCP VNC tools for ordinary agent actions;
 use the existing viewer UI for a local desktop/VS Code installation.
+
+### Human control handoff
+
+Treat `status: "human_control"`, `human_control: true`, or `control_owner: "human"` as an operator taking over that sandbox. Stop sending input or reading the desktop during the handoff, and tell the user you are waiting. Do not open a second viewer or try another control tool to work around it. Read `rpa_sandbox_status` on request or before continuing; only resume after the operator explicitly returns control. Inspect what the person changed and confirm where to continue. An interrupted replay or pipeline does not restart automatically; do not rerun a stage whose effects are unknown.

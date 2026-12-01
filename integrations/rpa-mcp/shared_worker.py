@@ -28,7 +28,7 @@ def endpoint(scope="worker", workspace=None):
     build = sha256()
     for name in ("shared_worker.py", "server.py", "authoring.py", "collection_store.py",
                  "gui_recorder-v7.py", "apple_vision.py", "apple_vision.swift", "ocr_runtime.py", "pipelines.py", "record.py",
-                 "replay_runtime.py", "vnc_profile.py", "sandbox_runtime.py", "python_environment.py", "broker.py", "ocr_service.py"):
+                 "replay_runtime.py", "human_control.py", "vnc_profile.py", "sandbox_runtime.py", "python_environment.py", "broker.py", "ocr_service.py"):
         build.update(Path(__file__).with_name(name).read_bytes())
     for name in ("Containerfile", "Containerfile.macos", "compose.yml", "start-desktop.sh"):
         build.update((Path(__file__).parent / "sandbox" / name).read_bytes())
@@ -113,8 +113,9 @@ def start_or_connect(path, *, interpreter=None, environment=None, entrypoint=Non
                if key.lower() in STARTUP_ENV}
         if environment:
             env.update(environment)
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
         process = subprocess.Popen(
-            [interpreter or sys.executable, str(entrypoint or Path(__file__).resolve()), "--worker", str(path)],
+            [interpreter or sys.executable, "-B", str(entrypoint or Path(__file__).resolve()), "--worker", str(path)],
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             env=env, **flags,
         )

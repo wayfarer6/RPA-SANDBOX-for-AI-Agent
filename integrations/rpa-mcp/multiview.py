@@ -48,6 +48,7 @@ def normalize_entries(entries):
             "password": item.get("password", env.get("RPA_SESSION_VNC_PASSWORD", env.get("VNC_PASSWORD"))),
             "state": str(item.get("state") or "Ready"), "web_url": str(item.get("web_url") or ""),
             "number": item.get("number"), "control_url": str(item.get("control_url") or ""),
+            "operator": item.get("operator") is True,
         }
     return targets
 
@@ -65,6 +66,7 @@ class MultiViewServer:
         self._sockets = set()
         self._connections = {}
         self.web_assets = Path(web_assets) if web_assets else None
+        self.studio = None
 
     def set_entries(self, entries):
         parsed = normalize_entries(entries)
@@ -207,6 +209,9 @@ class MultiViewServer:
                     try:
                         rows = [{key: target[key] for key in ("id", "name", "host", "port", "state", "web_url", "number")}
                                 for target in owner.targets().values()]
+                        if owner.studio:
+                            for row in rows:
+                                row["operator"] = owner.studio.entries[row["id"]].get("operator") is True
                         self.send_body(200, {"desktops": rows})
                     except (OSError, ValueError, TypeError):
                         self.send_body(500, {"error": "Could not read workspace desktops. Refresh the desktop catalog."})
@@ -233,11 +238,23 @@ class MultiViewServer:
                         self.send_body(503, {"error": "Could not read VNC credentials. Start this workspace sandbox or enter its password."})
                     return
                 if parsed.path == "/":
-                    self.send_body(200, HTML.encode("utf-8"), "text/html; charset=utf-8")
+                    html = HTML
+                    if owner.studio:
+                        from recorder_studio_ui import SECTION
+                        html = html.replace("</head>", '<link rel="stylesheet" href="/studio.css"></head>').replace(
+                            '<main id="grid"', SECTION + '<main id="grid"')
+                    self.send_body(200, html.encode("utf-8"), "text/html; charset=utf-8")
                     return
                 if parsed.path in ("/multiview.js", "/multiview.css"):
                     body, kind = (JS, "text/javascript") if parsed.path.endswith(".js") else (CSS, "text/css")
+                    if owner.studio and parsed.path.endswith(".js"):
+                        from recorder_studio_ui import SCRIPT
+                        body += SCRIPT
                     self.send_body(200, body.encode("utf-8"), kind)
+                    return
+                if owner.studio and parsed.path == "/studio.css":
+                    from recorder_studio_ui import CSS as STUDIO_CSS
+                    self.send_body(200, STUDIO_CSS.encode(), "text/css")
                     return
                 if parsed.path.startswith(("/core/", "/vendor/")):
                     file = (owner.web_assets / parsed.path[1:]).resolve()
@@ -257,7 +274,19 @@ class MultiViewServer:
                 if not self.same_origin() or not self.allowed() or self.headers.get("X-RPA-Viewer") != "1":
                     self.send_error(403)
                     return
-                if urlparse(self.path).path != "/api/control":
+                route = urlparse(self.path).path
+                if owner.studio and route == "/api/studio":
+                    try:
+                        length = int(self.headers.get("Content-Length", "0"))
+                        if not 0 < length <= 6 * 1024 * 1024:
+                            raise ValueError("The request is too large.")
+                        self.send_body(200, owner.studio.action(json.loads(self.rfile.read(length))))
+                    except (KeyError, TypeError, ValueError) as exc:
+                        self.send_body(400, {"error": str(exc)})
+                    except Exception:
+                        self.send_body(503, {"error": "Recorder operation failed. Review the draft or try again."})
+                    return
+                if route != "/api/control":
                     self.send_error(404)
                     return
                 try:
@@ -299,6 +328,10 @@ class MultiViewServer:
                 except OSError:
                     raise self.CClose(1011, "The desktop is unavailable")
                 with owner._lock:
+                    current = owner._entries.get(self.desktop["id"])
+                    if current is None or (current["host"], current["port"]) != (self.desktop["host"], self.desktop["port"]):
+                        target.close()
+                        raise self.CClose(1001, "Desktop connection changed")
                     owner._sockets.add(target)
                     owner._sockets.add(self.request)
                     owner._connections[target] = (self.desktop["id"], self.desktop["host"], self.desktop["port"])
@@ -357,14 +390,23 @@ class MultiViewServer:
 
 def main():
     parser = argparse.ArgumentParser(description="Open the RPA Sandbox multi-desktop viewer")
-    parser.add_argument("--catalog-stdin", action="store_true", required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--catalog-stdin", action="store_true")
+    source.add_argument("--studio-stdin", action="store_true")
     parser.add_argument("--open", action="store_true")
     args = parser.parse_args()
     import sys
     viewer = None
     try:
         line = sys.stdin.readline()
-        viewer = MultiViewServer(json.loads(line))
+        options = json.loads(line)
+        if args.studio_stdin:
+            from recorder_studio import Studio, add_agent_entries
+            entries = add_agent_entries(options["entries"], options.get("agent_root"))
+            viewer = MultiViewServer(entries)
+            viewer.studio = Studio(viewer, entries, options["library"], options["drafts"])
+        else:
+            viewer = MultiViewServer(options)
         # Some websockify platforms print import diagnostics to stdout. Keep
         # this pipe exclusively for the host readiness protocol.
         with redirect_stdout(sys.stderr):
@@ -373,14 +415,18 @@ def main():
         if args.open:
             webbrowser.open(url)
         for line in sys.stdin:
-            if line.strip():
+            if line.strip() and not args.studio_stdin:
                 viewer.set_entries(json.loads(line))
     except (OSError, ValueError, ImportError) as exc:
         print(f"Multi-view could not start: {exc}", file=sys.stderr)
         return 1
     finally:
         if viewer:
-            viewer.stop()
+            try:
+                if viewer.studio:
+                    viewer.studio.action({"action": "stop"})
+            finally:
+                viewer.stop()
     return 0
 
 

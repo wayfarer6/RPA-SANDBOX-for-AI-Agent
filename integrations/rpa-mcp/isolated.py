@@ -53,6 +53,9 @@ AUTH = {
 }
 
 
+from human_control import MUTATING, SCREEN, status as control_status, result as control_result, set_owner
+
+
 def definitions(viewer_port=None):
     entries = deepcopy([t for t in api.TOOLS if t["name"] != "rpa_record_credential"])
     for entry in entries:
@@ -249,6 +252,8 @@ class Isolated:
                     if "serverInfo" in result:
                         result["serverInfo"].update(name="rpa-sandbox-isolated", version=self.version)
                     result["instructions"] = INSTRUCTIONS
+                    result["instructions"] += (" If status is human_control or control_owner is human, do not send desktop input. "
+                                              "Wait for the operator to release control and inspect the screen before continuing.")
                     if self.grants:
                         result["instructions"] += (
                             " For live viewing by request, call rpa_sandbox_status with open_viewer=true, "
@@ -285,7 +290,9 @@ class Isolated:
                 # Bounded number of persistent lock files; serializes same-UUID work and disposal.
                 with locked(self.locks / identifier[:3]):
                     engine = self.authenticate(root, token)
-                    if name == REMOVE:
+                    if (name in MUTATING or name in SCREEN) and control_status(root)["human_control"]:
+                        response = tool_result(control_result(), failed=True)
+                    elif name == REMOVE:
                         if values.get("confirm") is not True:
                             raise ValueError("Set confirm=true only after authorizing permanent deletion.")
                         response = self.dispose(root, engine, request)
@@ -301,16 +308,21 @@ class Isolated:
                             raise ValueError("Set open_viewer to true or false.")
                         forwarded = {**request, "params": {**params, "arguments": values}}
                         response = self.forward(root, engine, forwarded)
-                        if name == "rpa_sandbox_status" and self.grants and response.get("result", {}).get("isError") is False:
+                        if name == "rpa_sandbox_status" and response.get("result", {}).get("isError") is False:
                             status = json.loads(response["result"]["content"][0]["text"])
-                            status["viewer_available"] = status["status"] == "running"
-                            if open_viewer:
+                            status.update(control_status(root))
+                            status["viewer_available"] = bool(self.grants) and status["status"] == "running" and not status["human_control"]
+                            if open_viewer and status["human_control"]:
+                                status.update(control_result())
+                                response = tool_result(status, failed=True)
+                            elif open_viewer:
                                 if not status["viewer_available"]:
                                     raise ValueError("Start the sandbox before opening its viewer.")
                                 grant = self.grants.issue(root)
                                 status.update(viewer_url=f"http://127.0.0.1:{self.viewer_port}/open/#{grant}",
                                               viewer_link_expires_in=TICKET_TTL)
-                            response = tool_result(status)
+                            if not (open_viewer and status["human_control"]):
+                                response = tool_result(status)
                         if name != "rpa_sandbox_status" and response.get("result", {}).get("isError") is False:
                             # Metadata is ancillary. A successful action must not look failed if storage is full.
                             try:
@@ -444,6 +456,8 @@ def operator_main():
     parser.add_argument("--limit", type=int)
     verbs = parser.add_subparsers(dest="verb", required=True)
     verbs.add_parser("list")
+    for name in ("takeover", "release-control"):
+        verbs.add_parser(name).add_argument("identifier")
     create = verbs.add_parser("create")
     create.add_argument("name")
     create.add_argument("--sandbox-name")
@@ -469,6 +483,9 @@ def operator_main():
             data = json.loads(service.create(args.name, args.sandbox_name)["result"]["content"][0]["text"])
             if not args.include_token:
                 data.pop("sandbox_token")
+        elif args.verb in ("takeover", "release-control"):
+            service.identity(args.identifier)
+            data = {"sandbox_id": args.identifier, **set_owner(service.workspaces / args.identifier, args.verb == "takeover")}
         elif args.verb == "show":
             data = service.operator_show(args.uuid, args.include_token)
         elif args.verb == "stop":

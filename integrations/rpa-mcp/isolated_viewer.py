@@ -67,8 +67,9 @@ def generation(workspace):
         with state.open(encoding="utf-8") as stream:
             metadata = os.fstat(stream.fileno())
             if json.load(stream).get("status") == "running":
-                return [metadata.st_ino, metadata.st_mtime_ns]
-    except (OSError, ValueError):
+                from human_control import epoch
+                return [metadata.st_ino, metadata.st_mtime_ns, epoch(workspace)]
+    except (OSError, ValueError, RuntimeError):
         pass
     return None
 
@@ -177,7 +178,7 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info):
             if (not SECRET.fullmatch(cookie.value) or not secrets.compare_digest(secret, cookie.value)
                     or deadline <= time.monotonic() or generation(workspace) != epoch):
                 return None
-            return match[2], deadline, target
+            return match[2], deadline, target, workspace, epoch
 
         def do_POST(self):
             if self.path != "/redeem" or not self.valid_host(require_origin=True):
@@ -218,7 +219,7 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info):
             result = self.lookup()
             if result is None:
                 return self.body(403)
-            name, _, target = result
+            name, _, target, _, _ = result
             if not name:
                 return self.body(200, HTML, "text/html; charset=utf-8")
             if name == "viewer.js":
@@ -245,7 +246,7 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info):
             super().handle_upgrade()
 
         def new_websocket_client(self):
-            _, deadline, target = self.viewer
+            _, deadline, target, workspace, epoch = self.viewer
             try:
                 peer = socket.create_connection(("127.0.0.1", target["port"]), timeout=5)
             except OSError as exc:
@@ -256,13 +257,18 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info):
                 with suppress(OSError):
                     peer.shutdown(socket.SHUT_RDWR)
 
-            timer = threading.Timer(max(0, deadline - time.monotonic()), expire)
-            timer.daemon = True
-            timer.start()
+            end = threading.Event()
+            def watch():
+                while not end.wait(0.2):
+                    if deadline <= time.monotonic() or generation(workspace) != epoch:
+                        expire()
+                        return
+            watcher = threading.Thread(target=watch, daemon=True)
+            watcher.start()
             try:
                 self.do_proxy(peer)
             finally:
-                timer.cancel()
+                end.set()
                 peer.close()
 
     class Loopback(LibProxyServer):

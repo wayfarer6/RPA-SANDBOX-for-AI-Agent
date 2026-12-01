@@ -3,6 +3,7 @@ const { execFile } = require('node:child_process');
 const fs = require('node:fs/promises');
 const { existsSync } = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const { target, probeVnc, profile } = require('./workspace.cjs');
 const { manager } = require('./viewer.cjs');
@@ -163,11 +164,52 @@ app.whenReady().then(async () => {
         await services.openMulti(win, entries.map((item,i)=>({id:String(i+1),name:item.label,host:item.host,port:item.port})));
         return true;
     });
+    function studioBounds(rect) {
+        if (!rect || !['x','y','width','height'].every(key=>Number.isFinite(rect[key]))) throw Error('Invalid viewer placement.');
+        const limit = win.getContentBounds();
+        const x=Math.min(limit.width,Math.max(0,Math.round(rect.x))), y=Math.min(limit.height,Math.max(0,Math.round(rect.y)));
+        return {x,y,width:Math.min(limit.width-x,Math.max(0,Math.round(rect.width))),
+            height:Math.min(limit.height-y,Math.max(0,Math.round(rect.height)))};
+    }
+    ipcMain.handle('rpa:studio', async (event, options, bounds) => {
+        senderIsApp(event);
+        if (!root || viewer.active() || services.active() || containerBusy) throw Error('Close the other desktop viewer first.');
+        if (!options || !Array.isArray(options.keys) || options.keys.length>24 || new Set(options.keys).size!==options.keys.length)
+            throw Error('Select saved desktops.');
+        const snapshot = root;
+        const entries = options.keys.map((key, i) => {
+            const item=configuredDesktops().find(target=>keyFor(target)===key);
+            if (!item) throw Error('Choose a saved desktop.');
+            return {id:String(i+1),name:item.label,host:item.host,port:item.port};
+        });
+        if (options.managed === true) {
+            containerBusy = true;
+            try {
+                const local=await managedCall(interpreter,engine,managedWorkspace(),'connection',state.containerEngine);
+                if (local.host!=='127.0.0.1' || !Number.isInteger(local.port) || typeof local.password!=='string')
+                    throw Error('Managed desktop is not connected.');
+                entries.push({id:String(entries.length+1),name:'Managed Ubuntu Sandbox',host:local.host,port:local.port,password:local.password});
+            } finally { containerBusy=false; }
+        }
+        if (snapshot!==root) throw Error('The recording library changed.');
+        const homes=path.join(app.getPath('userData'),'recording-drafts');
+        await fs.mkdir(homes,{mode:0o700,recursive:true});
+        const info=await fs.lstat(homes);
+        if (!info.isDirectory() || (process.platform!=='win32' && (info.uid!==process.getuid() || (info.mode & 0o077))))
+            throw Error('The draft location must be private.');
+        const drafts=path.join(homes,createHash('sha256').update(snapshot).digest('hex'));
+        const agent_root=options.agents===true && process.platform!=='win32' ? await privateAgentRoot() : undefined;
+        await services.openStudio(win,studioBounds(bounds),{entries,library:snapshot,drafts,agent_root},options.focus===true && entries.length===1 ? entries[0].id : '',
+            ()=>{ if (win && !win.isDestroyed()) win.webContents.send('rpa:studio-closed'); });
+        return true;
+    });
+    ipcMain.handle('rpa:studio-place', (event, rect) => { senderIsApp(event); services.placeStudio(studioBounds(rect)); });
+    ipcMain.handle('rpa:studio-close', event => { senderIsApp(event); return services.closeStudio(); });
     ipcMain.handle('rpa:managed', async (event, operation, requestEngine) => {
         senderIsApp(event);
         if (!['status','start','stop','open','record'].includes(operation)) throw Error('Invalid managed desktop action.');
         if (containerBusy) throw Error('Wait for the current container operation to finish.');
-        if (operation !== 'status' && viewer.active()) throw Error('Close the desktop viewer first.');
+        if (operation !== 'status' && (viewer.active() || services.active())) throw Error('Close the desktop viewer first.');
         const workspace = managedWorkspace();
         let containerEngine = state.containerEngine;
         containerBusy = true;
@@ -205,6 +247,7 @@ app.whenReady().then(async () => {
     ipcMain.handle('rpa:open-desktop', async (event, mode, password) => {
         senderIsApp(event);
         if (!root || !state.desktop) throw Error('Save a VNC desktop first.');
+        if (services.active()) throw Error('Close the desktop workspace first.');
         if (!['record', 'console'].includes(mode) || typeof password !== 'string' || password.length > 512 || password.includes('\0')) {
             throw Error('Invalid desktop request.');
         }
@@ -276,7 +319,7 @@ app.whenReady().then(async () => {
         senderIsApp(event);
         const selection = await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: 'Choose an RPA recordings folder' });
         if (selection.canceled) return false;
-        if (viewer.active()) throw Error('Close the desktop viewer before changing recording folders.');
+        if (viewer.active() || services.active()) throw Error('Close the desktop viewer before changing recording folders.');
         const directory = await fs.realpath(selection.filePaths[0]);
         if (!(await fs.stat(directory)).isDirectory()) throw Error('Choose an existing recordings folder.');
         await persist({ directory });
@@ -318,7 +361,7 @@ app.whenReady().then(async () => {
     await win.loadFile(renderer);
     if (smokeMode) {
         try {
-            const test = process.env.RPA_ELECTRON_MANAGED_SMOKE ? './test/managed-desktop-smoke.cjs' : './test/native-smoke.cjs';
+            const test = process.env.RPA_ELECTRON_OPERATOR_SMOKE ? './test/operator-journey.cjs' : process.env.RPA_ELECTRON_STUDIO_SMOKE ? './test/studio-journey.cjs' : process.env.RPA_ELECTRON_MANAGED_SMOKE ? './test/managed-desktop-smoke.cjs' : './test/native-smoke.cjs';
             const result = await require(test).run(win);
             process.stdout.write(JSON.stringify({ ...result, packaged: app.isPackaged, interpreterInApp: interpreter.startsWith(process.resourcesPath + path.sep) }) + '\n');
             app.exit(0);

@@ -198,18 +198,21 @@ def save_run(root, title, result, stages=None, *, actor=None):
         executed = {1: result}
     else:
         executed = {stage["stage_number"]: stage for stage in result["stages"]}
+    def display_status(record):
+        if record.get("status") == "human_control":
+            return "human_control"
+        return "failed" if record["exit_code"] else record.get("status") or "passed"
+
     rows = []
     for stage in stages:
         stage_result = executed.get(stage["number"])
         code = stage_result["exit_code"] if stage_result else None
         rows.append({"number": stage["number"], "name": stage["name"], "workflow": stage["workflow"],
                      "exit_code": code,
-                     "status": "skipped" if code is None else (
-                         "failed" if code else stage_result.get("status", "passed")
-                     )})
+                     "status": "skipped" if code is None else display_status(stage_result)})
     run = {
         "id": identifier, "timestamp": datetime.now(timezone.utc).isoformat(),
-        "title": title, "status": "failed" if result["exit_code"] else result.get("status", "passed"),
+        "title": title, "status": display_status(result),
         "exit_code": result["exit_code"], "pipeline_id": result.get("pipeline_id"),
         "failure_id": (result.get("failure") or {}).get("id"), "stages": rows,
     }
@@ -228,7 +231,7 @@ def attach_run(root, title, result, stages=None, *, actor=None):
 
 def _stage_result(stage, result):
     return {"stage_number": stage["number"], "name": stage["name"], "workflow": stage["workflow"],
-            "exit_code": result["exit_code"], "handover": _handover_summary(result.get("handover"))}
+            "exit_code": result["exit_code"], "status": result.get("status"), "handover": _handover_summary(result.get("handover"))}
 
 
 def run_stage(plan_path, number):
@@ -269,8 +272,14 @@ def run_pipeline(root, pipeline_id, start_stage=1, *, check_inputs=None, runtime
                PYTHONIOENCODING="utf-8")
     if runtime_values:
         env["RPA_REPLAY_VARS_JSON"] = json.dumps(runtime_values)
+    from human_control import workspace, epoch, HumanControl, EXIT, result as takeover_result
+    if workspace():
+        try:
+            env["RPA_PIPELINE_CONTROL_EPOCH"] = epoch(workspace())
+        except HumanControl:
+            return {"pipeline_id": pipeline_id, "exit_code": EXIT, **takeover_result()}
     completed = subprocess.run(
-        [sys.executable, "-m", "robot", "--output", "NONE", "--log", "NONE", "--report", "NONE", str(suite)],
+        [sys.executable, "-B", "-m", "robot", "--output", "NONE", "--log", "NONE", "--report", "NONE", str(suite)],
         cwd=suite.parent, capture_output=True, encoding="utf-8", errors="replace", env=env,
         stdin=subprocess.DEVNULL,
     )
@@ -287,7 +296,10 @@ def run_pipeline(root, pipeline_id, start_stage=1, *, check_inputs=None, runtime
     response = {"pipeline_id": pipeline_id, "exit_code": completed.returncode,
                 "start_stage": start_stage, "stages": results}
     failed = next((item for item in results if item["exit_code"]), None)
-    if failed:
+    if failed and failed.get("status") == "human_control":
+        from human_control import result as takeover_result
+        response.update(takeover_result(), exit_code=failed["exit_code"])
+    elif failed:
         stage = plan["stages"][failed["stage_number"] - 1]
         try:
             response["failure"] = save_failure(root, failed, plan, stage)

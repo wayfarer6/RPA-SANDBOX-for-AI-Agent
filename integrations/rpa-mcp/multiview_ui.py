@@ -18,6 +18,8 @@ JS = r"""import RFB from '/core/rfb.js';
 const $ = id => document.getElementById(id);
 const PAGE_SIZE = 4;
 let desktops = [], page = 0, focused = null, generation = 0;
+let studioFocusChanged = () => {}, studioFocusAllowed = () => true, studioConnectionChanged = () => {};
+let canSendInput = view => focused === view.desktop.id;
 const viewers = new Map();
 const initialFocus = new URLSearchParams(location.hash.slice(1)).get('workspace');
 
@@ -67,18 +69,21 @@ async function connect(view, suppliedPassword) {
         return;
     }
     view.rfb = rfb;
+    view.sessionPassword = password;
     rfb.scaleViewport = true;
     rfb.resizeSession = false;
-    rfb.viewOnly = focused !== view.desktop.id;
+    rfb.viewOnly = !canSendInput(view);
     rfb.showDotCursor = true;
     rfb.addEventListener('connect', () => {
         if (view.rfb !== rfb || view.disposed) return;
-        state(view, focused === view.desktop.id ? 'Control enabled' : 'Connected', 'connected');
+        state(view, canSendInput(view) ? 'Control enabled' : 'Connected', 'connected');
+        studioConnectionChanged(view);
         view.notice.hidden = true;
     });
     rfb.addEventListener('disconnect', event => {
         if (view.rfb !== rfb || view.disposed) return;
         state(view, 'Disconnected', 'error');
+        studioConnectionChanged(view);
         notice(view, event.detail.clean ? 'The desktop connection closed.' : 'The desktop is unavailable. Check that its container or VNC server is running.');
     });
     rfb.addEventListener('credentialsrequired', () => {
@@ -93,19 +98,21 @@ async function connect(view, suppliedPassword) {
     });
 }
 function focusDesktop(id) {
+    if (!studioFocusAllowed(id)) return;
     focused = id;
     for (const [key, view] of viewers) {
         view.tile.hidden = Boolean(id && key !== id);
         view.tile.classList.toggle('focused', key === id);
         view.focusButton.hidden = key === id;
-        if (view.rfb) view.rfb.viewOnly = key !== id;
+        if (view.rfb) view.rfb.viewOnly = !canSendInput(view);
         updateActivity(view);
-        if (view.status.classList.contains('connected')) state(view, key === id ? 'Control enabled' : 'Connected', 'connected');
+        if (view.status.classList.contains('connected')) state(view, canSendInput(view) ? 'Control enabled' : 'Connected', 'connected');
     }
     document.querySelectorAll('.placeholder').forEach(node => { node.hidden = Boolean(id); });
     $('back').hidden = !id;
     $('hint').textContent = id ? 'Only the focused desktop receives your mouse and keyboard input.' : 'Select a desktop to focus and control it. Grid previews are view-only.';
     navigation();
+    studioFocusChanged();
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
 }
 function navigation() {
@@ -189,6 +196,7 @@ function render() {
     focusDesktop(focused && visible.some(item => item.id === focused) ? focused : null);
 }
 async function refresh(first = false) {
+    if (!studioFocusAllowed(null)) return;
     $('refresh').disabled = true;
     $('message').textContent = '';
     try {

@@ -65,3 +65,35 @@ backend search path, even when launched without a shell profile.
 The renderer is sandboxed and has no Node access. It can request only named
 collection actions through a narrowly scoped preload bridge and bundle-local
 UI; it does not browse remote content. See [Electron Security](https://www.electronjs.org/docs/latest/tutorial/security).
+
+### Integrated Recorder and Multi-View
+
+In **Sandboxes → Open Multi-View**, the grid is view-only. Select a tile to
+focus one desktop, then select **Start Recording**. A recording pins that
+target until stopped. **Stop & Review** creates a private draft, not a
+published workflow. **Save Workflow** generates Python and Robot files in
+the chosen library. You can reopen complete events from an interrupted draft
+from **Open Draft Workspace**. Recordings are not replay-verified by saving.
+
+**Screen Checkpoint** uses the pixels of the displayed VNC canvas, not the
+surrounding viewport. Drag around the text and test the crop. Current checks
+are strict when saved; if OCR is unavailable or does not match, no checkpoint
+is added. An input-only recording still works without OCR. **Protected Input**
+is for keyboard entry: it stores a variable binding, not raw keys, and does not
+offer OCR while active. It is not a screen-redaction tool or a virtual-keypad
+recorder.
+
+**View Local Agent Sandboxes** shows running sandboxes created under this
+desktop's private MCP root. They stay view-only until **Take Control**.
+MCP desktop input and screen reads are blocked during takeover. A running
+replay stops before its next input and reports the takeover; it does not
+restart automatically. Select **Return Control** when finished. Takeover
+survives closing a window, so the agent cannot silently regain control.
+The self-hosted operator can use `rpa-sandbox sandbox takeover UUID` and
+`rpa-sandbox sandbox release-control UUID` on a build with this MCP update.
+The standalone Multi-View web UI remains separate from Electron.
+
+The `RPA_ELECTRON_STUDIO_SMOKE=1` variant of the packaged smoke test operates
+two isolated loopback desktops, checks the noVNC canvas at two window sizes,
+adds English/Korean checkpoints, verifies a wrong crop is rejected, checks
+paused and protected input, then verifies save and disconnect recovery.
