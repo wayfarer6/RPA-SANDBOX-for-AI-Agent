@@ -25,7 +25,7 @@ jobs:
           for file in integrations/rpa-mcp/*.js; do node --check "$file"; done
           git diff --check
           python3 tests/test_recorder_logging.py
-          python3 tests/test_isolated_mcp.py
+          python3 -m unittest discover -s tests -p 'test_isolated*.py'
           python3 desktop/packaging/check_archives.py
           python3 -m unittest discover -s tests -p test_juice_auth_helpers.py
       - name: Dry-run the Robot examples
@@ -41,7 +41,9 @@ jobs:
           unzip -p dist/rpa-sandbox.vsix extension/isolated_sandboxes.js | cmp - integrations/rpa-mcp/isolated_sandboxes.js
           unzip -tq dist/rpa-sandbox.mcpb
           unzip -p dist/rpa-sandbox.mcpb server/isolated.py | cmp - integrations/rpa-mcp/isolated.py
+          unzip -p dist/rpa-sandbox.mcpb server/isolated_viewer.py | cmp - integrations/rpa-mcp/isolated_viewer.py
           unzip -p dist/rpa-sandbox.vsix extension/server/isolated.py | cmp - integrations/rpa-mcp/isolated.py
+          unzip -p dist/rpa-sandbox.vsix extension/server/isolated_viewer.py | cmp - integrations/rpa-mcp/isolated_viewer.py
           tag=$(python3 -c 'import json; print("v" + json.load(open("integrations/rpa-mcp/package.json"))["version"])')
           python3 integrations/rpa-mcp/registry_manifest.py "$tag"
 

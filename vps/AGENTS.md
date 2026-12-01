@@ -14,3 +14,7 @@ In a shared Vault, save the token as `RPA_SANDBOX_TOKEN_<AGENT_KEY>` and its UUI
 If the connection requires `sandbox_id` and `sandbox_token`, first look in your host's protected agent credential store. If no pair is assigned, use the existing `rpa_sandbox_start` with `action: "allocate"` and your `agent_name` display label (plus an optional `sandbox_name`); this does not start the desktop. Store its returned pair privately and reuse it after reconnecting. Do not allocate if the client logs raw tool arguments/results or lacks protected storage. Never put the pair in chat or share it with another agent. Ordinary stop preserves data. Use `rpa_sandbox_remove` with the pair and `confirm: true` only after the user authorizes permanent deletion. An HTTP timeout or reconnect is not a reason to allocate another sandbox.
 
 Do not save any credentials outside approved protected storage or share credentials or unrelated screenshots. If OCR is unavailable and approved input-only replay was used, say “unverified” and ask before sharing a final screenshot. If the noVNC viewer cannot be reached from an agent sandbox, stop and tell the user; do not open a public route.
+
+For the OpenBot sidecar viewer, see [the SSH viewer setup](../docs/openbot-ssh-viewer.en.md).
+Keep the viewer on loopback and let the operator configure the SSH forward;
+do not make MCP open SSH or expose a public VNC port.
