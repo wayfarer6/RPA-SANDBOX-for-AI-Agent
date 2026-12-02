@@ -87,8 +87,8 @@ OpenCode 화면에서 RPA 테스트 에이전트 3개의 집계 비용은 **US$0
 아래 문구를 Codex 또는 Claude에 붙여넣으면 로컬 MCP 설치를 요청할 수 있습니다.
 
 ```text
-이 프로젝트에 RPA Sandbox MCP를 최신 공개 릴리스로 설치해줘.
-https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest
+이 프로젝트에 공개된 RPA Sandbox MCPB 0.1.45 번들을 설치해줘.
+https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.42/rpa-sandbox.mcpb
 
 호스트가 MCPB를 지원하면 번들을 설치해줘. 직접 등록해야 하면 번들을 풀고
 플랫폼에 맞는 OCR 의존성과 Robot Framework가 설치된 Python 가상환경으로

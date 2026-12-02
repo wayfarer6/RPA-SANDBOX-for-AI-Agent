@@ -88,8 +88,8 @@ multiple sessions and do not measure per-run token savings against direct comput
 Paste this into Codex or Claude to connect the local MCP server:
 
 ```text
-Install RPA Sandbox MCP for this project using the latest published release:
-https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest
+Install RPA Sandbox MCP for this project using the published MCPB 0.1.45 bundle:
+https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.42/rpa-sandbox.mcpb
 
 Use the MCPB if your host supports it. Otherwise extract the bundle and register
 server/server.py as a local stdio MCP server using a Python virtual environment with
