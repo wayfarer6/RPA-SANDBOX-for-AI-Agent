@@ -10,6 +10,8 @@ Listing approvals were received on November 30, 2026 (KST). Glama's separate qua
 
 ## Record inside VS Code
 
+![Four live Podman desktops connected in VS Code Recorder Studio](docs/media/recorder-studio-grid.jpg)
+
 **Recorder Studio (Preview)** shows up to four VNC desktops at once. Select **Focus** to enlarge a desktop, **Take Over** to send mouse and keyboard input, and **Return Control** when done. Capture and review a workflow in VS Code, then save Python and Robot Framework files. No Tkinter required.
 
 [Recorder Studio walkthrough](docs/guide.en.md#recorder-studio) · [Desktop app Multi-View](docs/guide.en.md#multi-view)

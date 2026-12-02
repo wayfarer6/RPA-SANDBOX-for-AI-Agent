@@ -136,6 +136,8 @@ When a recorder control connection is available, the viewer also shows **Idle**,
 
 ## 4. Recorder Studio in VS Code (Preview)
 
+![Recorder Studio focused on a live Podman desktop with control enabled](media/recorder-studio-focus.jpg)
+
 In a trusted local VS Code window, run **RPA Sandbox: Open Recorder Studio (Preview)** from the Command Palette, or open it for a running agent sandbox from **Sandboxes**. It uses the workspace Python environment with noVNC. Tkinter is not required.
 
 1. Use **Focus** to enlarge one desktop or choose **Full Screen**. The desktop is still read-only.
