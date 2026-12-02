@@ -1072,6 +1072,20 @@ class Welcome:
             self.save()
         engine = "docker" if self.engine.get() == "Docker Desktop" else "podman"
         mode = {"CPU": "cpu", "Mesa GPU": "mesa", "NVIDIA GPU": "nvidia"}[self.graphics.get()]
+        device_id = None
+        if not stop and mode != "cpu":
+            from sandbox_runtime import gpu_inventory, saved_gpu_device
+            candidates = gpu_inventory(engine, mode)
+            device_id = saved_gpu_device(self.workspace, engine, mode)
+            if not candidates:
+                raise ValueError("No compatible GPU device was found for this mode.")
+            if not any(item["id"] == device_id for item in candidates) and (device_id or len(candidates) > 1):
+                options = "\n".join(f"{i}. {item['name']}" for i, item in enumerate(candidates, 1))
+                picked = simpledialog.askinteger("Choose GPU device", options, parent=self.root,
+                                                 minvalue=1, maxvalue=len(candidates))
+                if picked is None:
+                    return
+                device_id = candidates[picked - 1]["id"]
         self._open_after_setup = open_when_ready
         self._sandbox_selection = (self.engine.get(), self.graphics.get())
         self.busy = True
@@ -1084,7 +1098,7 @@ class Welcome:
                         raise ValueError(detail)
                 if not stop and not self.ready():
                     install(self.workspace, self.config, lambda msg: self.events.put(("progress", msg)))
-                result = compose(self.workspace, mode, stop, engine=engine)
+                result = compose(self.workspace, mode, stop, engine=engine, device_id=device_id)
                 self.events.put(("sandbox", result))
             except Exception as exc:
                 self.events.put(("sandbox_error", str(exc)))

@@ -111,3 +111,7 @@ rpa-sandbox sandbox show YOUR_SANDBOX_UUID
 결과는 JSON으로 표시됩니다. 목록과 상세에는 샌드박스 이름, 에이전트 이름, 생성 시각과 마지막 사용 시각(UTC)을 포함하며 사용한 적이 없으면 마지막 사용 시각은 비어 있습니다. `create`는 UUID를 발급하고 샌드박스 한 자리를 확보하지만 데스크톱을 켜거나 토큰을 출력하지 않습니다. 꼭 필요할 때만 비공개 터미널에서 `sandbox show YOUR_SANDBOX_UUID --include-token`으로 토큰을 보고 에이전트의 보호된 자격 증명 저장소에 바로 넣습니다. 대화, CI 로그, 이슈에는 붙여넣지 마세요. 격리 프로필이 여러 개라면 `rpa-sandbox sandbox --profile agent-sandboxes list`처럼 하위 명령 앞에 프로필을 지정합니다.
 
 정말로 데이터를 영구 삭제할 때만 소유자 계정에서 `rpa-sandbox sandbox dispose YOUR_SANDBOX_UUID --confirm`을 실행하세요. 이 명령은 샌드박스 데이터를 지우고 자격 증명을 무효화합니다. 일시 중지는 기존 MCP `rpa_sandbox_stop`을 사용하세요.
+
+### 에이전트 샌드박스의 GPU
+
+기본값은 CPU입니다. 운영자가 해당 환경의 `isolated_graphics`를 `mesa` 또는 `nvidia`로 설정하면 에이전트는 기존 `rpa_sandbox_start`의 `mode`로 요청할 수 있습니다. 기존 UUID·토큰을 그대로 사용하세요. 현재 모드의 컨테이너를 먼저 정지해야 모드를 바꿀 수 있으며 모드별 컨테이너 홈은 별도입니다. `allowed_modes`는 요청할 수 있는 모드이고 장치가 실제로 가속한다는 확인은 아닙니다.

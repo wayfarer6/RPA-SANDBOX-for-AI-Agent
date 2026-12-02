@@ -8,7 +8,8 @@ test -w "$HOME" || { echo "Ubuntu home is not writable. Check the workspace volu
 if [ "${RPA_GPU:-cpu}" = nvidia ]; then
     nvidia-smi -L | grep -q 'GPU 0:' || { echo 'No NVIDIA GPU available.' >&2; exit 1; }
 elif [ "${RPA_GPU:-cpu}" = mesa ]; then
-    vulkaninfo --summary 2>/dev/null | grep -Eq 'PHYSICAL_DEVICE_TYPE_(INTEGRATED|DISCRETE)_GPU|Virtio-GPU Venus' || {
+    # Xvfb has not started yet: probe Vulkan without a window-system surface.
+    env -u DISPLAY -u WAYLAND_DISPLAY vulkaninfo --summary 2>/dev/null | grep -Eq 'PHYSICAL_DEVICE_TYPE_(INTEGRATED|DISCRETE)_GPU|Virtio-GPU Venus' || {
         echo 'No hardware Vulkan GPU available.' >&2; exit 1;
     }
 fi

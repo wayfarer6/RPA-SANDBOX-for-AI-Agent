@@ -1,9 +1,12 @@
 """Manage a workspace Ubuntu VNC container through Docker or Podman Compose."""
 import argparse
+import csv
 import json
 from tempfile import NamedTemporaryFile
 from hashlib import sha256
 import os
+import re
+import stat
 from pathlib import Path
 import shutil
 import socket
@@ -16,12 +19,109 @@ if not SOURCE.exists():
     SOURCE = Path(__file__).resolve().parents[2] / "test_environment/Container/ubuntu"
 
 
-def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False, credentials=False, live=False, dispose=False):
+GRAPHICS_MODES = ("cpu", "mesa", "nvidia")
+
+
+def graphics_platform_error(engine, mode):
+    if sys.platform == "darwin" and mode != "cpu" and (engine != "podman" or mode != "mesa"):
+        return "On macOS, only Podman Mesa can use a GPU-enabled Linux VM. Docker Desktop and NVIDIA are CPU-only here."
+    return None
+
+
+GPU_ID = r"(?:drm-[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]|GPU-[0-9a-fA-F-]{36}|mesa-podman-vm)"
+
+
+def gpu_inventory(engine, mode, *, sys_drm=Path("/sys/class/drm"), dev_drm=Path("/dev/dri")):
+    """Discover physical candidates without starting a container; not a workload health check."""
+    if mode == "cpu" or graphics_platform_error(engine, mode):
+        return []
+    if mode == "mesa":
+        endpoint = os.environ.get("DOCKER_HOST" if engine == "docker" else "CONTAINER_HOST", "")
+        if endpoint and not endpoint.startswith("unix://"):
+            return []
+        if sys.platform == "darwin":
+            # The native host cannot enumerate the Linux guest's render nodes.
+            return [{"id": "mesa-podman-vm", "mode": mode, "name": "Podman VM Vulkan device (not verified)",
+                     "render_node": "/dev/dri/renderD128"}] if engine == "podman" else []
+        if not sys.platform.startswith("linux"):
+            return []
+        devices = []
+        for entry in sorted(sys_drm.glob("renderD*")):
+            node = dev_drm / entry.name
+            if not re.fullmatch(r"renderD[0-9]+", entry.name):
+                continue
+            try:
+                pci = (entry / "device").resolve(strict=True)
+                vendor = (pci / "vendor").read_text().strip().lower()
+                model = (pci / "device").read_text().strip().lower()
+                st = node.stat()
+            except OSError:
+                continue
+            if not re.fullmatch(r"[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]", pci.name):
+                continue
+            if not stat.S_ISCHR(st.st_mode) or not re.fullmatch(r"0x[0-9a-f]{4}", model):
+                continue
+            name = {"0x1002": "AMD Radeon", "0x8086": "Intel"}.get(vendor)
+            if name:
+                devices.append({"id": "drm-" + pci.name, "mode": mode, "name": f"{name} {model} ({pci.name})",
+                                "render_node": str(node), "render_group": str(st.st_gid)})
+        return devices
+    if mode != "nvidia" or sys.platform == "darwin":
+        return []
+    exe = shutil.which("nvidia-smi")
+    if not exe and sys.platform.startswith("linux") and Path("/usr/lib/wsl/lib/nvidia-smi").is_file():
+        exe = "/usr/lib/wsl/lib/nvidia-smi"
+    if not exe:
+        return []
+    try:
+        result = subprocess.run([exe, "--query-gpu=index,uuid,name", "--format=csv,noheader,nounits"],
+                                capture_output=True, text=True, timeout=5, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    devices = []
+    for row in csv.reader(result.stdout[:32768].splitlines(), skipinitialspace=True):
+        if len(row) == 3 and re.fullmatch(r"[0-9]{1,5}", row[0]) and re.fullmatch(r"GPU-[0-9a-fA-F-]{36}", row[1]):
+            devices.append({"id": row[1], "mode": mode, "name": row[2][:120], "index": row[0]})
+    return devices
+
+
+def saved_gpu_device(workspace, engine, mode):
+    path = Path(workspace) / "config/sandbox.json"
+    try:
+        return json.loads(path.read_text()).get("gpu_pins", {}).get(f"{engine}:{mode}")
+    except FileNotFoundError:
+        return None
+
+
+def select_gpu(engine, mode, device_id=None, *, devices=None):
+    if mode == "cpu":
+        if device_id is not None:
+            raise ValueError("device_id applies only to GPU modes.")
+        return None
+    if device_id is not None and (not isinstance(device_id, str) or not re.fullmatch(GPU_ID, device_id)):
+        raise ValueError("Use a GPU device_id reported by sandbox status.")
+    devices = gpu_inventory(engine, mode) if devices is None else devices
+    if device_id is not None:
+        device = next((item for item in devices if item["id"] == device_id), None)
+        if device is None:
+            raise ValueError("The selected GPU is unavailable; refresh sandbox status or choose a different GPU.")
+        return device
+    if not devices:
+        raise ValueError("No matching GPU device was discovered on this host.")
+    if len(devices) != 1:
+        raise ValueError("Several compatible GPUs were found. Choose a device_id from sandbox status.")
+    return devices[0]
+
+
+def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False, credentials=False, live=False, dispose=False, gpu=None):
     if engine not in ("docker", "podman"):
         raise ValueError("Choose docker or podman.")
-    if mode not in ("cpu", "mesa", "nvidia"):
+    if mode not in GRAPHICS_MODES:
         raise ValueError("Choose CPU, Mesa GPU, or NVIDIA GPU.")
     workspace = Path(workspace).resolve()
+    if not (status or stop or credentials or live or dispose):
+        if reason := graphics_platform_error(engine, mode):
+            raise ValueError(reason)
     if not (workspace / "sandbox/compose.yml").exists():
         if status:
             return {"status": "not_created", "engine": engine, "mode": mode}
@@ -72,10 +172,28 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False,
         node = Path("/dev/dri/renderD128")
         if node.exists():
             env.setdefault("RPA_RENDER_GROUP", str(node.stat().st_gid))
+    if gpu is not None:
+        if mode == "mesa":
+            env["RPA_RENDER_NODE"] = gpu["render_node"]
+            if "render_group" in gpu:
+                env["RPA_RENDER_GROUP"] = gpu["render_group"]
+        elif mode == "nvidia":
+            env["RPA_NVIDIA_DEVICE"] = gpu["id"]
+            # CDI names are resolved against the current host index; persistence uses the UUID.
+            env["RPA_NVIDIA_CDI"] = "nvidia.com/gpu=" + gpu["index"]
     project = "rpa-" + sha256(os.fsencode(workspace)).hexdigest()[:12] + "-" + mode
     service = "nvidia-cdi" if mode == "nvidia" and not docker else mode
     engine_command = command[:]
-    command += ["compose", "-p", project, "--profile", service, "-f", str(folder / "compose.yml")]
+    provider = shutil.which("podman-compose") if not docker and sys.platform.startswith("linux") else None
+    profile_args = ["--profile", service]
+    if provider:
+        help_text = subprocess.run([provider, "--help"], capture_output=True, text=True, timeout=10, check=True).stdout
+        if "--profile" not in help_text:
+            profile_args = []
+    command = ([provider] if provider else command + ["compose"]) + [
+        "-p", project, *profile_args, "-f", str(folder / "compose.yml")]
+    if not docker and sys.platform.startswith("linux") and mode == "mesa" and env.get("RPA_USERNS"):
+        env["RPA_RENDER_GROUP"] = "keep-groups"
     logpath = folder / f"{engine}-{mode}.log"
 
     def run(args, *, output=False, check=True):
@@ -111,7 +229,15 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False,
         run(["stop", service])
         return None
     if not live:
-        run(["up", "-d", "--build", service])
+        try:
+            run(["up", "-d", "--build", service])
+        except RuntimeError as exc:
+            if mode == "mesa" and sys.platform == "darwin":
+                raise ValueError("Podman Mesa failed. Check that the selected Podman Machine uses libkrun, "
+                                 f"exposes /dev/dri/renderD128 and can access it. See {logpath.name}.") from exc
+            if mode != "cpu":
+                raise ValueError(f"{engine.title()} {mode} failed. Check the host GPU device and runtime. See {logpath.name}.") from exc
+            raise
     host, port = _vnc_binding(run, engine_command, project, service, docker, env, logpath)
     if live:
         if not password:
@@ -191,9 +317,9 @@ def live_connection_info(workspace):
     if not path.is_file():
         raise ValueError("Start this sandbox before using desktop tools.")
     state = json.loads(path.read_text())
-    if state.get("status") != "running" or state.get("mode") != "cpu":
+    if state.get("status") != "running" or state.get("mode") not in GRAPHICS_MODES:
         raise ValueError("Start this sandbox before using desktop tools.")
-    host, port, password = compose(workspace, engine=state["engine"], mode="cpu", live=True)
+    host, port, password = compose(workspace, engine=state["engine"], mode=state["mode"], live=True)
     return {"host": host, "port": port, "password": password}
 
 
@@ -210,33 +336,69 @@ def write_json(path, data):
             temporary.unlink(missing_ok=True)
 
 
-def manage(workspace, action, engine="docker", mode="cpu", *, connection=False):
+def manage(workspace, action, engine="docker", mode="cpu", *, connection=False, device_id=None):
     if action == "status":
-        return _manage(workspace, action, engine, mode, connection=connection)
+        return _manage(workspace, action, engine, mode, connection=connection, device_id=device_id)
     from shared_worker import locked
     config = Path(workspace).resolve() / "config"
     config.mkdir(parents=True, exist_ok=True)
     with locked(config / "sandbox-operation.lock"):
-        return _manage(workspace, action, engine, mode, connection=connection)
+        return _manage(workspace, action, engine, mode, connection=connection, device_id=device_id)
 
 
-def _manage(workspace, action, engine="docker", mode="cpu", *, connection=False):
+def _manage(workspace, action, engine="docker", mode="cpu", *, connection=False, device_id=None):
     if action not in ("start", "stop", "status", "dispose"):
         raise ValueError("Choose start, stop, status, or dispose.")
     workspace = Path(workspace).resolve()
     state_file = workspace / "config/sandbox.json"
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
+    if engine not in ("docker", "podman"):
+        raise ValueError("Choose docker or podman.")
+    profiles = workspace / "sandbox" / "volumes" / engine
+    modes = tuple(item for item in GRAPHICS_MODES if (profiles / item / "home").is_dir())
     if action == "dispose":
-        return compose(workspace, engine=engine, mode="cpu", dispose=True)
+        for item in dict.fromkeys((*modes, state.get("mode", "cpu"))):
+            if item not in GRAPHICS_MODES:
+                raise ValueError("The saved sandbox graphics mode is invalid.")
+            compose(workspace, engine=engine, mode=item, dispose=True)
+        return None
+    if action == "start":
+        if reason := graphics_platform_error(engine, mode):
+            raise ValueError(reason)
+        for item in modes:
+            if item != mode and compose(workspace, engine=engine, mode=item, status=True)["status"] == "running":
+                raise ValueError("Stop the current workspace container before changing graphics mode.")
     if action == "start" and state.get("status") == "running" and (engine, mode) != (state.get("engine"), state.get("mode")):
         raise ValueError("Stop the current workspace container before changing engine or graphics mode.")
     if action != "start":
         engine, mode = state.get("engine", engine), state.get("mode", mode)
     if action == "status":
-        return compose(workspace, engine=engine, mode=mode, status=True)
+        result = compose(workspace, engine=engine, mode=mode, status=True)
+        result["device_id"] = state.get("device_id")
+        result["available_gpu_devices"] = [
+            {name: item[name] for name in ("id", "name", "mode")}
+            for candidate in ("mesa", "nvidia") for item in gpu_inventory(engine, candidate)]
+        return result
     if action == "stop" and not state_file.exists():
         return {"status": "not_created"}
-    result = compose(workspace, engine=engine, mode=mode, stop=action == "stop")
+    gpu = None
+    if action == "start":
+        requested = device_id
+        if requested is None and mode != "cpu":
+            requested = state.get("gpu_pins", {}).get(f"{engine}:{mode}")
+        gpu = select_gpu(engine, mode, requested)
+        selected = gpu["id"] if gpu else None
+        if state.get("status") == "running" and state.get("device_id") != selected:
+            raise ValueError("Stop the current workspace container before changing its GPU.")
+        if gpu is not None:
+            state.setdefault("gpu_pins", {})[f"{engine}:{mode}"] = selected
+        state["device_id"] = selected
+        # Preserve the attempted mode for status/stop even if readiness fails after Compose starts.
+        if (engine, mode) != (state.get("engine"), state.get("mode")):
+            state.update(engine=engine, mode=mode, status="starting")
+        if state.get("status") != "running":
+            write_json(state_file, state)
+    result = compose(workspace, engine=engine, mode=mode, stop=action == "stop", gpu=gpu)
     state.update(engine=engine, mode=mode, status="running" if result else "stopped")
     if result:
         host, port, password = result
@@ -262,8 +424,9 @@ def main():
     parser.add_argument("action", choices=("start", "stop", "status", "connection"))
     parser.add_argument("--engine", choices=("docker", "podman"), default="docker")
     parser.add_argument("--mode", choices=("cpu", "mesa", "nvidia"), default="cpu")
+    parser.add_argument("--device-id")
     args = parser.parse_args()
-    result = connection_info(args.workspace) if args.action == "connection" else manage(args.workspace, args.action, args.engine, args.mode)
+    result = connection_info(args.workspace) if args.action == "connection" else manage(args.workspace, args.action, args.engine, args.mode, device_id=args.device_id)
     print(json.dumps(result))
 
 

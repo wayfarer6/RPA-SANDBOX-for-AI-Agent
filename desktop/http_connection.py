@@ -31,7 +31,7 @@ def tailscale_origin(value):
 
 class DesktopHTTP:
     def __init__(self, *, port, remote_url, workspace, recordings, python, server, env, replay,
-                 isolated_root=None, isolated_engine="docker"):
+                 isolated_root=None, isolated_engine="docker", isolated_graphics="auto"):
         if os.name != "posix":
             raise ValueError("The built-in HTTP listener requires macOS or Linux. Use a separate VPS gateway on Windows.")
         if type(port) is not int or not 1024 <= port <= 65535:
@@ -45,7 +45,7 @@ class DesktopHTTP:
             profile = Profile(str(python), str(server), str(workspace), str(recordings), endpoint, replay)
         else:
             profile = Profile.isolated(str(python), str(server), isolated_root,
-                                       engine=isolated_engine, allow_replay=replay)
+                                       engine=isolated_engine, graphics=isolated_graphics, allow_replay=replay)
         digest = sha256(self.token.encode()).hexdigest()
         self.listener = Gateway(port, {self.remote_url} if self.remote_url else set(),
                                 {"default": profile}, {digest: ("default",)},

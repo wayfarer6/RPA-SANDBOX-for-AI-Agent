@@ -94,7 +94,8 @@ def serve():
             raise ValueError("The isolated MCP engine must be Docker or Podman.")
         if not (SERVER / "isolated.py").is_file():
             raise RuntimeError("This app package lacks the private agent sandbox server.")
-        isolation = {"RPA_ISOLATED_ROOT": str(isolated_root()), "RPA_ISOLATED_ENGINE": engine}
+        isolation = {"RPA_ISOLATED_ROOT": str(isolated_root()), "RPA_ISOLATED_ENGINE": engine,
+                     "RPA_ISOLATED_GRAPHICS": "auto"}
     with Listener(("127.0.0.1", profile.get("mcp_port", config["port"])), Client) as listener:
         listener.isolation = isolation
         token_field = "mcp_isolated_token" if isolation else "token"

@@ -100,7 +100,8 @@ TOOLS = [
     tool("rpa_sandbox_status", "Inspect the workspace Docker/Podman container."),
     tool("rpa_sandbox_start", "Create or start the workspace Ubuntu VNC container and connect replay to it. May build an image on first use.",
          {"engine": {"type": "string", "enum": ["docker", "podman"]},
-          "mode": {"type": "string", "enum": ["cpu", "mesa", "nvidia"]}}, read_only=False),
+          "mode": {"type": "string", "enum": ["cpu", "mesa", "nvidia"]},
+          "device_id": {"type": "string", "maxLength": 48, "description": "GPU ID from sandbox status."}}, read_only=False),
     tool("rpa_sandbox_stop", "Stop the workspace container, preserving its home volume.", read_only=False),
     tool(PROMPT_NAME, "Read the RPA Sandbox skill for choosing recordings, credential setup, "
          "replay, and OCR handover."),
@@ -353,7 +354,7 @@ def _call_tool(params):
                 raise ValueError("Set RPA_WORKSPACE to the absolute workspace path.")
             from sandbox_runtime import manage
             if os.environ.get("RPA_ISOLATED_WORKER") == "1":
-                arguments = {**arguments, "engine": os.environ["RPA_ISOLATED_ENGINE"], "mode": "cpu"}
+                arguments = {**arguments, "engine": os.environ["RPA_ISOLATED_ENGINE"]}
             result = manage(workspace, name.removeprefix("rpa_sandbox_"), **arguments)
         elif name in AUTHORING_NAMES:
             result, image = authoring.call(name, recordings() if name == "rpa_record_start" else None, arguments)

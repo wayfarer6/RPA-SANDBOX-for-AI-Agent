@@ -20,7 +20,7 @@ from uuid import uuid4
 import server as api
 from broker import WorkspaceConnection, WorkspaceTransportError
 from isolated_viewer import configured_port, Grants, TICKET_TTL
-from sandbox_runtime import manage, write_json
+from sandbox_runtime import GPU_ID, GRAPHICS_MODES, graphics_platform_error, manage, write_json
 from shared_worker import MAX_LINE, locked, request_environment
 
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
@@ -66,15 +66,19 @@ def definitions(viewer_port=None):
         if name == START:
             schema["properties"] = {**AUTH, "action": {"type": "string", "enum": ["start", "allocate"]},
                                     "agent_name": {"type": "string", "minLength": 1, "maxLength": 80},
-                                    "sandbox_name": {"type": "string", "minLength": 1, "maxLength": 80}}
+                                    "sandbox_name": {"type": "string", "minLength": 1, "maxLength": 80},
+                                    "mode": {"type": "string", "enum": list(GRAPHICS_MODES), "default": "cpu",
+                                             "description": "For start only. Use a mode advertised by sandbox status."},
+                                    "device_id": {"type": "string", "pattern": "^" + GPU_ID + "$",
+                                                  "description": "Optional exact ID from available_gpu_devices; GPU start only."}}
             schema["oneOf"] = [
                 {"required": ["action", "agent_name"], "properties": {"action": {"const": "allocate"}},
-                 "not": {"anyOf": [{"required": ["sandbox_id"]}, {"required": ["sandbox_token"]}]}},
+                 "not": {"anyOf": [{"required": ["sandbox_id"]}, {"required": ["sandbox_token"]}, {"required": ["mode"]}, {"required": ["device_id"]}]}},
                 {"required": list(AUTH), "properties": {"action": {"const": "start"}},
                  "not": {"anyOf": [{"required": ["agent_name"]}, {"required": ["sandbox_name"]}]}},
             ]
             entry["description"] = ("Use action=allocate with agent_name and optional sandbox_name to obtain a private UUID and token. "
-                                    "With the saved UUID and token instead, start that sandbox's desktop.")
+                                    "With the saved UUID and token, start in CPU mode by default, or request an operator-enabled GPU mode. Never falls back to CPU.")
             continue
         if name == "rpa_record_start":
             schema["properties"].pop("browser", None)
@@ -136,6 +140,10 @@ class Isolated:
         self.engine = env.get("RPA_ISOLATED_ENGINE", "docker")
         if self.engine not in ("docker", "podman"):
             raise ValueError("Choose docker or podman for RPA_ISOLATED_ENGINE.")
+        gpu_mode = env.get("RPA_ISOLATED_GRAPHICS", "cpu")
+        if gpu_mode not in (*GRAPHICS_MODES, "auto"):
+            raise ValueError("RPA_ISOLATED_GRAPHICS must be auto, cpu, mesa, or nvidia.")
+        self.graphics_mode = gpu_mode
         self.limit = int(env.get("RPA_ISOLATED_LIMIT", "8"))
         if not 1 <= self.limit <= 128:
             raise ValueError("RPA_ISOLATED_LIMIT must be between 1 and 128.")
@@ -156,6 +164,11 @@ class Isolated:
         self.clients = {}
         self.dispatch_lock = threading.Lock()
         self.workspace_python = {}
+
+    def allowed_modes(self, engine):
+        return [mode for mode in GRAPHICS_MODES
+                if (mode == "cpu" or self.graphics_mode in ("auto", mode))
+                and not graphics_platform_error(engine, mode)]
 
     def create(self, name, sandbox_name=None):
         name = visible_name(name, "agent_name")
@@ -298,9 +311,20 @@ class Isolated:
                         response = self.dispose(root, engine, request)
                     else:
                         if name == START:
-                            if values.pop("action", "start") != "start" or values:
-                                raise ValueError("Start by supplying just your sandbox UUID and token.")
-                            values.update(engine=engine, mode="cpu")
+                            mode = values.pop("mode", "cpu")
+                            device = values.pop("device_id", None)
+                            if "device_id" in args and (mode == "cpu" or not isinstance(device, str)
+                                                         or not re.fullmatch(GPU_ID, device)):
+                                raise ValueError("Use a GPU device_id reported by sandbox status.")
+                            if values.pop("action", "start") != "start" or values or mode not in GRAPHICS_MODES:
+                                raise ValueError("Start with your sandbox UUID/token and optionally mode: cpu, mesa, or nvidia.")
+                            if reason := graphics_platform_error(engine, mode):
+                                raise ValueError(reason)
+                            if mode not in self.allowed_modes(engine):
+                                raise ValueError("This graphics mode is not enabled for this MCP profile.")
+                            values.update(engine=engine, mode=mode)
+                            if device is not None:
+                                values["device_id"] = device
                         if name == "rpa_record_start":
                             values["browser"] = False
                         open_viewer = values.pop("open_viewer", False) if name == "rpa_sandbox_status" else False
@@ -311,6 +335,11 @@ class Isolated:
                         if name == "rpa_sandbox_status" and response.get("result", {}).get("isError") is False:
                             status = json.loads(response["result"]["content"][0]["text"])
                             status.update(control_status(root))
+                            status["allowed_modes"] = self.allowed_modes(engine)
+                            if "available_gpu_devices" in status:
+                                status["available_gpu_devices"] = [
+                                    device for device in status["available_gpu_devices"]
+                                    if device["mode"] in status["allowed_modes"]]
                             status["viewer_available"] = bool(self.grants) and status["status"] == "running" and not status["human_control"]
                             if open_viewer and status["human_control"]:
                                 status.update(control_result())

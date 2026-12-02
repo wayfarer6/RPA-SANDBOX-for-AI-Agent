@@ -11,8 +11,8 @@ sys.path.insert(0, str(server))
 from sandbox_runtime import manage
 
 
-def compose(workspace, mode="cpu", stop=False, *, engine="docker"):
-    return manage(workspace, "stop" if stop else "start", engine, mode, connection=True)
+def compose(workspace, mode="cpu", stop=False, *, engine="docker", device_id=None):
+    return manage(workspace, "stop" if stop else "start", engine, mode, connection=True, device_id=device_id)
 
 
 
@@ -21,8 +21,9 @@ def main(engine):
     parser.add_argument("workspace", type=Path)
     parser.add_argument("--mode", choices=("cpu", "mesa", "nvidia"), default="cpu")
     parser.add_argument("--stop", action="store_true")
+    parser.add_argument("--device-id")
     args = parser.parse_args()
-    print(manage(args.workspace, "stop" if args.stop else "start", engine, args.mode))
+    print(manage(args.workspace, "stop" if args.stop else "start", engine, args.mode, device_id=args.device_id))
 
 
 if __name__ == "__main__":

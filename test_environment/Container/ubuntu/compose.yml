@@ -24,7 +24,7 @@ services:
     <<: *desktop
     profiles: [mesa]
     devices:
-      - /dev/dri/renderD128:/dev/dri/renderD128
+      - "${RPA_RENDER_NODE:-/dev/dri/renderD128}:${RPA_RENDER_NODE:-/dev/dri/renderD128}"
     group_add:
       - "${RPA_RENDER_GROUP:-65534}"
   nvidia:
@@ -35,7 +35,7 @@ services:
         reservations:
           devices:
             - driver: nvidia
-              count: all
+              device_ids: ["${RPA_NVIDIA_DEVICE:-0}"]
               capabilities: [gpu]
   nvidia-cdi:
     <<: *desktop

@@ -125,7 +125,7 @@ class Profile:
     isolated_root: str | None = None
 
     @classmethod
-    def isolated(cls, python, server, root, *, engine="docker", limit=8, allow_replay=False):
+    def isolated(cls, python, server, root, *, engine="docker", limit=8, allow_replay=False, graphics="cpu"):
         raw = Path(root)
         directory = Path(absolute(str(raw), "workspace"))
         metadata = directory.stat()
@@ -135,7 +135,10 @@ class Profile:
             raise ValueError("Choose docker or podman and an isolated_limit between 1 and 128.")
         if type(allow_replay) is not bool:
             raise ValueError("allow_replay must be a boolean.")
+        if graphics not in ("auto", "cpu", "mesa", "nvidia"):
+            raise ValueError("isolated_graphics must be auto, cpu, mesa, or nvidia.")
         env = {"RPA_ISOLATED_ROOT": str(directory), "RPA_ISOLATED_ENGINE": engine,
+               "RPA_ISOLATED_GRAPHICS": graphics,
                "RPA_ISOLATED_LIMIT": str(limit), "RPA_REPLAY_TIMEOUT": "120"}
         return cls(str(python), str(server), str(directory), "", env, allow_replay, str(directory))
 
@@ -157,6 +160,13 @@ class Profile:
                 return False
             return all(isinstance(arguments[key], str) and 1 <= len(arguments[key]) <= 80
                        for key in arguments.keys() - {"action"})
+        if name == "rpa_sandbox_start" and (
+                arguments.keys() - credentials - {"mode", "action", "device_id"}
+                or arguments.get("action", "start") != "start"
+                or arguments.get("mode", "cpu") not in ("cpu", "mesa", "nvidia")
+                or ("device_id" in arguments and (arguments.get("mode") not in ("mesa", "nvidia")
+                    or not isinstance(arguments["device_id"], str) or not 1 <= len(arguments["device_id"]) <= 48))):
+            return False
         if name == "rpa_sandbox_stop" and arguments.keys() != credentials:
             return False
         if name == "rpa_sandbox_remove" and (
@@ -197,13 +207,13 @@ def load_config(path):
         if not SLUG.fullmatch(name) or not isinstance(value, dict):
             raise ValueError("Invalid environment name or configuration fields.")
         if "isolated_root" in value:
-            if set(value) - {"isolated_root", "isolated_engine", "isolated_limit", "allow_replay"}:
+            if set(value) - {"isolated_root", "isolated_engine", "isolated_limit", "isolated_graphics", "allow_replay"}:
                 raise ValueError("An isolated profile must not include fixed workspace, recordings, or VNC settings.")
             root = value["isolated_root"]
             if not isinstance(root, str):
                 raise ValueError("isolated_root must be an absolute path.")
             profile = Profile.isolated(python, server, root, engine=value.get("isolated_engine", "docker"),
-                                       limit=value.get("isolated_limit", 8),
+                                       limit=value.get("isolated_limit", 8), graphics=value.get("isolated_graphics", "cpu"),
                                        allow_replay=value.get("allow_replay", False))
             locations = [Path(profile.isolated_root)]
         else:

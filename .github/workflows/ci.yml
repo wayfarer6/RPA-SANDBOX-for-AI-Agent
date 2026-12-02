@@ -33,6 +33,7 @@ jobs:
           python3 -m unittest discover -s tests -p test_run_actor.py
           python3 -m unittest discover -s tests -p test_recorder_studio.py
           python3 tests/test_sandbox_runtime.py
+          python3 -B tests/test_gpu_device_selection.py
           python3 -m unittest discover -s tests -p test_collection_editing.py
           python3 -m unittest discover -s tests -p test_desktop_activity.py
           python3 -m unittest discover -s tests -p 'test_isolated*.py'

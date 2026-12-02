@@ -104,3 +104,7 @@ rpa-sandbox sandbox show YOUR_SANDBOX_UUID
 The commands print JSON. Lists and details include the sandbox and agent names, creation time and last-used time (UTC, or null if never used). `create` allocates a UUID and reserves capacity, but does not start a desktop and does not print a token. Only `sandbox show YOUR_SANDBOX_UUID --include-token` reveals a token, so run it in a private terminal only when necessary and put it directly into protected agent credentials. Do not paste it into chat, CI logs or tickets. If there is more than one isolated profile, select one explicitly before the subcommand, for example `rpa-sandbox sandbox --profile agent-sandboxes list`.
 
 Run `rpa-sandbox sandbox dispose YOUR_SANDBOX_UUID --confirm` only when permanent deletion is intended. It removes the sandbox data and invalidates its credentials. To pause instead, use the existing MCP `rpa_sandbox_stop` tool.
+
+### Agent sandbox GPU
+
+CPU is the default. Operators can set `isolated_graphics` to `mesa` or `nvidia` in an isolated environment. Agents can request the enabled mode using `rpa_sandbox_start` with their existing UUID/token. Stop the current container before switching modes. Container home volumes are separate per mode; the workspace UUID and token stay the same. Status `allowed_modes` lists requestable modes, not proof of device acceleration.
