@@ -21,9 +21,30 @@ spec.loader.exec_module(module)
 Gateway, Profile, origin = module.Gateway, module.Profile, module.origin
 
 
+def _smoke_report(stage, error):
+    """Keep production diagnostics private; CI needs only exception types and frames."""
+    if error is None or os.environ.get("RPA_ELECTRON_HTTP_TEST_DIAGNOSTICS") != "1":
+        return
+    from traceback import extract_tb
+    frames = " > ".join(f"{Path(f.filename).name}:{f.lineno} ({f.name})"
+                        for f in extract_tb(error.__traceback__))
+    print(f"HTTP Windows {stage}: {type(error).__name__}; errno={getattr(error, 'errno', None)};"
+          f" winerror={getattr(error, 'winerror', None)}; {frames}", file=sys.stderr, flush=True)
+
+
 class WindowsDesktopGateway(Gateway):
     allow_reuse_address = False
     allow_reuse_port = False
+
+    def handle_error(self, request, client_address):
+        _smoke_report("request", sys.exc_info()[1])
+
+    def start_session(self, name, digest):
+        try:
+            return super().start_session(name, digest)
+        except Exception as error:
+            _smoke_report("session startup", error)
+            raise
 
     def server_bind(self):
         self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
@@ -100,6 +121,7 @@ class WindowsUpstream:
                         raise ValueError("Unexpected desktop worker response.")
                 self.results.put((result, None))
             except Exception as error:
+                _smoke_report("worker exchange", error)
                 self.results.put((None, error))
                 return
 
@@ -127,8 +149,14 @@ class WindowsUpstream:
             pass
         self.worker.join(timeout=2)
         if not self.worker.is_alive():
-            self.process.stdin.close()
-            self.process.stdout.close()
+            # An already-dead worker can leave a pending write buffered on
+            # stdin. Closing it must not suppress the gateway's HTTP response.
+            try:
+                self.process.stdin.close()
+            except OSError as error:
+                _smoke_report("worker stdin close", error)
+            finally:
+                self.process.stdout.close()
         try:
             self.process.wait(timeout=2)
         except TimeoutExpired:
