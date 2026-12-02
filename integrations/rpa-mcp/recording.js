@@ -372,7 +372,8 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
                 "--ocr-retries", String(config.get("ocrRetries")),
             ], {
                 stdio: ["ignore", "pipe", "pipe"],
-                env: { ...process.env, RPA_VSIX_MANUAL_HISTORY: "1", ...(password === undefined ? {} : { VNC_PASSWORD: password }) },
+                env: { ...process.env, RPA_WORKSPACE: directory.fsPath, RPA_VSIX_MANUAL_HISTORY: "1",
+                    ...(password === undefined ? {} : { VNC_PASSWORD: password }) },
             });
             recorderGui = gui;
             let loadError = "";

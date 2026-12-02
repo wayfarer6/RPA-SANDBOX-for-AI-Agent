@@ -5,7 +5,7 @@ import os
 import stat
 import tempfile
 import time
-from unicodedata import category, normalize
+from unicodedata import category
 from urllib.parse import unquote
 
 from sandbox_runtime import GRAPHICS_MODES
@@ -27,11 +27,12 @@ class Rejected(ValueError):
 
 def filename(encoded):
     try:
-        name = normalize("NFC", unquote(encoded, errors="strict"))
+        name = unquote(encoded, errors="strict")
+        length = len(name.encode("utf-8"))
     except UnicodeError as exc:
         raise Rejected(400, "Invalid file name.") from exc
-    if (not name or len(name.encode("utf-8")) > 180 or name.startswith(".") or name != name.strip()
-            or not all(category(c)[0] in "LMN" or c in " -_.()" for c in name)):
+    if (not name or length > 180 or name.startswith(".") or name != name.strip()
+            or any(category(c)[0] == "C" or c in '/\\:*?"<>|' for c in name)):
         raise Rejected(400, "Invalid file name.")
     return name
 
@@ -140,3 +141,124 @@ def upload(workspace, name, length, stream, finish):
                     os.link(scratch.name, name, dst_dir_fd=directory, follow_symlinks=False)
                 except FileExistsError as exc:
                     raise Rejected(409, "A file with this name already exists.") from exc
+
+
+# Shared by the capability viewer and the authenticated recorder sidebar.
+FILES_HTML = '''<details id="rpa-files" hidden>
+<summary><strong>Files</strong> <small>RPA Exchange</small></summary>
+<p>Put files in <strong>Home → RPA Exchange</strong> on the sandbox desktop to download them here.</p>
+<div id="rpa-file-drop"><label for="rpa-file-input">Choose or drop a file</label>
+<input id="rpa-file-input" type="file" aria-label="Choose a file to upload"></div>
+<div class="rpa-file-actions"><button id="rpa-upload" type="button" disabled>Upload</button>
+<button id="rpa-refresh" type="button">Refresh</button></div>
+<small>16 MiB per file · No overwrites</small>
+<p id="rpa-file-status" role="status" aria-live="polite"></p>
+<ul id="rpa-file-list" aria-label="Files in RPA Exchange"></ul>
+</details>
+<style>
+#rpa-files {padding:12px;border:1px solid #7777;border-radius:8px;margin:8px 0;min-width:0}
+#rpa-files summary {cursor:pointer} #rpa-files small {opacity:.8}
+#rpa-files p {margin:8px 0;line-height:1.4}
+#rpa-file-drop {padding:9px;border:1px dashed #888;border-radius:6px}
+#rpa-file-drop.rpa-drag {outline:2px solid #58a6ff}
+#rpa-file-input {display:block;max-width:100%;margin-top:5px}
+.rpa-file-actions {display:flex;gap:8px;margin:8px 0}
+#rpa-file-list {list-style:none;padding:0;margin:0;max-height:220px;overflow:auto}
+#rpa-file-list li {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #7776}
+#rpa-file-list li span {overflow-wrap:anywhere;min-width:0}
+#rpa-file-list li button {width:auto;flex:none}
+</style>'''
+FILES_JS = '''
+{
+const files = document.querySelector("#rpa-files");
+if (files) {
+  const note = document.querySelector("#rpa-file-status");
+  const input = document.querySelector("#rpa-file-input");
+  const upload = document.querySelector("#rpa-upload");
+  const drop = document.querySelector("#rpa-file-drop");
+  const list = document.querySelector("#rpa-file-list");
+  const endpoint = files.dataset.endpoint || "./files";
+  let csrf, pending;
+  const request = (path, options = {}) => fetch(endpoint + path, {
+    credentials: "same-origin", ...options,
+    headers: {"X-RPA-File-Transfer": "1", ...options.headers}
+  });
+  async function check(r) {
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "File exchange is unavailable.");
+    return r;
+  }
+  const formatSize = size => size >= 1048576 ? (size / 1048576).toFixed(1) + " MiB"
+    : size >= 1024 ? (size / 1024).toFixed(1) + " KiB" : size + " B";
+  async function refresh() {
+    const data = await (await check(await request(""))).json();
+    csrf = data.csrf;
+    const items = data.files.map(({name, size}) => {
+      const li = document.createElement("li"), label = document.createElement("span");
+      const button = document.createElement("button");
+      label.textContent = name + " · " + formatSize(size);
+      button.type = "button";
+      button.textContent = "Download";
+      button.setAttribute("aria-label", "Download " + name);
+      li.append(label, button);
+      button.onclick = async () => {
+        button.disabled = true;
+        note.textContent = "Preparing " + name + "…";
+        try {
+          const data = await (await check(await request("/" + encodeURIComponent(name)))).blob();
+          const url = URL.createObjectURL(data);
+          const link = Object.assign(document.createElement("a"), {href:url, download:name, hidden:true});
+          document.body.append(link);
+          link.click();
+          setTimeout(() => { link.remove(); URL.revokeObjectURL(url); }, 60000);
+          note.textContent = "Download requested: " + name + ". Check your browser downloads.";
+        } catch (e) { note.textContent = e.message; }
+        finally { button.disabled = false; }
+      };
+      return li;
+    });
+    if (!items.length) {
+      const empty = document.createElement("li");
+      empty.textContent = "No downloadable files. Save a file to RPA Exchange and select Refresh.";
+      items.push(empty);
+    }
+    list.replaceChildren(...items);
+  }
+  const refreshList = () => refresh().catch(e => { note.textContent = e.message; });
+  files.hidden = false;
+  if (files.open) refreshList();
+  files.addEventListener("toggle", () => { if (files.open) refreshList(); });
+  document.querySelector("#rpa-refresh").onclick = refreshList;
+  const select = file => {
+    pending = file;
+    upload.disabled = !file;
+    note.textContent = file ? "Ready to upload: " + file.name : "";
+  };
+  input.onchange = () => select(input.files[0]);
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("rpa-drag"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("rpa-drag"));
+  drop.addEventListener("drop", e => {
+    e.preventDefault();
+    drop.classList.remove("rpa-drag");
+    select(e.dataTransfer.files[0]);
+  });
+  upload.onclick = async () => {
+    const file = pending;
+    if (!file) return;
+    if (file.size > 16 * 1024 * 1024) { note.textContent = "File exceeds the 16 MiB limit."; return; }
+    upload.disabled = true;
+    note.textContent = "Uploading " + file.name + "…";
+    try {
+      if (!csrf) await refresh();
+      await check(await request("/" + encodeURIComponent(file.name), {
+        method:"POST", headers:{"Content-Type":"application/octet-stream", "X-RPA-CSRF":csrf},
+        body:file
+      }));
+      if (pending === file) { input.value = ""; pending = undefined; }
+      note.textContent = "Uploaded to RPA Exchange: " + file.name;
+      await refresh();
+    } catch (e) { note.textContent = e.message; }
+    finally { upload.disabled = !pending; }
+  };
+}
+}
+'''

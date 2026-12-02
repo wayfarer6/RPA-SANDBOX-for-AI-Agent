@@ -51,7 +51,8 @@ import sys
 import tempfile
 import threading
 import time
-from urllib.parse import parse_qs, urlencode, urlparse, urlsplit
+from urllib.parse import parse_qs, quote, urlencode, urlparse, urlsplit
+from contextlib import contextmanager
 import urllib.request
 import webbrowser
 import zlib
@@ -4535,6 +4536,7 @@ _RPA_SHELL_HTML = """<!doctype html>
       <button class="btn-icon" id="btnCollapse" title="Collapse / Expand Sidebar">▶</button>
     </div>
     <div class="sb-body">
+      <!-- RPA_FILE_EXCHANGE -->
       <div class="card">
         <div class="card-title">Start here</div>
         <div class="hint">VNC target: <strong id="targetLabel">Loading…</strong></div>
@@ -6312,6 +6314,26 @@ _NOVNC_CREDENTIAL_BOOTSTRAP = """
 """
 
 
+def _recorder_file_binding(web_target):
+    """Bind transfers to the explicitly selected, running managed workspace."""
+    raw = os.environ.get("RPA_WORKSPACE")
+    if os.name != "posix" or not raw or not os.path.isabs(raw) or not web_target:
+        return None
+    try:
+        import viewer_files
+        from isolated_viewer import generation
+        workspace = Path(raw).resolve(strict=True)
+        epoch = generation(workspace)
+        state = json.loads((workspace / "config/sandbox.json").read_text(encoding="utf-8"))
+        if not epoch or (state.get("host"), state.get("port")) != tuple(web_target):
+            return None
+        if generation(workspace) != epoch:
+            return None
+        return workspace, epoch, generation, viewer_files
+    except (ImportError, OSError, ValueError, RuntimeError):
+        return None
+
+
 class RpaWebServer:
     """noVNC 사이드바 툴바 UI + .py 스크립트 선택/실행 + 가상키보드 ROI / 크레덴셜 API + Same-Origin noVNC 프록시."""
 
@@ -6321,6 +6343,9 @@ class RpaWebServer:
         self.web_target = web_target
         self.web_token = web_token
         self.web_password = web_password
+        self.file_binding = _recorder_file_binding(web_target) if web_assets and web_token else None
+        self.file_csrf = secrets.token_urlsafe(32)
+        self.file_slots = threading.BoundedSemaphore(4)
         self.bridge = bridge
         self.novnc_port = novnc_port
         self.listen_port = listen_port
@@ -6407,8 +6432,82 @@ class RpaWebServer:
                 raw = self.rfile.read(ln)
                 return json.loads(raw.decode("utf-8"))
 
+            def _file_exchange(self, path, *, write=False):
+                self.close_connection = True
+                origin = f"http://127.0.0.1:{server_ref.port}"
+                binding = server_ref.file_binding
+                if (not binding or not self._browser_allowed()
+                        or self.headers.get("Host") != origin.removeprefix("http://")
+                        or self.headers.get("X-RPA-File-Transfer") != "1"
+                        or self.headers.get("Sec-Fetch-Site") not in (None, "same-origin")
+                        or self.headers.get("Origin") not in (None, origin)
+                        or (write and (self.headers.get("Origin") != origin
+                            or not hmac.compare_digest(server_ref.file_csrf.encode(),
+                                                       self.headers.get("X-RPA-CSRF", "").encode())))):
+                    return self._send_json(403, {"error": "File exchange is not authorized."})
+                workspace, epoch, generation, exchange = binding
+
+                def current():
+                    if generation(workspace) != epoch:
+                        raise exchange.Rejected(409, "The sandbox changed. Reopen the recorder to reconnect Files.")
+
+                @contextmanager
+                def finish():
+                    from human_control import input_guard
+                    with input_guard(workspace, expected=epoch[2]):
+                        current()
+                        yield
+
+                if not server_ref.file_slots.acquire(blocking=False):
+                    return self._send_json(429, {"error": "Too many file transfers."})
+                try:
+                    current()
+                    if path == "/api/files" and not write:
+                        files = exchange.list_files(workspace)
+                        current()
+                        return self._send_json(200, {"files": files, "csrf": server_ref.file_csrf})
+                    if not path.startswith("/api/files/"):
+                        raise exchange.Rejected(400, "Choose a file first.")
+                    leaf = exchange.filename(path[len("/api/files/"):])
+                    if write:
+                        lengths = self.headers.get_all("Content-Length") or []
+                        if (len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdecimal()
+                                or len(lengths[0]) > 10 or self.headers.get("Expect")
+                                or self.headers.get("Transfer-Encoding")
+                                or self.headers.get_content_type() != "application/octet-stream"):
+                            raise exchange.Rejected(400, "A binary upload with declared length is required.")
+                        length = int(lengths[0])
+                        if length > exchange.MAX_FILE:
+                            raise exchange.Rejected(413, "File exceeds the 16 MiB limit.")
+                        self.connection.settimeout(5)
+                        exchange.upload(workspace, leaf, length, self.rfile, finish)
+                        return self._send_json(201, {"name": leaf})
+                    payload = exchange.download(workspace, leaf)
+                    current()
+                    self.connection.settimeout(10)
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/octet-stream")
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + quote(leaf, safe=""))
+                    self.send_header("X-Content-Type-Options", "nosniff")
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(payload)
+                except exchange.Rejected as exc:
+                    return self._send_json(exc.status, {"error": str(exc)})
+                except FileNotFoundError:
+                    return self._send_json(404, {"error": "File not found. Refresh the list."})
+                except TimeoutError:
+                    return self._send_json(408, {"error": "File transfer timed out."})
+                except (OSError, ValueError, RuntimeError):
+                    return self._send_json(403, {"error": "Could not access the sandbox's RPA Exchange folder."})
+                finally:
+                    server_ref.file_slots.release()
+
             def do_GET(self) -> None:
                 parsed = urlparse(self.path)
+                if parsed.path == "/api/files" or parsed.path.startswith("/api/files/"):
+                    return self._file_exchange(parsed.path)
                 if server_ref.web_assets:
                     prefix = "/session/"
                     if parsed.path.startswith(prefix) and hmac.compare_digest(parsed.path[len(prefix):], server_ref.web_token):
@@ -6463,8 +6562,25 @@ class RpaWebServer:
                     self.end_headers()
                     self.wfile.write(html)
                     return
+                if parsed.path == "/rpa-file-exchange.js" and server_ref.file_binding:
+                    script = server_ref.file_binding[3].FILES_JS.encode()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/javascript; charset=utf-8")
+                    self.send_header("Content-Length", str(len(script)))
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(script)
+                    return
+
                 if parsed.path in ("/", "/rpa"):
                     html = _RPA_SHELL_HTML.replace("__NOVNC_PORT__", str(cur_novnc_port))
+                    if server_ref.file_binding:
+                        files = server_ref.file_binding[3].FILES_HTML.replace(
+                            'id="rpa-files"', 'id="rpa-files" data-endpoint="/api/files"', 1)
+                        files += '<script type="module" src="/rpa-file-exchange.js"></script>'
+                    else:
+                        files = ""
+                    html = html.replace("<!-- RPA_FILE_EXCHANGE -->", files, 1)
                     if server_ref.web_assets:
                         retries = getattr(bridge, "ocr_retries", None)
                         if type(retries) is int and retries >= 0:
@@ -6546,6 +6662,9 @@ class RpaWebServer:
                     self.wfile.write(msg)
 
             def do_POST(self) -> None:
+                path = urlparse(self.path).path
+                if path == "/api/files" or path.startswith("/api/files/"):
+                    return self._file_exchange(path, write=True)
                 if server_ref.web_assets and (not self._allow_control(urlparse(self.path).path)
                         or self.headers.get_content_type() != "application/json"):
                     self._send_json(403, {"ok": False, "error": "Unauthorized session"})

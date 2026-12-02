@@ -53,10 +53,6 @@ try {
   location.replace((await r.json()).url);
 } catch { status.textContent = "This viewer link is invalid, expired, or already used. Request a new link."; }
 '''
-FILES_HTML = b'''<details id="files" hidden open>
-<summary>Files</summary><p>Sandbox home &rarr; RPA Exchange. Up to 16 MiB per file.</p>
-<input id="file-input" type="file" aria-label="Choose a file to upload"><button id="upload">Upload</button>
-<button id="refresh-files">Refresh</button><p id="file-status" role="status"></p><ul id="file-list"></ul></details>'''
 CLIENT = b'''import RFB from "./core/rfb.js";
 const status = document.querySelector("#status");
 const sidebar = document.querySelector("#sidebar");
@@ -88,64 +84,6 @@ try {
   rfb.addEventListener("securityfailure", () => { status.textContent = "Desktop authentication failed."; });
 } catch { status.textContent = "Desktop unavailable. Request a new viewer link."; }
 '''
-FILES_JS = b'''
-const files = document.querySelector("#files");
-const note = document.querySelector("#file-status");
-const input = document.querySelector("#file-input");
-let csrf;
-function request(path, options = {}) {
-  return fetch("./files" + path, {credentials: "same-origin", ...options,
-    headers: {"X-RPA-File-Transfer": "1", ...options.headers}});
-}
-async function check(r) {
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "File exchange is unavailable.");
-  return r;
-}
-async function refresh() {
-  const data = await (await check(await request(""))).json();
-  csrf = data.csrf;
-  const items = data.files.map(({name, size}) => {
-    const li = document.createElement("li"), button = document.createElement("button");
-    button.textContent = "Download " + name;
-    li.append(button, " " + size + " bytes");
-    button.onclick = async () => {
-      try {
-        const r = await check(await request("/" + encodeURIComponent(name)));
-        const url = URL.createObjectURL(await r.blob());
-        const a = Object.assign(document.createElement("a"), {href: url, download: name});
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 30000);
-        note.textContent = "Downloaded " + name;
-      } catch (e) { note.textContent = e.message; }
-    };
-    return li;
-  });
-  document.querySelector("#file-list").replaceChildren(...items);
-}
-files.hidden = false;
-refresh().catch(e => { note.textContent = e.message; });
-files.addEventListener("toggle", () => { if (files.open) refresh().catch(e => { note.textContent = e.message; }); });
-document.querySelector("#refresh-files").onclick = () => refresh().catch(e => { note.textContent = e.message; });
-document.querySelector("#upload").onclick = async ({currentTarget: button}) => {
-  const file = input.files[0];
-  if (!file) return;
-  if (file.size > 16 * 1024 * 1024) { note.textContent = "File exceeds the 16 MiB limit."; return; }
-  button.disabled = true;
-  try {
-    if (!csrf) await refresh();
-    await check(await request("/" + encodeURIComponent(file.name), {
-      method: "POST", headers: {"Content-Type": "application/octet-stream", "X-RPA-CSRF": csrf},
-      body: file
-    }));
-    input.value = "";
-    note.textContent = "Uploaded " + file.name;
-    await refresh();
-  } catch (e) { note.textContent = e.message; }
-  finally { button.disabled = false; }
-};
-'''
-
-
 
 def configured_port(env):
     value = env.get("RPA_VIEWER_PORT", "")
@@ -385,9 +323,9 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info, file_exc
                 return self.body(403)
             name, _, target, _, _, _ = result
             if not name:
-                return self.body(200, HTML.replace(b"<!--exchange-->", FILES_HTML if file_exchange else b""), "text/html; charset=utf-8")
+                return self.body(200, HTML.replace(b"<!--exchange-->", viewer_files.FILES_HTML.replace('id="rpa-files" hidden', 'id="rpa-files" hidden open', 1).encode() if file_exchange else b""), "text/html; charset=utf-8")
             if name == "viewer.js":
-                return self.body(200, CLIENT + (FILES_JS if file_exchange else b""), "text/javascript")
+                return self.body(200, CLIENT + (viewer_files.FILES_JS.encode() if file_exchange else b""), "text/javascript")
             if name == "files" or name.startswith("files/"):
                 return self.transfer(result)
             if name == "credentials":
