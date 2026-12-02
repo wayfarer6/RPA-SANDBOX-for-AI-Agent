@@ -13,7 +13,6 @@ from socketserver import TCPServer
 from subprocess import SubprocessError
 import threading
 import time
-from urllib.parse import quote
 
 import viewer_files
 
@@ -180,7 +179,7 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info, file_exc
             return self.headers.get("Host") == host and (
                 origin == f"http://{host}" if require_origin else origin in (None, f"http://{host}"))
 
-        def body(self, status, payload=b"", kind="text/plain; charset=utf-8", cookie=None, download=None):
+        def body(self, status, payload=b"", kind="text/plain; charset=utf-8", cookie=None):
             self.send_response(status)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(payload)))
@@ -191,15 +190,13 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info, file_exc
                              "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
                              "connect-src 'self' ws://127.0.0.1:" + str(self.server.server_port) +
                              "; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'")
-            if download:
-                self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + quote(download, safe=""))
             if cookie:
                 self.send_header("Set-Cookie", cookie)
             self.end_headers()
             self.wfile.write(payload)
 
         def lookup(self):
-            match = VIEW.fullmatch(self.path)
+            match = VIEW.fullmatch(self.path.partition("?")[0])
             if not match:
                 return None
             try:
@@ -223,8 +220,10 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info, file_exc
 
         def transfer(self, result, *, write=False):
             name, deadline, _, workspace, epoch, csrf = result
+            browser = not write and name.startswith("files/") and viewer_files.browser_download(
+                self.headers, self.path.partition("?")[2], csrf)
             if (not file_exchange or not (name == "files" or name.startswith("files/"))
-                    or self.headers.get("X-RPA-File-Transfer") != "1"
+                    or (not browser and self.headers.get("X-RPA-File-Transfer") != "1")
                     or self.headers.get("Sec-Fetch-Site") not in (None, "same-origin")):
                 return self.json_response(403, {"error": "File exchange is not authorized."})
             if write and (not self.valid_host(require_origin=True)
@@ -232,12 +231,15 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info, file_exc
                 return self.json_response(403, {"error": "File exchange is not authorized."})
             if not transfers.acquire(blocking=False):
                 return self.json_response(429, {"error": "Too many active file transfers."})
+            def current():
+                if deadline <= time.monotonic() or generation(workspace) != epoch:
+                    raise viewer_files.Rejected(403, "This viewer session expired.")
+
             @contextmanager
             def finish():
                 from human_control import input_guard
                 with input_guard(workspace, expected=epoch[2]):
-                    if deadline <= time.monotonic() or generation(workspace) != epoch:
-                        raise viewer_files.Rejected(403, "This viewer session expired.")
+                    current()
                     yield
 
             try:
@@ -252,19 +254,15 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info, file_exc
                 if write:
                     sizes = self.headers.get_all("Content-Length") or []
                     if (self.headers.get("Transfer-Encoding") or self.headers.get("Expect") or len(sizes) != 1 or not sizes[0].isascii()
-                            or not sizes[0].isdecimal() or len(sizes[0]) > 10
+                            or not sizes[0].isdecimal() or len(sizes[0]) > 20
                             or self.headers.get("Content-Type") != "application/octet-stream"):
                         raise viewer_files.Rejected(400, "A binary upload with declared length is required.")
                     size = int(sizes[0])
-                    if size > viewer_files.MAX_FILE:
-                        raise viewer_files.Rejected(413, "File exceeds the transfer limit.")
-                    self.connection.settimeout(5)
-                    viewer_files.upload(workspace, leaf, size, self.rfile, finish)
+                    self.connection.settimeout(30)
+                    viewer_files.upload(workspace, leaf, size, self.rfile, finish, current)
                     return self.json_response(201, {"name": leaf})
-                data = viewer_files.download(workspace, leaf)
-                if generation(workspace) != epoch:
-                    raise viewer_files.Rejected(403, "This viewer session expired.")
-                self.connection.settimeout(10)
+                with viewer_files.download(workspace, leaf) as (stream, length):
+                    return viewer_files.send_attachment(self, leaf, stream, length, current)
             except viewer_files.Rejected as exc:
                 return self.json_response(exc.status, {"error": str(exc)})
             except TimeoutError:
@@ -273,8 +271,6 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info, file_exc
                 return self.json_response(404, {"error": "File not found."})
             except (OSError, ValueError, RuntimeError, KeyError):
                 return self.json_response(403, {"error": "The exchange path or viewer session is unavailable."})
-            else:
-                return self.body(200, data, "application/octet-stream", download=leaf)
             finally:
                 transfers.release()
 

@@ -1,22 +1,21 @@
 """Bounded file exchange with one running sandbox's mounted desktop home."""
 from contextlib import ExitStack, contextmanager
+import errno
+import hmac
 import json
 import os
 import stat
 import tempfile
 import time
 from unicodedata import category
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 from sandbox_runtime import GRAPHICS_MODES
 from shared_worker import locked
 
 NAME = "RPA Exchange"
-MAX_FILE = 16 * 1024 * 1024
 MAX_FILES = 64
-MAX_BYTES = 64 * 1024 * 1024
 CHUNK = 65536
-TIMEOUT = 30
 
 
 class Rejected(ValueError):
@@ -74,9 +73,9 @@ def exchange(workspace, *, create=False):
 
 
 def inventory(directory):
-    files, byte_count, count = [], 0, 0
+    files, count = [], 0
     if directory is None:
-        return files, byte_count, count
+        return files, count
     with os.scandir(directory) as entries:
         for index, entry in enumerate(entries):
             if index >= MAX_FILES:
@@ -86,14 +85,13 @@ def inventory(directory):
                 info = entry.stat(follow_symlinks=False)
             except FileNotFoundError:
                 continue
-            byte_count += info.st_size if stat.S_ISREG(info.st_mode) else 0
             try:
                 valid = filename(entry.name.replace("%", "%25")) == entry.name
             except Rejected:
                 valid = False
-            if valid and stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size <= MAX_FILE:
+            if valid and stat.S_ISREG(info.st_mode) and info.st_nlink == 1:
                 files.append({"name": entry.name, "size": info.st_size})
-    return sorted(files, key=lambda f: f["name"].casefold()), byte_count, count
+    return sorted(files, key=lambda f: f["name"].casefold()), count
 
 
 def list_files(workspace):
@@ -101,6 +99,7 @@ def list_files(workspace):
         return inventory(directory)[0]
 
 
+@contextmanager
 def download(workspace, name):
     with exchange(workspace) as directory:
         if directory is None:
@@ -110,32 +109,76 @@ def download(workspace, name):
             info = os.fstat(stream.fileno())
             if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
                 raise Rejected(404, "File not found.")
-            if info.st_size > MAX_FILE:
-                raise Rejected(413, "File exceeds the transfer limit.")
-            data = stream.read(MAX_FILE + 1)
-            if len(data) > MAX_FILE:
-                raise Rejected(413, "File exceeds the transfer limit.")
-            return data
+            yield stream, info.st_size
 
 
-def upload(workspace, name, length, stream, finish):
+def browser_download(headers, query, csrf):
+    """Permit a normal browser download only from the authenticated same-origin page."""
+    return (headers.get("Sec-Fetch-Site") == "same-origin"
+            and hmac.compare_digest(query.encode(), b"download=" + csrf))
+
+
+def send_attachment(handler, name, stream, size, current):
+    """Stream a fixed-length attachment without materializing it in memory."""
+    current()
+    handler.connection.settimeout(30)
+    handler.send_response(200)
+    handler.send_header("Content-Type", "application/octet-stream")
+    handler.send_header("Content-Length", str(size))
+    handler.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + quote(name, safe=""))
+    handler.send_header("X-Content-Type-Options", "nosniff")
+    handler.send_header("Cache-Control", "no-store")
+    handler.send_header("Referrer-Policy", "no-referrer")
+    handler.end_headers()
+    remaining, check_at = size, time.monotonic() + 0.5
+    try:
+        while remaining:
+            if time.monotonic() >= check_at:
+                current()
+                check_at = time.monotonic() + 0.5
+            block = stream.read(min(remaining, CHUNK))
+            if not block:
+                break
+            handler.wfile.write(block)
+            remaining -= len(block)
+    except (OSError, ValueError, RuntimeError):
+        # Headers already went out; close instead of appending an error to the file.
+        handler.close_connection = True
+
+
+def write_chunk(stream, block):
+    try:
+        stream.write(block)
+    except OSError as exc:
+        if exc.errno in (errno.ENOSPC, errno.EDQUOT):
+            raise Rejected(507, "The sandbox disk is full or the disk quota was reached.") from exc
+        raise
+
+
+def upload(workspace, name, length, stream, finish, current):
     """Stage privately, then publish atomically without overwriting."""
     with tempfile.NamedTemporaryFile(dir=workspace / "config", prefix=".exchange-") as scratch:
-        deadline = time.monotonic() + TIMEOUT
-        remaining = length
+        current()
+        remaining, check_at = length, time.monotonic() + 0.5
         while remaining:
-            if time.monotonic() >= deadline:
-                raise Rejected(408, "Upload timed out.")
+            if time.monotonic() >= check_at:
+                current()
+                check_at = time.monotonic() + 0.5
             block = stream.read1(min(remaining, CHUNK))
             if not block:
                 raise Rejected(400, "Incomplete upload.")
-            scratch.write(block)
+            write_chunk(scratch, block)
             remaining -= len(block)
-        scratch.flush()
+        try:
+            scratch.flush()
+        except OSError as exc:
+            if exc.errno in (errno.ENOSPC, errno.EDQUOT):
+                raise Rejected(507, "The sandbox disk is full or the disk quota was reached.") from exc
+            raise
         with locked(workspace / "config" / "sandbox-operation.lock"), finish():
             with exchange(workspace, create=True) as directory:
-                _, total, count = inventory(directory)
-                if total + length > MAX_BYTES or count >= MAX_FILES:
+                _, count = inventory(directory)
+                if count >= MAX_FILES:
                     raise Rejected(409, "Exchange folder is full.")
                 try:
                     os.link(scratch.name, name, dst_dir_fd=directory, follow_symlinks=False)
@@ -151,7 +194,7 @@ FILES_HTML = '''<details id="rpa-files" hidden>
 <input id="rpa-file-input" type="file" aria-label="Choose a file to upload"></div>
 <div class="rpa-file-actions"><button id="rpa-upload" type="button" disabled>Upload</button>
 <button id="rpa-refresh" type="button">Refresh</button></div>
-<small>16 MiB per file · No overwrites</small>
+<small>No size limit · No overwrites</small>
 <p id="rpa-file-status" role="status" aria-live="polite"></p>
 <ul id="rpa-file-list" aria-label="Files in RPA Exchange"></ul>
 </details>
@@ -187,7 +230,8 @@ if (files) {
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "File exchange is unavailable.");
     return r;
   }
-  const formatSize = size => size >= 1048576 ? (size / 1048576).toFixed(1) + " MiB"
+  const formatSize = size => size >= 1073741824 ? (size / 1073741824).toFixed(1) + " GiB"
+    : size >= 1048576 ? (size / 1048576).toFixed(1) + " MiB"
     : size >= 1024 ? (size / 1024).toFixed(1) + " KiB" : size + " B";
   async function refresh() {
     const data = await (await check(await request(""))).json();
@@ -200,19 +244,13 @@ if (files) {
       button.textContent = "Download";
       button.setAttribute("aria-label", "Download " + name);
       li.append(label, button);
-      button.onclick = async () => {
-        button.disabled = true;
-        note.textContent = "Preparing " + name + "…";
-        try {
-          const data = await (await check(await request("/" + encodeURIComponent(name)))).blob();
-          const url = URL.createObjectURL(data);
-          const link = Object.assign(document.createElement("a"), {href:url, download:name, hidden:true});
-          document.body.append(link);
-          link.click();
-          setTimeout(() => { link.remove(); URL.revokeObjectURL(url); }, 60000);
-          note.textContent = "Download requested: " + name + ". Check your browser downloads.";
-        } catch (e) { note.textContent = e.message; }
-        finally { button.disabled = false; }
+      button.onclick = () => {
+        const href = endpoint + "/" + encodeURIComponent(name) + "?download=" + encodeURIComponent(csrf);
+        const link = Object.assign(document.createElement("a"), {href, download:name, referrerPolicy:"no-referrer"});
+        document.body.append(link);
+        link.click();
+        link.remove();
+        note.textContent = "Download requested: " + name + ". Check your browser downloads.";
       };
       return li;
     });
@@ -244,7 +282,6 @@ if (files) {
   upload.onclick = async () => {
     const file = pending;
     if (!file) return;
-    if (file.size > 16 * 1024 * 1024) { note.textContent = "File exceeds the 16 MiB limit."; return; }
     upload.disabled = true;
     note.textContent = "Uploading " + file.name + "…";
     try {

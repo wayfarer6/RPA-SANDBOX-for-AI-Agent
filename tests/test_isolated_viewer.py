@@ -172,7 +172,7 @@ class ViewerTest(unittest.TestCase):
         self.assertEqual(request("POST", target, {**post, "Origin": "https://different.invalid"}, b"x")[0], 403)
         self.assertEqual(request("POST", target, {**post, "X-RPA-CSRF": "wrong"}, b"x")[0], 403)
         self.assertEqual(request("POST", files + "/%2e%2e%2Fprivate.txt", post, b"x")[0], 400)
-        self.assertEqual(request("POST", target, {**post, "Content-Length": str(viewer_files.MAX_FILE + 1)}, b"")[0], 413)
+        self.assertEqual(request("POST", target, {**post, "Content-Length": "-1"}, b"")[0], 400)
 
         self.assertEqual(request("POST", target, post, b"upload-test")[0], 201)
         shared = home / viewer_files.NAME
@@ -184,6 +184,22 @@ class ViewerTest(unittest.TestCase):
         self.assertEqual(headers["Content-Type"], "application/octet-stream")
         self.assertTrue(headers["Content-Disposition"].startswith("attachment;"))
         self.assertEqual(request("GET", other_path + "files/" + quote(label), other_auth)[0], 404)
+
+        download = target + "?download=" + post["X-RPA-CSRF"]
+        self.assertEqual(request("GET", download, {**auth, "Sec-Fetch-Site": "cross-site"})[0], 403)
+        nav = {"Cookie": auth["Cookie"], "Sec-Fetch-Site": "same-origin"}
+        self.assertEqual(request("GET", target + "?download=wrong", nav)[0], 403)
+        self.assertEqual(request("GET", download, nav)[2], b"upload-test")
+
+        # One upload exceeds both of the removed size limits.
+        large = b"r" * (65 * 1024 * 1024)
+        large_path = files + "/large.dat"
+        self.assertEqual(request("POST", large_path, post, large)[0], 201)
+        self.assertEqual((shared / "large.dat").stat().st_size, len(large))
+        large_code, large_headers, large_content = request("GET", large_path, auth)
+        self.assertEqual(large_code, 200)
+        self.assertEqual(int(large_headers["Content-Length"]), len(large))
+        self.assertEqual(large_content, large)
 
         outside = home / "private.txt"
         outside.write_text("not an exchange file")

@@ -51,7 +51,7 @@ import sys
 import tempfile
 import threading
 import time
-from urllib.parse import parse_qs, quote, urlencode, urlparse, urlsplit
+from urllib.parse import parse_qs, urlencode, urlparse, urlsplit
 from contextlib import contextmanager
 import urllib.request
 import webbrowser
@@ -6436,9 +6436,12 @@ class RpaWebServer:
                 self.close_connection = True
                 origin = f"http://127.0.0.1:{server_ref.port}"
                 binding = server_ref.file_binding
+                browser = (binding and not write and path.startswith("/api/files/")
+                           and binding[3].browser_download(
+                               self.headers, urlparse(self.path).query, server_ref.file_csrf.encode()))
                 if (not binding or not self._browser_allowed()
                         or self.headers.get("Host") != origin.removeprefix("http://")
-                        or self.headers.get("X-RPA-File-Transfer") != "1"
+                        or (not browser and self.headers.get("X-RPA-File-Transfer") != "1")
                         or self.headers.get("Sec-Fetch-Site") not in (None, "same-origin")
                         or self.headers.get("Origin") not in (None, origin)
                         or (write and (self.headers.get("Origin") != origin
@@ -6472,27 +6475,16 @@ class RpaWebServer:
                     if write:
                         lengths = self.headers.get_all("Content-Length") or []
                         if (len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdecimal()
-                                or len(lengths[0]) > 10 or self.headers.get("Expect")
+                                or len(lengths[0]) > 20 or self.headers.get("Expect")
                                 or self.headers.get("Transfer-Encoding")
                                 or self.headers.get_content_type() != "application/octet-stream"):
                             raise exchange.Rejected(400, "A binary upload with declared length is required.")
                         length = int(lengths[0])
-                        if length > exchange.MAX_FILE:
-                            raise exchange.Rejected(413, "File exceeds the 16 MiB limit.")
-                        self.connection.settimeout(5)
-                        exchange.upload(workspace, leaf, length, self.rfile, finish)
+                        self.connection.settimeout(30)
+                        exchange.upload(workspace, leaf, length, self.rfile, finish, current)
                         return self._send_json(201, {"name": leaf})
-                    payload = exchange.download(workspace, leaf)
-                    current()
-                    self.connection.settimeout(10)
-                    self.send_response(200)
-                    self.send_header("Content-Type", "application/octet-stream")
-                    self.send_header("Content-Length", str(len(payload)))
-                    self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + quote(leaf, safe=""))
-                    self.send_header("X-Content-Type-Options", "nosniff")
-                    self.send_header("Cache-Control", "no-store")
-                    self.end_headers()
-                    self.wfile.write(payload)
+                    with exchange.download(workspace, leaf) as (stream, length):
+                        return exchange.send_attachment(self, leaf, stream, length, current)
                 except exchange.Rejected as exc:
                     return self._send_json(exc.status, {"error": str(exc)})
                 except FileNotFoundError:
