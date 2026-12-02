@@ -7,20 +7,21 @@ on:
         required: false
         type: string
   pull_request:
-    paths: ['desktop/**', 'sample-rpa/**', 'integrations/rpa-mcp/**', 'requirements.txt', 'test_environment/Container/ubuntu/**', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'sample-rpa/**', 'integrations/rpa-mcp/**', 'requirements.txt', 'test_environment/Container/ubuntu/**', '.github/workflows/desktop.yml', '.github/workflows/desktop-electron.yml']
   push:
     branches: [main]
     tags: ['desktop-v*']
-    paths: ['desktop/**', 'sample-rpa/**', 'integrations/rpa-mcp/**', 'requirements.txt', 'test_environment/Container/ubuntu/**', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'sample-rpa/**', 'integrations/rpa-mcp/**', 'requirements.txt', 'test_environment/Container/ubuntu/**', '.github/workflows/desktop.yml', '.github/workflows/desktop-electron.yml']
 permissions:
   contents: read
 jobs:
-  package:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2022, ubuntu-24.04, macos-15]
-    runs-on: ${{ matrix.os }}
+  electron:
+    uses: ./.github/workflows/desktop-electron.yml
+    permissions:
+      contents: read
+
+  macos:
+    runs-on: macos-15
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -28,47 +29,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          python-version: ${{ runner.os == 'Windows' && '3.13' || '3.11' }}
-      - if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          python -m pip install Pillow
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          foreach ($profile in 'cpu','mesa','nvidia','nvidia-cdi') {
-            docker compose -f test_environment/Container/ubuntu/compose.yml --profile $profile config --quiet
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          }
-          ./desktop/build-windows.ps1
-          $msi = (Resolve-Path dist/desktop/*.msi).Path
-          $install = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn /norestart /l*v `"$env:RUNNER_TEMP/install.log`"" -Wait -PassThru
-          if ($install.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP/install.log" -Tail 100; throw "MSI install failed: $($install.ExitCode)" }
-          $base = "$env:LOCALAPPDATA/Programs/RPA Sandbox"
-          if (!(Test-Path "$base/RPA-Sandbox.exe")) { throw "Missing installed launcher" }
-          python -m pip install -r "$base/resources/requirements.txt"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python desktop/packaging/check.py "$base/resources"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python desktop/packaging/check_welcome.py "$base/resources"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $remove = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart" -Wait -PassThru
-          if ($remove.ExitCode -ne 0 -or (Test-Path "$base/RPA-Sandbox.exe")) { throw "MSI removal failed" }
-      - if: runner.os == 'Linux'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          bash desktop/build-linux.sh
-          unset GH_TOKEN
-          image="$PWD/dist/desktop/RPA-Sandbox-linux-x86_64.AppImage"
-          (cd "$RUNNER_TEMP"; "$image" --appimage-extract >/dev/null)
-          resources="$RUNNER_TEMP/squashfs-root/usr/share/rpa-sandbox"
-          python -m pip install -r "$resources/requirements.txt"
-          docker context create desktop-linux --docker host=unix:///var/run/docker.sock
-          RPA_CHECK_UBUNTU=docker APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a python desktop/packaging/check.py "$resources" "$image"
-          xvfb-run -a python desktop/packaging/check_welcome.py "$resources"
-          python tests/test_multiworkspace_broker.py --package-dir "$resources"
-          python -m pip install podman-compose
-          PODMAN_COMPOSE_PROVIDER="$(command -v podman-compose)" RPA_CHECK_UBUNTU=podman xvfb-run -a python desktop/packaging/check.py "$resources"
-      - if: runner.os == 'macOS'
+          python-version: '3.11'
+      - name: Build and test macOS DMG
         run: |
           bash desktop/build-macos.sh
           mkdir "$RUNNER_TEMP/dmg"
@@ -78,24 +40,19 @@ jobs:
           RPA_DESKTOP_PYTHON="$(command -v python)" python desktop/packaging/check.py "$app/Resources" "$app/MacOS/rpa-sandbox"
           python desktop/packaging/check_welcome.py "$app/Resources"
           hdiutil detach "$RUNNER_TEMP/dmg"
-      - name: Check OCR readiness after static graph setup
-        if: runner.os != 'macOS'
-        run: python tests/test_ocr_runtime.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: desktop-${{ runner.os }}
-          path: |
-            dist/desktop/*.msi
-            dist/desktop/*.AppImage
-            dist/desktop/*.dmg
+          name: desktop-macOS
+          path: dist/desktop/*.dmg
           if-no-files-found: error
 
   release:
-    needs: package
+    needs: [electron, macos]
     if: >-
       github.repository == 'wayfarer6/RPA-SANDBOX-for-AI-Agent' &&
       (startsWith(github.ref, 'refs/tags/desktop-v') ||
-       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_tag != ''))
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_tag != '') ||
+       (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[publish desktop]')))
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -103,7 +60,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      RELEASE_TAG: ${{ inputs.publish_tag || github.ref_name }}
+      REQUESTED_TAG: ${{ inputs.publish_tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -112,6 +69,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          RELEASE_TAG="$REQUESTED_TAG"
+          if [[ -z "$RELEASE_TAG" ]]; then
+            RELEASE_TAG=$(python3 -c 'import plistlib; print("desktop-v" + plistlib.load(open("desktop/Info.plist", "rb"))["CFBundleShortVersionString"])')
+          fi
           [[ "$RELEASE_TAG" =~ ^desktop-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           python3 - "$RELEASE_TAG" <<'PY'
           import plistlib, sys
@@ -120,9 +81,13 @@ jobs:
           if sys.argv[1] != "desktop-v" + version:
               raise SystemExit("Release tag does not match the desktop package version")
           PY
-          gh run download "$GITHUB_RUN_ID" --pattern 'desktop-*' --dir release-assets
+          gh run download "$GITHUB_RUN_ID" \
+            --name electron-desktop-Windows-x64 --name electron-desktop-Linux-x64 --name desktop-macOS \
+            --dir release-assets
           mkdir dist
-          find release-assets -type f -exec cp {} dist/ \;
+          cp release-assets/electron-desktop-Windows-x64/RPA-Sandbox-windows-x64.msi dist/
+          cp release-assets/electron-desktop-Linux-x64/RPA-Sandbox-linux-x86_64.AppImage dist/
+          cp release-assets/desktop-macOS/*.dmg dist/
           if [ -d vps ]; then
             (cd vps && sha256sum --check --strict SHA256SUMS && python3 -B -m unittest -q test_gateway.py)
             mkdir -p "$RUNNER_TEMP/rpa-sandbox-for-vps"
@@ -134,13 +99,13 @@ jobs:
             if [ -f rpa-sandbox-for-vps.tar.gz ]; then sha256sum rpa-sandbox-for-vps.tar.gz >> SHA256SUMS; fi
           )
           cat > "$RUNNER_TEMP/desktop-release-notes.md" <<EOF
-          **Start your first recording:** The English desktop UI now opens to Home. Use **Quick Start** to create a local Ubuntu sandbox or connect an existing VNC desktop, then begin recording. AI connection is optional. [English quick start](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/quick-start-desktop.en.md) · [한국어 빠른 시작](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/quick-start-desktop.ko.md)
+          **Windows x64 and Linux x86_64 now use the Electron desktop.** The MSI and AppImage bundle Python and the recorder; no separate Python or Tkinter installation is needed. macOS keeps its existing desktop app.
 
-          **Find and organize your work:** **Workflows** supports editing collection details, changing membership without deleting original recordings, and uploading collection images. Juice Shop and bank examples have distinct icons. **Run History** separates the executor from the sandbox and keeps older unattributed runs labeled Unknown.
+          Start from **Sandboxes** to open a desktop, use **Open Multi-View** to switch between desktops, and open **Workflows** to organize recordings. Windows does not yet include the desktop's local MCP Connection. OCR is separate from input-only recording and replay.
 
-          **Check what failed:** **Settings & Diagnostics** reports the container engine, VNC reachability, and environment setup separately. **Agent Connection** distinguishes a local server response from verification in the external AI app.
+          **Moving from the old app:** On Windows the Electron MSI installs side by side with the previous app. In **Settings & Diagnostics → Open Recordings Folder…**, choose your existing recordings folder before retiring the previous installation. The new app does not remove older settings or recordings. Linux AppImage users can keep the previous file as a fallback. [English desktop guide](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/desktop-app.en.md) · [한국어 데스크톱 가이드](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/desktop-app.ko.md)
 
-          The self-hosted VPS package adds operator takeover and return of control for isolated agent sandboxes. Agent MCP input is blocked during takeover, and interrupted replays do not restart automatically. The traditional desktop installers do not include the experimental Electron Recorder Studio. [VPS setup](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.md) · [한국어](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.ko.md)
+          [VPS setup](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.md) · [한국어](https://github.com/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/vps/README.ko.md)
           EOF
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             tag_options=(--verify-tag)

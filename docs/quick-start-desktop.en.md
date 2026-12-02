@@ -1,5 +1,18 @@
 # RPA Sandbox Desktop: your first recording
 
+> **Windows x64 / Linux x86_64 (Electron):** Get the [Desktop 0.1.19 installers](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.19). No separate Python or Tkinter installation is required. For macOS, use the existing desktop instructions below.
+
+### Your first recording in Electron
+
+1. On Windows, install the MSI and open **RPA Sandbox Desktop** from Start. On Linux, make the AppImage executable, then launch it. If a Linux host policy blocks startup, it needs to allow Chromium user namespaces for this application. Do not disable Chromium sandboxing.
+2. Under **Sandboxes**, choose your running Docker or Podman engine and use **Start Sandbox… → Open Managed Desktop**. For an existing VNC desktop, use **Add Desktop…** to save the address, then **Check Connection → Open Desktop…**.
+3. Select **Record Managed Desktop** or **Record Desktop…**, then **Start Recording → Stop & Review → Save Workflow**. Select the saved workflow to replay it on the same desktop.
+4. To access older recordings, choose their existing folder under **Settings & Diagnostics → Open Recordings Folder…**. On Windows the two apps install side by side; keep the older app until you've confirmed you can open your recordings.
+
+Local **MCP Connection** is not yet available on Windows. Input-only recordings work without OCR; OCR checkpoints still require a compatible OCR environment.
+
+### macOS and older desktop builds
+
 You don't need an AI account, an MCP server, or VS Code to try desktop recording.
 
 ![Quick Start in the desktop app](media/desktop-quick-start.png)
