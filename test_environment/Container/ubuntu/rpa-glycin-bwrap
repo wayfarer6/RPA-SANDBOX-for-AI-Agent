@@ -1,0 +1,14 @@
+#!/usr/bin/python3
+"""Keep Glycin's bwrap sandbox, with no nested devpts mount."""
+import os
+import sys
+args = sys.argv[1:]
+if any(a.startswith("/usr/libexec/glycin-loaders/") for a in args):
+ for i in range(len(args)-1):
+  if args[i:i+2] == ["--dev", "/dev"]:
+   minimal = ["--dir", "/dev", "--dev-bind", "/dev/null", "/dev/null"]
+   for device in ("/dev/zero", "/dev/random", "/dev/urandom"):
+    minimal += ["--ro-bind", device, device]
+   args[i:i+2] = minimal
+   break
+os.execv("/usr/bin/bwrap", ["bwrap", *args])

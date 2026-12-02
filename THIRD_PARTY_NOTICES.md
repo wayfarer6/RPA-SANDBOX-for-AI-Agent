@@ -17,3 +17,10 @@ RPA Sandbox's original code is licensed under the MIT License in `LICENSE`. The 
 x11vnc distributions, the OCR engines, and downloaded OCR model artifacts remain under their
 respective upstream licenses. Model terms and attribution can vary with the selected backend
 and model. Consult the notices accompanying the exact files you install or redistribute.
+
+## Sandbox workstation image
+
+- **Misty Mountains** photograph by James Bloedel, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Misty_Mountains_(Unsplash_zR40wedS1aQ).jpg), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The workstation uses a cropped, tinted version with the RPA Sandbox logo and name.
+- NanumGothicCoding is copied as font data from Ubuntu 24.04's `fonts-nanum-coding` package because Resolute does not publish it. The package copyright notice remains alongside the copied font data. No 24.04 libraries are used.
+- Ubuntu packages and the Chromium package retain their component-specific notices under `/usr/share/doc` in the image. Native Chromium is from the signed [XtraDeb community PPA](https://launchpad.net/~xtradeb/+archive/ubuntu/apps); that PPA is not an Ubuntu system archive. Its APT preference only allows the Chromium-related packages used by this image.
+- [KeePassXC-Browser](https://github.com/keepassxreboot/keepassxc-browser) is installed by Chromium policy from its upstream Chrome Web Store listing on first use. The image does not bundle a user database, password, passkey, or trusted browser connection.

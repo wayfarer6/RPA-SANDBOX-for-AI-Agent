@@ -18,6 +18,8 @@
 !test_environment/Container/ubuntu/Containerfile.macos
 !test_environment/Container/ubuntu/compose.yml
 !test_environment/Container/ubuntu/start-desktop.sh
+!test_environment/Container/ubuntu/workstation-wallpaper.svg
+!test_environment/Container/ubuntu/rpa-glycin-bwrap
 !examples/
 !examples/rakazo-stdio/
 !examples/rakazo-stdio/setup/

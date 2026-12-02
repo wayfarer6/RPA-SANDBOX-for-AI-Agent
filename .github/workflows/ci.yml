@@ -56,8 +56,10 @@ jobs:
           unzip -p dist/rpa-sandbox.mcpb server/human_control.py | cmp - integrations/rpa-mcp/human_control.py
           unzip -p dist/rpa-sandbox.vsix extension/server/human_control.py | cmp - integrations/rpa-mcp/human_control.py
           unzip -p dist/rpa-sandbox.mcpb server/isolated_viewer.py | cmp - integrations/rpa-mcp/isolated_viewer.py
+          unzip -p dist/rpa-sandbox.mcpb server/viewer_files.py | cmp - integrations/rpa-mcp/viewer_files.py
           unzip -p dist/rpa-sandbox.vsix extension/server/isolated.py | cmp - integrations/rpa-mcp/isolated.py
           unzip -p dist/rpa-sandbox.vsix extension/server/isolated_viewer.py | cmp - integrations/rpa-mcp/isolated_viewer.py
+          unzip -p dist/rpa-sandbox.vsix extension/server/viewer_files.py | cmp - integrations/rpa-mcp/viewer_files.py
           tag=$(python3 -c 'import json; print("v" + json.load(open("integrations/rpa-mcp/package.json"))["version"])')
           python3 integrations/rpa-mcp/registry_manifest.py "$tag"
 

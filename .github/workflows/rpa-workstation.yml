@@ -1,0 +1,93 @@
+name: RPA Workstation container
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'test_environment/Container/ubuntu/**'
+      - '.github/workflows/rpa-workstation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rpa-workstation-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  SPEC: test_environment/Container/ubuntu
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - name: Build and smoke-test native Linux image
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/rpa-sandbox-workstation"
+          ref="$image:sha-$GITHUB_SHA-$ARCH"
+          podman build --pull=newer --platform "linux/$ARCH" --target cpu \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.description=RPA Sandbox XFCE desktop on Ubuntu 26.04" \
+            -f "$SPEC/Containerfile" -t "$ref" "$SPEC"
+          test "$(podman image inspect --format '{{.Architecture}}' "$ref")" = "$ARCH"
+          bash "$SPEC/workstation-smoke.sh" "$ref"
+      - name: Push architecture image and capture immutable digest
+        if: github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          echo "$GHCR_TOKEN" | podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'podman logout ghcr.io' EXIT
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/rpa-sandbox-workstation"
+          podman push --digestfile "${RUNNER_TEMP}/$ARCH.digest" "$image:sha-$GITHUB_SHA-$ARCH"
+      - name: Transfer verified digest
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: workstation-${{ matrix.arch }}
+          path: ${{ runner.temp }}/${{ matrix.arch }}.digest
+          if-no-files-found: error
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: workstation-*
+          merge-multiple: true
+          path: digests
+      - name: Publish and verify shared multi-platform tags
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/rpa-sandbox-workstation"
+          a=$(cat digests/amd64.digest)
+          b=$(cat digests/arm64.digest)
+          [[ "$a" =~ ^sha256:[0-9a-f]{64}$ && "$b" =~ ^sha256:[0-9a-f]{64}$ && "$a" != "$b" ]]
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          docker buildx imagetools create --tag "$image:sha-$GITHUB_SHA" --tag "$image:main" "$image@$a" "$image@$b"
+          for tag in "sha-$GITHUB_SHA" main; do
+            docker buildx imagetools inspect --raw "$image:$tag" |
+              jq -e '[.manifests[].platform | [.os,.architecture] | join("/")] | sort == ["linux/amd64","linux/arm64"]'
+          done

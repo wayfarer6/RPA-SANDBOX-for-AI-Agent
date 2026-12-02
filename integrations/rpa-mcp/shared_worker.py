@@ -30,7 +30,7 @@ def endpoint(scope="worker", workspace=None):
                  "gui_recorder-v7.py", "apple_vision.py", "apple_vision.swift", "ocr_runtime.py", "pipelines.py", "record.py",
                  "replay_runtime.py", "human_control.py", "vnc_profile.py", "sandbox_runtime.py", "python_environment.py", "broker.py", "ocr_service.py"):
         build.update(Path(__file__).with_name(name).read_bytes())
-    for name in ("Containerfile", "Containerfile.macos", "compose.yml", "start-desktop.sh"):
+    for name in ("Containerfile", "Containerfile.macos", "compose.yml", "start-desktop.sh", "workstation-wallpaper.svg", "rpa-glycin-bwrap"):
         build.update((Path(__file__).parent / "sandbox" / name).read_bytes())
     build.update(scope.encode())
     if scope == "worker":

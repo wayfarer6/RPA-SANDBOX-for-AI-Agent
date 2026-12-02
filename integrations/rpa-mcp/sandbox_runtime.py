@@ -160,7 +160,7 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False,
     recipe = folder / "recipe"
     if not (status or stop or credentials or live or dispose):
         recipe.mkdir(parents=True, exist_ok=True)
-        for file in ("Containerfile", "Containerfile.macos", "start-desktop.sh"):
+        for file in ("Containerfile", "Containerfile.macos", "start-desktop.sh", "workstation-wallpaper.svg", "rpa-glycin-bwrap"):
             (recipe / file).write_bytes((SOURCE / file).read_bytes().replace(b"\r\n", b"\n"))
         template = (SOURCE / "compose.yml").read_text(encoding="utf-8")
         (folder / "compose.yml").write_text(compose_recipe(template, docker=engine == "docker", mode=mode),

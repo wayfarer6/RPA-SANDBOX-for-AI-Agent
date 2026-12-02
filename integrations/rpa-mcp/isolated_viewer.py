@@ -1,5 +1,5 @@
 """Opt-in loopback noVNC viewer for capability-scoped POSIX sandboxes."""
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from hashlib import sha256
 from http.cookies import CookieError, SimpleCookie
 import json
@@ -13,6 +13,9 @@ from socketserver import TCPServer
 from subprocess import SubprocessError
 import threading
 import time
+from urllib.parse import quote
+
+import viewer_files
 
 from sandbox_runtime import live_connection_info, write_json
 from shared_worker import locked
@@ -24,8 +27,22 @@ SECRET = re.compile(r"[A-Za-z0-9_-]{43}")
 VIEW = re.compile(r"/view/([a-f0-9]{32})/(.*)")
 COOKIE = "rpa_view_session"
 HTML = b'''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>RPA Sandbox</title><style>body{margin:0;background:#18181b;color:#fff;font:14px system-ui}#status{padding:8px}#screen{height:calc(100dvh - 40px)}</style><div id="status" role="status">Connecting to RPA Sandbox...</div>
-<div id="screen"></div><script type="module" src="./viewer.js"></script>'''
+<title>RPA Sandbox</title><style>
+body{margin:0;background:#18181b;color:#fff;font:14px system-ui}
+header{display:flex;align-items:center;gap:12px;padding:8px;border-bottom:1px solid #444}
+#layout{display:flex;height:calc(100dvh - 46px)}
+#screen{flex:1;min-width:0;background:#111}
+#sidebar{width:min(300px,36vw);box-sizing:border-box;overflow:auto;padding:12px;background:#252529;border-left:1px solid #444}
+#sidebar input{max-width:100%}#sidebar ul{padding-left:17px;overflow-wrap:anywhere}
+button{cursor:pointer}button:disabled{cursor:default}
+</style>
+<header><div id="status" role="status">Connecting to RPA Sandbox...</div>
+<button id="view-fullscreen" type="button">Full screen</button>
+<button id="view-sidebar" type="button" aria-controls="sidebar" aria-expanded="true">Sidebar</button></header>
+<main id="layout"><div id="screen"></div>
+<aside id="sidebar" aria-label="Desktop sidebar"><h2>Desktop</h2><p>Use the screen to interact with this sandbox.</p>
+<!--exchange--></aside></main>
+<script type="module" src="./viewer.js"></script>'''
 BOOT = b'''const token = location.hash.slice(1);
 history.replaceState(null, "", location.pathname);
 const status = document.querySelector("#status");
@@ -36,8 +53,29 @@ try {
   location.replace((await r.json()).url);
 } catch { status.textContent = "This viewer link is invalid, expired, or already used. Request a new link."; }
 '''
+FILES_HTML = b'''<details id="files" hidden open>
+<summary>Files</summary><p>Sandbox home &rarr; RPA Exchange. Up to 16 MiB per file.</p>
+<input id="file-input" type="file" aria-label="Choose a file to upload"><button id="upload">Upload</button>
+<button id="refresh-files">Refresh</button><p id="file-status" role="status"></p><ul id="file-list"></ul></details>'''
 CLIENT = b'''import RFB from "./core/rfb.js";
 const status = document.querySelector("#status");
+const sidebar = document.querySelector("#sidebar");
+const sidebarToggle = document.querySelector("#view-sidebar");
+sidebarToggle.onclick = () => {
+  sidebar.hidden = !sidebar.hidden;
+  sidebarToggle.setAttribute("aria-expanded", String(!sidebar.hidden));
+};
+const fullscreen = document.querySelector("#view-fullscreen");
+fullscreen.hidden = !document.fullscreenEnabled;
+fullscreen.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { status.textContent = "Full screen is unavailable."; }
+};
+document.addEventListener("fullscreenchange", () => {
+  fullscreen.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
+});
 try {
   const r = await fetch("./credentials", {credentials: "same-origin"});
   if (!r.ok) throw Error();
@@ -50,6 +88,63 @@ try {
   rfb.addEventListener("securityfailure", () => { status.textContent = "Desktop authentication failed."; });
 } catch { status.textContent = "Desktop unavailable. Request a new viewer link."; }
 '''
+FILES_JS = b'''
+const files = document.querySelector("#files");
+const note = document.querySelector("#file-status");
+const input = document.querySelector("#file-input");
+let csrf;
+function request(path, options = {}) {
+  return fetch("./files" + path, {credentials: "same-origin", ...options,
+    headers: {"X-RPA-File-Transfer": "1", ...options.headers}});
+}
+async function check(r) {
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "File exchange is unavailable.");
+  return r;
+}
+async function refresh() {
+  const data = await (await check(await request(""))).json();
+  csrf = data.csrf;
+  const items = data.files.map(({name, size}) => {
+    const li = document.createElement("li"), button = document.createElement("button");
+    button.textContent = "Download " + name;
+    li.append(button, " " + size + " bytes");
+    button.onclick = async () => {
+      try {
+        const r = await check(await request("/" + encodeURIComponent(name)));
+        const url = URL.createObjectURL(await r.blob());
+        const a = Object.assign(document.createElement("a"), {href: url, download: name});
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        note.textContent = "Downloaded " + name;
+      } catch (e) { note.textContent = e.message; }
+    };
+    return li;
+  });
+  document.querySelector("#file-list").replaceChildren(...items);
+}
+files.hidden = false;
+refresh().catch(e => { note.textContent = e.message; });
+files.addEventListener("toggle", () => { if (files.open) refresh().catch(e => { note.textContent = e.message; }); });
+document.querySelector("#refresh-files").onclick = () => refresh().catch(e => { note.textContent = e.message; });
+document.querySelector("#upload").onclick = async ({currentTarget: button}) => {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 16 * 1024 * 1024) { note.textContent = "File exceeds the 16 MiB limit."; return; }
+  button.disabled = true;
+  try {
+    if (!csrf) await refresh();
+    await check(await request("/" + encodeURIComponent(file.name), {
+      method: "POST", headers: {"Content-Type": "application/octet-stream", "X-RPA-CSRF": csrf},
+      body: file
+    }));
+    input.value = "";
+    note.textContent = "Uploaded " + file.name;
+    await refresh();
+  } catch (e) { note.textContent = e.message; }
+  finally { button.disabled = false; }
+};
+'''
+
 
 
 def configured_port(env):
@@ -121,7 +216,7 @@ class Grants:
         return workspace, record["generation"]
 
 
-def serve(root, port, *, web_assets=None, resolve=live_connection_info):
+def serve(root, port, *, web_assets=None, resolve=live_connection_info, file_exchange=None):
     """Serve HTTP and WebSocket over the same fixed loopback port."""
     from websockify.websocketproxy import LibProxyServer, ProxyRequestHandler
     if web_assets is None:
@@ -130,7 +225,10 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info):
     web_assets = web_assets.resolve()
     if not (web_assets / "core/rfb.js").is_file():
         raise RuntimeError("noVNC assets are missing.")
+    if file_exchange is None:
+        file_exchange = os.environ.get("RPA_VIEWER_FILES") == "1"
     grants = Grants(root)
+    transfers = threading.BoundedSemaphore(4)
     sessions = {}
     guard = threading.Lock()
 
@@ -144,7 +242,7 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info):
             return self.headers.get("Host") == host and (
                 origin == f"http://{host}" if require_origin else origin in (None, f"http://{host}"))
 
-        def body(self, status, payload=b"", kind="text/plain; charset=utf-8", cookie=None):
+        def body(self, status, payload=b"", kind="text/plain; charset=utf-8", cookie=None, download=None):
             self.send_response(status)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(payload)))
@@ -155,6 +253,8 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info):
                              "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
                              "connect-src 'self' ws://127.0.0.1:" + str(self.server.server_port) +
                              "; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'")
+            if download:
+                self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + quote(download, safe=""))
             if cookie:
                 self.send_header("Set-Cookie", cookie)
             self.end_headers()
@@ -174,14 +274,78 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info):
                 session = sessions.get(match[1])
             if not session:
                 return None
-            secret, deadline, workspace, epoch, target = session
+            secret, deadline, workspace, epoch, target, csrf = session
             if (not SECRET.fullmatch(cookie.value) or not secrets.compare_digest(secret, cookie.value)
                     or deadline <= time.monotonic() or generation(workspace) != epoch):
                 return None
-            return match[2], deadline, target, workspace, epoch
+            return match[2], deadline, target, workspace, epoch, csrf
+
+        def json_response(self, code, value):
+            return self.body(code, json.dumps(value).encode(), "application/json")
+
+        def transfer(self, result, *, write=False):
+            name, deadline, _, workspace, epoch, csrf = result
+            if (not file_exchange or not (name == "files" or name.startswith("files/"))
+                    or self.headers.get("X-RPA-File-Transfer") != "1"
+                    or self.headers.get("Sec-Fetch-Site") not in (None, "same-origin")):
+                return self.json_response(403, {"error": "File exchange is not authorized."})
+            if write and (not self.valid_host(require_origin=True)
+                          or not secrets.compare_digest(csrf, self.headers.get("X-RPA-CSRF", "").encode("utf-8"))):
+                return self.json_response(403, {"error": "File exchange is not authorized."})
+            if not transfers.acquire(blocking=False):
+                return self.json_response(429, {"error": "Too many active file transfers."})
+            @contextmanager
+            def finish():
+                from human_control import input_guard
+                with input_guard(workspace, expected=epoch[2]):
+                    if deadline <= time.monotonic() or generation(workspace) != epoch:
+                        raise viewer_files.Rejected(403, "This viewer session expired.")
+                    yield
+
+            try:
+                if not write and name == "files":
+                    files = viewer_files.list_files(workspace)
+                    if generation(workspace) != epoch:
+                        raise viewer_files.Rejected(403, "This viewer session expired.")
+                    return self.json_response(200, {"files": files, "csrf": csrf.decode("ascii")})
+                if not name.startswith("files/"):
+                    raise viewer_files.Rejected(400, "A file name is required.")
+                leaf = viewer_files.filename(name[len("files/"):])
+                if write:
+                    sizes = self.headers.get_all("Content-Length") or []
+                    if (self.headers.get("Transfer-Encoding") or self.headers.get("Expect") or len(sizes) != 1 or not sizes[0].isascii()
+                            or not sizes[0].isdecimal() or len(sizes[0]) > 10
+                            or self.headers.get("Content-Type") != "application/octet-stream"):
+                        raise viewer_files.Rejected(400, "A binary upload with declared length is required.")
+                    size = int(sizes[0])
+                    if size > viewer_files.MAX_FILE:
+                        raise viewer_files.Rejected(413, "File exceeds the transfer limit.")
+                    self.connection.settimeout(5)
+                    viewer_files.upload(workspace, leaf, size, self.rfile, finish)
+                    return self.json_response(201, {"name": leaf})
+                data = viewer_files.download(workspace, leaf)
+                if generation(workspace) != epoch:
+                    raise viewer_files.Rejected(403, "This viewer session expired.")
+                self.connection.settimeout(10)
+            except viewer_files.Rejected as exc:
+                return self.json_response(exc.status, {"error": str(exc)})
+            except TimeoutError:
+                return self.json_response(408, {"error": "Upload timed out."})
+            except FileNotFoundError:
+                return self.json_response(404, {"error": "File not found."})
+            except (OSError, ValueError, RuntimeError, KeyError):
+                return self.json_response(403, {"error": "The exchange path or viewer session is unavailable."})
+            else:
+                return self.body(200, data, "application/octet-stream", download=leaf)
+            finally:
+                transfers.release()
 
         def do_POST(self):
-            if self.path != "/redeem" or not self.valid_host(require_origin=True):
+            if self.path != "/redeem":
+                self.close_connection = True
+                result = self.lookup() if self.valid_host(require_origin=True) else None
+                return self.transfer(result, write=True) if result else self.body(403)
+            if not self.valid_host(require_origin=True):
                 return self.body(403)
             if self.headers.get("Content-Length") != "43":
                 return self.body(400)
@@ -204,7 +368,7 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info):
                 if len(sessions) >= MAX_GRANTS:
                     return self.body(429)
                 handle, secret = secrets.token_hex(16), secrets.token_urlsafe(32)
-                sessions[handle] = secret, now + SESSION_TTL, workspace, epoch, target
+                sessions[handle] = secret, now + SESSION_TTL, workspace, epoch, target, secrets.token_urlsafe(32).encode("ascii")
             path = f"/view/{handle}/"
             self.body(200, json.dumps({"url": path}).encode(), "application/json",
                       f"{COOKIE}={secret}; HttpOnly; SameSite=Strict; Max-Age={SESSION_TTL}; Path={path}")
@@ -219,11 +383,13 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info):
             result = self.lookup()
             if result is None:
                 return self.body(403)
-            name, _, target, _, _ = result
+            name, _, target, _, _, _ = result
             if not name:
-                return self.body(200, HTML, "text/html; charset=utf-8")
+                return self.body(200, HTML.replace(b"<!--exchange-->", FILES_HTML if file_exchange else b""), "text/html; charset=utf-8")
             if name == "viewer.js":
-                return self.body(200, CLIENT, "text/javascript")
+                return self.body(200, CLIENT + (FILES_JS if file_exchange else b""), "text/javascript")
+            if name == "files" or name.startswith("files/"):
+                return self.transfer(result)
             if name == "credentials":
                 if self.headers.get("Sec-Fetch-Site") not in (None, "same-origin"):
                     return self.body(403)
@@ -246,7 +412,7 @@ def serve(root, port, *, web_assets=None, resolve=live_connection_info):
             super().handle_upgrade()
 
         def new_websocket_client(self):
-            _, deadline, target, workspace, epoch = self.viewer
+            _, deadline, target, workspace, epoch, _ = self.viewer
             try:
                 peer = socket.create_connection(("127.0.0.1", target["port"]), timeout=5)
             except OSError as exc:

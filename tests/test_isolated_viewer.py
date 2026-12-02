@@ -74,7 +74,7 @@ class ViewerTest(unittest.TestCase):
         assets = self.root / "assets"
         (assets / "core").mkdir(parents=True)
         (assets / "core/rfb.js").write_text("/* test */")
-        server = viewer.serve(self.root, 0, web_assets=assets, resolve=lambda path: {
+        server = viewer.serve(self.root, 0, web_assets=assets, file_exchange=False, resolve=lambda path: {
             "host": "127.0.0.1", "port": 5900, "password": path.name,
         })
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -102,8 +102,102 @@ class ViewerTest(unittest.TestCase):
             self.assertEqual(http("GET", path + "credentials")[0], 403)
             out = http("GET", path + "credentials", {"Cookie": cookie})
             self.assertEqual(json.loads(out[2])["password"], workspace.name)
+            page = http("GET", path, {"Cookie": cookie})[2]
+            self.assertIn(b'id="sidebar"', page)
+            self.assertIn(b'id="view-fullscreen"', page)
+            self.assertNotIn(b'Choose a file to upload', page)
+            self.assertEqual(http("GET", path + "files",
+                                  {"Cookie": cookie, "X-RPA-File-Transfer": "1"})[0], 403)
             sessions.append((path, cookie))
         self.assertEqual(http("GET", sessions[1][0] + "credentials", {"Cookie": sessions[0][1]})[0], 403)
         write_json(self.virtual[0][1] / "config/sandbox.json", {"status": "stopped"})
         self.assertEqual(http("GET", sessions[0][0], {"Cookie": sessions[0][1]})[0], 403)
         self.assertEqual(http("GET", sessions[1][0], {"Cookie": sessions[1][1]})[0], 200)
+
+    @unittest.skipUnless(importlib.util.find_spec("websockify"), "viewer dependency not installed")
+    def test_file_transfer_round_trip_and_boundaries(self):
+        from urllib.parse import quote
+        import os
+        import viewer_files
+
+        assets = self.root / "assets"
+        (assets / "core").mkdir(parents=True)
+        (assets / "core/rfb.js").write_text("/* fixture */")
+        server = viewer.serve(self.root, 0, web_assets=assets, file_exchange=True, resolve=lambda path: {
+            "host": "127.0.0.1", "port": 5900, "password": path.name,
+        })
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+
+        def request(method, path, headers=None, body=None):
+            conn = HTTPConnection("127.0.0.1", server.server_port, timeout=4)
+            try:
+                conn.request(method, path, headers=headers or {}, body=body)
+                response = conn.getresponse()
+                return response.status, dict(response.getheaders()), response.read()
+            finally:
+                conn.close()
+
+        origin = f"http://127.0.0.1:{server.server_port}"
+
+        def open_view(workspace):
+            write_json(workspace / "config/sandbox.json", {"status": "running", "engine": "podman", "mode": "cpu"})
+            home = workspace / "sandbox/volumes/podman/cpu/home"
+            home.mkdir(parents=True)
+            link = self.service.grants.issue(workspace)
+            status, headers, body = request("POST", "/redeem", {"Origin": origin}, link)
+            self.assertEqual(status, 200)
+            path = json.loads(body)["url"]
+            auth = {"Cookie": headers["Set-Cookie"].split(";")[0], "X-RPA-File-Transfer": "1"}
+            status, _, body = request("GET", path + "files", auth)
+            self.assertEqual(status, 200)
+            self.assertEqual(json.loads(body)["files"], [])
+            post = {**auth, "Origin": origin, "Content-Type": "application/octet-stream",
+                    "X-RPA-CSRF": json.loads(body)["csrf"]}
+            return path, home, auth, post
+
+        workspace, other = [i[1] for i in self.virtual]
+        path, home, auth, post = open_view(workspace)
+        other_path, _, other_auth, _ = open_view(other)
+        files = path + "files"
+        label = "문서 sample.txt"
+        target = files + "/" + quote(label)
+        self.assertEqual(request("GET", path, auth)[0], 200)
+        self.assertIn(b'Choose a file to upload', request("GET", path, auth)[2])
+        self.assertEqual(request("GET", files)[0], 403)
+        self.assertEqual(request("GET", files, {**auth, "Sec-Fetch-Site": "cross-site"})[0], 403)
+        self.assertEqual(request("GET", other_path + "files", auth)[0], 403)
+        self.assertEqual(request("POST", target, {**post, "Origin": "https://different.invalid"}, b"x")[0], 403)
+        self.assertEqual(request("POST", target, {**post, "X-RPA-CSRF": "wrong"}, b"x")[0], 403)
+        self.assertEqual(request("POST", files + "/%2e%2e%2Fprivate.txt", post, b"x")[0], 400)
+        self.assertEqual(request("POST", target, {**post, "Content-Length": str(viewer_files.MAX_FILE + 1)}, b"")[0], 413)
+
+        self.assertEqual(request("POST", target, post, b"upload-test")[0], 201)
+        shared = home / viewer_files.NAME
+        self.assertEqual((shared / label).read_bytes(), b"upload-test")
+        self.assertEqual(request("POST", target, post, b"must not overwrite")[0], 409)
+        self.assertEqual(json.loads(request("GET", files, auth)[2])["files"], [{"name": label, "size": 11}])
+        status, headers, content = request("GET", target, auth)
+        self.assertEqual((status, content), (200, b"upload-test"))
+        self.assertEqual(headers["Content-Type"], "application/octet-stream")
+        self.assertTrue(headers["Content-Disposition"].startswith("attachment;"))
+        self.assertEqual(request("GET", other_path + "files/" + quote(label), other_auth)[0], 404)
+
+        outside = home / "private.txt"
+        outside.write_text("not an exchange file")
+        (shared / "symlink.txt").symlink_to(outside)
+        os.link(outside, shared / "hardlink.txt")
+        os.mkfifo(shared / "fifo")
+        for name in ("symlink.txt", "hardlink.txt", "fifo"):
+            self.assertNotEqual(request("GET", files + "/" + name, auth)[0], 200)
+        self.assertEqual(request("POST", files + "/symlink.txt", post, b"x")[0], 409)
+        self.assertEqual(outside.read_text(), "not an exchange file")
+        shared.rename(home / "old exchange")
+        shared.symlink_to(home / "old exchange", target_is_directory=True)
+        self.assertEqual(request("GET", files, auth)[0], 403)
+        self.assertEqual(request("POST", target, post, b"blocked")[0], 403)
+        from human_control import set_owner
+        set_owner(workspace, True)
+        self.assertEqual(request("GET", files, auth)[0], 403)

@@ -1,8 +1,13 @@
-FROM docker.io/library/ubuntu:24.04 AS cpu
+# Resolute no longer publishes the monospace Nanum Coding font package.
+# Copy font data and its notice only; never mix distro libraries.
+FROM docker.io/library/ubuntu:24.04 AS nanum-coding-font
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-nanum-coding fontconfig &&     mkdir -p /font-only &&     fc-list -f '%{file}|%{family}\n' | awk -F'|' '/NanumGothicCoding/ {print $1}' | sort -u |     while IFS= read -r font; do cp -L "$font" /font-only/; done &&     test -n "$(find /font-only -type f -print -quit)" &&     cp /usr/share/doc/fonts-nanum-coding/copyright /font-only/COPYRIGHT
+FROM docker.io/library/ubuntu:26.04 AS cpu
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     tini xvfb x11vnc x11-utils dbus-x11 xfce4 xfce4-goodies \
-    xfce4-terminal fonts-liberation fonts-noto-cjk \
+    xfce4-terminal xfce4-whiskermenu-plugin mousepad fonts-liberation fonts-noto-cjk \
+    libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-gtk3 \
     ca-certificates curl gnupg \
     && mkdir -p /etc/apt/keyrings \
     && curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /etc/apt/keyrings/mozilla.asc \
@@ -14,6 +19,22 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     fcitx5 fcitx5-hangul fcitx5-frontend-gtk3 fcitx5-frontend-qt5 fonts-nanum \
     && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    vlc vim papirus-icon-theme greybird-gtk-theme \
+    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends evolution \
+    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends gimp ristretto keepassxc-full xarchiver evince librsvg2-bin \
+    && rm -rf /var/lib/apt/lists/*
+# Install native Chromium from the scoped, signed XtraDeb community PPA.
+RUN curl -fsSL 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x5301FA4FD93244FBC6F6149982BB6851C64F6880' -o /etc/apt/keyrings/xtradeb-chromium.asc &&     test "$(gpg --show-keys --with-colons /etc/apt/keyrings/xtradeb-chromium.asc | awk -F: '/^fpr:/ {print $10; exit}')" = 5301FA4FD93244FBC6F6149982BB6851C64F6880 &&     echo 'deb [signed-by=/etc/apt/keyrings/xtradeb-chromium.asc] https://ppa.launchpadcontent.net/xtradeb/apps/ubuntu resolute main' >/etc/apt/sources.list.d/xtradeb-chromium.list &&     printf 'Package: chromium chromium-common chromium-sandbox\nPin: origin ppa.launchpadcontent.net\nPin-Priority: 700\n\nPackage: *\nPin: origin ppa.launchpadcontent.net\nPin-Priority: -1\n' > /etc/apt/preferences.d/xtradeb-chromium &&     apt-get update && apt-get install -y --no-install-recommends chromium chromium-sandbox &&     rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /etc/chromium/policies/managed && printf '%s\n'     '{"PasswordManagerEnabled":false,"ExtensionInstallForcelist":["oboonakemofpalcgghocfoadofidjkkk;https://clients2.google.com/service/update2/crx"],"3rdparty":{"extensions":{"oboonakemofpalcgghocfoadofidjkkk":{"passkeys":true,"passkeysFallback":true}}}}'     > /etc/chromium/policies/managed/rpa-keepassxc.json
+COPY --from=nanum-coding-font /font-only/ /usr/local/share/fonts/rpa-nanum-coding/
+RUN fc-cache -f
+COPY workstation-wallpaper.svg /usr/share/backgrounds/rpa-workstation.svg
+RUN rsvg-convert /usr/share/backgrounds/rpa-workstation.svg -o /usr/share/backgrounds/rpa-workstation.png && rm /usr/share/backgrounds/rpa-workstation.svg && install -d /usr/share/xfce4/backdrops && ln -sf /usr/share/backgrounds/rpa-workstation.png /usr/share/xfce4/backdrops/xubuntu-wallpaper.png
+COPY rpa-glycin-bwrap /usr/local/libexec/rpa-glycin/bwrap
+RUN chmod 755 /usr/local/libexec/rpa-glycin/bwrap
 COPY start-desktop.sh /usr/local/bin/start-desktop
 RUN chmod 755 /usr/local/bin/start-desktop
 ENV DISPLAY=:99 HOME=/home/ubuntu LANG=C.UTF-8

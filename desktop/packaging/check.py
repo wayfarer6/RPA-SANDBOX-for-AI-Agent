@@ -44,9 +44,10 @@ with tempfile.TemporaryDirectory() as temp:
     window.vnc_password.set("sample-session-value")
     assert window.pages[4].master.tab(window.pages[4], "text") == "Sandboxes"
     assert {"Containerfile", "Containerfile.macos", "compose.yml", "docker_desktop.py",
-            "podman_desktop.py", "start-desktop.sh"} <= {p.name for p in (resources / "ubuntu").iterdir()}
+            "podman_desktop.py", "start-desktop.sh", "workstation-wallpaper.svg", "rpa-glycin-bwrap"} <= {p.name for p in (resources / "ubuntu").iterdir()}
     window.save()
     assert (resources / "server/isolated.py").is_file(), "The installer omitted the isolated MCP server."
+    assert (resources / "server/viewer_files.py").is_file(), "The installer omitted the viewer file transfer module."
     if os.name == "posix":
         window.notebook.select(window.pages[3])
         root.update()

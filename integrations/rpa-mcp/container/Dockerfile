@@ -15,7 +15,7 @@ COPY --from=docker_cli /usr/local/libexec/docker/cli-plugins/ /usr/local/libexec
 
 COPY integrations/rpa-mcp/*.py sample-rpa/gui_recorder-v7.py sample-rpa/apple_vision.py sample-rpa/apple_vision.swift /bundle/server/
 COPY integrations/rpa-mcp/skills/ /bundle/skills/
-COPY test_environment/Container/ubuntu/Containerfile test_environment/Container/ubuntu/Containerfile.macos test_environment/Container/ubuntu/compose.yml test_environment/Container/ubuntu/start-desktop.sh /bundle/server/sandbox/
+COPY test_environment/Container/ubuntu/Containerfile test_environment/Container/ubuntu/Containerfile.macos test_environment/Container/ubuntu/compose.yml test_environment/Container/ubuntu/start-desktop.sh test_environment/Container/ubuntu/workstation-wallpaper.svg test_environment/Container/ubuntu/rpa-glycin-bwrap /bundle/server/sandbox/
 COPY examples/rakazo-stdio/setup/mcp-socket.py /opt/rpa/mcp-socket.py
 COPY LICENSE THIRD_PARTY_NOTICES.md /opt/rpa/
 ENV HOME=/tmp PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
