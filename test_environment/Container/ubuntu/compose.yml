@@ -30,13 +30,8 @@ services:
   nvidia:
     <<: *desktop
     profiles: [nvidia]
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              device_ids: ["${RPA_NVIDIA_DEVICE:-0}"]
-              capabilities: [gpu]
+    devices:
+      - "${RPA_DOCKER_NVIDIA_CDI:-nvidia.com/gpu=0}"
   nvidia-cdi:
     <<: *desktop
     profiles: [nvidia-cdi]

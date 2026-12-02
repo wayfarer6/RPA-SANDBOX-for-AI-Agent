@@ -108,3 +108,5 @@ Run `rpa-sandbox sandbox dispose YOUR_SANDBOX_UUID --confirm` only when permanen
 ### Agent sandbox GPU
 
 CPU is the default. Operators can set `isolated_graphics` to `mesa` or `nvidia` in an isolated environment. Agents can request the enabled mode using `rpa_sandbox_start` with their existing UUID/token. Stop the current container before switching modes. Container home volumes are separate per mode; the workspace UUID and token stay the same. Status `allowed_modes` lists requestable modes, not proof of device acceleration.
+
+On native Linux, Docker selects NVIDIA GPUs via CDI UUID, and Podman uses CDI as well. The engine must be able to resolve the NVIDIA CDI device on its host. Windows and WSL keep Docker's existing GPU device-request path.

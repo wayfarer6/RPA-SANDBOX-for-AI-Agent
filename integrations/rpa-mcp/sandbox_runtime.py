@@ -113,6 +113,35 @@ def select_gpu(engine, mode, device_id=None, *, devices=None):
     return devices[0]
 
 
+def docker_nvidia_uses_cdi():
+    """Native Linux Docker uses CDI; keep Windows and WSL GPU requests intact."""
+    if not sys.platform.startswith("linux"):
+        return False
+    try:
+        kernel = Path("/proc/sys/kernel/osrelease").read_text().lower()
+    except OSError:
+        kernel = ""
+    return not ("microsoft" in kernel or os.environ.get("WSL_INTEROP") or os.environ.get("WSL_DISTRO_NAME"))
+
+
+def compose_recipe(template, *, docker, mode):
+    if not docker or mode != "nvidia" or docker_nvidia_uses_cdi():
+        return template
+    # Keep the nvidia service name and workspace identity for existing containers.
+    cdi = '    devices:\n      - "${RPA_DOCKER_NVIDIA_CDI:-nvidia.com/gpu=0}"\n'
+    if template.count(cdi) != 1:
+        raise ValueError("The NVIDIA Compose recipe is missing its CDI device entry.")
+    legacy = """    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${RPA_NVIDIA_DEVICE:-0}"]
+              capabilities: [gpu]
+"""
+    return template.replace(cdi, legacy, 1)
+
+
 def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False, credentials=False, live=False, dispose=False, gpu=None):
     if engine not in ("docker", "podman"):
         raise ValueError("Choose docker or podman.")
@@ -133,7 +162,9 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False,
         recipe.mkdir(parents=True, exist_ok=True)
         for file in ("Containerfile", "Containerfile.macos", "start-desktop.sh"):
             (recipe / file).write_bytes((SOURCE / file).read_bytes().replace(b"\r\n", b"\n"))
-        shutil.copyfile(SOURCE / "compose.yml", folder / "compose.yml")
+        template = (SOURCE / "compose.yml").read_text(encoding="utf-8")
+        (folder / "compose.yml").write_text(compose_recipe(template, docker=engine == "docker", mode=mode),
+                                           encoding="utf-8")
         home = folder / "volumes" / engine / mode / "home"
         home.mkdir(mode=0o700, parents=True, exist_ok=True)
     docker = engine == "docker"
@@ -178,6 +209,7 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False,
             if "render_group" in gpu:
                 env["RPA_RENDER_GROUP"] = gpu["render_group"]
         elif mode == "nvidia":
+            env["RPA_DOCKER_NVIDIA_CDI"] = "nvidia.com/gpu=" + gpu["id"]
             env["RPA_NVIDIA_DEVICE"] = gpu["id"]
             # CDI names are resolved against the current host index; persistence uses the UUID.
             env["RPA_NVIDIA_CDI"] = "nvidia.com/gpu=" + gpu["index"]

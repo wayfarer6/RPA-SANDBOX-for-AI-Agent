@@ -60,6 +60,21 @@ class GPUDeviceTests(TestCase):
         with self.assertRaisesRegex(ValueError,"reported"):
             rt.select_gpu("podman","mesa","/dev/dri/renderD129",devices=[dev])
 
+    def test_docker_cdi_recipe_keeps_existing_service_and_other_engines(self):
+        template = (ROOT / "test_environment/Container/ubuntu/compose.yml").read_text(encoding="utf-8")
+        with patch.object(rt, "docker_nvidia_uses_cdi", return_value=True):
+            self.assertEqual(rt.compose_recipe(template, docker=True, mode="nvidia"), template)
+            self.assertIn('RPA_DOCKER_NVIDIA_CDI', template)
+            self.assertNotIn('driver: nvidia', template)
+        with patch.object(rt, "docker_nvidia_uses_cdi", return_value=False):
+            legacy = rt.compose_recipe(template, docker=True, mode="nvidia")
+            self.assertIn('  nvidia:\n', legacy)
+            self.assertIn('driver: nvidia', legacy)
+            self.assertNotIn('RPA_DOCKER_NVIDIA_CDI', legacy)
+            self.assertIn('RPA_NVIDIA_CDI', legacy)
+            self.assertEqual(rt.compose_recipe(template, docker=False, mode="nvidia"), template)
+            self.assertEqual(rt.compose_recipe(template, docker=True, mode="cpu"), template)
+
     def test_saved_device_does_not_silently_switch(self):
         with TemporaryDirectory() as root:
             root=Path(root)

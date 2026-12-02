@@ -115,3 +115,5 @@ rpa-sandbox sandbox show YOUR_SANDBOX_UUID
 ### 에이전트 샌드박스의 GPU
 
 기본값은 CPU입니다. 운영자가 해당 환경의 `isolated_graphics`를 `mesa` 또는 `nvidia`로 설정하면 에이전트는 기존 `rpa_sandbox_start`의 `mode`로 요청할 수 있습니다. 기존 UUID·토큰을 그대로 사용하세요. 현재 모드의 컨테이너를 먼저 정지해야 모드를 바꿀 수 있으며 모드별 컨테이너 홈은 별도입니다. `allowed_modes`는 요청할 수 있는 모드이고 장치가 실제로 가속한다는 확인은 아닙니다.
+
+네이티브 Linux에서 Docker는 CDI의 NVIDIA GPU UUID를 사용하며, Podman도 CDI를 사용합니다. 컨테이너 엔진의 호스트가 NVIDIA CDI 장치를 찾을 수 있어야 합니다. Windows와 WSL에서는 Docker의 기존 GPU 요청 방식을 유지합니다.
