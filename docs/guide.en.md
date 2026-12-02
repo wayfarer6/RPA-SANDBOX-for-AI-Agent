@@ -138,7 +138,7 @@ When a recorder control connection is available, the viewer also shows **Idle**,
 
 ![Recorder Studio focused on a live Podman desktop with control enabled](media/recorder-studio-focus.jpg)
 
-In a trusted local VS Code window, run **RPA Sandbox: Open Recorder Studio (Preview)** from the Command Palette, or open it for a running agent sandbox from **Sandboxes**. It uses the workspace Python environment with noVNC. Tkinter is not required.
+In a trusted local VS Code window, run **RPA Sandbox: Open Recorder Studio** from the Command Palette, or open it for a running agent sandbox from **Sandboxes**. It uses the workspace Python environment with noVNC. Tkinter is not required.
 
 1. Use **Focus** to enlarge one desktop or choose **Full Screen**. The desktop is still read-only.
 2. Choose **Take Over** to enable input. This also blocks agent input on a local agent-owned sandbox; on an ordinary VNC workspace, it controls only this viewer. Leaving full screen does not return control. Use **Return Control** explicitly.

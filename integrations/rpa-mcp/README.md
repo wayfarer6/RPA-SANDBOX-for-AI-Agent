@@ -44,12 +44,12 @@ These instructions follow the updated sidebar. If your installed version still s
 
 See the [English illustrated guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.en.md) or [한국어 그림 가이드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/guide.ko.md) for the desktop app and individual control screenshots.
 
-### Recorder Studio (Preview)
+### Recorder Studio
 
 ![Recorder Studio in VS Code focused on a live Podman desktop with control enabled](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/a53afc4947a1781ed9920acc3de043a51c43a11d/docs/media/recorder-studio-focus.jpg)
 
-In a trusted local VS Code window, search for **RPA Sandbox: Open Recorder Studio (Preview)**,
-or open it for a running agent sandbox from **Sandboxes**. The preview requires the VS Code
+In a trusted local VS Code window, search for **RPA Sandbox: Open Recorder Studio**,
+or open it for a running agent sandbox from **Sandboxes**. Recorder Studio requires the VS Code
 Integrated Browser and the workspace Python environment with noVNC. It does not require Tk.
 The existing **Create Recording**, **Open Recorder GUI**, and **Open Web Console / Replay**
 commands remain available.
@@ -67,12 +67,12 @@ commands remain available.
 4. **Stop & Review:** inspect the draft, select a collection and save Python plus Robot files.
    If the connection drops, look under **Review Drafts**. **Test Replay** opens the existing noVNC
    replay console for the selected desktop. Saving a workflow never starts replay.
-5. Use **RPA Sandbox: Close Recorder Studio** to stop the preview service while preserving drafts.
+5. Use **RPA Sandbox: Close Recorder Studio** to stop Recorder Studio while preserving drafts.
    The command does not release an agent sandbox that is still under human control.
 
 ### Legacy Tkinter recorder
 
-The standalone Tkinter recorder remains available for existing workflows. For new recordings, use Recorder Studio (Preview) above. [Legacy recorder instructions](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/recorder-gui.en.md)
+The standalone Tkinter recorder remains available for existing workflows. For new recordings, use Recorder Studio above. [Legacy recorder instructions](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/recorder-gui.en.md)
 
 ### Juice Shop demo
 

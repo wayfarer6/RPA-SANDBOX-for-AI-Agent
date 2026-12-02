@@ -12,7 +12,7 @@
 
 ![VS Code Recorder Studio 멀티뷰에 연결된 실제 Podman 데스크톱 네 개](docs/media/recorder-studio-grid.jpg)
 
-**Recorder Studio (Preview)**에서 최대 네 개의 VNC 데스크톱을 한 번에 보고, **Focus**로 한 화면을 확대할 수 있습니다. 직접 조작할 때는 **Take Over**, 끝나면 **Return Control**을 누르세요. VS Code에서 동작을 녹화·검토하고 Python·Robot Framework 파일로 저장할 수 있습니다. Tkinter는 필요하지 않습니다.
+**Recorder Studio**에서 최대 네 개의 VNC 데스크톱을 한 번에 보고, **Focus**로 한 화면을 확대할 수 있습니다. 직접 조작할 때는 **Take Over**, 끝나면 **Return Control**을 누르세요. VS Code에서 동작을 녹화·검토하고 Python·Robot Framework 파일로 저장할 수 있습니다. Tkinter는 필요하지 않습니다.
 
 [Recorder Studio 사용법](docs/guide.ko.md#recorder-studio) · [데스크톱 앱 멀티뷰](docs/guide.ko.md#여러-가상-데스크톱을-22로-보기)
 

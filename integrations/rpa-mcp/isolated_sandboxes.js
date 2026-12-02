@@ -288,7 +288,7 @@ function registerIsolatedSandboxes(context, {
     const rows = {
         loading: 'Reading sandbox names…',
         unconfigured: 'Choose a local isolated sandbox directory',
-        unsupported: 'Available in local macOS and Linux VS Code windows only',
+        unsupported: 'Connect a sandbox desktop',
         unavailable: 'Cannot read the local private sandbox directory',
         ready: 'No named sandboxes in this directory yet',
     };
@@ -319,7 +319,9 @@ function registerIsolatedSandboxes(context, {
             if (data.info) {
                 const item = new vscode.TreeItem(data.info);
                 item.iconPath = new vscode.ThemeIcon('info');
-                if (['unconfigured', 'unavailable'].includes(data.setup)) {
+                if (data.setup === 'unsupported') {
+                    item.command = { command: 'rpaSandbox.configureVnc', title: 'Configure VNC Target' };
+                } else if (['unconfigured', 'unavailable'].includes(data.setup)) {
                     item.command = { command: configureCommand, title: 'Choose a local directory' };
                 }
                 return item;
@@ -327,7 +329,7 @@ function registerIsolatedSandboxes(context, {
             if (['desktop', 'studio', 'record', 'replay'].includes(data.kind)) {
                 const [title, icon, command] = {
                     desktop: ['Open Desktop', 'vm', openDesktopCommand],
-                    studio: ['Open Recorder Studio (Preview)', 'record', 'rpaSandbox.openRecorderStudio'],
+                    studio: ['Open Recorder Studio', 'record', 'rpaSandbox.openRecorderStudio'],
                     record: ['Start Recording', 'record', 'rpaSandbox.recordIsolatedDesktop'],
                     replay: ['Open Replay Console', 'play', 'rpaSandbox.replayIsolatedDesktop'],
                 }[data.kind];
@@ -407,7 +409,7 @@ function registerIsolatedSandboxes(context, {
     };
 
     const view = vscode.window.createTreeView(viewId, { treeDataProvider: provider });
-    view.message = 'Expand an agent to see its workflow runs. Local sandboxes only.';
+    view.message = 'Expand an agent to see its workflow runs.';
     function refreshWhileVisible() {
         clearInterval(timer);
         if (!view.visible) return;
@@ -416,9 +418,15 @@ function registerIsolatedSandboxes(context, {
     }
     const supported = () => !vscode.env.remoteName && typeof process.getuid === 'function';
 
+    async function offerVncTarget() {
+        const action = 'Configure VNC Target';
+        const selected = await vscode.window.showInformationMessage('To use an existing sandbox desktop, connect its VNC target.', action);
+        if (selected === action) await vscode.commands.executeCommand('rpaSandbox.configureVnc');
+    }
+
     async function selectedRoot() {
         if (!supported()) {
-            await vscode.window.showInformationMessage('Use a local macOS or Linux VS Code window.');
+            await offerVncTarget();
             return;
         }
         const root = config().get(setting, '');
@@ -578,7 +586,7 @@ function registerIsolatedSandboxes(context, {
         vscode.commands.registerCommand(revealTokenCommand, data => tokenAction(data, true)),
         vscode.commands.registerCommand(configureCommand, async () => {
             if (!supported()) {
-                return vscode.window.showInformationMessage('Open a local macOS or Linux VS Code window to manage local sandboxes.');
+                return offerVncTarget();
             }
             const selected = await vscode.window.showOpenDialog({
                 title: 'Choose the local RPA_ISOLATED_ROOT directory',

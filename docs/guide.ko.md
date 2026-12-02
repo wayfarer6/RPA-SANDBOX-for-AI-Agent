@@ -184,11 +184,11 @@ Windows에서 위의 연결·확대·독립 입력·페이지 전환을 확인�
 
 <a id="recorder-studio"></a>
 
-## 4. VS Code Recorder Studio (Preview)
+## 4. VS Code Recorder Studio
 
 ![Recorder Studio에서 실제 Podman 데스크톱을 확대하고 직접 조작하는 화면](media/recorder-studio-focus.jpg)
 
-신뢰하는 로컬 VS Code 창에서 명령 팔레트의 **RPA Sandbox: Open Recorder Studio (Preview)**를 실행하거나, **Sandboxes**의 실행 중인 에이전트 샌드박스에서 여세요. 워크스페이스 Python 환경에 noVNC가 필요하지만 Tkinter는 필요하지 않습니다.
+신뢰하는 로컬 VS Code 창에서 명령 팔레트의 **RPA Sandbox: Open Recorder Studio**를 실행하거나, **Sandboxes**의 실행 중인 에이전트 샌드박스에서 여세요. 워크스페이스 Python 환경에 noVNC가 필요하지만 Tkinter는 필요하지 않습니다.
 
 1. **Focus**로 화면을 확대하거나 **Full Screen**을 누릅니다. 이 단계에서는 화면이 읽기 전용입니다.
 2. **Take Over**로 입력을 시작합니다. 로컬 에이전트 샌드박스에서는 에이전트 입력도 차단됩니다. 일반 VNC 워크스페이스에서는 이 뷰어의 입력만 제어합니다. 전체 화면을 나가도 제어권은 유지되므로 **Return Control**로 명시적으로 반환합니다.

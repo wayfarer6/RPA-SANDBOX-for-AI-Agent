@@ -88,7 +88,7 @@
           "type": "string",
           "default": "",
           "scope": "machine",
-          "description": "Optional absolute RPA_ISOLATED_ROOT on this machine. The sidebar lists only names and IDs; explicit owner commands can create a sandbox and show or copy a token. Available in local macOS and Linux windows."
+          "description": "Optional absolute RPA_ISOLATED_ROOT on this machine. The sidebar lists only names and IDs; explicit owner commands can create a sandbox and show or copy a token."
         },
         "rpaSandbox.vncHost": {
           "type": "string",
@@ -303,7 +303,7 @@
       },
       {
         "command": "rpaSandbox.openRecorderStudio",
-        "title": "RPA Sandbox: Open Recorder Studio (Preview)"
+        "title": "RPA Sandbox: Open Recorder Studio"
       },
       {
         "command": "rpaSandbox.createIsolatedSandbox",
@@ -612,7 +612,7 @@
           {
             "id": "record",
             "title": "Create a recording",
-            "description": "[Open Recorder Studio (Preview)](command:rpaSandbox.openRecorderStudio)\n[Create Recording](command:rpaSandbox.createRecording)\n[Open Recorder GUI](command:rpaSandbox.openRecorderGui)",
+            "description": "[Open Recorder Studio](command:rpaSandbox.openRecorderStudio)\n[Create Recording](command:rpaSandbox.createRecording)\n[Open Recorder GUI](command:rpaSandbox.openRecorderGui)",
             "media": {
               "markdown": "media/welcome-record.md"
             },

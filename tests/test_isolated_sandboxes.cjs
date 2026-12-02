@@ -279,3 +279,44 @@ test('reads current sandbox dates and names without exposing unexpected metadata
             createdAt: '2026-11-30T13:14:01.123Z', lastUsedAt: null }],
     });
 });
+
+test('offers VNC setup instead of an OS restriction when owner management is unavailable', async () => {
+    const commands = new Map();
+    const executed = [];
+    const notices = [];
+    const disposable = { dispose() {} };
+    let provider;
+    const vscode = {
+        env: { remoteName: 'test' },
+        workspace: { onDidChangeConfiguration: () => disposable },
+        commands: {
+            registerCommand(name, callback) {
+                commands.set(name, callback);
+                return disposable;
+            },
+            async executeCommand(name) { executed.push(name); },
+        },
+        EventEmitter: class { fire() {} dispose() {} },
+        TreeItem: class { constructor(label) { this.label = label; } },
+        ThemeIcon: class {},
+        window: {
+            createTreeView(_id, options) {
+                provider = options.treeDataProvider;
+                return { visible: false, dispose() {}, onDidChangeVisibility: () => disposable };
+            },
+            async showInformationMessage(message, action) {
+                notices.push(message);
+                return action;
+            },
+        },
+    };
+    isolated.registerIsolatedSandboxes({ subscriptions: [] }, { vscode });
+    await commands.get('rpaSandbox.refreshIsolatedSandboxes')();
+    const [row] = await provider.getChildren();
+    const item = provider.getTreeItem(row);
+    assert.equal(item.label, 'Connect a sandbox desktop');
+    assert.equal(item.command.command, 'rpaSandbox.configureVnc');
+    await commands.get('rpaSandbox.createIsolatedSandbox')();
+    assert.deepEqual(notices, ['To use an existing sandbox desktop, connect its VNC target.']);
+    assert.deepEqual(executed, ['rpaSandbox.configureVnc']);
+});
