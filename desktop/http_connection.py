@@ -30,6 +30,28 @@ class WindowsDesktopGateway(Gateway):
         super().server_bind()
 
 
+_DESKTOP_FIXED_WORKER = r"""
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[1]).parent))
+import server
+
+# This subprocess has no listening socket and no persisted shared-worker
+# credentials. The authenticated gateway remains the only public entry point.
+try:
+    for line in iter(lambda: sys.stdin.buffer.readline(1024 * 1024 + 128), b""):
+        if not line.endswith(b"\n"):
+            break
+        message = json.loads(line)
+        response = server.dispatch(message)
+        if response is not None:
+            print(json.dumps({"jsonrpc": "2.0", "id": message.get("id"), **response},
+                             ensure_ascii=True, allow_nan=False), flush=True)
+finally:
+    server.authoring.close()
+"""
+
+
 class WindowsUpstream:
     """Bounded Streamable HTTP-to-stdio adapter for Windows anonymous pipes."""
 
@@ -43,10 +65,10 @@ class WindowsUpstream:
                if key.upper() in {"SYSTEMROOT", "WINDIR", "USERPROFILE", "LOCALAPPDATA"}}
         env.update(PATH=str(Path(os.environ["SystemRoot"]) / "System32"), HOME=profile.workspace, TMP=temporary_directory, TEMP=temporary_directory,
                    PYTHONUNBUFFERED="1", PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK="True", OMP_NUM_THREADS="1",
-                   RPA_WORKSPACE=profile.workspace, RPA_RECORDINGS_DIR=profile.recordings)
+                   RPA_WORKSPACE=temporary_directory, RPA_RECORDINGS_DIR=profile.recordings)
         env.update(profile.env)
-        self.process = subprocess.Popen([profile.python, "-E", "-s", "-B", profile.server],
-            cwd=profile.workspace, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        self.process = subprocess.Popen([profile.python, "-I", "-B", "-c", _DESKTOP_FIXED_WORKER, profile.server],
+            cwd=temporary_directory, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
         try:
             self.job = WindowsProcessJob(self.process)
