@@ -82,3 +82,51 @@ class RecorderFilesTest(unittest.TestCase):
         self.assertEqual(req("POST", "/api/files/local.txt", write_headers, b"overwrite")[0], 409)
         write_json(path, {**state, "status": "stopped"})
         self.assertEqual(req("GET", route, headers)[0], 409)
+
+
+    def test_extension_recording_and_console_bind_only_matching_managed_target(self):
+        from record import RecordingSession
+
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            state = workspace / "config/sandbox.json"
+            target = ("127.0.0.1", 15900)
+            write_json(state, dict(status="running", engine="podman", mode="cpu",
+                                   host=target[0], port=target[1]))
+            recordings = workspace / "recordings"
+            recordings.mkdir()
+            exchange = workspace / "sandbox/volumes/podman/cpu/home/RPA Exchange"
+            exchange.mkdir(parents=True)
+            (exchange / "output.txt").write_bytes(b"recorded guest output")
+            for mode, port, bound in (("record", target[1], True), ("console", target[1], True),
+                                      ("record", target[1] + 1, False)):
+                with self.subTest(mode=mode, port=port):
+                    with patch.dict(os.environ, {"RPA_WORKSPACE": str(workspace)}):
+                        session = RecordingSession(dict(directory=str(recordings), host=target[0],
+                                                        port=port, mode=mode, metadata={}))
+                    try:
+                        server = session.toolbar.web_server
+                        if mode == "record":
+                            self.assertEqual(server.web_target, ("127.0.0.1", session.port))
+                            self.assertNotEqual(server.web_target, target)
+                        self.assertEqual(bool(server.file_binding), bound)
+                        conn = HTTPConnection("127.0.0.1", server.port, timeout=5)
+                        try:
+                            path = f"/session/{server.web_token}"
+                            conn.request("GET", path)
+                            response = conn.getresponse()
+                            self.assertEqual(response.status, 303)
+                            cookie = response.getheader("Set-Cookie").split(";", 1)[0]
+                            response.read()
+                            conn.request("GET", "/api/files/output.txt", headers={
+                                "Cookie": cookie, "X-RPA-File-Transfer": "1",
+                            })
+                            response = conn.getresponse()
+                            read = response.read()
+                            self.assertEqual(response.status, 200 if bound else 403)
+                            if bound:
+                                self.assertEqual(read, b"recorded guest output")
+                        finally:
+                            conn.close()
+                    finally:
+                        session.close()

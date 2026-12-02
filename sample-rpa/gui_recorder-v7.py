@@ -6338,12 +6338,15 @@ class RpaWebServer:
     """noVNC 사이드바 툴바 UI + .py 스크립트 선택/실행 + 가상키보드 ROI / 크레덴셜 API + Same-Origin noVNC 프록시."""
 
     def __init__(self, bridge, novnc_port: int = WEB_PORT, listen_port: int = WRAPPER_PORT,
-                 *, web_assets=None, web_target=None, web_token=None, web_password=""):
+                 *, web_assets=None, web_target=None, web_token=None, web_password="", file_target=None):
         self.web_assets = web_assets
         self.web_target = web_target
         self.web_token = web_token
         self.web_password = web_password
-        self.file_binding = _recorder_file_binding(web_target) if web_assets and web_token else None
+        # Recording can proxy the VNC connection. Its ephemeral listener does not identify
+        # the workspace; validate the original target against the managed runtime state.
+        binding_target = web_target if file_target is None else file_target
+        self.file_binding = _recorder_file_binding(binding_target) if web_assets and web_token else None
         self.file_csrf = secrets.token_urlsafe(32)
         self.file_slots = threading.BoundedSemaphore(4)
         self.bridge = bridge

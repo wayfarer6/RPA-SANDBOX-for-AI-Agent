@@ -9,6 +9,7 @@ services:
     environment:
       DOCKER_HOST: unix:///var/run/docker.sock
       RPA_VIEWER_PORT: "${RPA_VIEWER_PORT:-}"
+      RPA_VIEWER_FILES: "${RPA_VIEWER_FILES:-0}"
     volumes:
       - type: bind
         source: "${RPA_DOCKER_SOCKET:-/var/run/docker.sock}"

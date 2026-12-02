@@ -208,7 +208,8 @@ class RecordingSession:
         self.result = None
         toolbar = self.toolbar
         try:
-            target = (toolbar.host, toolbar.port)
+            file_target = (toolbar.host, toolbar.port)
+            target = file_target
             if self.mode == "record":
                 metadata = dict(config["metadata"])
                 if isinstance(metadata.get("preconditions"), str):
@@ -223,7 +224,7 @@ class RecordingSession:
             if server_path:
                 toolbar.web_server = engine.RpaWebServer(toolbar, listen_port=0, novnc_port=0,
                     web_assets=server_path, web_target=target, web_token=secrets.token_urlsafe(32),
-                    web_password=toolbar.password)
+                    web_password=toolbar.password, file_target=file_target)
                 toolbar.web_server.start()
                 toolbar.control_url = toolbar.web_server.control_url()
                 self.url = toolbar.web_server.browser_url("")

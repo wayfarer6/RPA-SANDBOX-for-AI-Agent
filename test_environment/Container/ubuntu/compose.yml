@@ -8,6 +8,9 @@ x-desktop: &desktop
       DESKTOP_UID: ${RPA_UID:-1000}
     target: ${RPA_STAGE:-cpu}
   shm_size: 512m
+  # Xvfb sockets and locks are process state, not workspace data.
+  tmpfs:
+    - /tmp:mode=1777
   ports:
     - "127.0.0.1::5900"
   volumes:

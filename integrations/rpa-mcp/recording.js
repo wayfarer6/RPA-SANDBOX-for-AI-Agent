@@ -12,6 +12,19 @@ const { chooseWorkspace, pythonCommand, vncPassword, workspaceVncConfig } = requ
 
 const execute = promisify(execFile);
 
+function recorderEnvironment(target, password, inherited = process.env) {
+    // Only the catalog-approved local target may identify a managed workspace.
+    // Strip case aliases as Windows makes environment names case-insensitive.
+    const env = Object.fromEntries(Object.entries(inherited).filter(([name]) => name.toUpperCase() !== "RPA_WORKSPACE"));
+    if (target) {
+        env.RPA_WORKSPACE = target.path;
+    }
+    if (password !== undefined) {
+        env.VNC_PASSWORD = password;
+    }
+    return env;
+}
+
 const fields = ["title", "description", "target_app", "tags", "preconditions"];
 const escapeHtml = text => String(text).replace(/[&<>"']/g, char => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]
@@ -211,10 +224,11 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
                 mode, metadata, collection_id: collectionId,
             };
             saved = undefined;
+            const env = recorderEnvironment(target, password);
             const session = spawn(python, [context.asAbsolutePath("server/record.py")], {
                 stdio: ["pipe", "pipe", "pipe"],
                 windowsHide: true,
-                env: password === undefined ? process.env : { ...process.env, VNC_PASSWORD: password },
+                env,
             });
             child = session;
             let finished = false;
@@ -688,4 +702,4 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
     };
 }
 
-module.exports = { registerRecording };
+module.exports = { registerRecording, recorderEnvironment };

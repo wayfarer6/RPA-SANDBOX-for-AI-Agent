@@ -320,3 +320,29 @@ test('offers VNC setup instead of an OS restriction when owner management is una
     assert.deepEqual(notices, ['To use an existing sandbox desktop, connect its VNC target.']);
     assert.deepEqual(executed, ['rpaSandbox.configureVnc']);
 });
+
+test('recorder receives exclusively the selected managed workspace, not an inherited workspace', async () => {
+    const vm = require('node:vm');
+    const { createRequire } = require('node:module');
+    const recording = require.resolve('../integrations/rpa-mcp/recording');
+    const requireRecording = createRequire(recording);
+    const module = { exports: {} };
+    vm.runInNewContext(await fs.readFile(recording, 'utf8'), {
+        module,
+        require: key => ['vscode', './setup'].includes(key) ? {} : requireRecording(key),
+    }, { filename: recording });
+
+    const { recorderEnvironment } = module.exports;
+    const inherited = { PATH: '/fixture/bin', RPA_WORKSPACE: '/wrong', rpa_workspace: '/also-wrong',
+        VNC_PASSWORD: 'configured' };
+    const external = recorderEnvironment(undefined, undefined, inherited);
+    assert(!Object.hasOwn(external, 'RPA_WORKSPACE'));
+    assert(!Object.hasOwn(external, 'rpa_workspace'));
+    assert.equal(external.VNC_PASSWORD, 'configured');
+    assert.equal(external.PATH, '/fixture/bin');
+    const managed = recorderEnvironment({ path: '/selected' }, 'selected-password', inherited);
+    assert.equal(managed.RPA_WORKSPACE, '/selected');
+    assert(!Object.hasOwn(managed, 'rpa_workspace'));
+    assert.equal(managed.VNC_PASSWORD, 'selected-password');
+    assert.equal(inherited.RPA_WORKSPACE, '/wrong');
+});
