@@ -86,7 +86,7 @@ jobs:
           RPA_ELECTRON_TEST_PROFILE="$RUNNER_TEMP/desktop-smoke" \
             RPA_ELECTRON_PACKAGED_SMOKE=1 RPA_ELECTRON_FULL_SMOKE=1 \
             RPA_ELECTRON_PARITY_SMOKE=1 xvfb-run -a "$RUNNER_TEMP/squashfs-root/AppRun" --collection-smoke | tee "$RUNNER_TEMP/electron.json"
-          jq -e '.packaged and .interpreterInApp and .localViewer and (.recordReplay != null) and (.parity != null)' "$RUNNER_TEMP/electron.json"
+          jq -Rse 'split("\n") | map(fromjson? | objects) | any(.packaged and .interpreterInApp and .localViewer and (.recordReplay != null) and (.parity != null))' "$RUNNER_TEMP/electron.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: electron-desktop-${{ runner.os }}-x64
