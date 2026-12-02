@@ -98,11 +98,11 @@ async function openDemo() {
             const previews = [['Banking Demos','bank','Demo bank'], ['Browser Basics','browser','Browser']];
             if (!sample) previews.push(['Juice Shop','juice','Browser']);
             for (const [title, icon, target] of previews) {
-                const item = await backend('new-collection', { title, target, description: 'Prototype collection. No demo recordings added.' });
+                const item = await backend('new-collection', { title, target, description: 'Example collection. No demo recordings added.' });
                 await backend('icon', { id: item.id, icon });
             }
         }
-        await fs.writeFile(marker, 'Prototype only.\n', { mode: 0o600 });
+        await fs.writeFile(marker, 'Example library initialized.\n', { mode: 0o600 });
     }
 }
 
@@ -351,7 +351,8 @@ app.whenReady().then(async () => {
     });
     win = new BrowserWindow({
         width: 1220, height: 780, minWidth: 620, minHeight: 560,
-        title: 'RPA Sandbox · Electron Prototype', backgroundColor: '#f5f8fc',
+        title: 'RPA Sandbox', backgroundColor: '#f5f8fc',
+        ...(inBundle && process.platform !== 'darwin' ? { icon: path.join(resources, 'icon.png') } : {}),
         webPreferences: { preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true,
             nodeIntegration: false, webSecurity: true, spellcheck: false },
     });
@@ -373,6 +374,9 @@ app.whenReady().then(async () => {
 });
 if (smokeMode) {
     app.setPath('userData', path.resolve(process.env.RPA_ELECTRON_TEST_PROFILE));
+} else if (app.isPackaged && process.platform === 'darwin') {
+    const previousProfile = path.join(app.getPath('appData'), 'RPA Sandbox Prototype');
+    if (!existsSync(app.getPath('userData')) && existsSync(previousProfile)) app.setPath('userData', previousProfile);
 }
 app.on('before-quit', () => { viewer.stop(); services.close(); });
 app.on('window-all-closed', () => app.quit());

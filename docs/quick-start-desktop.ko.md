@@ -1,5 +1,18 @@
 # RPA Sandbox 데스크톱: 첫 녹화 시작하기
 
+> **Windows x64 / Linux x86_64 (Electron):** [데스크톱 0.1.19 설치본](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.19)을 받으세요. Python이나 Tkinter를 따로 설치할 필요는 없어요. macOS는 아래의 기존 데스크톱 안내를 따르세요.
+
+### Electron에서 첫 녹화
+
+1. Windows는 MSI를 설치하고 시작 메뉴에서 **RPA Sandbox Desktop**을 엽니다. Linux는 AppImage에 실행 권한을 부여한 뒤 실행합니다. Linux에서 기본 보안 정책이 실행을 막으면 사용자 네임스페이스를 허용하는 앱 전용 설정이 필요합니다. Chromium 샌드박스를 끄지 마세요.
+2. **Sandboxes**에서 실행 중인 Docker·Podman을 선택하고 **Start Sandbox… → Open Managed Desktop**을 사용하거나, **Add Desktop…**에서 기존 VNC 주소를 저장하고 **Check Connection → Open Desktop…**을 누릅니다.
+3. **Record Managed Desktop** 또는 **Record Desktop…**을 선택한 뒤 **Start Recording → Stop & Review → Save Workflow**를 사용합니다. 나중에 같은 데스크톱에서 저장한 워크플로를 골라 재생하세요.
+4. 이전 설치에서 만든 녹화를 쓰려면 **Settings & Diagnostics → Open Recordings Folder…**에서 기존 녹화 폴더를 선택하세요. Windows에서는 구형 앱과 나란히 설치되며, 녹화가 열리는 걸 확인하기 전에는 구형 앱을 지울 필요가 없어요.
+
+Windows 앱의 로컬 **MCP Connection**은 아직 제공되지 않습니다. OCR이 필요한 검사에는 별도 OCR 환경이 필요하며, 입력만 녹화·재생할 때는 필요하지 않습니다.
+
+### macOS 및 이전 데스크톱
+
 AI 계정, MCP 서버, VS Code 없이도 데스크톱 녹화를 시작할 수 있어요.
 
 ![데스크톱 앱 Quick Start 화면](media/desktop-quick-start.png)

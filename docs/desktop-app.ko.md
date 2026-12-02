@@ -1,5 +1,7 @@
 # RPA Sandbox 데스크톱 앱
 
+> **Windows·Linux 0.1.19부터:** 새 Electron 설치본에 Python이 포함돼 있습니다. [Electron 설치 및 기존 녹화 열기](quick-start-desktop.ko.md#electron에서-첫-녹화)를 참고하세요. 아래 기존 앱 안내는 macOS와 이전 설치본에 적용됩니다.
+
 [데스크톱 빠른 시작](quick-start-desktop.ko.md) · [운영체제별 설치](quickstart.ko.md) · [English](desktop-app.en.md)
 
 데스크톱 앱은 VS Code 없이 사용할 수 있습니다. VS Code 확장을 설치했다면 [VS Code 빠른 시작](quick-start-vsix.ko.md)을 보세요. 데스크톱 앱은 자체 레코더와 브라우저 noVNC를 사용합니다. VS Code 내부 **Recorder Studio**와는 별도입니다.

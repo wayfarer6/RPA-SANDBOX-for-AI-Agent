@@ -2,7 +2,7 @@
   "name": "rpa-sandbox-electron",
   "version": "0.1.0",
   "private": true,
-  "description": "Prototype of the RPA Sandbox Electron workflow library",
+  "description": "RPA Sandbox desktop recorder and workflow library",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",

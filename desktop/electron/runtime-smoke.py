@@ -89,6 +89,7 @@ def smoke(resources):
                 try:
                     child.stdin.write(json.dumps({"directory": str(recordings), "host": "127.0.0.1",
                                                   "port": listener.getsockname()[1], "mode": "record",
+                                                  "ocr_optional": config["platform"] != "darwin" and not config["packages"]["paddle"],
                                                   "metadata": {"title": "Local smoke test"}}) + "\n")
                     child.stdin.flush()
                     threading.Thread(target=lambda: ready.put(child.stdout.readline()), daemon=True).start()

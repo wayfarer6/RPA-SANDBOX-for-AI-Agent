@@ -1,6 +1,6 @@
 # Electron desktop: bundle the Python engine
 
-Electron can replace the Tkinter **desktop shell** without rewriting the Python recorder, replay engine, VNC proxy, collections, and MCP implementation. The desktop build stages a native CPython runtime as an application resource, so users do not have to install Python, pip, Tkinter or Node separately. This is a prototype for the next desktop app, not a change to the released Tkinter app or its settings.
+Electron can replace the Tkinter **desktop shell** without rewriting the Python recorder, replay engine, VNC proxy, collections, and MCP implementation. The desktop build stages a native CPython runtime as an application resource, so users do not have to install Python, pip, Tkinter or Node separately. The standalone Windows and Linux build paths are documented in [Desktop packaging](../desktop/electron/README.md#windows-and-linux-packages). They do not modify existing Tkinter installs or settings.
 
 ## Resource contract
 
@@ -28,5 +28,5 @@ Use `rpa/record.py` or `rpa/server.py` for Electron workers. Do **not** call the
       desktop/electron/runtime-smoke.py "/absolute/staging/Resources"
   ```
   The smoke uses a local disposable RFB endpoint and real headless recorder/noVNC commands. For the tested arm64 stage, it loaded the protected noVNC page, recorded a key press and release, and exported the recording. It is not a clean-machine installation test and does not boot a VM or test Docker.
-- Windows and Linux need their own runtime artifacts and wheel locks. Windows needs its CRT dependencies covered by the installer; Linux must target the supported glibc floor. Test clean target machines without Python/Tk, execute smoke tests on every advertised architecture, and verify each platform minimum OS, signing/notarization, and bundled CPython/wheel licenses and third-party notices before release.
+- Native Windows x64 and Linux x86_64 builds have pinned CPython artifacts and a recorder wheel lock. Before a public release, verify the installers on clean target machines, the OS minimums, code signing, and bundled dependency notices. A local bundle or CI artifact is not a public release.
 - OCR remains separate from interpreter bundling. macOS uses native Vision and platform-appropriate image wheels. Windows/Linux need a matching PaddlePaddle build and models; one CPU/GPU build cannot cover every target. Verify actual OCR and failure-state behavior for each shipped variant. Docker, Podman or an existing VNC desktop remains a separate backend requirement.

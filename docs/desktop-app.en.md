@@ -1,5 +1,7 @@
 # RPA Sandbox desktop app
 
+> **Windows and Linux from 0.1.19:** The Electron installers bundle Python. See [Electron setup and recording migration](quick-start-desktop.en.md#your-first-recording-in-electron). The earlier desktop instructions below apply to macOS and previous releases.
+
 [Quick Start](quick-start-desktop.en.md) · [Platform setup](quickstart.en.md) · [한국어](desktop-app.ko.md)
 
 The desktop app works on its own. Use [VS Code Quick Start](quick-start-vsix.en.md) if you installed the extension instead. The current desktop app uses its own recorder and noVNC browser; **Recorder Studio** inside VS Code is a separate entry point.

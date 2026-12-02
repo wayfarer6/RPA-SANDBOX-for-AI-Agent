@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+base=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# An AppImage cannot install a root-owned setuid helper; Chromium must use
+# the host's user-namespace sandbox. Do not pass --no-sandbox.
+exec "$base/rpa-sandbox" --disable-setuid-sandbox "$@"

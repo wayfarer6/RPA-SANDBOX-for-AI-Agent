@@ -30,7 +30,7 @@ async function run(window) {
         await waitFor(() => title() === 'Home');
         const pages = ['Home'];
         for (const [name, label] of [['sandboxes','Sandboxes'], ['history','Run History'],
-            ['agents','Agent Connection'], ['settings','Settings & Diagnostics']]) {
+            ['agents','MCP Connection'], ['settings','Settings & Diagnostics']]) {
             page(name).click();
             await waitFor(() => title() === label);
             if (name === 'history') {
@@ -86,7 +86,7 @@ async function run(window) {
     assert.equal(answer.iconCount, 3);
     assert.equal(answer.iconSize, 56);
     assert.equal(answer.folders, 2);
-    assert.deepEqual(answer.pages, ['Home','Sandboxes','Run History','Agent Connection','Settings & Diagnostics']);
+    assert.deepEqual(answer.pages, ['Home','Sandboxes','Run History','MCP Connection','Settings & Diagnostics']);
     assert.equal(answer.unavailable, true);
     assert.equal(answer.movedIntoFolder, true);
     assert.equal(answer.FolderDeletePreservedCollection, true);

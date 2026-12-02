@@ -267,8 +267,11 @@ class RecordingSession:
 
 
 def record(config):
-    device = require_ocr()
-    print(f"OCR runtime ready ({device}).", file=sys.stderr)
+    # Electron can start a viewer or an input-only recording without prewarming OCR.
+    # OCR actions still invoke their own checks; this does not disable saved assertions.
+    if config.get("ocr_optional") is not True:
+        device = require_ocr()
+        print(f"OCR runtime ready ({device}).", file=sys.stderr)
     session = RecordingSession(config)
     try:
         send(event="started", port=session.port, url=session.url)
