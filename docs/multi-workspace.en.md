@@ -1,6 +1,6 @@
 # Multiple agents and workspaces
 
-VSIX and desktop clients connect to one local MCP broker. Each connection has its own workspace grants and default selection. The broker routes requests to separate workspace workers for recording, replay and containers. One shared OCR service owns the models and serializes inference.
+In personal workspace mode, VSIX and desktop clients connect to one local MCP broker. For separate UUID/token sandboxes, use the [isolated sandbox guide](isolated-sandboxes.en.md). Each connection has its own workspace grants and default selection. The broker routes requests to separate workspace workers for recording, replay and containers. One shared OCR service owns the models and serializes inference.
 
 ```mermaid
 flowchart LR
@@ -18,9 +18,9 @@ flowchart LR
 
 ## VS Code Welcome
 
-Use **Add/select workspaces → Add Workspace Folder**, then **Workspace Connections**. Each card provides **Select workspace**, **Set up environment**, and **Start container**. There is one MCP definition per VS Code window. Reconnect MCP after changing folders or connection settings. UI selection controls Setup/container actions only; it does not change an agent connection's attached workspace.
+Open **Sandboxes → Workspace Connections**, then **Add Workspace Folder**. Each card provides **Select workspace**, **Set up environment**, and **Start container**. There is one MCP definition per VS Code window. Reconnect MCP after changing folders or connection settings. UI selection controls setup and container actions only; it does not change an agent connection's attached workspace.
 
-![Actual VS Code multi-workspace UI](media/vscode-multi-workspace.png)
+![Earlier VS Code multi-workspace UI](media/vscode-multi-workspace.png)
 
 ## MCP agents
 
@@ -38,11 +38,11 @@ Provide credentials and runtime inputs separately in each entry's environment. L
 
 ## Desktop Welcome
 
-Register folders with Environment → Browse and switch using the workspace list. One server in the MCP Server tab serves all registered folders. You can switch while the gateway runs; close the local recorder first. Reconnect clients after registering a new folder to receive the updated catalog.
+Register folders from **Settings & Diagnostics → General → Workspace folder → Browse…** and switch using the workspace list. In personal mode, one local stdio server under **Agent Connection → On this computer** serves all registered folders. You can switch while the gateway runs; close the local recorder first. Reconnect clients after registering a new folder to receive the updated catalog.
 
-![Desktop workspace selection](media/desktop-multi-workspace.png)
+![Earlier desktop workspace selection screen](media/desktop-multi-workspace.png)
 
-![Shared desktop MCP server](media/desktop-shared-mcp.png)
+![Earlier shared desktop MCP server screen](media/desktop-shared-mcp.png)
 
 ## Concurrency and validation
 

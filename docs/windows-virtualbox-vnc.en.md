@@ -58,9 +58,9 @@ These rules assume NAT on adapter 1. Do not enable Option A on the same host por
 
 ## Connect RPA Sandbox and Multi-View
 
-1. Add two workspace folders to the VS Code window. Configure one for `127.0.0.1:5901`, the other for `127.0.0.1:5900` in **RPA Sandbox → Setup → Configure VNC Target**. Keep each connection's password separate.
+1. Add two workspace folders to the VS Code window. Configure one for `127.0.0.1:5901`, the other for `127.0.0.1:5900` in **RPA Sandbox → Setup & Diagnostics → Configure VNC Target**. Keep each connection's password separate.
 2. Run **Check Environment and VNC** in both workspaces. Install the recorder's OCR dependencies in each selected Python environment. Set recorder Display Scale to **1.0**.
-3. Open **Open 2x2 Multi-View**. Confirm both desktops report **Connected**. Grid previews are view-only; focus a tile to interact with that desktop.
+3. In **Sandboxes**, click **Choose Desktops for Multi-View**. Confirm both desktops report **Connected**. Grid previews are view-only; focus a tile to interact with that desktop.
 4. Open the appropriate bank in each guest. Use full-screen browser windows with the same layout for capture and replay. Save each bank's stages in its own recordings folder.
 5. Keep dispatch serialized when using the shared MCP worker. A separate viewer can watch while recording; retry screen reads or replay once an active recording ends if the worker requests it.
 

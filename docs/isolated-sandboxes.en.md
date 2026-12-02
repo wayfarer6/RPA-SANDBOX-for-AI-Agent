@@ -8,10 +8,10 @@
 
 ## Configure the host
 
-- **RPA Sandbox Desktop:** On macOS and Linux, **MCP Server → Private sandboxes for agents (UUID + token)** is selected by default. Use **On this computer** for STDIO or **Connect by URL** for the authenticated local HTTP gateway. With the standard profile the local metadata root is `~/.rpa-sandbox/agent-sandboxes`.
+- **RPA Sandbox Desktop:** On macOS and Linux, **Agent Connection → Private sandboxes for agents (UUID + token)** is selected by default. Use **On this computer** for STDIO or **Connect by URL** for the authenticated local HTTP gateway. With the standard profile the local metadata root is `~/.rpa-sandbox/agent-sandboxes`.
 - **MCPB:** Install the bundle, then select a new private folder under **Isolated sandbox directory (optional, macOS/Linux)**. Leave it unset only for a personal connection with its own explicitly configured VNC target and recordings directory.
-- **Unpacked bundle or desktop app resources:** Set `RPA_ISOLATED_ROOT` to the absolute path of a dedicated private directory. Run `server/server.py` with the same Python environment the MCP host already uses. Set `RPA_ISOLATED_ENGINE` to `docker` (default) or `podman` before starting the server, and optionally adjust `RPA_ISOLATED_LIMIT` (default 8). The administrator selects the engine; the agents use the CPU profile.
-- **Linux server/container:** Follow the [Compose instructions](../integrations/rpa-mcp/container/README.md#give-each-agent-its-own-sandbox). Leave the port closed. Connect the same-host STDIO relay to an MCP app and grant it only to the intended agents.
+- **Unpacked bundle or desktop app resources:** Set `RPA_ISOLATED_ROOT` to the absolute path of a dedicated private directory. Run `server/server.py` with the same Python environment the MCP host already uses. Set `RPA_ISOLATED_ENGINE` to `docker` (default) or `podman` before starting the server, and optionally adjust `RPA_ISOLATED_LIMIT` (default 8). The administrator selects the engine and enables supported graphics modes. Starts default to CPU. If the profile and host support GPU operation, an agent can request `mode: "mesa"` or `mode: "nvidia"` and a `device_id` reported by sandbox status.
+- **Linux server/container:** Follow the [Compose instructions](../integrations/rpa-mcp/container/README.md#give-each-agent-its-own-sandbox). Leave the port closed. Connect the same-host STDIO relay to an MCP app and grant it only to the intended agents. The [VPS deployment](../vps/README.md) provides a separate authenticated Streamable HTTP profile. The optional [SSH viewer](openbot-ssh-viewer.en.md) is for browser access, not MCP transport.
 
 Start with a fresh directory that isn't accessible to other local users or mounted into guest desktops. For example, when configuring a local STDIO client to launch the unpacked bundle:
 
@@ -41,12 +41,12 @@ A UUID is an identifier, not proof of ownership. Each request must present the c
 
 ## Create or inspect a sandbox as its local owner
 
-- In **RPA Sandbox Desktop** on Mac or Linux, open **6 Agent Sandboxes** to create a named sandbox, copy its full UUID, or deliberately reveal or copy its token. Its desktop is not started by creation, and tokens are not shown in the list.
+- In **RPA Sandbox Desktop** on Mac or Linux, open **Sandboxes → Private Agent Sandboxes** to create a named sandbox, copy its full UUID, or deliberately reveal or copy its token. Its desktop is not started by creation, and tokens are not shown in the list.
 - On a trusted, self-hosted VPS under the server's OS account, use `rpa-sandbox sandbox list`, `rpa-sandbox sandbox create Sage`, or `rpa-sandbox sandbox show YOUR_SANDBOX_UUID`. To permanently delete a sandbox, the owner uses `rpa-sandbox sandbox dispose YOUR_SANDBOX_UUID --confirm`. The default output excludes tokens. Only request `--include-token` on a private terminal when necessary. See the [VPS guide](../vps/README.md) for profile selection and examples.
 
 ## Optional: create or inspect local sandboxes in VS Code
 
-On the same Mac or Linux machine, as the account that runs MCP, open the RPA Sandbox sidebar and select **Agent Sandboxes → Choose Local Isolated Sandbox Directory**. Pick the existing `RPA_ISOLATED_ROOT` directory (not its `sandboxes` subdirectory), or set `rpaSandbox.isolatedSandboxRoot` in User Settings.
+On the same Mac or Linux machine, as the account that runs MCP, open the RPA Sandbox sidebar and select **Sandboxes → Choose Local Isolated Sandbox Directory**. Pick the existing `RPA_ISOLATED_ROOT` directory (not its `sandboxes` subdirectory), or set `rpaSandbox.isolatedSandboxRoot` in User Settings.
 
 - Select **+ Create Local Agent Sandbox**, enter a non-secret display name, and pick Docker or Podman. This allocates a workspace without starting its desktop. If it was set up for an agent, give only the intended agent access to the UUID and token through its protected credential store. The agent should reuse this pair rather than provision another sandbox.
 - Each row shows the display name and first eight characters of the UUID. Hover to see the full UUID, or select **Copy Sandbox UUID**. The list refreshes while the panel is visible.

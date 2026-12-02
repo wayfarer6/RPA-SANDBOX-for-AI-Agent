@@ -15,9 +15,9 @@ AI 계정, MCP 서버, VS Code 없이도 데스크톱 녹화를 시작할 수 �
 
 ## 2. 간단한 동작 녹화하기
 
-1. **Quick Start**에서 **Open Desktop**이나 **Record a Workflow**를 선택하고, 레코더에서 녹화를 시작합니다.
-2. 샌드박스 안에서 빈 텍스트 편집기를 열고 `Hello from RPA Sandbox` 같은 짧은 문장을 입력합니다. 첫 녹화에는 개인 정보나 비밀번호를 사용하지 마세요.
-3. 녹화를 중지하고 이름을 붙입니다. 웹 UI에서 저장된 녹화를 고르고 **Replay**를 누릅니다. 다시 실행하기 전에는 처음 녹화를 시작했던 화면으로 되돌려 두세요.
+1. **Quick Start → Open Desktop**에서 게스트의 빈 문서를 준비합니다. 게스트를 1920×1080, 배율 100%로 맞추고 레코더의 Scale은 1.0으로 둡니다.
+2. **Record a Workflow → Start Recording**을 누르고 noVNC 게스트에 `Hello from RPA Sandbox`를 입력합니다. 개인 정보나 비밀번호는 쓰지 않습니다. 브라우저 사이드바의 **Stop Rec** 또는 레코더의 **Stop Recording**으로 녹화를 저장합니다.
+3. 같은 편집기의 빈 문서로 돌아갑니다. noVNC 사이드바의 **Saved workflow**에서 녹화를 고른 뒤 **Run Workflow**를 누르세요. 문장이 한 번만 나타나는지 확인합니다.
 
 ## 3. 녹화와 실행 기록 찾기
 
@@ -25,4 +25,4 @@ AI 계정, MCP 서버, VS Code 없이도 데스크톱 녹화를 시작할 수 �
 - **Run History:** **Manual**이나 **Agents**로 실행 기록을 찾습니다. 실행자 정보가 없는 기록은 **Unknown**으로 표시합니다.
 - **Agent Connection:** AI 앱 연동을 원할 때만 사용합니다. **On this computer**와 **Connect by URL** 중 하나를 고릅니다. 로컬에서 URL 확인이 성공해도 외부 앱의 연결까지 성공한 것은 아니에요.
 
-[데스크톱·멀티뷰 안내](guide.ko.md) · [English](quick-start-desktop.en.md)
+[데스크톱 앱 가이드](desktop-app.ko.md) · [멀티뷰](guide.ko.md#여러-가상-데스크톱을-22로-보기) · [English](quick-start-desktop.en.md)

@@ -1,5 +1,27 @@
 # RPA-SANDBOX for AI Agent
 
+**A desktop workspace you can automate and take over when it needs you.**
+
+RPA (robotic process automation) records a desktop task as clicks and keystrokes you can run again. Use RPA Sandbox to run those steps yourself, or connect an AI agent through MCP so it can pick and run saved workflows. You can watch the desktop as it works and step in when a screen needs your judgment. No AI account is needed for your first recording.
+
+[한국어](README.ko.md) · [VS Code Quick Start](docs/quick-start-vsix.en.md) · [Desktop Quick Start](docs/quick-start-desktop.en.md) · [Downloads](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases)
+
+![Recorder Studio in VS Code focused on a live Podman desktop, with Take Over controls](docs/media/recorder-studio-focus.jpg)
+
+## Start with one line of text
+
+1. **Install RPA Sandbox.** Use the [VS Code extension](https://marketplace.visualstudio.com/items?itemName=wayfarer6.rpa-sandbox) or the [standalone desktop app](docs/quick-start-desktop.en.md). In VS Code, open a trusted local folder and click the RPA Sandbox monitor icon. If it is hidden, look under **…**.
+2. **Connect a test desktop.** In **Setup & Diagnostics**, create a Python environment and install the required packages. Start Docker or Podman and choose **Start Workspace Container** to open an Ubuntu desktop. If you already have a VNC desktop, use **Configure VNC Target** instead. Run **Check Environment and VNC** before recording.
+3. **Record and replay.** Open **Recorder Studio**, select **Focus → Take Over**, and open a blank text editor inside the guest. Record yourself typing one line and choose **Stop & Review → Save Workflow**. Clear the starting document, open **Test Replay… → Open Replay Console**, choose the saved workflow, and press **Run Workflow**. Check that your line appears in the guest. The [illustrated guide](docs/guide.en.md#recorder-studio) shows each screen.
+
+![Four live sandbox desktops in the view-only Recorder Studio grid](docs/media/recorder-studio-grid.jpg)
+
+## Step in without leaving the workspace
+
+**Focus** enlarges one desktop without sending input. **Take Over** lets you use the guest mouse and keyboard, and **Return Control** releases control again. On supported managed sandboxes, takeover blocks agent inputs routed through RPA Sandbox. It does not pause unrelated agents on an external VNC desktop, and an interrupted run does not restart automatically. Check the current screen before retrying.
+
+[Recorder controls and RPA Exchange](docs/toolbar.en.md) · [Workspace setup and supported runtimes](docs/sandbox/workspace.en.md) · [Optional self-hosted MCP](vps/README.md) · [Agent sandbox isolation](docs/isolated-sandboxes.en.md)
+
 **MCP directory listings**
 
 [![Glama](https://glama.ai/mcp/servers/wayfarer6/RPA-SANDBOX-for-AI-Agent/badges/score.svg)](https://glama.ai/mcp/servers/wayfarer6/RPA-SANDBOX-for-AI-Agent)
@@ -7,47 +29,6 @@
 [![Listed on mcp.site](https://mcp.site/badge/rpa-sandbox)](https://mcp.site/servers/rpa-sandbox)
 
 Listing approvals were received on November 30, 2026 (KST). Glama's separate quality checks and search visibility have not been verified.
-
-## Record inside VS Code
-
-![Four live Podman desktops connected in VS Code Recorder Studio](docs/media/recorder-studio-grid.jpg)
-
-**Recorder Studio** shows up to four VNC desktops at once. Select **Focus** to enlarge a desktop, **Take Over** to send mouse and keyboard input, and **Return Control** when done. Capture and review a workflow in VS Code, then save Python and Robot Framework files. No Tkinter required.
-
-[Recorder Studio walkthrough](docs/guide.en.md#recorder-studio) · [Desktop app Multi-View](docs/guide.en.md#multi-view)
-
-[Desktop Quick Start](docs/quick-start-desktop.en.md) · [VS Code Quick Start](docs/quick-start-vsix.en.md) · [Platform install guide](docs/quickstart.en.md)
-
-[Multiple agents and workspaces](docs/multi-workspace.en.md)
-[한국어](README.ko.md)
-
-**Desktop 0.1.18** · [Download for Windows, Linux, or macOS](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.18) · [Platform-specific setup](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.18/docs/quickstart.en.md). Local stdio is the default. For authenticated Streamable HTTP on macOS or Linux, see [Connect by URL and optional private Tailscale access](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.18/vps/DESKTOP-CONNECT.md). For a headless Linux server, see the [self-hosted VPS quick start](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.18/vps/README.md). [Full window and noVNC sidebar guide](docs/desktop-app.en.md) · [OpenBot phone handoff over SSH](docs/openbot-ssh-viewer.en.md)
-
-[Connect OpenBot and RPA Sandbox on the same Mac, without Tailscale](docs/openbot-local.en.md).
-
-[Self-host the RPA MCP container with Docker Compose or GitHub Packages](integrations/rpa-mcp/container/README.md).
-[Sandbox isolation for shared MCP hosts](docs/isolated-sandboxes.en.md).
-
-For a first run with the current source build:
-
-1. Start Docker Desktop or Podman Desktop. In Welcome, choose **Home → Quick Start → Create an Ubuntu Sandbox**, select your engine, and use **CPU**. This prepares Python/OCR and opens a 1920 × 1080 test desktop. The first download can take several minutes.
-2. In **Workflows**, use **Import Bundled Example** or import a collection ZIP. Shared Python helpers travel with new collection exports. If **Install Collection Packages** is enabled, install the collection's declared packages before running it.
-3. In **Sandboxes**, select **Open Desktop**, choose a workflow, read its starting conditions, and fill its inputs. Juice Shop needs a running test site and its base URL as reachable from the guest; the example ZIP does not host the website. Prefer a full-screen browser with a stable toolbar and the same layout as the recording.
-4. Select **Run Workflow** and review the result. If a screen check fails, inspect the page before retrying a submission. **Open Latest Log** in Welcome helps diagnose setup failures. **MCP Server** is optional when replaying from the Web UI; start it after connecting the desktop to let an AI agent run workflows.
-
-[![▶ Sign in with a saved passkey](docs/media/passkey-play-en.jpg)](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4)
-
-**17-second demo** · The recorder signs in with a passkey from an unlocked KeePassXC vault, clicks the on-screen controls, and verifies the signed-in message with OCR. [▶ Play](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4) · [Full noVNC recordings](docs/guide.en.md#full-novnc-recordings)
-
-RPA Sandbox records desktop workflows over VNC and replays them through Python and Robot Framework. The MCP server lets an AI agent find recordings, inspect inputs, run ordered stages, and review OCR failures. Agents can reuse verified steps and inspect the live screen when a checkpoint fails.
-
-## Start a container sandbox from VSIX Welcome
-
-Open **RPA Sandbox → How to Use → Start a workspace sandbox container**, then select a workspace and Docker or Podman. Once the Ubuntu XFCE desktop is ready, the extension configures its VNC endpoint automatically. Start, stop, and inspect the container from the sidebar; its guest home is preserved in the workspace. The desktop app and MCP use the same workspace settings.
-
-On Windows, use Docker Desktop's Linux containers environment. VS Code and the app do not need Administrator access when the current user can use the engine. Prepare the engine, Compose, and WSL first; the app then runs the Compose commands. [Setup steps and MCP tools](docs/sandbox/workspace.en.md)
-
-![Earlier VS Code Welcome walkthrough example showing Docker running status](docs/media/vscode-sandbox-status.png)
 
 ## Use a VNC virtual machine as a sandbox
 
@@ -88,8 +69,9 @@ multiple sessions and do not measure per-run token savings against direct comput
 Paste this into Codex or Claude to connect the local MCP server:
 
 ```text
-Install RPA Sandbox MCP for this project using the published MCPB 0.1.45 bundle:
-https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.42/rpa-sandbox.mcpb
+Install RPA Sandbox MCP for this project using rpa-sandbox.mcpb from the latest
+GitHub release that includes an MCPB asset:
+https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases
 
 Use the MCPB if your host supports it. Otherwise extract the bundle and register
 server/server.py as a local stdio MCP server using a Python virtual environment with

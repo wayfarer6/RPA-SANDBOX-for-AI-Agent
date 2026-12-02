@@ -58,7 +58,7 @@ $VBox = "$env:ProgramFiles\Oracle\VirtualBox\VBoxManage.exe"
 
 ## RPA Sandbox와 멀티뷰 연결
 
-1. VS Code 창에 작업 폴더 두 개를 추가합니다. **RPA Sandbox → Setup → Configure VNC Target**에서 각각 `127.0.0.1:5901`, `127.0.0.1:5900`과 해당 비밀번호를 설정합니다.
+1. VS Code 창에 작업 폴더 두 개를 추가합니다. **RPA Sandbox → Setup & Diagnostics → Configure VNC Target**에서 각각 `127.0.0.1:5901`, `127.0.0.1:5900`과 해당 비밀번호를 설정합니다.
 2. 두 작업 폴더에서 **Check Environment and VNC**를 실행합니다. 선택한 Python 환경에 레코더의 OCR 의존성을 설치하고 Display Scale을 **1.0**으로 맞춥니다.
 3. **Open 2x2 Multi-View**를 열어 두 데스크톱이 **Connected**인지 확인합니다. 격자 미리보기는 보기 전용이며, 타일에 포커스를 주면 해당 데스크톱에 입력할 수 있습니다.
 4. 각 게스트에 맞는 은행을 엽니다. 녹화와 재생의 브라우저 창 상태를 동일하게 유지하고 은행별 녹화 폴더를 분리합니다.

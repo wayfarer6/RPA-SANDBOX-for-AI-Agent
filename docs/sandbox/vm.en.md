@@ -39,8 +39,8 @@
 
 ### Confirm control from RPA Sandbox
 
-On the Mac run `nc -w 3 127.0.0.1 5900` (5902 for VirtualBox). A VNC server sends a greeting beginning with `RFB`. Press Ctrl+C. In **RPA Sandbox → Setup → Configure VNC Target**, set the host, TCP port and VNC password for your chosen route. Run **Check Environment and VNC**, open the viewer, and type `aA1!` in a guest text editor to check focus and keyboard layout. Set Recorder **Display Scale** to **1.0**. Open the application URL separately in the guest browser. See the [recorder guide](../guide.en.md).
+On the Mac run `nc -w 3 127.0.0.1 5900` (5902 for VirtualBox). A VNC server sends a greeting beginning with `RFB`. Press Ctrl+C. In **RPA Sandbox → Setup & Diagnostics → Configure VNC Target**, set the host, TCP port and VNC password for your chosen route. Run **Check Environment and VNC**, open the viewer, and type `aA1!` in a guest text editor to check focus and keyboard layout. Set Recorder **Display Scale** to **1.0**. Open the application URL separately in the guest browser. See the [recorder guide](../guide.en.md).
 
-![Setup and VNC controls in the VS Code extension](../media/vscode-sidebar.png)
+![Earlier VS Code extension layout showing setup and VNC controls](../media/vscode-sidebar.png)
 
 ![VNC target and replay controls in the Recorder GUI](../media/recorder-gui.png)

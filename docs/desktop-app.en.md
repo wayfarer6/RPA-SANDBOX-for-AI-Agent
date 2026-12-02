@@ -1,48 +1,42 @@
 # RPA Sandbox desktop app
 
+[Quick Start](quick-start-desktop.en.md) · [Platform setup](quickstart.en.md) · [한국어](desktop-app.ko.md)
 
-On Windows, setup automatically finds **Python 3.13 (64-bit)** and uses only the workspace `.venv` interpreter. An incompatible existing `.venv` is backed up before replacement. [Download the Python installer (.exe)](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe) with pip and Tcl/Tk enabled. In VS Code, use **Setup → Create Python Environment**; a global interpreter cannot replace the workspace interpreter on Windows.
-
-[Start a workspace container from VSIX Welcome](sandbox/workspace.en.md)
-[한국어](desktop-app.ko.md) · [Recorder GUI](recorder-gui.en.md) · [noVNC RPA Toolbar](toolbar.en.md)
-
-The desktop app configures a workspace, recording collections, a VNC target, and the local MCP server in one window. **Open Web UI** opens the VNC guest screen and RPA Toolbar together in a browser. These screenshots were captured from the Linux `desktop-v0.1.2` AppImage.
-
-![Full RPA Sandbox Welcome window with Environment, Recordings, Collections, MCP Server, and View Sandbox tabs](media/desktop-welcome.png)
+The desktop app works on its own. Use [VS Code Quick Start](quick-start-vsix.en.md) if you installed the extension instead. The current desktop app uses its own recorder and noVNC browser; **Recorder Studio** inside VS Code is a separate entry point.
 
 ## Install and start
 
-Download the MSI, AppImage, or DMG for your platform from the [desktop app release](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.5). On Linux, install Python with Tkinter and venv, then start the AppImage:
+Choose a Desktop release and its MSI, AppImage, or DMG in the [project README](../README.md). Follow the [platform setup](quickstart.en.md) for Python and the desktop recorder’s Tkinter prerequisites. On Linux, make the downloaded AppImage executable before opening it.
 
-```sh
-chmod +x RPA-Sandbox-linux-x86_64.AppImage
-./RPA-Sandbox-linux-x86_64.AppImage
-```
+1. Open **Home → Quick Start** and choose **Create an Ubuntu Sandbox** or **Connect an Existing Desktop**. The [first-recording guide](quick-start-desktop.en.md) walks through both.
+2. Use **Settings & Diagnostics → General** to choose the workspace and recordings folder. Select **Set Up Environment** when needed. The app prepares Python packages under that workspace’s `.venv`. For an existing desktop, enter the VNC details under **Advanced** and choose **Save and Test**. The password is for the current session; the test checks connectivity, and opening the screen checks authentication.
+3. **Sandboxes** shows the selected workspace desktop. Pick Docker or Podman and the supported graphics mode for a managed Ubuntu sandbox. **Open Desktop** opens noVNC; **Open 2x2 Multi-View** shows running desktops and starts with view-only previews.
+4. In **Workflows**, use **New Collection** or **Import ZIP**. **Export ZIP** shares the selected collection. **Run History** shows recent runs; filter by **Manual**, **Agents**, or **Unknown**.
 
-1. In **Environment**, choose a workspace and select **Set Up Environment**. The app installs Python packages in that workspace's `.venv` and prepares OCR. Select the checkbox if you also want the Ubuntu GUI container.
-2. In **Recordings**, enter the recordings folder and VNC host and port, then select **Save Settings**. Enter the VNC password for the current app session. **Open Recorder GUI** opens the Tkinter recorder; **Open Web UI** opens the browser view.
-3. In **Workflows**, import or export collection ZIP files. The screenshot below shows the eight recordings from the bundled Juice Shop collection.
-4. In **Agent Connection**, select **Start Server**, then copy the connection settings with **Copy Codex Configuration** or **Copy MCP Client JSON**. Keep the app open and the server running while an MCP client connects.
-5. In **View Sandbox**, select Docker or Podman and a CPU or GPU mode to start or stop the Ubuntu XFCE VNC desktop. To use an external VM, enter its VNC endpoint in Recordings.
+For setup problems, run **Settings & Diagnostics → Diagnostics → Run Checks**. These checks do not start containers or change settings.
 
-![Collections tab of the Welcome window showing eight Juice Shop recordings](media/desktop-collections.png)
+## Connect an AI client (optional)
+
+- **Agent Connection → On this computer** exposes local stdio without publishing a network endpoint. Choose **Start Server**, then **Copy Codex Configuration** or **Copy MCP Client JSON**. Keep the app and server open, and check that the client can list tools.
+- **Agent Connection → Connect by URL** starts a separate authenticated Streamable HTTP service. Use **Start HTTP**, **Check Locally**, **Copy URL**, and **Copy HTTP Token**. Leave **Allow approved replay and screen access** off for a first discovery check. A local check does not prove access from the client’s machine. Stop local stdio before starting HTTP.
+- See [same-Mac OpenBot setup](openbot-local.en.md) for loopback HTTP and the [self-hosted VPS guide](../vps/README.md) for deployment separate from the desktop app. Use [private sandboxes](isolated-sandboxes.en.md) for per-agent UUID/token access.
 
 ## Full noVNC window and sidebar
 
-**Open Web UI** shows the VNC guest on the left and **RPA Toolbar** on the right. In this screenshot, Firefox in the guest shows Juice Shop Orange search results while the sidebar has `Juice Shop | Search Orange` selected.
+**Open Desktop** or **Settings & Diagnostics → Advanced → Open Web UI** shows the VNC guest on the left and **RPA Toolbar** on the right. In this earlier Linux AppImage screenshot, Firefox in the guest shows Juice Shop Orange search results while the sidebar has `Juice Shop | Search Orange` selected.
 
 ![Full browser window with the Juice Shop VNC screen on the left and replay script, runtime input, and metadata controls in the RPA Toolbar on the right](media/desktop-novnc-full.png)
 
 - **Screen** connects the guest display. You can record pointer and keyboard actions on that display.
-- In **Replay Script (.py)**, choose a recording, fill any required runtime inputs, and select **Replay Selected .py**. Pause, Resume, and Stop control an active replay.
+- Under **Saved workflow**, choose a recording, fill **Workflow inputs**, and select **Run Workflow**. Restore the starting screen first. Pause, Resume, and Stop control an active replay.
 - **Script Info & Index** shows the title, description, target app, and preconditions, and lets you save metadata.
 - During recording, define credentials as variables and add OCR regions to verify replay results. See the [noVNC RPA Toolbar guide](toolbar.en.md) for the controls.
 
 ## Replay a sample collection over VNC
 
-Import the bundled `juice-shop.zip` with **Collections → Import ZIP**. Set the VNC guest to **1920×1080 at 100% scaling** and make Juice Shop reachable from the guest. Supply the URL that works **inside the VNC guest** as the sample's runtime input.
+Import the bundled `juice-shop.zip` with **Workflows → Import ZIP**. Set the VNC guest to **1920×1080 at 100% scaling** and make Juice Shop reachable from the guest. Supply the URL that works **inside the VNC guest** as the sample's runtime input.
 
-In the Linux check, the MCP server packaged with the AppImage ran **Dismiss welcome dialog**, **Search Apple**, and **Search Orange** in order. All three returned exit code 0; the guest display showed the search results and OCR checks passed. The login and registration samples require additional runtime inputs and account details.
+In an earlier Linux AppImage check, the MCP server packaged with the AppImage ran **Dismiss welcome dialog**, **Search Apple**, and **Search Orange** in order. All three returned exit code 0; the guest display showed the search results and OCR checks passed. The login and registration samples require additional runtime inputs and account details.
 
 ## Connect a VNC sandbox
 

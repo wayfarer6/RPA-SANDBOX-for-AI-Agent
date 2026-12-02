@@ -27,3 +27,17 @@ environment. Keep the existing MCP STDIO connection. Do not publish VNC or noVNC
 Leave the environment variable unset to disable the viewer. Normal MCP input
 tools do not need a viewer. The local desktop app and VS Code keep their existing
 viewer controls.
+
+## Optional: enable RPA Exchange
+
+With the same Linux Docker socket Compose override, the viewer’s file panel is
+off unless the operator explicitly sets `RPA_VIEWER_FILES=1` and recreates the
+service. This does not enable the viewer by itself: keep `RPA_VIEWER_PORT` and the
+SSH tunnel configured as above. The session may view or transfer files only in
+the selected guest’s **Home → RPA Exchange**. Use **Files → Upload** to send a file,
+or **Refresh** and its download button to retrieve one. Existing names are not
+overwritten. Unset `RPA_VIEWER_FILES` and recreate the service to turn files off.
+
+For Streamable HTTP MCP deployment rather than this same-host STDIO relay,
+see the separate [VPS guide](../vps/README.md). Neither option requires making
+a VNC port public.

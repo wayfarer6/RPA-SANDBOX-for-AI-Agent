@@ -1,5 +1,27 @@
 # RPA-SANDBOX for AI Agent
 
+**자동화가 작업하고, 사람이 필요할 때 직접 이어받는 데스크톱 워크스페이스.**
+
+RPA는 데스크톱에서 했던 클릭과 키 입력을 녹화해 같은 작업을 다시 실행하는 방식입니다. RPA Sandbox에서는 저장한 동작을 직접 재생하거나, MCP에 연결한 AI 에이전트에게 실행을 맡길 수 있어요. 에이전트가 진행 중이어도 현재 화면을 볼 수 있고, 사람이 판단할 부분에서는 직접 조작할 수 있습니다. 첫 녹화에는 AI 계정이 필요 없어요.
+
+[English](README.md) · [VS Code 빠른 시작](docs/quick-start-vsix.ko.md) · [데스크톱 앱 빠른 시작](docs/quick-start-desktop.ko.md) · [다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases)
+
+![실제 Podman 데스크톱과 제어 버튼이 보이는 VS Code Recorder Studio 화면](docs/media/recorder-studio-focus.jpg)
+
+## 메모장에 한 줄 쓰기부터
+
+1. **RPA Sandbox를 설치하세요.** [VS Code 확장](https://marketplace.visualstudio.com/items?itemName=wayfarer6.rpa-sandbox)이나 [독립 데스크톱 앱](docs/quick-start-desktop.ko.md)을 사용할 수 있어요. VS Code에서는 본인이 관리하는 로컬 폴더를 열고 RPA Sandbox 모니터 아이콘을 누릅니다. 안 보이면 **…** 메뉴를 보세요.
+2. **연습용 데스크톱을 연결하세요.** **Setup & Diagnostics**에서 Python 환경을 만들고 필수 패키지를 설치합니다. Docker 또는 Podman을 켠 뒤 **Start Workspace Container**로 Ubuntu 데스크톱을 열어요. 이미 VNC 데스크톱이 있다면 **Configure VNC Target**을 쓰고, **Check Environment and VNC**로 연결을 확인합니다.
+3. **한 줄을 녹화하고 재생하세요.** **Recorder Studio**에서 **Focus → Take Over**를 누르고, 게스트의 빈 메모장을 엽니다. 한 줄을 입력하며 녹화한 뒤 **Stop & Review → Save Workflow**로 저장하세요. 다시 빈 문서에서 **Test Replay… → Open Replay Console**을 열고 저장한 워크플로를 골라 **Run Workflow**를 누릅니다. 메모장에 문장이 입력됐는지 화면으로 확인하세요. [캡처가 있는 사용법](docs/guide.ko.md#recorder-studio)에서 각 단계를 볼 수 있어요.
+
+![실제로 연결된 Podman 데스크톱 네 개가 표시된 읽기 전용 Recorder Studio 그리드](docs/media/recorder-studio-grid.jpg)
+
+## 작업 중인 화면을 보고 직접 이어받기
+
+**Focus**는 화면만 확대합니다. **Take Over**를 누르면 게스트의 마우스와 키보드를 직접 조작할 수 있고, 끝나면 **Return Control**로 제어권을 돌려줍니다. 지원되는 관리형 샌드박스에서는 사람이 이어받는 동안 RPA Sandbox를 통해 들어오는 에이전트 입력이 차단됩니다. 외부 VNC 데스크톱의 별도 에이전트까지 멈추는 건 아니며, 중단된 실행도 자동으로 재개되지 않아요. 다시 실행하기 전에 현재 화면을 확인하세요.
+
+[녹화 도구와 파일 교환](docs/toolbar.ko.md) · [워크스페이스 연결](docs/sandbox/workspace.ko.md) · [선택 사항: 셀프 호스팅 MCP](vps/README.ko.md) · [에이전트별 샌드박스 격리](docs/isolated-sandboxes.ko.md)
+
 **MCP 디렉터리 등록**
 
 [![Glama](https://glama.ai/mcp/servers/wayfarer6/RPA-SANDBOX-for-AI-Agent/badges/score.svg)](https://glama.ai/mcp/servers/wayfarer6/RPA-SANDBOX-for-AI-Agent)
@@ -7,47 +29,6 @@
 [![Listed on mcp.site](https://mcp.site/badge/rpa-sandbox)](https://mcp.site/servers/rpa-sandbox)
 
 2026년 11월 30일(한국 시간)에 등록 승인을 받았습니다. Glama의 별도 품질 검사 통과 여부와 검색 노출은 확인하지 않았습니다.
-
-## VS Code에서 녹화하기
-
-![VS Code Recorder Studio 멀티뷰에 연결된 실제 Podman 데스크톱 네 개](docs/media/recorder-studio-grid.jpg)
-
-**Recorder Studio**에서 최대 네 개의 VNC 데스크톱을 한 번에 보고, **Focus**로 한 화면을 확대할 수 있습니다. 직접 조작할 때는 **Take Over**, 끝나면 **Return Control**을 누르세요. VS Code에서 동작을 녹화·검토하고 Python·Robot Framework 파일로 저장할 수 있습니다. Tkinter는 필요하지 않습니다.
-
-[Recorder Studio 사용법](docs/guide.ko.md#recorder-studio) · [데스크톱 앱 멀티뷰](docs/guide.ko.md#여러-가상-데스크톱을-22로-보기)
-
-[데스크톱 빠른 시작](docs/quick-start-desktop.ko.md) · [VS Code 빠른 시작](docs/quick-start-vsix.ko.md) · [운영체제별 설치 안내](docs/quickstart.ko.md)
-
-[여러 에이전트와 workspace](docs/multi-workspace.ko.md)
-[English](README.md)
-
-**데스크톱 0.1.18** · [Windows, Linux, macOS 다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.18) · [운영체제별 설치 방법](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.18/docs/quickstart.ko.md). 기본 연결은 로컬 stdio입니다. macOS·Linux에서 인증이 필요한 Streamable HTTP를 쓰려면 [URL 연결 및 선택형 비공개 Tailscale 설정](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.18/vps/DESKTOP-CONNECT.ko.md)을 참고하세요. 화면 없는 Linux 서버는 [셀프 호스팅 VPS 빠른 시작](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/desktop-v0.1.18/vps/README.ko.md)을 참고하세요. [전체 창과 noVNC 사이드바 안내](docs/desktop-app.ko.md) · [OpenBot 스마트폰 조작과 SSH 설정](docs/openbot-ssh-viewer.ko.md)
-
-[Tailscale 없이 같은 Mac에서 OpenBot과 RPA Sandbox 연결하기](docs/openbot-local.ko.md).
-
-[Docker Compose와 GitHub Packages로 RPA MCP 컨테이너 운영하기](integrations/rpa-mcp/container/README.ko.md).
-[공유 MCP 서버에서 에이전트별 샌드박스 격리하기](docs/isolated-sandboxes.ko.md).
-
-현재 소스 빌드로 처음 실행할 때는 다음 순서로 진행하세요.
-
-1. Docker Desktop 또는 Podman Desktop을 먼저 켭니다. Welcome에서 **Home → Quick Start → Create an Ubuntu Sandbox**를 누르고 사용할 엔진과 **CPU**를 선택합니다. Python·OCR과 1920 × 1080 테스트 데스크톱을 준비합니다. 첫 다운로드는 몇 분 걸릴 수 있습니다.
-2. **Collections → Import Bundled Example**로 예제를 가져오거나 컬렉션 ZIP을 선택합니다. 새로 내보낸 ZIP에는 참조하는 공용 Python 파일도 포함됩니다. **Install Collection Packages**가 활성화되면 실행 전에 해당 컬렉션의 추가 패키지를 설치하세요.
-3. **Recordings → Open Web UI**에서 워크플로를 선택하고 시작 조건과 필요한 입력을 확인합니다. Juice Shop 예제에는 별도로 실행 중인 테스트 사이트와 게스트에서 접속할 기본 URL이 필요합니다. ZIP이 웹사이트 서버를 시작해 주지는 않습니다. 브라우저는 가급적 전체화면으로 열고, 툴바가 고정된 상태에서 녹화와 같은 화면 배치를 사용하세요.
-4. **Run Workflow**를 누르고 결과를 확인합니다. 화면 검사가 실패하면 재제출하기 전에 현재 페이지를 먼저 확인하세요. 설치 오류는 Welcome의 **Open Latest Log**로 확인합니다. 웹 UI에서 직접 재생할 때 **MCP Server**는 선택 사항이며, AI 에이전트를 연결하려면 데스크톱 연결을 마친 뒤 시작합니다.
-
-[![▶ 저장된 패스키로 로그인](docs/media/passkey-play-ko.jpg)](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4)
-
-**17초 시연** · 잠금 해제된 KeePassXC에 저장된 패스키로 로그인합니다. RPA가 화면 좌표를 클릭하고, OCR로 로그인 완료를 확인합니다. [▶ 재생](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-preview.mp4) · [전체 noVNC 시연](docs/guide.ko.md#전체-novnc-시연)
-
-RPA Sandbox는 VNC로 데스크톱 작업을 녹화하고 Python과 Robot Framework로 재생합니다. AI 에이전트는 MCP를 통해 녹화를 찾고, 실행에 필요한 입력을 확인하고, 단계별 자동화를 실행할 수 있습니다. OCR 확인에 실패하면 현재 화면과 실패 단계를 확인해 이어서 처리할 수 있습니다.
-
-## VSIX Welcome에서 컨테이너 샌드박스 시작
-
-**RPA Sandbox → How to Use → Start a workspace sandbox container**에서 workspace와 Docker/Podman을 선택합니다. Ubuntu XFCE 데스크톱이 준비되면 확장이 VNC 주소를 자동으로 설정합니다. 사이드바에서 시작·중지·상태 조회를 할 수 있으며, 게스트 홈은 workspace에 보존됩니다. 데스크톱 앱과 MCP도 같은 workspace 설정을 사용합니다.
-
-Windows에서도 Docker Desktop의 Linux 컨테이너 환경을 이용합니다. 현재 사용자에게 엔진 사용 권한이 있으면 VS Code와 앱을 관리자 권한으로 실행할 필요가 없습니다. 엔진·Compose·WSL의 최초 준비 후 앱이 Compose 명령을 실행합니다. [설정 절차와 MCP 도구](docs/sandbox/workspace.ko.md)
-
-![이전 VS Code Welcome 화면에 표시된 Docker 실행 상태](docs/media/vscode-sandbox-status.png)
 
 ## VNC 가상 머신을 샌드박스로 사용
 
@@ -87,8 +68,9 @@ OpenCode 화면에서 RPA 테스트 에이전트 3개의 집계 비용은 **US$0
 아래 문구를 Codex 또는 Claude에 붙여넣으면 로컬 MCP 설치를 요청할 수 있습니다.
 
 ```text
-이 프로젝트에 공개된 RPA Sandbox MCPB 0.1.45 번들을 설치해줘.
-https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.42/rpa-sandbox.mcpb
+GitHub 릴리스에서 rpa-sandbox.mcpb가 포함된 최신 릴리스를 찾아
+이 프로젝트에 그 번들을 설치해줘.
+https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases
 
 호스트가 MCPB를 지원하면 번들을 설치해줘. 직접 등록해야 하면 번들을 풀고
 플랫폼에 맞는 OCR 의존성과 Robot Framework가 설치된 Python 가상환경으로

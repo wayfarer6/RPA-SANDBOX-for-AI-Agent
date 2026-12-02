@@ -39,7 +39,7 @@ VNC 대상을 준비하고 VS Code 확장이나 **Recorder GUI**로 녹화한 �
 
 ## 2. VS Code 확장 설정
 
-1. **Extensions → Install from VSIX…**로 VSIX를 설치합니다. 신뢰할 수 있는 작업 영역을 열고 Activity Bar에서 **RPA Sandbox → Setup**을 선택합니다.
+1. **Extensions → Install from VSIX…**로 VSIX를 설치합니다. 신뢰할 수 있는 작업 영역을 열고 Activity Bar에서 **RPA Sandbox → Setup & Diagnostics**를 선택합니다.
 2. **Create Python Environment**로 현재 작업 영역의 `.venv`를 만들거나 재사용하고 OCR을 준비합니다. 기존 Python 3.10 이상 환경이 있다면 **Select Python Interpreter**로 선택합니다.
 3. **Install Required Python Packages**로 웹 뷰어와 Robot Framework를 설치합니다. OCR을 다시 설치하거나 CPU·CUDA 백엔드를 바꾸려면 **Install OCR Packages**를 사용합니다. CUDA 메모리가 부족하면 CPU로 전환하며, 처음 실행할 때 모델을 다운로드할 수 있습니다.
 4. **Choose Recordings Folder**에서 저장 폴더를 지정합니다. 데모 컬렉션을 쓰려면 `examples/juice-shop`을 선택하세요. **Configure VNC Target**에서 호스트와 포트, 비밀번호를 설정합니다. 비밀번호가 없는 서버라면 입력란을 비운 채 Enter를 누릅니다.
@@ -51,7 +51,7 @@ VNC 대상을 준비하고 VS Code 확장이나 **Recorder GUI**로 녹화한 �
 
 ## 여러 가상 데스크톱을 2×2로 보기
 
-이 절의 기준 버전은 **Desktop 0.1.8 / VSIX 0.5.26**입니다. 아래 스크린샷은 Windows 11에서 Podman CPU 컨테이너 다섯 개를 실제로 연결하고 조작한 화면입니다.
+이전 Windows 11 스크린샷은 Podman CPU 컨테이너 다섯 개를 실제로 연결하고 조작한 화면입니다. 현재 메뉴 위치는 아래 절차를 따르세요.
 
 RPA Sandbox의 Multi-View는 등록된 VNC 데스크톱을 한 페이지에 최대 네 개씩 보여 줍니다. 화면을 클릭하면 해당 데스크톱을 크게 보고 조작할 수 있습니다. 다섯 개 이상 등록하면 **Previous / Next**로 다음 네 화면을 볼 수 있습니다.
 

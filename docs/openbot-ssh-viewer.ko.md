@@ -24,3 +24,16 @@ MCP 연결은 기존 STDIO를 그대로 씁니다. VNC나 noVNC 포트를 인터
 
 환경 변수를 비워두면 뷰어 옵션도 꺼집니다. 화면 조작 자체에는 뷰어가 필요하지 않습니다.
 로컬 데스크톱 앱과 VS Code는 기존의 화면 열기 기능을 사용합니다.
+
+## 선택 사항: RPA Exchange 사용하기
+
+같은 Linux Docker 소켓 Compose 오버라이드에서 파일 패널은 기본으로 꺼져 있습니다.
+운영자가 `RPA_VIEWER_FILES=1`을 설정하고 서비스를 다시 만들면 표시됩니다.
+이 설정만으로는 뷰어가 열리지 않으므로 위의 `RPA_VIEWER_PORT`와 SSH 터널이 필요합니다.
+파일을 주고받는 위치는 선택한 게스트의 **Home → RPA Exchange**로 한정됩니다.
+보낼 때는 **Files → Upload**, 가져올 때는 **Refresh** 후 다운로드 버튼을 사용하세요.
+같은 이름의 파일은 덮어쓰지 않습니다. 파일 전송을 끄려면 `RPA_VIEWER_FILES`를 해제하고
+서비스를 다시 만듭니다.
+
+같은 호스트의 STDIO 릴레이 대신 Streamable HTTP MCP로 연결하려면 [VPS 가이드](../vps/README.md)를
+보세요. 어느 쪽도 VNC 포트를 인터넷에 공개할 필요가 없습니다.

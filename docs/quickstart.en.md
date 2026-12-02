@@ -1,8 +1,10 @@
 # Quick Start (English)
 
+[Desktop first recording](quick-start-desktop.en.md) · [VS Code first recording](quick-start-vsix.en.md) · [Self-hosted MCP](../vps/README.md)
+
 ## Windows
 
-1. Install [Python 3.13 64-bit](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe), including pip and Tcl/Tk.
+1. Install [Python 3.13 64-bit](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe), including pip. Install Tcl/Tk for the current standalone Desktop or the legacy Recorder GUI; VS Code Recorder Studio does not use it.
 2. Install the [Microsoft Visual C++ x64 Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe). Its installer may request elevation.
 3. Choose a workspace in the product you use.
 
@@ -14,15 +16,17 @@
 
 Windows setup discovers Python 3.13 and uses only the workspace `.venv/Scripts/python.exe`. Incompatible environments are backed up before replacement. MCP requires `RPA_WORKSPACE` and writes setup output to `config/python-setup.log`. Desktop setup logs are in `config/setup.log`.
 
-The published desktop-v0.1.3 / VSIX 0.5.23 / MCP 0.1.26 do not include automatic migration. For those versions, close the app, back up the existing `.venv`, run `py -3.13 -m venv .venv` in the workspace, and retry setup.
+Historical note: desktop-v0.1.3 / VSIX 0.5.23 / MCP 0.1.26 did not include automatic migration. For those versions, close the app, back up the existing `.venv`, run `py -3.13 -m venv .venv` in the workspace, and retry setup.
 
 ## macOS
 
-Prepare [Homebrew](https://brew.sh/), then install matching Python and Tkinter versions ([Homebrew formula](https://formulae.brew.sh/formula/python-tk@3.13)).
+Prepare [Homebrew](https://brew.sh/) and install Python. Keep the Python and Tkinter versions matched if you use the standalone Desktop or the legacy Recorder GUI ([Homebrew formula](https://formulae.brew.sh/formula/python-tk@3.13)).
 
 ```sh
-brew install python@3.13 python-tk@3.13
+brew install python@3.13
 xcode-select --install
+# Standalone Desktop or legacy Recorder GUI only:
+brew install python-tk@3.13
 python3.13 -c "import tkinter; print(tkinter.TkVersion)"
 ```
 
@@ -44,7 +48,9 @@ On Ubuntu / Debian / Linux Mint:
 
 ```sh
 sudo apt update
-sudo apt install python3 python3-venv python3-tk
+sudo apt install python3 python3-venv
+# Standalone Desktop or legacy Recorder GUI only:
+sudo apt install python3-tk
 python3 -c "import tkinter; print(tkinter.TkVersion)"
 chmod +x RPA-Sandbox-linux-x86_64.AppImage
 ./RPA-Sandbox-linux-x86_64.AppImage

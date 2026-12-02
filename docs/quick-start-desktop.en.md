@@ -15,9 +15,9 @@ If something fails, open **Settings & Diagnostics → Diagnostics → Run Checks
 
 ## 2. Record something small
 
-1. In **Quick Start**, click **Open Desktop** or **Record a Workflow**. In the recorder, start recording.
-2. Open a blank text editor in the sandbox and type a short line such as `Hello from RPA Sandbox`. Avoid passwords and personal information in your first recording.
-3. Stop the recording and give it a recognizable name. In the web UI, select the saved recording and click **Replay**. Reset the desktop to the same starting screen first and watch for the same result.
+1. In **Quick Start**, choose **Open Desktop** and prepare a blank document in the guest. Use a 1920×1080 desktop with 100% guest scaling and recorder Scale 1.0.
+2. Choose **Record a Workflow** and then **Start Recording**. In the noVNC guest, type `Hello from RPA Sandbox`. Avoid passwords and personal information. Use **Stop Rec** in the browser sidebar or **Stop Recording** in the recorder to save.
+3. Restore a blank document in the same editor. Under **Saved workflow** in the noVNC sidebar, choose the recording and press **Run Workflow**. Check that the sentence appears exactly once.
 
 ## 3. Find or share your work
 
@@ -25,4 +25,4 @@ If something fails, open **Settings & Diagnostics → Diagnostics → Run Checks
 - **Run History:** Use **Manual** or **Agents** to find replays. Runs without recorded executor metadata are **Unknown**.
 - **Agent Connection:** Optional. Use **On this computer** or **Connect by URL** only when you want an AI app to control the workspace. A successful local URL check does not prove the external app can reach the server.
 
-[Desktop and Multi-View guide](guide.en.md) · [한국어](quick-start-desktop.ko.md)
+[Desktop app guide](desktop-app.en.md) · [Multi-View](guide.en.md#multi-view) · [한국어](quick-start-desktop.ko.md)

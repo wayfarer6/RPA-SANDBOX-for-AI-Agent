@@ -1,8 +1,12 @@
 # Quick Start (한국어)
 
+[데스크톱 첫 녹화](quick-start-desktop.ko.md) · [VS Code 첫 녹화](quick-start-vsix.ko.md) · [자체 호스팅 MCP](../vps/README.md)
+
 ## Windows
 
-1. [Python 3.13 64비트](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe)를 pip와 Tcl/Tk를 포함하여 설치합니다.
+Tkinter(Tcl/Tk)는 별도 데스크톱 앱과 구형 Recorder GUI에만 필요합니다. VS Code Recorder Studio를 사용할 때는 필요하지 않습니다.
+
+1. [Python 3.13 64비트](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe)를 pip와 함께 설치합니다. 위의 데스크톱 앱 또는 구형 레코더를 사용한다면 Tcl/Tk도 포함하세요.
 2. [Microsoft Visual C++ x64 재배포 가능 패키지](https://aka.ms/vs/17/release/vc_redist.x64.exe)를 설치합니다. 설치 프로그램에서 권한 승인을 요청할 수 있습니다.
 3. 사용할 제품에서 작업 폴더를 지정합니다.
 
@@ -14,15 +18,17 @@
 
 Windows 설정 코드는 Python 3.13을 자동 검색하고 작업 폴더의 `.venv/Scripts/python.exe`만 사용합니다. 다른 버전의 기존 `.venv`는 백업 후 다시 만듭니다. MCP는 `RPA_WORKSPACE`가 필요하며 설치 로그는 `config/python-setup.log`에 저장합니다. 데스크탑 로그는 `config/setup.log`입니다.
 
-이미 배포된 desktop-v0.1.3 / VSIX 0.5.23 / MCP 0.1.26에는 이 자동 전환 기능이 없습니다. 해당 버전에서는 앱을 닫고 기존 `.venv`를 백업한 다음 작업 폴더에서 `py -3.13 -m venv .venv`를 실행하고 다시 설정하세요.
+이전 릴리스 참고: desktop-v0.1.3 / VSIX 0.5.23 / MCP 0.1.26에는 자동 전환 기능이 없었습니다. 해당 버전에서는 앱을 닫고 기존 `.venv`를 백업한 다음 작업 폴더에서 `py -3.13 -m venv .venv`를 실행하고 다시 설정하세요.
 
 ## macOS
 
-[Homebrew](https://brew.sh/)를 준비한 뒤 터미널에서 실행합니다. Python과 Tkinter의 버전을 맞춰 설치합니다([Homebrew 안내](https://formulae.brew.sh/formula/python-tk@3.13)).
+[Homebrew](https://brew.sh/)를 준비한 뒤 터미널에서 실행합니다. Tkinter가 필요한 경우 Python과 버전을 맞춥니다([Homebrew 안내](https://formulae.brew.sh/formula/python-tk@3.13)).
 
 ```sh
-brew install python@3.13 python-tk@3.13
+brew install python@3.13
 xcode-select --install
+# 별도 데스크톱 앱 또는 구형 Recorder GUI를 사용할 때만:
+brew install python-tk@3.13
 python3.13 -c "import tkinter; print(tkinter.TkVersion)"
 ```
 
@@ -44,7 +50,9 @@ Ubuntu / Debian / Linux Mint에서는 다음 패키지를 준비합니다.
 
 ```sh
 sudo apt update
-sudo apt install python3 python3-venv python3-tk
+sudo apt install python3 python3-venv
+# 별도 데스크톱 앱 또는 구형 Recorder GUI를 사용할 때만:
+sudo apt install python3-tk
 python3 -c "import tkinter; print(tkinter.TkVersion)"
 chmod +x RPA-Sandbox-linux-x86_64.AppImage
 ./RPA-Sandbox-linux-x86_64.AppImage

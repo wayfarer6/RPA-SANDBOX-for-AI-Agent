@@ -16,14 +16,16 @@ flowchart LR
     WB --> O
 ```
 
-## VS Code Welcome
+개인 워크스페이스 모드 안내입니다. UUID·토큰 방식은 [격리 샌드박스 가이드](isolated-sandboxes.ko.md)를 보세요.
 
-1. **Add/select workspaces**에서 **Add Workspace Folder**로 작업 폴더를 추가합니다.
+## VS Code에서 작업 폴더 등록
+
+1. **Sandboxes → Workspace Connections**를 열고 **Add Workspace Folder**에서 작업 폴더를 추가합니다.
 2. **Workspace Connections**에서 폴더별 **Select workspace**, **Set up environment**, **Start container**를 사용합니다.
 3. MCP 정의는 창당 하나입니다. 연결 시 열린 폴더 전체를 등록합니다. 폴더나 연결 설정을 바꾸면 MCP를 다시 연결하세요.
-4. UI에서 선택한 폴더는 Setup·컨테이너 버튼의 대상입니다. 이미 연결된 에이전트의 기본 workspace를 변경하지 않습니다.
+4. UI에서 선택한 폴더는 설정·컨테이너 버튼의 대상입니다. 이미 연결된 에이전트의 기본 workspace를 변경하지 않습니다.
 
-![실제 VS Code 다중 workspace 화면](media/vscode-multi-workspace.png)
+![이전 VS Code 다중 워크스페이스 화면](media/vscode-multi-workspace.png)
 
 ## MCP 에이전트
 
@@ -40,11 +42,11 @@ flowchart LR
 
 ## 데스크탑 Welcome
 
-Environment의 Browse로 workspace를 등록하고 위쪽 목록에서 전환합니다. MCP Server 탭의 서버 하나가 등록된 폴더들을 제공하므로 폴더별 서버 포트를 만들 필요가 없습니다. 서버가 실행 중이어도 workspace를 전환할 수 있으며, 열린 로컬 recorder는 먼저 닫아야 합니다. 새 폴더를 등록한 뒤 에이전트를 다시 연결하면 갱신된 목록을 받습니다.
+**Settings & Diagnostics → General → Workspace folder → Browse…**로 작업 폴더를 등록하고 위쪽 목록에서 전환합니다. 개인 모드에서는 **Agent Connection → On this computer**의 로컬 stdio 서버 하나가 등록된 폴더들을 제공하므로 폴더별 서버 포트를 만들 필요가 없습니다. 서버가 실행 중이어도 workspace를 전환할 수 있으며, 열린 로컬 recorder는 먼저 닫아야 합니다. 새 폴더를 등록한 뒤 에이전트를 다시 연결하면 갱신된 목록을 받습니다.
 
-![데스크탑 workspace 선택](media/desktop-multi-workspace.png)
+![이전 데스크톱 워크스페이스 선택 화면](media/desktop-multi-workspace.png)
 
-![공통 MCP 서버 상태](media/desktop-shared-mcp.png)
+![이전 데스크톱 공통 MCP 서버 상태](media/desktop-shared-mcp.png)
 
 ## 실행 규칙 및 검증
 
