@@ -9,7 +9,7 @@
 | 제품 | 시작 방법 |
 |---|---|
 | 데스크탑 | MSI 설치 → 앱 실행 → Workspace 선택 → Set Up Environment |
-| VSIX | VSIX 설치 → 작업 폴더 열기 → RPA Sandbox → Setup → Create Python Environment |
+| VSIX | VSIX 설치 → 작업 폴더 열기 → RPA Sandbox → Setup & Diagnostics → Create Python Environment |
 | MCP | 번들 설정의 Python 실행 경로와 Workspace 절대 경로 지정 → MCP 연결 |
 
 Windows 설정 코드는 Python 3.13을 자동 검색하고 작업 폴더의 `.venv/Scripts/python.exe`만 사용합니다. 다른 버전의 기존 `.venv`는 백업 후 다시 만듭니다. MCP는 `RPA_WORKSPACE`가 필요하며 설치 로그는 `config/python-setup.log`에 저장합니다. 데스크탑 로그는 `config/setup.log`입니다.
@@ -29,7 +29,7 @@ python3.13 -c "import tkinter; print(tkinter.TkVersion)"
 Xcode Command Line Tools가 이미 설치되어 있다면 다시 설치할 필요가 없습니다. OCR은 Apple Vision을 사용합니다.
 
 - **데스크탑:** DMG에서 앱을 Applications로 복사 → 실행 → Workspace 선택 → Set Up Environment.
-- **VSIX:** 작업 폴더 열기 → Setup → Select Python Interpreter에서 `python3.13` 선택 → Create Python Environment → Install Required Python Packages. 실행 경로는 `command -v python3.13`으로 확인합니다.
+- **VSIX:** 작업 폴더 열기 → Setup & Diagnostics → Select Python Interpreter에서 `python3.13` 선택 → Create Python Environment → Install Required Python Packages. 실행 경로는 `command -v python3.13`으로 확인합니다.
 - **MCP:** 패키지를 설치한 `.venv/bin/python`과 recordings 폴더를 지정합니다. 컨테이너 제어에는 `RPA_WORKSPACE`도 지정합니다.
 
 기존 릴리즈가 Homebrew Python을 찾지 못하면 다음 명령으로 실행합니다.
@@ -51,7 +51,7 @@ chmod +x RPA-Sandbox-linux-x86_64.AppImage
 ```
 
 - **데스크탑:** AppImage 실행 → Workspace 선택 → Set Up Environment.
-- **VSIX:** 작업 폴더 열기 → Setup → Create Python Environment → Install Required Python Packages.
+- **VSIX:** 작업 폴더 열기 → Setup & Diagnostics → Create Python Environment → Install Required Python Packages.
 - **MCP:** PaddleOCR/PaddlePaddle 등 필요한 패키지가 설치된 `.venv/bin/python`과 recordings 폴더를 지정합니다. 컨테이너 제어에는 `RPA_WORKSPACE`도 지정합니다.
 
 OS 패키지 설치 후 앱과 Compose는 현재 사용자의 권한으로 실행합니다. Python 3.10–3.13 환경을 사용하세요.

@@ -1,7 +1,7 @@
 # RPA Sandbox user guide
 
 
-On Windows, setup automatically finds **Python 3.13 (64-bit)** and uses only the workspace `.venv` interpreter. An incompatible existing `.venv` is backed up before replacement. [Download the Python installer (.exe)](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe) with pip and Tcl/Tk enabled. In VS Code, use **Setup → Create Python Environment**; a global interpreter cannot replace the workspace interpreter on Windows.
+On Windows, setup automatically finds **Python 3.13 (64-bit)** and uses only the workspace `.venv` interpreter. An incompatible existing `.venv` is backed up before replacement. [Download the Python installer (.exe)](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe) with pip and Tcl/Tk enabled. In VS Code, use **Setup & Diagnostics → Create Python Environment**; a global interpreter cannot replace the workspace interpreter on Windows.
 
 Windows MCP also requires an absolute `RPA_WORKSPACE` (the bundle Workspace setting). Startup finds Python 3.13, backs up incompatible environments, installs workspace dependencies, and runs only `.venv/Scripts/python.exe`. Setup output is saved in `config/python-setup.log`.
 
@@ -39,13 +39,13 @@ The [Juice Shop demo](media/juice-shop-demo.mp4) uses Firefox in a **Debian 13 g
 
 ## 2. Set up the VS Code extension
 
-1. Install the VSIX using **Extensions → Install from VSIX…**. Open a trusted workspace, select **RPA Sandbox** in the Activity Bar, and open **Setup**.
+1. Install the VSIX using **Extensions → Install from VSIX…**. Open a trusted workspace, select **RPA Sandbox** in the Activity Bar, and open **Setup & Diagnostics**.
 2. Choose **Create Python Environment** to create or reuse the workspace's `.venv` and prepare OCR. Use **Select Python Interpreter** if you already have a Python 3.10+ environment.
 3. Choose **Install Required Python Packages** for the web viewer and Robot Framework. Use **Install OCR Packages** to repair OCR or choose its backend. CUDA OCR falls back to CPU if memory is exhausted. The first OCR run can download model files.
 4. Choose **Choose Recordings Folder**. Select `examples/juice-shop` to use the supplied collection. Choose **Configure VNC Target**, enter host and port, and provide the password or press Enter for a server without one.
 5. Run **Check Environment and VNC**. Open **How to Use** to revisit the in-extension walkthrough.
 
-![RPA Sandbox Setup, Collections, and AI Agent views in VS Code](media/vscode-sidebar.png)
+![RPA Sandbox sidebar showing Sandboxes, Run History, Collections and Setup & Diagnostics](media/vscode-run-history.png)
 
 On **macOS 13+**, install Xcode Command Line Tools before starting MCP. The server compiles the native Apple Vision helper on first use. On Apple Silicon, the helper runs as ARM64. Use `--ocr-host-info` for the languages available on the current macOS version.
 
@@ -53,7 +53,7 @@ On **macOS 13+**, install Xcode Command Line Tools before starting MCP. The serv
 
 ## View multiple desktops in a 2×2 grid
 
-This section covers **Desktop 0.1.8 / VSIX 0.5.26**. The screenshots show actual Windows 11 interactions with five Podman CPU containers. Multi-View displays up to four registered VNC desktops per page. Start each desktop before opening the viewer; use different VNC targets for independent desktops.
+The older Windows 11 screenshots illustrate genuine interactions with five Podman CPU containers. Their menu placement can differ from the current commands below. Multi-View displays up to four registered VNC desktops per page. Start each desktop before opening the viewer; use different VNC targets for independent desktops.
 
 ### Desktop app
 
@@ -62,7 +62,7 @@ New here? Follow the [Desktop Quick Start](quick-start-desktop.en.md) to record 
 1. Open **Settings & Diagnostics → General → Workspace folder → Browse…** and select a workspace. Selected folders remain in the registered list.
 2. Run **Set Up Environment** for the first workspace.
 3. Open **Sandboxes** and select the workspace under **Active Desktop**. Each entry shows its name, host, port, and status.
-4. Choose **Container engine** and **Graphics**, then click **Start Sandbox** to prepare Ubuntu 24.04 XFCE.
+4. Choose **Container engine** and **Graphics**, then click **Start Sandbox** to prepare the managed Ubuntu XFCE desktop.
 5. **Open Desktop** opens the selected desktop. **Open 2x2 Multi-View** opens the registered desktops together.
 
 Use **Sandboxes → Open 2x2 Multi-View**. For setup errors, open **Settings & Diagnostics → Diagnostics** and run a read-only check. Use **Workflows** to add, edit, delete, import, or customize collections. Changing collection membership does not delete a recording.
@@ -84,10 +84,10 @@ Check **Connected** on each tile and the different target names and ports. `5 de
 
 1. Add the required folders to the VS Code workspace using **RPA Sandbox → Workspace Connections → Add Workspace Folder**.
 2. Prepare each folder's Python environment and VNC target. Start its container if applicable.
-3. Click **RPA Sandbox → Setup → Open 2x2 Multi-View**, shown below. You can also use the Setup title bar button or **RPA Sandbox: Open 2x2 Multi-View** in the Command Palette.
+3. In **Sandboxes**, use the grid button (**Choose Desktops for Multi-View**) to pick running targets. Use **Open 2x2 Multi-View** in the Command Palette to open the existing view.
 4. **Open Web UI** on a Workspace Connections card opens the viewer focused on that desktop.
 
-![VS Code sidebar Open 2x2 Multi-View menu](media/multiview-vsix-menu.png)
+![Earlier VS Code sidebar layout illustrating the Open 2x2 Multi-View command](media/multiview-vsix-menu.png)
 
 The Desktop app uses its registered folders; the extension uses folders in the VS Code workspace. Add all the folders you want to view in the entry point you use.
 
@@ -124,7 +124,7 @@ Connection, focus, independent input, and page navigation were checked by clicki
 
 When a recorder control connection is available, the viewer also shows **Idle**, **Recording**, **Replaying**, **Replay paused**, or **OCR needs intervention**. An OCR mismatch requests intervention; an unchanged screen while CPU OCR runs does not by itself indicate a stalled replay. **Pause**, **Resume**, and **Stop replay** appear as appropriate for the focused recorder. **Open toolbar** opens its noVNC toolbar.
 
-## 3. Capture a workflow
+## 3. Capture in the noVNC browser recorder
 
 1. In the sidebar, choose **Create Recording**. Enter a descriptive title, purpose, target app and prerequisites. Select a collection if you want to group it with other workflows. Create a new group from **Collections → Create Collection**.
 2. Choose **Start Recording** in the editor. The noVNC web toolbar opens. Perform one coherent step and keep the window layout stable.
@@ -134,22 +134,22 @@ When a recorder control connection is available, the viewer also shows **Idle**,
 
 <a id="recorder-studio"></a>
 
-## 4. Recorder Studio in VS Code (Preview)
+## 4. Recorder Studio in VS Code
 
 ![Recorder Studio focused on a live Podman desktop with control enabled](media/recorder-studio-focus.jpg)
 
-In a trusted local VS Code window, run **RPA Sandbox: Open Recorder Studio** from the Command Palette, or open it for a running agent sandbox from **Sandboxes**. It uses the workspace Python environment with noVNC. Tkinter is not required.
+In a trusted local VS Code window, run **RPA Sandbox: Open Recorder Studio** from the Command Palette, or open it for a running agent sandbox from **Sandboxes**. It uses Integrated Browser and the workspace Python environment with noVNC. Tkinter is not required. If Integrated Browser is unavailable, use **Create Recording**.
 
 1. Use **Focus** to enlarge one desktop or choose **Full Screen**. The desktop is still read-only.
 2. Choose **Take Over** to enable input. This also blocks agent input on a local agent-owned sandbox; on an ordinary VNC workspace, it controls only this viewer. Leaving full screen does not return control. Use **Return Control** explicitly.
 3. Choose **Start Recording**. Use **Protected Input** for secrets and **Screen Checkpoint** to select an OCR region.
-4. Choose **Stop & Review**, review the draft, and save Python and Robot files to a collection. Saving does not run the workflow. Use **Test Replay** when you are ready to test it.
+4. Choose **Stop & Review**, inspect the draft, optionally select a collection, and click **Save Workflow**. Saving does not run the workflow. When the desktop is focused, connected and controllable, use **Test Replay… → Open Replay Console**. Open the link and select **Saved workflow → Run Workflow**. Restore the starting screen before running.
 
-The [legacy Tkinter recorder instructions](recorder-gui.en.md) remain available for existing workflows.
+The **Files** panel is available in the [noVNC browser sidebar for supported managed targets](toolbar.en.md#files-in-rpa-exchange), not in the embedded Studio. The [legacy Tkinter recorder instructions](recorder-gui.en.md) remain available for existing workflows.
 
 ## 5. Replay with Robot or MCP
 
-Use **AI Agent → Browse Robot Pipelines** to inspect a pipeline and **Recent Runs** to review success, failure, or skipped stages. For MCP, use an MCPB-compatible client or the VS Code MCP provider. Select the same Python environment and recordings folder.
+Use **Browse Robot Pipelines** from the **Run History** menu to inspect a pipeline. Expand a run in **Run History** to review success, failure, or skipped stages. For MCP, use an MCPB-compatible client or the VS Code local stdio MCP provider. For a network service, see the [self-hosted MCP guide](../vps/README.md). Select the same Python environment and recordings folder.
 
 For the Juice Shop demo, the pipeline opens the login page, OCR-checks the form, fills the runtime email and password, presses **Enter** once, then checks **Account → Logout** with OCR. The [example instructions](../examples/juice-shop/README.md) list the recorded stages and runtime inputs.
 

@@ -43,11 +43,11 @@ RPA Sandbox records desktop workflows over VNC and replays them through Python a
 
 ## Start a container sandbox from VSIX Welcome
 
-Open **RPA Sandbox → How to Use → Start a workspace sandbox container**, then select a workspace and Docker or Podman. Once Ubuntu XFCE with Firefox is ready, the VNC endpoint is connected automatically. Start, stop, and inspect the container from the sidebar; its guest home is preserved in the workspace. The desktop app and MCP use the same workspace settings.
+Open **RPA Sandbox → How to Use → Start a workspace sandbox container**, then select a workspace and Docker or Podman. Once the Ubuntu XFCE desktop is ready, the extension configures its VNC endpoint automatically. Start, stop, and inspect the container from the sidebar; its guest home is preserved in the workspace. The desktop app and MCP use the same workspace settings.
 
 On Windows, use Docker Desktop's Linux containers environment. VS Code and the app do not need Administrator access when the current user can use the engine. Prepare the engine, Compose, and WSL first; the app then runs the Compose commands. [Setup steps and MCP tools](docs/sandbox/workspace.en.md)
 
-![VS Code Welcome sandbox setup and Docker running status](docs/media/vscode-sandbox-status.png)
+![Earlier VS Code Welcome walkthrough example showing Docker running status](docs/media/vscode-sandbox-status.png)
 
 ## Use a VNC virtual machine as a sandbox
 
@@ -105,23 +105,23 @@ workflows are available. Wait for my request before replaying anything.
 ## Set up VS Code
 
 1. Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=wayfarer6.rpa-sandbox). For manual installation, download the VSIX from [GitHub Releases](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest), or [build it locally](#build-the-packages). Open a trusted workspace in VS Code 1.102 or later.
-2. In **RPA Sandbox → Setup**, use **Create Python Environment** to create a workspace `.venv` with OCR, or select an existing Python 3.10+ interpreter. Use **Install Required Python Packages** to install the viewer and Robot Framework. Use **Install OCR Packages** to select or repair the CPU/CUDA backend.
+2. In **RPA Sandbox → Setup & Diagnostics**, use **Create Python Environment** to create a workspace `.venv` with OCR, or select an existing Python 3.10+ interpreter. Use **Install Required Python Packages** to install the viewer and Robot Framework. Use **Install OCR Packages** to select or repair the CPU/CUDA backend.
 3. Use **Choose Recordings Folder** and **Configure VNC Target**. Leave the VNC password blank if the server does not require one.
 4. Set the VNC guest to **1920 × 1080**, **100% display scaling**, and recorder **Display Scale 1.0**. Start the VNC server separately. The recorder's local x11vnc auto-start is off by default.
 5. Use **Check Environment and VNC** and open **How to Use** for the walkthrough.
 
 ## Record and run
 
-- **Create Recording** opens a recording editor and lets you choose a collection. Starting the recording opens the noVNC viewer. Use **Recorder GUI** for the desktop interface.
+- Use **RPA Sandbox: Open Recorder Studio** in a trusted local VS Code window with Integrated Browser. Choose **Focus → Take Over → Start Recording → Stop & Review → Save Workflow**. For browser capture, **Create Recording** still opens the noVNC recorder.
 - **Collections** shows recording titles from the Robot files. Open a title to inspect the suite, or use the collection's edit action to add or remove membership.
-- **AI Agent** shows recent results, Robot pipelines and failures. An OCR failure includes the stage and checkpoint so the agent can inspect the live state before retrying.
+- **Run History** separates manual and agent runs. Its menu links to Robot pipelines and replay failures for reviewing the stage and checkpoint before retrying.
 - **Set Workflow Input** stores per-folder runtime values in VS Code SecretStorage. Restart the MCP connection after changing a runtime input.
 
 ## Use MCP
 
 [Connect a self-hosted Rakazo bot to RPA Sandbox and replay Google Home with fewer CUA decisions](docs/rakazo-integration.en.md) · [한국어](docs/rakazo-integration.ko.md)
 
-Use the VS Code extension's MCP provider or install the MCPB in a compatible client. Configure the Python interpreter, recordings folder, and VNC target. Local clients using the same build and Python environment share a worker. Each connection keeps its own settings and input values.
+Use the VS Code extension’s local stdio MCP provider or install the MCPB in a compatible client. To expose an authenticated service rather than a local extension provider, follow the [self-hosted MCP server guide](vps/README.md). Configure the Python interpreter, recordings folder, and VNC target. Local clients using the same build and Python environment share a worker. Each connection keeps its own settings and input values.
 
 The [Juice Shop example](examples/juice-shop/README.md) includes a staged login pipeline and other recordings for a local lab. Choose `examples/juice-shop` as the recordings folder to use that collection. See the [integration guide](integrations/rpa-mcp/README.md) and [bundled agent skill](integrations/rpa-mcp/skills/rpa-sandbox/SKILL.md) for tool details.
 

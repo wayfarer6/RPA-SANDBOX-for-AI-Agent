@@ -3,7 +3,7 @@
 
 [두 에이전트 은행 데모](banking-agents.ko.md) · [Windows·VirtualBox·무료 VNC 설정과 VM 라이선스](windows-virtualbox-vnc.ko.md)
 
-Windows 환경 설정은 **Python 3.13 (64비트)**을 자동 검색하고 작업 폴더의 `.venv` 인터프리터를 사용합니다. Desktop 앱에서 **Reuse Ready Environment…**를 선택한 경우에는 지정한 워크스페이스의 준비된 `.venv`를 재사용합니다. 기존 `.venv`가 다른 버전이면 백업 후 다시 만듭니다. [Python 설치 파일(.exe)](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe)을 받아 pip와 Tcl/Tk를 포함하여 설치하세요. VS Code에서는 **Setup → Create Python Environment**를 누릅니다. Windows에서는 전역 Python을 작업 인터프리터로 지정하지 않습니다.
+Windows 환경 설정은 **Python 3.13 (64비트)**을 자동 검색하고 작업 폴더의 `.venv` 인터프리터를 사용합니다. Desktop 앱에서 **Reuse Ready Environment…**를 선택한 경우에는 지정한 워크스페이스의 준비된 `.venv`를 재사용합니다. 기존 `.venv`가 다른 버전이면 백업 후 다시 만듭니다. [Python 설치 파일(.exe)](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe)을 받아 pip와 Tcl/Tk를 포함하여 설치하세요. VS Code에서는 **Setup & Diagnostics → Create Python Environment**를 누릅니다. Windows에서는 전역 Python을 작업 인터프리터로 지정하지 않습니다.
 
 Windows MCP도 절대 경로의 `RPA_WORKSPACE`(번들의 Workspace 설정)가 필요합니다. 시작 시 Python 3.13을 찾아 호환되지 않는 환경을 백업하고 의존성을 설치한 뒤 `.venv/Scripts/python.exe`로만 실행합니다. 설치 로그는 `config/python-setup.log`에 저장됩니다.
 
@@ -65,7 +65,7 @@ RPA Sandbox의 Multi-View는 등록된 VNC 데스크톱을 한 페이지에 최�
 2. 처음 사용하는 환경이라면 **Set Up Environment**를 실행합니다. 이미 준비된 환경을 재사용하는 방법은 아래를 참고하세요.
 3. **Sandboxes**를 엽니다.
 4. **Active Desktop**에서 원하는 워크스페이스를 선택합니다. 목록에는 `#번호 이름 · 호스트:포트 (상태)`가 표시됩니다.
-5. **Container engine**과 **Graphics**를 선택한 뒤 **Start Sandbox**를 누릅니다. 기존과 같이 Ubuntu 24.04 XFCE 데스크톱을 준비합니다.
+5. **Container engine**과 **Graphics**를 선택한 뒤 **Start Sandbox**를 누릅니다. 기존과 같이 Ubuntu XFCE 관리형 데스크톱을 준비합니다.
 6. **Open Desktop**는 선택한 워크스페이스의 개별 화면을 엽니다. **Open 2x2 Multi-View**는 등록된 데스크톱들을 모아 보여 줍니다.
 
 문제가 있으면 **Settings & Diagnostics → Diagnostics**에서 설정을 바꾸지 않고 상태를 점검할 수 있어요. **Workflows**에서는 컬렉션을 추가·편집·삭제하거나 아이콘을 지정할 수 있습니다. 컬렉션에서 항목을 제거해도 원본 녹화는 남습니다.
@@ -97,13 +97,13 @@ RPA Sandbox의 Multi-View는 등록된 VNC 데스크톱을 한 페이지에 최�
 
 1. VS Code에서 사용할 폴더들을 워크스페이스에 추가합니다. **RPA Sandbox → Workspace Connections → Add workspace folder**에서도 추가할 수 있습니다.
 2. 각 폴더의 Python 환경과 VNC 대상을 준비합니다. 컨테이너를 쓴다면 해당 워크스페이스의 **Start container**를 실행합니다.
-3. RPA Sandbox 사이드바의 **Setup → Open 2x2 Multi-View**를 누릅니다. Setup 제목 표시줄의 멀티뷰 버튼이나 **Workspace Connections**의 같은 버튼도 사용할 수 있습니다.
+3. **Sandboxes**의 격자 버튼(**Choose Desktops for Multi-View**)에서 실행 중인 대상을 고릅니다.
 4. 명령 팔레트에서는 **RPA Sandbox: Open 2x2 Multi-View**를 실행합니다.
 5. **Workspace Connections**의 각 카드에 있는 **Open Web UI**는 해당 화면에 초점을 맞춘 멀티뷰를 엽니다.
 
-아래 화면의 왼쪽 **RPA Sandbox → Setup → Open 2x2 Multi-View**를 누르세요.
+아래는 이전 VS Code 화면입니다. 메뉴 위치는 현재 버전과 다를 수 있습니다.
 
-![VS Code 사이드바 Setup의 Open 2x2 Multi-View 메뉴](media/multiview-vsix-menu.png)
+![이전 VS Code 사이드바의 Open 2x2 Multi-View 메뉴](media/multiview-vsix-menu.png)
 
 Desktop 앱의 등록 목록과 VS Code에서 연 폴더 목록은 각각의 진입점에서 사용합니다. VS Code에서는 필요한 폴더를 워크스페이스에 추가했는지 확인하세요.
 
@@ -174,7 +174,7 @@ Windows에서 위의 연결·확대·독립 입력·페이지 전환을 확인�
 
 환경 재사용 설정은 선택한 워크스페이스의 `config/desktop.json`에 `environment_workspace`로 저장됩니다. 그 설정이 있어도 `recordings`와 `sandbox`의 위치는 환경을 제공한 폴더로 바뀌지 않습니다.
 
-## 3. 워크플로 녹화
+## 3. noVNC 브라우저에서 워크플로 녹화
 
 1. 사이드바에서 **Create Recording**을 선택합니다. 제목, 목적, 대상 앱, 실행 전 조건을 작성하고 사용할 컬렉션을 선택합니다. 새 그룹은 **Collections → Create Collection**에서 만듭니다.
 2. 편집기의 **Start Recording**을 누르면 noVNC 웹 툴바가 열립니다. 한 번에 하나의 작업 단계를 녹화하고 창 배치를 유지하세요.
@@ -188,18 +188,18 @@ Windows에서 위의 연결·확대·독립 입력·페이지 전환을 확인�
 
 ![Recorder Studio에서 실제 Podman 데스크톱을 확대하고 직접 조작하는 화면](media/recorder-studio-focus.jpg)
 
-신뢰하는 로컬 VS Code 창에서 명령 팔레트의 **RPA Sandbox: Open Recorder Studio**를 실행하거나, **Sandboxes**의 실행 중인 에이전트 샌드박스에서 여세요. 워크스페이스 Python 환경에 noVNC가 필요하지만 Tkinter는 필요하지 않습니다.
+신뢰하는 로컬 VS Code 창에서 명령 팔레트의 **RPA Sandbox: Open Recorder Studio**를 실행하거나, **Sandboxes**의 실행 중인 에이전트 샌드박스에서 여세요. Integrated Browser와 워크스페이스 Python 환경의 noVNC가 필요합니다. Tkinter는 필요하지 않습니다. Integrated Browser가 없다면 **Create Recording**을 사용하세요.
 
 1. **Focus**로 화면을 확대하거나 **Full Screen**을 누릅니다. 이 단계에서는 화면이 읽기 전용입니다.
 2. **Take Over**로 입력을 시작합니다. 로컬 에이전트 샌드박스에서는 에이전트 입력도 차단됩니다. 일반 VNC 워크스페이스에서는 이 뷰어의 입력만 제어합니다. 전체 화면을 나가도 제어권은 유지되므로 **Return Control**로 명시적으로 반환합니다.
 3. **Start Recording**으로 녹화합니다. 비밀값에는 **Protected Input**, OCR 확인 영역에는 **Screen Checkpoint**를 씁니다.
-4. **Stop & Review**에서 초안을 검토하고 컬렉션을 선택해 Python·Robot 파일을 저장합니다. 저장만으로 재생되지 않습니다. 확인하려면 **Test Replay**를 사용하세요.
+4. **Stop & Review**에서 초안을 확인하고, 필요하면 컬렉션을 선택한 뒤 **Save Workflow**를 누릅니다. 저장만으로 재생되지 않습니다. 화면을 녹화 시작 상태로 돌리고, 연결된 화면을 확대하고 조작할 수 있을 때 **Test Replay… → Open Replay Console**을 선택합니다. 링크를 열고 **Saved workflow → Run Workflow**로 재생하세요.
 
-[구형 Tkinter 레코더 사용법](recorder-gui.ko.md)은 기존 작업을 위해 남겨 둡니다.
+내장 Studio에는 **Files** 패널이 없습니다. [지원되는 관리형 데스크톱의 noVNC 브라우저 사이드바](toolbar.ko.md#rpa-exchange에서-파일-주고받기)에서 이용하세요. [구형 Tkinter 레코더 사용법](recorder-gui.ko.md)은 기존 작업을 위해 남겨 둡니다.
 
 ## 5. Robot과 MCP로 실행
 
-**AI Agent → Browse Robot Pipelines**에서 순서를 확인하고 **Recent Runs**에서 단계별 성공, 실패, 건너뜀을 봅니다. MCP는 VS Code 확장 또는 MCPB를 지원하는 클라이언트에서 사용할 수 있습니다. 같은 Python 환경과 녹화 폴더를 선택하세요.
+**Run History** 메뉴에서 **Browse Robot Pipelines**로 실행 순서를 확인하고, 실행 기록을 펼쳐 단계별 성공·실패·건너뜀을 확인합니다. MCP는 VS Code 확장의 로컬 stdio 공급자나 MCPB를 지원하는 클라이언트에서 사용할 수 있습니다. 네트워크 서비스가 필요하면 [자체 호스팅 MCP 가이드](../vps/README.md)를 확인하세요. 같은 Python 환경과 녹화 폴더를 선택하세요.
 
 Juice Shop 데모는 로그인 화면을 열고, OCR로 입력 필드를 확인한 다음, 실행 시 받은 이메일·비밀번호를 입력하고 **Enter**를 한 번 누릅니다. 마지막으로 **Account → Logout**이 보이는지 OCR로 검증합니다. 단계 목록과 입력 변수는 [예제 안내](../examples/juice-shop/README.md)에 있습니다.
 

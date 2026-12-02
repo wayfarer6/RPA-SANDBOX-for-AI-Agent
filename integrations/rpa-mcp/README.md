@@ -8,13 +8,13 @@
 
 [Step-by-step guide in English](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/quick-start-vsix.en.md) · [한국어 빠른 시작](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/quick-start-vsix.ko.md)
 
-1. Install **RPA Sandbox**, open a trusted folder you control, and click the monitor icon in the Activity Bar.
-2. Expand **Setup & Diagnostics**. Run **Create Python Environment** and **Install Required Python Packages**. Select a recordings folder if the workspace does not have `sample-rpa`.
-3. Choose **Start Workspace Container** for a local Ubuntu desktop (Docker or Podman with Compose required), or **Configure VNC Target** for an existing desktop. Run **Check Environment and VNC** to check the connection.
-4. Choose **Create Recording** from the **Sandboxes** menu, or search for **RPA Sandbox: Create Recording** in the Command Palette. Start recording and perform a simple task in a disposable desktop app, then choose **Stop and Save**.
-5. Close the recording session, open **Open Web Console / Replay**, select the recording, and replay from the same starting screen. Check **Run History → Manual Runs**.
+1. Install **RPA Sandbox**, open a trusted local folder you control, and click the monitor icon in the Activity Bar.
+2. In **Setup & Diagnostics**, run **Create Python Environment** and **Install Required Python Packages**. Use **Choose Recordings Folder** if the workspace has no `sample-rpa`.
+3. Choose **Start Workspace Container** for a local Ubuntu desktop (Docker or Podman with Compose), or **Configure VNC Target** for an existing desktop. Use **Check Environment and VNC**.
+4. Search for **RPA Sandbox: Open Recorder Studio**. Choose **Focus → Take Over → Start Recording** and type a test sentence into a blank guest editor. Choose **Stop & Review → Save Workflow**.
+5. Restore the blank editor. Choose **Test Replay… → Open Replay Console** and open the link. Select the saved workflow and press **Run Workflow**; verify the sentence, then check **Run History → Manual Runs**.
 
-These instructions follow the updated sidebar. If your installed version still shows **Setup** or **AI Agent**, use the Command Palette for the same setup, recording, and replay commands. Update once the new sidebar is available in your registry.
+If Recorder Studio is unavailable, use **Create Recording** and **Open Web Console / Replay** for the browser workflow. The Command Palette can find commands even when the sidebar layout differs.
 
 ## Find your way around
 
@@ -54,7 +54,7 @@ Integrated Browser and the workspace Python environment with noVNC. It does not 
 The existing **Create Recording**, **Open Recorder GUI**, and **Open Web Console / Replay**
 commands remain available.
 
-1. **Multi-View → Focus:** the grid and focused view are read-only at first. Select **Full Screen**
+1. **Focus:** the grid and focused view are read-only at first. Select **Full Screen**
    to enlarge the same desktop. If the Integrated Browser only expands its editor area,
    use **RPA Sandbox: Toggle VS Code Full Screen** to expand the entire VS Code window.
    Leaving either full-screen mode does not return control.
@@ -64,11 +64,15 @@ commands remain available.
 3. **Start Recording:** pause ordinary capture when necessary. Use **Protected Input** for runtime
    variables, or draw a **Virtual Keypad** region to pause capture before entering a code.
    **Screen Checkpoint** can test OCR on a selected region; saved checkpoints remain strict.
-4. **Stop & Review:** inspect the draft, select a collection and save Python plus Robot files.
-   If the connection drops, look under **Review Drafts**. **Test Replay** opens the existing noVNC
-   replay console for the selected desktop. Saving a workflow never starts replay.
+4. **Stop & Review:** inspect the draft, optionally select a collection and choose **Save Workflow** to save Python plus Robot files.
+   If the connection drops, look under **Review Drafts**. **Test Replay… → Open Replay Console** opens the existing noVNC
+   replay console for the selected desktop. Open the resulting link, then select **Saved workflow → Run Workflow**. Saving a workflow never starts replay.
 5. Use **RPA Sandbox: Close Recorder Studio** to stop Recorder Studio while preserving drafts.
    The command does not release an agent sandbox that is still under human control.
+
+### Browser recorder and Files
+
+**Create Recording** and **Open Web Console / Replay** open the noVNC browser sidebar. **Files → RPA Exchange** is available there on supported macOS/Linux hosts when opened for the verified, running managed sandbox. It is not available in embedded Recorder Studio or for arbitrary external VNC targets. [Files and scope](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/toolbar.en.md#files-in-rpa-exchange)
 
 ### Legacy Tkinter recorder
 
@@ -125,6 +129,8 @@ Processes that cannot acquire the slot use CPU OCR. Set `RPA_OCR_DEVICE=cpu` in 
 environment to use CPU for automatic device selection.
 
 ## Share the local MCP server
+
+The VSIX contributes a local **stdio** MCP provider; it does not publish a network endpoint. For authenticated Streamable HTTP deployment, see the separate [self-hosted server guide](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/vps/README.md).
 
 VS Code and MCPB start lightweight stdio adapters. Adapters using the same OS account,
 compatible build, Python environment and native accelerator configuration connect to one local

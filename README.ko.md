@@ -43,11 +43,11 @@ RPA Sandbox는 VNC로 데스크톱 작업을 녹화하고 Python과 Robot Framew
 
 ## VSIX Welcome에서 컨테이너 샌드박스 시작
 
-**RPA Sandbox → How to Use → Start a workspace sandbox container**에서 workspace와 Docker/Podman을 선택합니다. Ubuntu XFCE와 Firefox가 준비되면 VNC 주소를 자동으로 연결합니다. 사이드바에서 시작·중지·상태 조회를 할 수 있으며, 게스트 홈은 workspace에 보존됩니다. 데스크톱 앱과 MCP도 같은 workspace 설정을 사용합니다.
+**RPA Sandbox → How to Use → Start a workspace sandbox container**에서 workspace와 Docker/Podman을 선택합니다. Ubuntu XFCE 데스크톱이 준비되면 확장이 VNC 주소를 자동으로 설정합니다. 사이드바에서 시작·중지·상태 조회를 할 수 있으며, 게스트 홈은 workspace에 보존됩니다. 데스크톱 앱과 MCP도 같은 workspace 설정을 사용합니다.
 
 Windows에서도 Docker Desktop의 Linux 컨테이너 환경을 이용합니다. 현재 사용자에게 엔진 사용 권한이 있으면 VS Code와 앱을 관리자 권한으로 실행할 필요가 없습니다. 엔진·Compose·WSL의 최초 준비 후 앱이 Compose 명령을 실행합니다. [설정 절차와 MCP 도구](docs/sandbox/workspace.ko.md)
 
-![VS Code Welcome의 샌드박스 설정과 Docker 실행 상태](docs/media/vscode-sandbox-status.png)
+![이전 VS Code Welcome 화면에 표시된 Docker 실행 상태](docs/media/vscode-sandbox-status.png)
 
 ## VNC 가상 머신을 샌드박스로 사용
 
@@ -104,23 +104,23 @@ VNC 비밀번호는 호스트의 보호 설정에 저장해줘.
 ## VS Code 설정
 
 1. [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=wayfarer6.rpa-sandbox)에서 설치합니다. 수동으로 설치하려면 [GitHub Releases](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest)에서 VSIX를 설치하거나 [로컬에서 빌드](#패키지-빌드)합니다. VS Code 1.102 이상에서 신뢰할 수 있는 작업 영역을 엽니다.
-2. **RPA Sandbox → Setup → Create Python Environment**에서 작업 영역에 `.venv`와 OCR을 준비합니다. 기존 Python 3.10 이상 환경을 선택할 수도 있습니다. **Install Required Python Packages**로 뷰어와 Robot Framework를 설치하고, **Install OCR Packages**에서 CPU 또는 CUDA 백엔드를 설정할 수 있습니다.
+2. **RPA Sandbox → Setup & Diagnostics → Create Python Environment**에서 작업 영역에 `.venv`와 OCR을 준비합니다. 기존 Python 3.10 이상 환경을 선택할 수도 있습니다. **Install Required Python Packages**로 뷰어와 Robot Framework를 설치하고, **Install OCR Packages**에서 CPU 또는 CUDA 백엔드를 설정할 수 있습니다.
 3. **Choose Recordings Folder**와 **Configure VNC Target**에서 녹화 폴더와 VNC 대상을 설정합니다. 비밀번호가 없는 서버라면 비밀번호란을 비워 두세요.
 4. VNC 게스트를 **1920 × 1080**, **화면 배율 100%**로 맞추고 레코더의 **Display Scale**은 **1.0**으로 설정합니다. VNC 서버는 별도로 시작합니다. 레코더의 로컬 x11vnc 자동 시작은 기본적으로 꺼져 있습니다.
 5. **Check Environment and VNC**에서 환경을 점검합니다. **How to Use**에서 설정 안내를 다시 볼 수 있습니다.
 
 ## 녹화와 재생
 
-- **Create Recording**에서 녹화 정보를 입력하고 컬렉션을 선택합니다. 녹화를 시작하면 브라우저의 noVNC 뷰어가 열립니다. 데스크톱 인터페이스는 **Recorder GUI**에서 엽니다.
+- Integrated Browser가 있는 신뢰할 수 있는 로컬 VS Code 창에서 **RPA Sandbox: Open Recorder Studio**를 실행합니다. **Focus → Take Over → Start Recording → Stop & Review → Save Workflow** 순서로 녹화합니다. 브라우저에서 녹화하려면 **Create Recording**으로 noVNC 레코더를 열 수 있습니다.
 - **Collections**에서 Robot 파일의 제목을 볼 수 있습니다. 제목을 클릭하면 Robot 파일이 열리며, 컬렉션 편집 메뉴에서 기존 녹화를 추가하거나 제외할 수 있습니다.
-- **AI Agent**에서 최근 실행 결과, Robot 파이프라인, 실패 기록을 확인합니다. OCR 확인에 실패하면 재시도 전에 실패 단계와 현재 화면을 확인합니다.
+- **Run History**에서 수동 실행과 에이전트 실행을 구분해 봅니다. 메뉴에서 Robot 파이프라인과 실패 기록을 열어 재시도 전 실패 단계와 체크포인트를 확인할 수 있습니다.
 - **Set Workflow Input**으로 폴더별 실행 입력을 VS Code 보안 저장소에 저장합니다. 변경 후 MCP 연결을 재시작하세요.
 
 ## MCP 연결
 
 [자체 호스팅 Rakazo에서 RPA Sandbox로 CUA 호출 줄이기](docs/rakazo-integration.ko.md) · [English](docs/rakazo-integration.en.md)
 
-VS Code 확장의 MCP 공급자나 MCPB 설치를 지원하는 별도 클라이언트를 사용합니다. Python 인터프리터, 녹화 폴더, VNC 대상을 설정하세요. 같은 빌드와 Python 환경을 사용하는 로컬 클라이언트들은 하나의 서버를 공유하며, 연결별 설정과 입력값은 분리됩니다.
+VS Code 확장의 로컬 stdio MCP 공급자나 MCPB 설치를 지원하는 별도 클라이언트를 사용합니다. 서비스로 운영하려면 [자체 호스팅 MCP 서버 가이드](vps/README.md)를 확인하세요. Python 인터프리터, 녹화 폴더, VNC 대상을 설정하세요. 같은 빌드와 Python 환경을 사용하는 로컬 클라이언트들은 하나의 서버를 공유하며, 연결별 설정과 입력값은 분리됩니다.
 
 [Juice Shop 예제](examples/juice-shop/README.md)에는 로컬 테스트용 단계별 로그인 파이프라인과 다른 녹화가 있습니다. 녹화 폴더에서 `examples/juice-shop`을 선택하세요. 도구 사용법은 [통합 안내](integrations/rpa-mcp/README.md)와 [번들 에이전트 스킬](integrations/rpa-mcp/skills/rpa-sandbox/SKILL.md)을 참고하세요.
 

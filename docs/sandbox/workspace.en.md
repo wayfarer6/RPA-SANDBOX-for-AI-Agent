@@ -1,10 +1,10 @@
 # Workspace container sandbox
 
-[한국어](workspace.ko.md) · [Desktop app](../desktop-app.en.md) · [User guide](../guide.en.md)
+[한국어](workspace.ko.md) · [Desktop app](../desktop-app.en.md) · [VS Code Quick Start](../quick-start-vsix.en.md) · [User guide](../guide.en.md)
 
-Use the VSIX Welcome walkthrough to select a workspace and start an Ubuntu XFCE desktop with Docker or Podman. The desktop app, VSIX, and MCP share that workspace's container settings. Once the 1920×1080 desktop with Firefox is ready, its VNC endpoint is connected automatically.
+Use the VSIX Welcome walkthrough to select a workspace and start an Ubuntu XFCE desktop with Docker or Podman. The desktop app, VSIX, and MCP share that workspace's container settings. Once the 1920×1080 Ubuntu XFCE desktop is ready, its VNC endpoint is connected automatically.
 
-![Actual VS Code Welcome sandbox step and Docker startup result](../media/vscode-sandbox-docker.png)
+![Earlier VS Code Welcome example showing the Docker sandbox startup result](../media/vscode-sandbox-docker.png)
 
 ## Prerequisites
 
@@ -22,7 +22,7 @@ Use the VSIX Welcome walkthrough to select a workspace and start an Ubuntu XFCE 
 5. When the ready notification appears, select **Open Web Console / Replay** to view the VNC desktop. Choose a recordings folder and replay a collection's workflows.
 6. Use **Workspace Container Status** to inspect the container and **Stop Workspace Container** to stop it. Guest home files remain available after restarting.
 
-![Docker container running status displayed in VS Code](../media/vscode-sandbox-status.png)
+![Earlier VS Code screenshot showing Docker container running status](../media/vscode-sandbox-status.png)
 
 ## Workspace files
 

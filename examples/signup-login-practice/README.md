@@ -4,7 +4,7 @@
 
 ![Real noVNC recording with the RPA Sandbox sidebar and recorded input count](novnc-recording.jpg)
 
-The screenshot shows the live Recorder capturing inputs, not a successful signup. Signup, logout, login and account deletion were confirmed separately on the practice site. Replay in noVNC was not verified; no replay script is bundled yet.
+The screenshot shows the live Recorder capturing inputs, not a successful signup. A later macOS Podman session recorded signup, logout, login and deletion of the disposable account directly in noVNC. A full replay reached the signup form but did not complete because focus shifted between fields. No replay script is bundled yet.
 
 1. Start a disposable RPA Sandbox. Open **Recorder** and set the desktop to **1920 × 1080**. In the sandbox browser, open [Automation Exercise / Login](https://automationexercise.com/login) while signed out. Keep the browser maximized and its zoom fixed.
 2. Start recording and wait for noVNC to show the desktop. Under **New User Signup!**, use a fictional name and a unique address under `example.com`. On the second page, enter a one-off test password and fictitious required address and phone fields. Leave marketing options unchecked. If you plan to share the workflow, do not record literal credentials: use protected inputs or enter them manually while recording is paused.

@@ -9,7 +9,7 @@
 | Product | Start here |
 |---|---|
 | Desktop | Install MSI → launch → choose Workspace → Set Up Environment |
-| VSIX | Install VSIX → open a folder → RPA Sandbox → Setup → Create Python Environment |
+| VSIX | Install VSIX → open a folder → RPA Sandbox → Setup & Diagnostics → Create Python Environment |
 | MCP | Set the bundle Python launcher path and absolute Workspace path → connect MCP |
 
 Windows setup discovers Python 3.13 and uses only the workspace `.venv/Scripts/python.exe`. Incompatible environments are backed up before replacement. MCP requires `RPA_WORKSPACE` and writes setup output to `config/python-setup.log`. Desktop setup logs are in `config/setup.log`.
@@ -29,7 +29,7 @@ python3.13 -c "import tkinter; print(tkinter.TkVersion)"
 Skip reinstalling Xcode Command Line Tools if already installed. OCR uses Apple Vision.
 
 - **Desktop:** Copy the app from the DMG to Applications → launch → choose Workspace → Set Up Environment.
-- **VSIX:** Open a folder → Setup → Select Python Interpreter (`python3.13`) → Create Python Environment → Install Required Python Packages. Find the interpreter with `command -v python3.13`.
+- **VSIX:** Open a folder → Setup & Diagnostics → Select Python Interpreter (`python3.13`) → Create Python Environment → Install Required Python Packages. Find the interpreter with `command -v python3.13`.
 - **MCP:** Select `.venv/bin/python` with the required packages and the recordings directory. Set `RPA_WORKSPACE` for container management.
 
 If an existing release cannot find Homebrew Python, launch it explicitly:
@@ -51,7 +51,7 @@ chmod +x RPA-Sandbox-linux-x86_64.AppImage
 ```
 
 - **Desktop:** Launch the AppImage → choose Workspace → Set Up Environment.
-- **VSIX:** Open a folder → Setup → Create Python Environment → Install Required Python Packages.
+- **VSIX:** Open a folder → Setup & Diagnostics → Create Python Environment → Install Required Python Packages.
 - **MCP:** Select `.venv/bin/python` with PaddleOCR/PaddlePaddle and other required packages, plus the recordings directory. Set `RPA_WORKSPACE` for container management.
 
 After installing OS packages, run the app and Compose as your current user. Use Python 3.10–3.13.
