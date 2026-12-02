@@ -18,6 +18,15 @@ sleep 3
   pgrep -x xfce4-panel >/dev/null
   test -s /usr/share/backgrounds/rpa-workstation.png
   test -d "$HOME/RPA Exchange"
+  test -d "$HOME/Desktop/RPA Exchange"
+  test -x "$HOME/Desktop/RPA Password Vault.desktop"
+  test -x "$HOME/Desktop/Flameshot.desktop"
+  test -x "$HOME/Desktop/OBS Studio.desktop"
+  test ! -e "$HOME/Desktop/Screenshot.desktop"
+  flameshot --version
+  obs --version
+  test -x "$HOME/Desktop/VSCodium.desktop"
+  codium --version
   test "$(find "$HOME/Desktop" -name "*.desktop" | wc -l)" -ge 13
   xdpyinfo | grep -q "dimensions:.*1920x1080"
   chromium --version

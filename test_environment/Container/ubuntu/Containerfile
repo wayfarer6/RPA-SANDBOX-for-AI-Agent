@@ -31,6 +31,21 @@ RUN curl -fsSL 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x5301FA4F
 RUN mkdir -p /etc/chromium/policies/managed && printf '%s\n'     '{"PasswordManagerEnabled":false,"ExtensionInstallForcelist":["oboonakemofpalcgghocfoadofidjkkk;https://clients2.google.com/service/update2/crx"],"3rdparty":{"extensions":{"oboonakemofpalcgghocfoadofidjkkk":{"passkeys":true,"passkeysFallback":true}}}}'     > /etc/chromium/policies/managed/rpa-keepassxc.json
 COPY --from=nanum-coding-font /font-only/ /usr/local/share/fonts/rpa-nanum-coding/
 RUN fc-cache -f
+RUN apt-get update && apt-get install -y --no-install-recommends obs-studio xfce4-screenshooter libgl1-mesa-dri libglx-mesa0 \
+    && rm -rf /var/lib/apt/lists/*
+# Use the unmodified upstream MIT VSCodium release. Pin both artifact digests.
+RUN arch="$(dpkg --print-architecture)" && \
+    case "$arch" in \
+      amd64) sha=988330df203f4d2dbfb9ee0052a0356a27af7c0a2a7ff606424c531ae4a7b538 ;; \
+      arm64) sha=7b0c60ea1592287d44669a63ac09092790f05bbd119e3bccc3f94d7722dcef79 ;; \
+      *) echo "VSCodium desktop is packaged for amd64 and arm64 only." >&2; exit 1 ;; \
+    esac && \
+    curl --retry 3 -fsSL "https://github.com/VSCodium/vscodium/releases/download/1.143.17232/codium_1.143.17232_${arch}.deb" -o /tmp/rpa-codium.deb && \
+    printf '%s  %s\n' "$sha" /tmp/rpa-codium.deb | sha256sum --check - && \
+    apt-get update && apt-get install -y --no-install-recommends /tmp/rpa-codium.deb && \
+    rm -f /tmp/rpa-codium.deb && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends flameshot \
+    && rm -rf /var/lib/apt/lists/*
 COPY workstation-wallpaper.svg /usr/share/backgrounds/rpa-workstation.svg
 RUN rsvg-convert /usr/share/backgrounds/rpa-workstation.svg -o /usr/share/backgrounds/rpa-workstation.png && rm /usr/share/backgrounds/rpa-workstation.svg && install -d /usr/share/xfce4/backdrops && ln -sf /usr/share/backgrounds/rpa-workstation.png /usr/share/xfce4/backdrops/xubuntu-wallpaper.png
 COPY rpa-glycin-bwrap /usr/local/libexec/rpa-glycin/bwrap

@@ -17,3 +17,7 @@ podman pull ghcr.io/wayfarer6/rpa-sandbox-workstation:main
 ```
 
 Use the RPA Sandbox viewer to connect. Do not expose the bare VNC port to the internet. In the opt-in local MCP viewer, enable `RPA_VIEWER_FILES=1` to show **Files** in the right sidebar (`RPA_VIEWER_PORT` must also be configured). **Sidebar** and **Full screen** still work with file exchange disabled. For recording and transfers in the same tab, open the local recorder web view against a running managed workspace. Expand **Files**, then choose or drop a file and click **Upload**. For a file created inside the sandbox, save it in **Home → RPA Exchange**, select **Refresh**, and click **Download**. The recorder does not offer transfers for unrelated VNC endpoints. Files never access the entire container home.
+
+**Flameshot** opens a selection overlay for screenshots. Press Esc to cancel. **OBS Studio** is for screen video recording; choose a local destination or save into **RPA Exchange** to download the recording in the authenticated web UI. The web transfer has no product-imposed byte quota; available disk space and the existing authenticated session still apply.
+
+**VSCodium** is the MIT-licensed editor, installed from an unmodified, SHA-256-pinned upstream Linux package. No third-party editor extensions are preinstalled.

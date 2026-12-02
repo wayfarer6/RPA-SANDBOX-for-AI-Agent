@@ -24,3 +24,8 @@ and model. Consult the notices accompanying the exact files you install or redis
 - NanumGothicCoding is copied as font data from Ubuntu 24.04's `fonts-nanum-coding` package because Resolute does not publish it. The package copyright notice remains alongside the copied font data. No 24.04 libraries are used.
 - Ubuntu packages and the Chromium package retain their component-specific notices under `/usr/share/doc` in the image. Native Chromium is from the signed [XtraDeb community PPA](https://launchpad.net/~xtradeb/+archive/ubuntu/apps); that PPA is not an Ubuntu system archive. Its APT preference only allows the Chromium-related packages used by this image.
 - [KeePassXC-Browser](https://github.com/keepassxreboot/keepassxc-browser) is installed by Chromium policy from its upstream Chrome Web Store listing on first use. The image does not bundle a user database, password, passkey, or trusted browser connection.
+
+### Ubuntu workstation desktop tools
+
+- [VSCodium 1.143.17232](https://github.com/VSCodium/vscodium/releases/tag/1.143.17232), MIT. The image installs the unmodified upstream Linux package and retains its copyright, license, and bundled third-party notices. [Source and build recipes](https://github.com/VSCodium/vscodium/tree/1.143.17232). No proprietary editor extensions are included.
+- [OBS Studio Ubuntu source packaging](https://launchpad.net/ubuntu/+source/obs-studio) and [Flameshot Ubuntu source packaging](https://launchpad.net/ubuntu/+source/flameshot): unmodified distribution packages. The installed version and source package are recorded in the image's dpkg database; original distribution copyright files are retained under `/usr/share/doc`.

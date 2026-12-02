@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 umask 077
-export XDG_CURRENT_DESKTOP=XFCE XDG_SESSION_DESKTOP=xfce DESKTOP_SESSION=xfce
+export XDG_CURRENT_DESKTOP=XFCE XDG_SESSION_DESKTOP=xfce DESKTOP_SESSION=xfce XDG_SESSION_TYPE=x11
 export XDG_RUNTIME_DIR="/tmp/runtime-$(id -u)" GDK_SCALE=1 GDK_DPI_SCALE=1 QT_SCALE_FACTOR=1
 mkdir -p "$XDG_RUNTIME_DIR"
 test -w "$HOME" || { echo "Ubuntu home is not writable. Check the workspace volume permissions." >&2; exit 1; }
@@ -322,10 +322,15 @@ vault_link="$desktop_dir/RPA Password Vault.desktop"
 if [ -f "$menu" ] && [ ! -L "$menu" ] &&
    grep -Fxq 'Exec=xfce4-terminal --disable-server --execute rpa-password-vault' "$menu"; then
     sed -i 's|^Exec=xfce4-terminal --disable-server --execute rpa-password-vault$|Exec=rpa-password-vault|' "$menu"
+    chmod u+x "$menu"
 fi
 if [ -f "$vault_link" ] && [ ! -L "$vault_link" ] &&
    grep -Fxq "Exec=xfce4-terminal --disable-server --execute $managed_browser/bin/rpa-password-vault" "$vault_link"; then
     sed -i 's|^Exec=xfce4-terminal --disable-server --execute \(.*rpa-password-vault\)$|Exec=\1|' "$vault_link"
+fi
+if [ -f "$vault_link" ] && [ ! -L "$vault_link" ] &&
+   grep -Fxq "Exec=$managed_browser/bin/rpa-password-vault" "$vault_link"; then
+    chmod u+x "$vault_link"
 fi
 cat > "$managed_browser/bin/rpa-desktop-shortcuts" <<'RPA_SHORTCUTS'
 #!/bin/sh
@@ -335,16 +340,18 @@ appbin="$HOME/.local/share/rpa-sandbox/bin"
 dir="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
 case "$dir" in "$HOME/"*) ;; *) dir="$HOME/Desktop";; esac
 mkdir -p "$appbin" "$dir" "$HOME/RPA Exchange"
-if [ ! -e "$appbin/rpa-open-exchange" ]; then
-    cat > "$appbin/rpa-open-exchange" <<'EXCHANGE'
-#!/bin/sh
-exec thunar "$HOME/RPA Exchange"
-EXCHANGE
-    chmod 700 "$appbin/rpa-open-exchange"
+# Use a folder link instead of running a .desktop helper from a mounted home.
+exchange="$dir/RPA Exchange"
+legacy="$exchange.desktop"
+if [ ! -e "$exchange" ] && [ ! -L "$exchange" ]; then
+    ln -s "$HOME/RPA Exchange" "$exchange"
 fi
-# Use a one-time marker, and never replace a user-edited shortcut.
+if [ -L "$exchange" ] && [ "$(readlink "$exchange")" = "$HOME/RPA Exchange" ] &&
+   [ -f "$legacy" ] && [ ! -L "$legacy" ] &&
+   grep -Fxq "Exec=$appbin/rpa-open-exchange" "$legacy"; then
+    rm -- "$legacy"
+fi
 flag="$HOME/.local/share/rpa-sandbox/desktop-shortcuts-v1"
-[ ! -e "$flag" ] || exit 0
 shortcuts() {
     file="$dir/$1.desktop"
     [ ! -e "$file" ] && [ ! -L "$file" ] || return 0
@@ -354,7 +361,16 @@ shortcuts() {
     )
     chmod 755 "$file"
 }
-shortcuts 'RPA Exchange' 'RPA Exchange' "$appbin/rpa-open-exchange" 'folder-download' false
+# Add these to existing desktops without replacing any customized shortcut.
+shortcuts 'Flameshot' 'Flameshot' 'flameshot gui' 'org.flameshot.Flameshot' false
+old_screenshot="$dir/Screenshot.desktop"
+if [ -f "$old_screenshot" ] && [ ! -L "$old_screenshot" ] &&
+   grep -Fxq 'Exec=xfce4-screenshooter' "$old_screenshot"; then
+    rm -- "$old_screenshot"
+fi
+shortcuts 'OBS Studio' 'OBS Studio' 'obs' 'com.obsproject.Studio' false
+shortcuts 'VSCodium' 'VSCodium' 'codium' 'vscodium' false
+[ ! -e "$flag" ] || exit 0
 shortcuts 'Chromium' 'Chromium' 'chromium --no-first-run --no-default-browser-check' 'chromium' false
 shortcuts 'LibreOffice' 'LibreOffice' 'libreoffice' 'libreoffice-startcenter' false
 shortcuts 'Evolution' 'Evolution Mail & Calendar' 'evolution' 'org.gnome.Evolution' false
