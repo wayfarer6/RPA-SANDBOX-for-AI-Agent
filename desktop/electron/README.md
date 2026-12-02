@@ -36,9 +36,7 @@ From the repository root, using Node.js 24 and Python 3.13 on the **build machin
    The Linux AppImage requires a host that permits Chromium's user-namespace
    sandbox; it does not fall back to `--no-sandbox`.
 
-The Windows build supports the recording library and VNC viewer. MCP
-Connection for Windows is not enabled until its local credential isolation
-is implemented. Docker or Podman is still needed for a local managed sandbox,
+Windows supports bearer-authenticated loopback HTTP MCP for the selected recording library and an explicitly shared desktop. Private per-agent provisioning and local stdio are not enabled on Windows. Tailscale Serve is optional; it is not required for same-machine HTTP. Docker or Podman is still needed for a local managed sandbox,
 but not for connecting to an existing VNC desktop. Windows/Linux OCR needs
 its own compatible Paddle runtime and model installation; it is not included
 by the base recorder wheel lock.

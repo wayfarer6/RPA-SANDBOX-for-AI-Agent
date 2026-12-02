@@ -13,13 +13,18 @@ from http_connection import DesktopHTTP
 
 def main():
     request = json.loads(sys.stdin.buffer.readline(16000))
-    root = Path(request["isolatedRoot"])
+    root = Path(request["isolatedRoot"]) if os.name != "nt" else None
+    endpoint = request.get("desktop") or {}
+    env = {"RPA_VNC_HOST": endpoint["host"], "RPA_VNC_PORT": str(endpoint["port"]),
+           "VNC_PASSWORD": endpoint.get("password", "")} if endpoint else {}
     workspace = Path(request["workspace"])
     with __import__("contextlib").closing(DesktopHTTP(
         port=request["port"], remote_url=request["origin"], workspace=workspace,
         recordings=workspace, python=sys.executable, server=engine / "server.py",
-        env={}, replay=request.get("replay") is True, isolated_root=root, isolated_engine="docker",
+        env=env, replay=request.get("replay") is True, isolated_root=root, isolated_engine="docker",
     )) as listener:
+        if os.name == "nt":
+            listener.check()  # Bind is not enough: require a working MCP session.
         print(json.dumps({"url": listener.url, "port": listener.port, "token": listener.token}), flush=True)
         # The parent owns lifetime; EOF on its pipe closes the loopback listener.
         sys.stdin.buffer.read(1)

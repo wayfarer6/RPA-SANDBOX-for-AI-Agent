@@ -9,7 +9,9 @@
 3. **Record Managed Desktop** 또는 **Record Desktop…**을 선택한 뒤 **Start Recording → Stop & Review → Save Workflow**를 사용합니다. 나중에 같은 데스크톱에서 저장한 워크플로를 골라 재생하세요.
 4. 이전 설치에서 만든 녹화를 쓰려면 **Settings & Diagnostics → Open Recordings Folder…**에서 기존 녹화 폴더를 선택하세요. Windows에서는 구형 앱과 나란히 설치되며, 녹화가 열리는 걸 확인하기 전에는 구형 앱을 지울 필요가 없어요.
 
-Windows 앱의 로컬 **MCP Connection**은 아직 제공되지 않습니다. OCR이 필요한 검사에는 별도 OCR 환경이 필요하며, 입력만 녹화·재생할 때는 필요하지 않습니다.
+**로컬 HTTP MCP (모든 데스크톱 플랫폼):** **MCP Connection**에서 로컬 HTTP 리스너를 시작하고 Tailscale 주소는 비워 두세요. AI 앱에 표시된 `http://127.0.0.1:8787/mcp/default` 주소(또는 선택한 포트)를 넣고, 복사한 Bearer 값을 Authorization 칸에 붙여 넣습니다. Tailscale Serve는 다른 기기에서 HTTPS로 연결하고 싶을 때만 쓰는 옵션입니다.
+
+Windows에서는 선택한 녹화 폴더를 조회할 수 있습니다. 재생·화면 도구는 직접 허용한 뒤 저장한 VNC 데스크톱이나 실행 중인 관리형 샌드박스를 고르세요. Windows HTTP에서는 에이전트별 샌드박스를 새로 만들 수 없습니다. OCR 체크포인트에는 별도 OCR 환경이 필요합니다. 같은 Windows 버전의 이전 설치본에서 교체할 때는 녹화 폴더를 보존한 채 앱만 제거하고 새 MSI를 설치하세요.
 
 ### macOS 및 이전 데스크톱
 

@@ -131,6 +131,8 @@ app.whenReady().then(async () => {
             desktop: state.desktop, desktops: configuredDesktops(), containerEngine: state.containerEngine, lastCheck, directoryLabel: root ? path.basename(root) : 'Not selected',
             python: existsSync(interpreter), recorder: existsSync(path.join(engine, 'record.py')),
             packagedPython: inBundle, localMcp: process.platform !== 'win32' && existsSync(path.join(engine, 'server.py')) && existsSync(interpreter),
+            localHttp: existsSync(path.join(engine, 'server.py')) && existsSync(interpreter),
+            fixedHttpWorkspace: process.platform === 'win32',
         };
     });
     ipcMain.handle('rpa:save-desktop', async (event, input, previous) => {
@@ -270,21 +272,41 @@ app.whenReady().then(async () => {
     });
     ipcMain.handle('rpa:http', async (event, command, input) => {
         senderIsApp(event);
-        if (process.platform === 'win32') throw Error('This local HTTP listener requires macOS or Linux.');
         if (command === 'status') return services.httpStatus();
         if (command === 'stop') { services.stopHttp(); return null; }
         if (command === 'copy-token') {
             const token = services.httpToken();
             if (!token) throw Error('Start the local HTTP listener first.');
-            clipboard.writeText(token);
+            clipboard.writeText(`Bearer ${token}`);
             return true;
         }
         if (command !== 'start' || !root || !input || !Number.isInteger(input.port) || input.port<1024 || input.port>65535
             || typeof input.origin !== 'string' || input.origin.length>260 || typeof input.replay !== 'boolean') {
             throw Error('Enter a local port from 1024 to 65535 and an optional private Tailscale HTTPS address.');
         }
-        return services.startHttp({port:input.port,origin:input.origin.trim(),replay:input.replay,
-            workspace:root,isolatedRoot:await privateAgentRoot()});
+        const workspace = root;
+        const options = {port:input.port,origin:input.origin.trim(),replay:input.replay,workspace};
+        if (process.platform !== 'win32') {
+            options.isolatedRoot = await privateAgentRoot();
+        } else if (input.replay) {
+            if (typeof input.password !== 'string' || input.password.length>512 || input.password.includes('\0'))
+                throw Error('Enter a valid VNC password.');
+            if (state.desktop && input.target !== 'managed') {
+                options.desktop = {host:state.desktop.host,port:state.desktop.port,password:input.password};
+            } else {
+                if (containerBusy) throw Error('Wait for the current container operation to finish.');
+                containerBusy = true;
+                try {
+                    const local = await managedCall(interpreter, engine, managedWorkspace(), 'connection', state.containerEngine);
+                    if (local.host !== '127.0.0.1' || !Number.isInteger(local.port) ||
+                        local.port < 1 || local.port > 65535 || typeof local.password !== 'string')
+                        throw Error('Start the managed sandbox or save a VNC connection first.');
+                    options.desktop = {host:local.host,port:local.port,password:local.password};
+                } finally { containerBusy = false; }
+            }
+        }
+        if (root !== workspace) throw Error('The recording library changed. Start the listener again.');
+        return services.startHttp(options);
     });
     ipcMain.handle('rpa:archive', async (event, mode, identifier) => {
         senderIsApp(event);

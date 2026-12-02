@@ -51,11 +51,12 @@ jobs:
             $env:RPA_ELECTRON_TEST_PROFILE = Join-Path $env:RUNNER_TEMP 'desktop-smoke'
             $env:RPA_ELECTRON_PACKAGED_SMOKE = '1'
             $env:RPA_ELECTRON_FULL_SMOKE = '1'
+            $env:RPA_ELECTRON_HTTP_SMOKE = '1'
             $child = Start-Process $launcher -ArgumentList '--collection-smoke' -Wait -PassThru -RedirectStandardOutput "$env:RUNNER_TEMP/electron.out" -RedirectStandardError "$env:RUNNER_TEMP/electron.err"
             Get-Content "$env:RUNNER_TEMP/electron.out", "$env:RUNNER_TEMP/electron.err"
             if ($child.ExitCode -ne 0) { throw "Electron smoke failed: $($child.ExitCode)" }
             $smoke = Get-Content "$env:RUNNER_TEMP/electron.out" -Raw | ConvertFrom-Json
-            if (!$smoke.packaged -or !$smoke.interpreterInApp -or !$smoke.localViewer -or !$smoke.recordReplay) { throw 'Missing packaged recorder results.' }
+            if (!$smoke.packaged -or !$smoke.interpreterInApp -or !$smoke.localViewer -or !$smoke.recordReplay -or !$smoke.http.authenticatedDiscovery -or !$smoke.http.stopped) { throw 'Missing packaged recorder results.' }
           } finally {
             $remove = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart" -Wait -PassThru
             if ($remove.ExitCode -ne 0 -or (Test-Path $launcher)) { throw 'Electron MSI removal failed.' }
@@ -84,8 +85,8 @@ jobs:
           trap 'sudo apparmor_parser -R "$runner_profile"' EXIT
           RPA_ELECTRON_TEST_PROFILE="$RUNNER_TEMP/desktop-smoke" \
             RPA_ELECTRON_PACKAGED_SMOKE=1 RPA_ELECTRON_FULL_SMOKE=1 \
-            RPA_ELECTRON_PARITY_SMOKE=1 xvfb-run -a "$RUNNER_TEMP/squashfs-root/AppRun" --collection-smoke | tee "$RUNNER_TEMP/electron.json"
-          jq -Rse 'split("\n") | map(fromjson? | objects) | any(.packaged and .interpreterInApp and .localViewer and (.recordReplay != null) and (.parity != null))' "$RUNNER_TEMP/electron.json"
+            RPA_ELECTRON_PARITY_SMOKE=1 RPA_ELECTRON_HTTP_SMOKE=1 xvfb-run -a "$RUNNER_TEMP/squashfs-root/AppRun" --collection-smoke | tee "$RUNNER_TEMP/electron.json"
+          jq -Rse 'split("\n") | map(fromjson? | objects) | any(.packaged and .interpreterInApp and .localViewer and (.recordReplay != null) and (.parity != null) and .http.authenticatedDiscovery and .http.stopped)' "$RUNNER_TEMP/electron.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: electron-desktop-${{ runner.os }}-x64

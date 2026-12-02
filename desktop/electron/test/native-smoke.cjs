@@ -153,6 +153,7 @@ async function run(window) {
         answer.recordReplay = await require('./rfb-journey.cjs').run(window);
     }
     if (process.env.RPA_ELECTRON_PARITY_SMOKE === '1') answer.parity = await require('./service-parity.cjs').run(window);
+    if (process.env.RPA_ELECTRON_HTTP_SMOKE === '1') answer.http = await require('./http-smoke.cjs').run(window);
     const output = process.env.RPA_ELECTRON_SMOKE_SCREENSHOT;
     if (output) {
         const allowed = path.resolve(process.env.RPA_ELECTRON_TEST_PROFILE);
