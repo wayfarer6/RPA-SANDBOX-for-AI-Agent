@@ -46,6 +46,8 @@ See the [English illustrated guide](https://github.com/wayfarer6/RPA-SANDBOX-for
 
 ### Recorder Studio (Preview)
 
+![Recorder Studio in VS Code focused on a live Podman desktop with control enabled](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/a53afc4947a1781ed9920acc3de043a51c43a11d/docs/media/recorder-studio-focus.jpg)
+
 In a trusted local VS Code window, search for **RPA Sandbox: Open Recorder Studio (Preview)**,
 or open it for a running agent sandbox from **Sandboxes**. The preview requires the VS Code
 Integrated Browser and the workspace Python environment with noVNC. It does not require Tk.
