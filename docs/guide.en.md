@@ -6,7 +6,7 @@ On Windows, setup automatically finds **Python 3.13 (64-bit)** and uses only the
 Windows MCP also requires an absolute `RPA_WORKSPACE` (the bundle Workspace setting). Startup finds Python 3.13, backs up incompatible environments, installs workspace dependencies, and runs only `.venv/Scripts/python.exe`. Setup output is saved in `config/python-setup.log`.
 
 [Start a workspace container from VSIX Welcome](sandbox/workspace.en.md)
-[Using the noVNC RPA Toolbar](toolbar.en.md) · [Using the Tkinter Recorder GUI](recorder-gui.en.md)
+[Using the noVNC RPA Toolbar](toolbar.en.md) · [Recorder Studio in VS Code](#recorder-studio)
 
 [한국어](guide.ko.md) · [Project README](../README.md)
 
@@ -132,20 +132,18 @@ When a recorder control connection is available, the viewer also shows **Idle**,
 4. Use **Drag OCR Region** to mark text that identifies the expected state, such as the form label or a signed-in indicator. Test the region while its text is visible. If the app uses an on-screen keyboard, mark its region and configure the replay pause as needed.
 5. Return to the VS Code editor and choose **Stop and Save**. The recording folder contains the generated Python replay, its Robot suite, `events.jsonl`, and `meta.json`. Expand the collection to open the Robot suite. Its `Metadata    Title` and `Metadata    Description` are used in the collection list.
 
-## 4. Use the desktop Recorder GUI
+<a id="recorder-studio"></a>
 
-In the RPA Sandbox sidebar, select **Open Recorder GUI**. The host running the extension needs a graphical display and Tkinter. For a direct launch on Debian, install Tk and run `python3 sample-rpa/gui_recorder-v7.py --gui --base-dir sample-rpa` using the selected Python environment.
+## 4. Recorder Studio in VS Code (Preview)
 
-![Recorder GUI with the Juice Shop submission recording selected and empty runtime input controls](media/recorder-gui.png)
+In a trusted local VS Code window, run **RPA Sandbox: Open Recorder Studio (Preview)** from the Command Palette, or open it for a running agent sandbox from **Sandboxes**. It uses the workspace Python environment with noVNC. Tkinter is not required.
 
-| Area | What to do |
-|---|---|
-| **Target VNC Server** | Set host, port, password, display scale, replay speed, and OCR retry count. Local x11vnc auto-start is off by default. |
-| **Replay Script (.py)** | Choose an existing replay from the list or browse to it. Review the title, prerequisites, and credential fields. |
-| **Script Metadata & Index** | Add a title, description, application, tags, and prerequisites. Use the Robot suite metadata for the title shown under VS Code Collections. |
-| **Script Variables** | Provide the values required for this replay. Passwords are masked in the GUI. |
-| **Start Recording**, **Stop Recording**, and **Connect Screen** | Start or stop capture. Open the noVNC viewer to interact with the guest and mark OCR or credential regions. |
-| **Replay Selected** and **Logs** | Run the selected replay, monitor status, and inspect OCR or connection failures. Enable **Open Screen on Replay** to watch it. |
+1. Use **Focus** to enlarge one desktop or choose **Full Screen**. The desktop is still read-only.
+2. Choose **Take Over** to enable input. This also blocks agent input on a local agent-owned sandbox; on an ordinary VNC workspace, it controls only this viewer. Leaving full screen does not return control. Use **Return Control** explicitly.
+3. Choose **Start Recording**. Use **Protected Input** for secrets and **Screen Checkpoint** to select an OCR region.
+4. Choose **Stop & Review**, review the draft, and save Python and Robot files to a collection. Saving does not run the workflow. Use **Test Replay** when you are ready to test it.
+
+The [legacy Tkinter recorder instructions](recorder-gui.en.md) remain available for existing workflows.
 
 ## 5. Replay with Robot or MCP
 

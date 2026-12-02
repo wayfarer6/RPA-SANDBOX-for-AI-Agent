@@ -8,7 +8,7 @@ Windows 환경 설정은 **Python 3.13 (64비트)**을 자동 검색하고 작�
 Windows MCP도 절대 경로의 `RPA_WORKSPACE`(번들의 Workspace 설정)가 필요합니다. 시작 시 Python 3.13을 찾아 호환되지 않는 환경을 백업하고 의존성을 설치한 뒤 `.venv/Scripts/python.exe`로만 실행합니다. 설치 로그는 `config/python-setup.log`에 저장됩니다.
 
 [VSIX Welcome에서 workspace 컨테이너 시작하기](sandbox/workspace.ko.md)
-[noVNC RPA Toolbar 사용법](toolbar.ko.md) · [Tkinter Recorder GUI 사용법](recorder-gui.ko.md)
+[noVNC RPA Toolbar 사용법](toolbar.ko.md) · [VS Code Recorder Studio](#recorder-studio)
 
 [English](guide.en.md) · [프로젝트 README](../README.ko.md)
 
@@ -182,20 +182,18 @@ Windows에서 위의 연결·확대·독립 입력·페이지 전환을 확인�
 4. **Drag OCR Region**으로 폼 라벨이나 로그인 후 표시되는 항목의 범위를 지정합니다. 텍스트가 보일 때 OCR 결과를 확인한 뒤 저장하세요. 앱이 화면 키보드를 쓰면 해당 영역과 재생 일시정지 조건을 지정할 수 있습니다.
 5. VS Code 녹화 편집기로 돌아와 **Stop and Save**를 누릅니다. 저장 폴더에서 Python 재생, Robot 파일, `events.jsonl`, `meta.json`을 확인합니다. **Collections**는 Robot의 `Metadata    Title`과 `Metadata    Description`을 읽습니다.
 
-## 4. 데스크톱 Recorder GUI 사용
+<a id="recorder-studio"></a>
 
-VS Code 사이드바의 **Open Recorder GUI**로 실행합니다. 확장이 실행되는 호스트에는 그래픽 환경과 Tkinter가 필요합니다. Debian에서 직접 실행하려면 Tk를 설치하고, 선택한 Python 환경에서 `python3 sample-rpa/gui_recorder-v7.py --gui --base-dir sample-rpa`를 실행하세요.
+## 4. VS Code Recorder Studio (Preview)
 
-![Juice Shop 제출 스크립트를 선택한 Recorder GUI. 계정 입력란은 비어 있습니다.](media/recorder-gui.png)
+신뢰하는 로컬 VS Code 창에서 명령 팔레트의 **RPA Sandbox: Open Recorder Studio (Preview)**를 실행하거나, **Sandboxes**의 실행 중인 에이전트 샌드박스에서 여세요. 워크스페이스 Python 환경에 noVNC가 필요하지만 Tkinter는 필요하지 않습니다.
 
-| 화면 영역 | 사용 방법 |
-|---|---|
-| **Target VNC Server** | VNC 주소, 포트, 비밀번호, 표시 배율, 재생 속도와 OCR 재시도 횟수를 입력합니다. 로컬 x11vnc 자동 시작은 기본적으로 꺼져 있습니다. |
-| **Replay Script (.py)** | 목록에서 녹화를 선택하거나 Python 파일을 찾아 엽니다. 재생 전에 제목, 실행 조건과 계정 입력란을 확인합니다. |
-| **Script Metadata & Index** | 제목, 설명, 대상 앱, 태그와 사전 조건을 적습니다. VS Code 컬렉션에 표시할 제목은 Robot 파일의 메타데이터에서 관리합니다. |
-| **Script Variables** | 이번 재생에 필요한 값을 입력합니다. 비밀번호 필드는 GUI에서 가려집니다. |
-| **Start Recording**, **Stop Recording**, **Connect Screen** | 녹화를 시작하거나 종료합니다. 게스트 화면과 OCR·보호 입력 웹 툴바는 **Connect Screen**으로 엽니다. |
-| **Replay Selected**, **Logs** | 선택한 작업을 재생하고 진행 상태나 OCR 오류를 확인합니다. 실행 장면을 보려면 **Open Screen on Replay**를 선택합니다. |
+1. **Focus**로 화면을 확대하거나 **Full Screen**을 누릅니다. 이 단계에서는 화면이 읽기 전용입니다.
+2. **Take Over**로 입력을 시작합니다. 로컬 에이전트 샌드박스에서는 에이전트 입력도 차단됩니다. 일반 VNC 워크스페이스에서는 이 뷰어의 입력만 제어합니다. 전체 화면을 나가도 제어권은 유지되므로 **Return Control**로 명시적으로 반환합니다.
+3. **Start Recording**으로 녹화합니다. 비밀값에는 **Protected Input**, OCR 확인 영역에는 **Screen Checkpoint**를 씁니다.
+4. **Stop & Review**에서 초안을 검토하고 컬렉션을 선택해 Python·Robot 파일을 저장합니다. 저장만으로 재생되지 않습니다. 확인하려면 **Test Replay**를 사용하세요.
+
+[구형 Tkinter 레코더 사용법](recorder-gui.ko.md)은 기존 작업을 위해 남겨 둡니다.
 
 ## 5. Robot과 MCP로 실행
 

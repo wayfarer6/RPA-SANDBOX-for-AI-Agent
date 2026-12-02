@@ -8,13 +8,11 @@
 
 2026년 11월 30일(한국 시간)에 등록 승인을 받았습니다. Glama의 별도 품질 검사 통과 여부와 검색 노출은 확인하지 않았습니다.
 
-## 네 데스크톱을 한 화면에서 보기
+## VS Code에서 녹화하기
 
-![실제 데스크톱 네 개를 동시에 연결한 멀티뷰](docs/media/multiview-independent-input.png)
+**Recorder Studio (Preview)**에서 최대 네 개의 VNC 데스크톱을 한 번에 보고, **Focus**로 한 화면을 확대할 수 있습니다. 직접 조작할 때는 **Take Over**, 끝나면 **Return Control**을 누르세요. VS Code에서 동작을 녹화·검토하고 Python·Robot Framework 파일로 저장할 수 있습니다. Tkinter는 필요하지 않습니다.
 
-**Desktop → Sandboxes → Open 2x2 Multi-View** 또는 **VS Code → RPA Sandbox → Sandboxes → Multi-View**를 누르세요. **Focus & control**로 원하는 화면을 조작하고 **Back to 2×2**로 돌아옵니다. 다섯 개부터는 **Previous / Next**로 넘깁니다. 먼저 워크스페이스마다 별도의 VNC 데스크톱을 준비하세요.
-
-[메뉴·준비·직접 조작·페이지 전환을 캡처로 따라 하기](docs/guide.ko.md#여러-가상-데스크톱을-22로-보기) · [English guide](docs/guide.en.md#multi-view)
+[Recorder Studio 사용법](docs/guide.ko.md#recorder-studio) · [데스크톱 앱 멀티뷰](docs/guide.ko.md#여러-가상-데스크톱을-22로-보기)
 
 [데스크톱 빠른 시작](docs/quick-start-desktop.ko.md) · [VS Code 빠른 시작](docs/quick-start-vsix.ko.md) · [운영체제별 설치 안내](docs/quickstart.ko.md)
 
@@ -65,7 +63,7 @@ flowchart LR
 
 **사람이나 프런티어급 LLM이 만든 워크플로를 경량 모델이 그대로 받아 실행할 수 있습니다.** 예를 들어 로그인 워크플로는 사람이 Python으로 직접 작성하거나 noVNC에서 녹화할 수 있습니다. 대형 모델에 좌표 클릭과 로그인 성공 조건을 담은 스크립트 작성을 맡길 수도 있습니다. 작성자가 새 세션에서 재생해 성공을 확인하고 저장하면, 경량 모델은 MCP에서 해당 워크플로를 찾아 이번 실행의 입력값을 전달하고 결과를 읽습니다. 클릭할 위치를 매번 모델에 다시 물을 필요가 없습니다. 화면이 바뀌어 OCR 검증이 실패하면 사람이나 대형 모델이 실패 단계와 현재 화면을 확인해 스크립트를 수정할 수 있습니다.
 
-[noVNC RPA Toolbar 사용법](docs/toolbar.ko.md) · [Tkinter Recorder GUI 사용법](docs/recorder-gui.ko.md)
+[noVNC RPA Toolbar 사용법](docs/toolbar.ko.md) · [VS Code Recorder Studio](docs/guide.ko.md#recorder-studio)
 
 Linux와 Windows의 PaddleOCR PP-OCRv5 모델은 **80개 이상의 인식 언어**를 지원해 다양한 언어권의 화면을 검증할 수 있습니다. 대상 화면에 맞춰 `ko`, `en`, `ja`, `zh`, `es`, `ar`, `hi`, `ru` 같은 OCR 언어 코드를 지정하세요. 인식 품질은 선택한 모델과 화면 배치에 따라 달라집니다. [PP-OCRv5 인식 모델](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
 

@@ -8,13 +8,11 @@
 
 Listing approvals were received on November 30, 2026 (KST). Glama's separate quality checks and search visibility have not been verified.
 
-## View four desktops at once
+## Record inside VS Code
 
-![Four live desktops in Multi-View](docs/media/multiview-independent-input.png)
+**Recorder Studio (Preview)** shows up to four VNC desktops at once. Select **Focus** to enlarge a desktop, **Take Over** to send mouse and keyboard input, and **Return Control** when done. Capture and review a workflow in VS Code, then save Python and Robot Framework files. No Tkinter required.
 
-Open **Desktop → Sandboxes → Open 2x2 Multi-View**, or **VS Code → RPA Sandbox → Sandboxes → Multi-View**. Choose **Focus & control** to operate one desktop, then **Back to 2×2** to return. With five or more desktops, use **Previous / Next**. Prepare a separate VNC target for each workspace first.
-
-[Step-by-step screenshots: menus, setup, control, and page navigation](docs/guide.en.md#multi-view) · [한국어 안내](docs/guide.ko.md#여러-가상-데스크톱을-22로-보기)
+[Recorder Studio walkthrough](docs/guide.en.md#recorder-studio) · [Desktop app Multi-View](docs/guide.en.md#multi-view)
 
 [Desktop Quick Start](docs/quick-start-desktop.en.md) · [VS Code Quick Start](docs/quick-start-vsix.en.md) · [Platform install guide](docs/quickstart.en.md)
 
@@ -65,7 +63,7 @@ flowchart LR
 
 **A person or a frontier LLM can author a workflow once and hand it to a smaller model to run.** For example, a person can write a Python login script by hand, record the steps over noVNC, or ask a larger model to write a replay with coordinate clicks and a signed-in checkpoint. The author tests it in a fresh session and saves it. A lightweight agent then finds the workflow through MCP, supplies the inputs for this run, and reads the result. The recorder handles the clicks. If a changed screen fails an OCR check, the author can use the failed stage and current screen to repair the workflow.
 
-[Use the noVNC RPA Toolbar](docs/toolbar.en.md) · [Use the Tkinter Recorder GUI](docs/recorder-gui.en.md)
+[Use the noVNC RPA Toolbar](docs/toolbar.en.md) · [Use Recorder Studio in VS Code](docs/guide.en.md#recorder-studio)
 
 On Linux and Windows, PaddleOCR uses PP-OCRv5 models with **80+ recognition languages**, letting you verify desktop workflows across many locales. Choose the target’s language codes for OCR, such as `en`, `ko`, `ja`, `zh`, `es`, `ar`, `hi` or `ru`. Recognition quality depends on the selected model and screen layout. [PP-OCRv5 recognition models](https://paddlepaddle.github.io/PaddleX/latest/en/module_usage/tutorials/ocr_modules/text_recognition.html)
 

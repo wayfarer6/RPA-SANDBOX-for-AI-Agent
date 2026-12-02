@@ -4,7 +4,7 @@
 
 Use the Tkinter window to configure the VNC target, start a recording and replay a saved Python script. **Connect Screen** opens the guest desktop and the RPA Toolbar in your browser.
 
-![Tkinter Recorder GUI showing a selected replay script and its runtime variables](media/recorder-gui.png)
+> For new recordings, use [Recorder Studio in VS Code](guide.en.md#recorder-studio). This page is for the legacy Tkinter recorder.
 
 ## Open the recorder
 

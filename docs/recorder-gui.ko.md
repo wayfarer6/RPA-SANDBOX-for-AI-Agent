@@ -4,7 +4,7 @@
 
 Tkinter 창에서는 VNC 대상과 녹화 폴더를 정하고, 녹화를 시작하거나 기존 Python 스크립트를 재생합니다. **Connect Screen**을 누르면 브라우저에 실제 게스트 화면과 RPA Toolbar가 열립니다.
 
-![Tkinter Recorder GUI에서 재생 스크립트와 실행 변수를 선택한 화면](media/recorder-gui.png)
+> 새 워크플로는 [VS Code Recorder Studio](guide.ko.md#recorder-studio)에서 녹화하는 것을 권장합니다. 이 문서는 기존 Tkinter 레코더용입니다.
 
 ## 창 열기
 

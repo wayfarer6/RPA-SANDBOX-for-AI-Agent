@@ -68,11 +68,9 @@ commands remain available.
 5. Use **RPA Sandbox: Close Recorder Studio** to stop the preview service while preserving drafts.
    The command does not release an agent sandbox that is still under human control.
 
-### Recorder GUI
+### Legacy Tkinter recorder
 
-Configure your VNC target, select a recording, review its metadata, and supply runtime inputs before replaying.
-
-![Recorder GUI with VNC settings, the Juice Shop workflow and empty runtime input fields](https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/main/docs/media/recorder-gui.png)
+The standalone Tkinter recorder remains available for existing workflows. For new recordings, use Recorder Studio (Preview) above. [Legacy recorder instructions](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/recorder-gui.en.md)
 
 ### Juice Shop demo
 
