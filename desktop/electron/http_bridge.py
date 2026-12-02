@@ -33,6 +33,12 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
+    except Exception as error:
+        if os.environ.get("RPA_ELECTRON_HTTP_TEST_DIAGNOSTICS") == "1":
+            import traceback
+            locations = " > ".join(f"{Path(frame.filename).name}:{frame.lineno} ({frame.name})"
+                                   for frame in traceback.extract_tb(error.__traceback__))
+            print(f"HTTP smoke startup failed: {type(error).__name__}; errno={getattr(error, 'errno', None)};"
+                  f" winerror={getattr(error, 'winerror', None)}; {locations}", file=sys.stderr, flush=True)
         print(json.dumps({"error": True}), flush=True)
         sys.exit(1)

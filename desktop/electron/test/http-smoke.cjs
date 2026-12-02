@@ -35,8 +35,8 @@ async function run(window) {
     try {
         assert.equal((await send(rpc('initialize',params))).status,401);
         await call("window.rpaLibrary.http('copy-token')");
-        headers.Authorization = clipboard.readText();
-        clipboard.clear();
+        headers.Authorization = await clipboard.readText();
+        await clipboard.clear();
         assert.match(headers.Authorization,/^Bearer [A-Za-z0-9_-]{43}$/);
         assert.equal((await send(rpc('initialize',params),{headers:{Origin:'https://not-authorized.invalid'}})).status,403);
         const init = await send(rpc('initialize',params));

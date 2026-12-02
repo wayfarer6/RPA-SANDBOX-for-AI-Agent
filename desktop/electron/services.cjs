@@ -44,11 +44,16 @@ function childService(BrowserWindow, python, resources, engine, packagedDir) {
         setTimeout(() => { if (slot.child.exitCode === null) slot.child.kill(); }, 14000).unref();
     }
     function launch(entry, argv, data, onClose) {
+        const reportSmoke = path.basename(entry) === 'http_bridge.py' &&
+            process.argv.includes('--collection-smoke') && process.env.RPA_ELECTRON_HTTP_SMOKE === '1' &&
+            process.env.RPA_ELECTRON_PACKAGED_SMOKE === '1' && Boolean(process.env.RPA_ELECTRON_TEST_PROFILE);
         const child = spawn(python,['-I','-B','-c',bootstrap,entry,...argv],
-            {env:{...cleanEnvironment(),RPA_ELECTRON_ENGINE:engine,RPA_VISION_CACHE:path.join(resources,'vision-cache')},
+            {env:{...cleanEnvironment(),RPA_ELECTRON_ENGINE:engine,RPA_VISION_CACHE:path.join(resources,'vision-cache'),
+                  ...(reportSmoke ? {RPA_ELECTRON_HTTP_TEST_DIAGNOSTICS:'1'} : {})},
              stdio:['pipe','pipe','pipe'],windowsHide:true});
         const slot = {child, browser:null};
-        child.stderr.resume();
+        if (reportSmoke) child.stderr.pipe(process.stderr, {end:false});
+        else child.stderr.resume();
         const lines = readline.createInterface({input:child.stdout});
         slot.ready = new Promise((resolve,reject) => {
             let started = false;

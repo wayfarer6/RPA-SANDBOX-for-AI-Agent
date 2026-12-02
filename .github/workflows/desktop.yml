@@ -146,7 +146,7 @@ jobs:
           python3 -c 'import plistlib; assert plistlib.load(open("desktop/Info.plist","rb"))["CFBundleShortVersionString"] == "0.1.19"'
           gh api "repos/$GH_REPO/releases/tags/$tag" > release-before.json
           jq -e '.draft == false and .prerelease == false and .immutable == false' release-before.json
-          gh release download "$tag" --pattern SHA256SUMS --dir previous
+          gh release download "$tag" --pattern SHA256SUMS --pattern "$msi" --pattern "$image" --dir previous
           gh run download "$GITHUB_RUN_ID" --name electron-desktop-Windows-x64 --name electron-desktop-Linux-x64 --dir refreshed
           mkdir upload
           cp "refreshed/electron-desktop-Windows-x64/$msi" "refreshed/electron-desktop-Linux-x64/$image" upload/
@@ -165,10 +165,19 @@ jobs:
           assert set(checksums) == set(assets) - {"SHA256SUMS"}
           for file in root.iterdir():
               assert file.name in checksums
+              with (previous.parent / file.name).open("rb") as original:
+                  assert hashlib.file_digest(original, "sha256").hexdigest() == checksums[file.name]
               with file.open("rb") as stream:
                   checksums[file.name] = hashlib.file_digest(stream, "sha256").hexdigest()
           (root / "SHA256SUMS").write_text("".join(f"{digest}  {name}\n" for name, digest in checksums.items()))
           PY
+          # Keep the validated originals until the upload and digest verification succeed.
+          restore_previous() {
+            trap - ERR
+            echo "Refresh failed; restoring original desktop assets." >&2
+            gh release upload "$tag" "previous/$msi" "previous/$image" previous/SHA256SUMS --clobber || true
+          }
+          trap restore_previous ERR
           gh release upload "$tag" "upload/$msi" "upload/$image" upload/SHA256SUMS --clobber
           gh api "repos/$GH_REPO/releases/tags/$tag" > release-after.json
           python3 - <<'PY'
@@ -184,6 +193,14 @@ jobs:
               before.pop(file.name)
           assert before == after
           PY
+          trap - ERR
           jq -r .body release-before.json > refreshed-notes.md
-          printf '\n\n**Desktop HTTP update (same 0.1.19 version):** Local HTTP works without Tailscale. Windows can share the selected recordings folder and, when explicitly enabled, one selected desktop for screen and replay tools. Per-agent provisioning and stdio remain unchanged on Windows. [Build source](https://github.com/%s/commit/%s) · [Updated setup](https://github.com/%s/blob/%s/docs/quick-start-desktop.en.md) · [한국어](https://github.com/%s/blob/%s/docs/quick-start-desktop.ko.md).\n' "$GH_REPO" "$GITHUB_SHA" "$GH_REPO" "$GITHUB_SHA" "$GH_REPO" "$GITHUB_SHA" >> refreshed-notes.md
+          printf '\n\n**Desktop HTTP update (same 0.1.19 version):** Local HTTP works without Tailscale. Windows can share the selected recordings folder and, when explicitly enabled, one selected desktop for screen and replay tools. Per-agent provisioning and stdio remain unchanged on Windows. If you installed the first Windows 0.1.19 build, remove the app before installing this MSI, but do not delete your recordings folder. [Build source](https://github.com/%s/commit/%s) · [Updated setup](https://github.com/%s/blob/%s/docs/quick-start-desktop.en.md) · [한국어](https://github.com/%s/blob/%s/docs/quick-start-desktop.ko.md).\n' "$GH_REPO" "$GITHUB_SHA" "$GH_REPO" "$GITHUB_SHA" "$GH_REPO" "$GITHUB_SHA" >> refreshed-notes.md
           gh release edit "$tag" --notes-file refreshed-notes.md
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: original-desktop-0.1.19-assets
+          path: previous/*
+          if-no-files-found: ignore
+          retention-days: 7
