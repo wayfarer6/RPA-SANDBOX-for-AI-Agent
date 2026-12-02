@@ -36,7 +36,7 @@ function manager(BrowserWindow, interpreter, engine, resources) {
         const lines = readline.createInterface({ input: child.stdout });
         const address = await new Promise((resolve, reject) => {
             let ready = false;
-            const timer = setTimeout(() => fail('The recorder did not start. Check the bundled viewer and OCR runtime.'), 30000);
+            const timer = setTimeout(() => fail('The recorder did not start. Check the bundled viewer and VNC connection.'), 30000);
             function fail(message) {
                 clearTimeout(timer);
                 reject(Error(message));
@@ -50,7 +50,7 @@ function manager(BrowserWindow, interpreter, engine, resources) {
                 if (session === current) session = null;
                 if (current.viewer && !current.viewer.isDestroyed()) current.viewer.close();
                 if (ready) settled(current.outcome || { status: code === 0 ? 'closed' : 'error' });
-                if (!ready) reject(Error('The recorder stopped before opening. Check the bundled viewer and OCR runtime.'));
+                if (!ready) reject(Error('The recorder stopped before opening. Check the bundled viewer and VNC connection.'));
             });
             lines.on('line', line => {
                 if (line.length > 12000 || !line.startsWith('{')) return;
@@ -65,10 +65,10 @@ function manager(BrowserWindow, interpreter, engine, resources) {
                     } catch { fail('The recorder did not return a valid local viewer address.'); }
                 } else if (data.event === 'saved' && typeof data.workflow === 'string' && /^\d{4}(?:-\d{2}){5}$/.test(data.workflow)) {
                     current.outcome = { status: 'saved', workflow: data.workflow };
-                } else if (data.event === 'error' && !ready) fail('The recorder could not start. Check the bundled viewer and OCR runtime.');
+                } else if (data.event === 'error' && !ready) fail('The recorder could not start. Check the bundled viewer and VNC connection.');
             });
             child.stdin.write(JSON.stringify({ directory, host: target.host, port: target.port,
-                mode, browser: true, metadata: { title: 'Desktop recording' } }) + '\n');
+                mode, browser: true, ocr_optional: true, metadata: { title: 'Desktop recording' } }) + '\n');
         });
         if (session !== current) throw Error('The recorder finished before its viewer was opened.');
         const browser = new BrowserWindow({

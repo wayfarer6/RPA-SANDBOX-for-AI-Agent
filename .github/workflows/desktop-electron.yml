@@ -1,0 +1,94 @@
+name: Electron desktop installers
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['desktop/**', 'integrations/rpa-mcp/**', 'sample-rpa/**', 'test_environment/Container/ubuntu/**', '.github/workflows/desktop-electron.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install pinned Electron
+        working-directory: desktop/electron
+        shell: bash
+        run: |
+          npm ci
+          npm exec -- install-electron
+      - name: Stage embedded Python and recorder
+        shell: bash
+        run: |
+          python desktop/electron/build-runtime.py "$RUNNER_TEMP/electron-build"
+          echo "RPA_ELECTRON_RESOURCES=$(node -p 'require("node:path").join(process.env.RUNNER_TEMP,"electron-build","resources")')" >> "$GITHUB_ENV"
+      - name: Test Electron bridge and runtime relocation
+        shell: bash
+        run: |
+          npm --prefix desktop/electron test
+          node --test desktop/electron/runtime-stage.test.cjs
+      - name: Build, install and test Windows MSI
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./desktop/electron/build-windows.ps1
+          $msi = (Resolve-Path dist/electron/*.msi).Path
+          $launcher = "$env:LOCALAPPDATA/Programs/RPA Sandbox Desktop/RPA-Sandbox.exe"
+          $install = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn /norestart" -Wait -PassThru
+          if ($install.ExitCode -ne 0 -or !(Test-Path $launcher)) { throw 'Electron MSI installation failed.' }
+          try {
+            $env:RPA_ELECTRON_TEST_PROFILE = Join-Path $env:RUNNER_TEMP 'desktop-smoke'
+            $env:RPA_ELECTRON_PACKAGED_SMOKE = '1'
+            $env:RPA_ELECTRON_FULL_SMOKE = '1'
+            $child = Start-Process $launcher -ArgumentList '--collection-smoke' -Wait -PassThru -RedirectStandardOutput "$env:RUNNER_TEMP/electron.out" -RedirectStandardError "$env:RUNNER_TEMP/electron.err"
+            Get-Content "$env:RUNNER_TEMP/electron.out", "$env:RUNNER_TEMP/electron.err"
+            if ($child.ExitCode -ne 0) { throw "Electron smoke failed: $($child.ExitCode)" }
+            $smoke = Get-Content "$env:RUNNER_TEMP/electron.out" -Raw | ConvertFrom-Json
+            if (!$smoke.packaged -or !$smoke.interpreterInApp -or !$smoke.localViewer -or !$smoke.recordReplay) { throw 'Missing packaged recorder results.' }
+          } finally {
+            $remove = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart" -Wait -PassThru
+            if ($remove.ExitCode -ne 0 -or (Test-Path $launcher)) { throw 'Electron MSI removal failed.' }
+          }
+      - name: Build and test Linux AppImage
+        if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth apparmor
+          bash desktop/electron/build-linux.sh
+          image="$PWD/dist/electron/RPA-Sandbox-linux-x86_64.AppImage"
+          # Ubuntu's packaged Chromium rules do not cover the transient test
+          # AppImage executable. Install a path-scoped test-runner rule only.
+          (cd "$RUNNER_TEMP" && "$image" --appimage-extract >/dev/null)
+          runner_profile="$RUNNER_TEMP/rpa-electron-apparmor"
+          cat > "$runner_profile" <<PROFILE
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile rpa-electron-ci "$RUNNER_TEMP/squashfs-root/rpa-sandbox" flags=(unconfined) {
+            userns,
+          }
+          PROFILE
+          sudo apparmor_parser -a "$runner_profile"
+          trap 'sudo apparmor_parser -R "$runner_profile"' EXIT
+          RPA_ELECTRON_TEST_PROFILE="$RUNNER_TEMP/desktop-smoke" \
+            RPA_ELECTRON_PACKAGED_SMOKE=1 RPA_ELECTRON_FULL_SMOKE=1 \
+            RPA_ELECTRON_PARITY_SMOKE=1 xvfb-run -a "$RUNNER_TEMP/squashfs-root/AppRun" --collection-smoke | tee "$RUNNER_TEMP/electron.json"
+          jq -e '.packaged and .interpreterInApp and .localViewer and (.recordReplay != null) and (.parity != null)' "$RUNNER_TEMP/electron.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: electron-desktop-${{ runner.os }}-x64
+          path: dist/electron/*
+          if-no-files-found: error

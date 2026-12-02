@@ -4,7 +4,7 @@
         home: ['Home', 'WORKSPACE', 'Open a desktop, organize recordings, or pick up where you left off.'],
         sandboxes: ['Sandboxes', 'DESKTOPS', 'Connect to a desktop you already manage. No virtual machine is started automatically.'],
         history: ['Run History', 'ACTIVITY', 'Review saved workflow runs. The executor and the desktop are listed separately.'],
-        agents: ['Agent Connection', 'OPTIONAL SETUP', 'Recording and replay do not require an AI account. Connect an agent only if you want one to run workflows.'],
+        agents: ['MCP Connection', 'OPTIONAL SETUP', 'Recording and replay do not require an AI account. Connect an agent only if you want one to run workflows.'],
         settings: ['Settings & Diagnostics', 'SETUP', 'Review the selected recording library and the components included in this build.'],
     };
     const nav = [...document.querySelectorAll('nav [data-page]')];
@@ -83,7 +83,7 @@
             feature('folder','Browse the workflow library', 'Find collections by their icon or name, then see the workflows inside.',
                 [action('Open Workflows', () => go('workflows'))]),
             feature('automation','Use an AI agent', 'Optional. Get the local connection settings after your desktop is ready.',
-                [action('Agent Connection', () => go('agents'))]),
+                [action('MCP Connection', () => go('agents'))]),
         ], [
             feature('document','Recording Library', ws.directoryLabel, [action('Library Settings', () => go('settings'))]),
             feature('calendar','Recent Runs', rows.length ?
@@ -272,12 +272,11 @@
             feature('automation','Bundled Python', ws.python ? (ws.packagedPython ? 'The Python executable is inside this application bundle.'
                 : 'This development build uses a separately staged app runtime.') : 'This build cannot find the staged Python executable.',
                 [], status(ws.python ? 'Available' : 'Missing',ws.python?'ok':'warn')),
-            feature('browser','Desktop Viewer', ws.recorder ? 'The recorder entry point is present. Opening a viewer also checks the noVNC and OCR dependencies.'
+            feature('browser','Desktop Viewer', ws.recorder ? 'The recorder entry point is present. OCR is checked only when a workflow uses it.'
                 : 'This build does not include the recorder entry point.', [], status(ws.recorder ? 'Entry point present' : 'Unavailable')),
         ], [
             feature('calendar','Connection Diagnostics', 'Check the saved VNC address without opening a viewer or changing settings.',
                 ws.desktop ? [action('Run Check',checkDesktop)] : [action('Set Up a Desktop', () => go('sandboxes'))], targetStatus(ws)),
-            feature('document','Preview Scope', 'Cross-platform installers and production deployment are not part of this build.'),
         ]);
     }
     async function renderPage() {

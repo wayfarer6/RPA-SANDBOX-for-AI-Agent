@@ -1,8 +1,8 @@
-# Electron Workflows prototype
+# RPA Sandbox Desktop (Electron)
 
-This experiment is separate from the shipping Tk desktop app. It applies the same card and details design across Home, Sandboxes, Workflows, Run History, Agent Connection and Settings & Diagnostics. The library design works with 56 px folder/collection icons, search, folder organization,
+The same desktop UI runs on macOS, Windows, and Linux with Home, Sandboxes, Workflows, Run History, MCP Connection and Settings & Diagnostics. The library design works with 56 px folder/collection icons, search, folder organization,
 collection CRUD, custom icons and workflow membership. It uses the existing
-recording database and never executes recordings when browsing or editing.
+recording database and does not execute recordings when browsing or editing.
 The initial example collections are synthetic and may be empty.
 
 ## Build and smoke test locally
@@ -18,6 +18,31 @@ The initial example collections are synthetic and may be empty.
    To exercise the actual Electron renderer, choose a disposable profile:
    `RPA_ELECTRON_TEST_PROFILE="$(mktemp -d)" npm start -- --collection-smoke`.
 
+### Windows and Linux packages
+
+Native Windows x64 and Linux x86_64 builders produce an MSI and AppImage,
+respectively. These packages bundle Electron and pinned CPython with noVNC,
+websockify, Robot Framework and Pillow; users do not install Python or Tk.
+The existing download is not replaced automatically by an installer build.
+
+From the repository root, using Node.js 24 and Python 3.13 on the **build machine**:
+
+1. Run `npm --prefix desktop/electron ci`, then run `npm exec -- install-electron`
+   from `desktop/electron`.
+2. Run `python desktop/electron/build-runtime.py /absolute/new/build-dir`.
+   Set `RPA_ELECTRON_RESOURCES` to the resulting absolute `resources` directory.
+3. On Windows run `./desktop/electron/build-windows.ps1` with WiX 3 available.
+   On Linux run `bash desktop/electron/build-linux.sh`. See `dist/electron/`.
+   The Linux AppImage requires a host that permits Chromium's user-namespace
+   sandbox; it does not fall back to `--no-sandbox`.
+
+The Windows build supports the recording library and VNC viewer. MCP
+Connection for Windows is not enabled until its local credential isolation
+is implemented. Docker or Podman is still needed for a local managed sandbox,
+but not for connecting to an existing VNC desktop. Windows/Linux OCR needs
+its own compatible Paddle runtime and model installation; it is not included
+by the base recorder wheel lock.
+
 ### Local macOS app bundle
 
 With a staged runtime, run `node package-mac-prototype.cjs /absolute/output-dir`.
@@ -30,8 +55,7 @@ daemon is started just by opening the app.
 The shell has controls for external VNC record/replay, Docker/Podman CPU sandbox
 setup, Multi-View, private local stdio and optional loopback MCP HTTP, and
 collection ZIP import/export. These actions stay scoped to the chosen recording
-library and Electron app profile. The current shipping Desktop and Electron
-profiles are separate; open the existing recordings folder to use that library.
+library and Electron app profile. The Tk and Electron profiles are separate; open the existing recordings folder to use that library.
 
 ### Mac test scope
 
@@ -53,7 +77,7 @@ containers and app state separate from existing sandboxes.
 export RPA_ELECTRON_TEST_PROFILE="$(mktemp -d "$HOME/rpa-smoke.XXXXXX")"
 export RPA_ELECTRON_PACKAGED_SMOKE=1
 export RPA_ELECTRON_MANAGED_SMOKE=docker  # or podman
-"/absolute/output/RPA Sandbox Prototype.app/Contents/MacOS/Electron" --collection-smoke
+"/absolute/output/RPA Sandbox.app/Contents/MacOS/Electron" --collection-smoke
 ```
 
 The test starts the Ubuntu CPU sandbox from the app's **Sandboxes** page,
