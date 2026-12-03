@@ -231,15 +231,38 @@
         if (!selection.value) { selection.value = 'all'; executorFilter = 'all'; }
         redraw(); return wrap;
     }
-    async function openHttp() {
+    async function openHttp(ws) {
         const [portLabel,port]=field('Local HTTP port','8787');
         port.inputMode='numeric'; port.pattern='[0-9]{4,5}'; port.required=true;
         const [urlLabel,url]=field('Private Tailscale HTTPS address (optional)','');
         url.type='url';
         const flag=node('input');flag.type='checkbox';
         const label=node('label','Allow approved replay and screen access','check');label.append(flag);
-        const options=await popup('Start Local MCP Listener',[portLabel,urlLabel,label],'Start Listener',()=>({
+        const fields = [portLabel,urlLabel,label];
+        let target, password;
+        if (ws.fixedHttpWorkspace) {
+            fields.unshift(node('p','This listener shares the selected recordings folder. Screen and input control are off unless enabled below.'));
+            const targetLabel = node('label','Desktop for screen and replay');
+            target = node('select');
+            if (ws.desktop) {
+                const saved = node('option', ws.desktop.label); saved.value='saved'; target.append(saved);
+            }
+            const managed = node('option','Running managed sandbox'); managed.value='managed'; target.append(managed);
+            targetLabel.append(target);
+            const [passwordLabel,pass] = field('Saved desktop VNC password (if needed)','');
+            password=pass; password.type='password'; password.autocomplete='off'; password.maxLength=512;
+            const update = () => {
+                target.disabled = !flag.checked;
+                password.disabled = !flag.checked || target.value !== 'saved';
+            };
+            flag.addEventListener('change',update);
+            target.addEventListener('change',update);
+            update();
+            fields.push(targetLabel,passwordLabel);
+        }
+        const options=await popup('Start Local MCP Listener',fields,'Start Listener',()=>({
             port:Number(port.value), origin:url.value, replay:flag.checked,
+            ...(ws.fixedHttpWorkspace ? {target:target.value,password:password.disabled ? '' : password.value} : {}),
         }));
         if(options){await api.http('start',options);await renderPage();}
     }
@@ -249,17 +272,17 @@
             $('error').textContent = 'Local MCP setup copied. Paste it into a trusted client, then check its tool list there.';
         },'primary')] : [];
         return layout([
-            feature('automation','On this computer',
+            ...(ws.localMcp ? [feature('automation','On this computer',
                 ws.localMcp ? 'Copy a private, local stdio setup for an MCP client. The client still needs to be configured; sandbox startup requires Docker.'
                     : 'Private local setup is not available in this build.', controls,
-                status(ws.localMcp ? 'Setup available' : 'Unavailable', ws.localMcp ? 'ok' : 'warn')),
+                status(ws.localMcp ? 'Setup available' : 'Unavailable', ws.localMcp ? 'ok' : 'warn'))] : []),
             feature('browser','Connect by URL', httpState?.url ||
-                (ws.localMcp ? 'Start a loopback listener. Use private Tailscale Serve for an optional HTTPS URL. Screen and replay access are off by default.'
+                (ws.localHttp ? 'Connect on this computer with HTTP. Tailscale Serve for remote HTTPS is optional. Screen and replay access are off by default.'
                     : 'The local listener is unavailable in this build.'),
-                !ws.localMcp ? [] : httpState ? [
+                !ws.localHttp ? [] : httpState ? [
                     action('Copy HTTP Token',async()=>{await api.http('copy-token');$('error').textContent='HTTP token copied.';}),
                     action('Stop Listener',async()=>{await api.http('stop');setTimeout(()=>fire(renderPage),350);}),
-                ] : [action('Start Listener…',openHttp)], status(httpState ? 'Local listener running' : 'Off',httpState ? 'ok' : '')),
+                ] : [action('Start Listener…',()=>openHttp(ws))], status(httpState ? 'Local listener running' : 'Off',httpState ? 'ok' : '')),
         ], [
             feature('document','Verify in your AI app','A copied configuration does not establish a connection. Open the client and verify that it lists the RPA Sandbox tools.'),
         ]);
@@ -285,7 +308,7 @@
         if (page === 'workflows' || studioPanel) return;
         const ws = await api.workspace();
         const rows = page === 'home' || page === 'history' ? await api.request('history').catch(() => []) : [];
-        const httpState = page === 'agents' && ws.localMcp ? await api.http('status').catch(()=>null) : null;
+        const httpState = page === 'agents' && ws.localHttp ? await api.http('status').catch(()=>null) : null;
         if (version !== revision || page !== current) return;
         if (page === 'home') show(...panels[page], home(ws,rows));
         else if (page === 'sandboxes') show(...panels[page], sandboxes(ws));
