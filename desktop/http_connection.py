@@ -244,7 +244,9 @@ class DesktopHTTP:
             profile = Profile(str(python), str(server), str(workspace), str(recordings), endpoint, replay)
         else:
             profile = Profile.isolated(str(python), str(server), isolated_root,
-                                       engine=isolated_engine, graphics=isolated_graphics, allow_replay=replay)
+                                       engine=isolated_engine, graphics=isolated_graphics, allow_replay=replay,
+                                       allow_files=os.environ.get("RPA_MCP_ALLOW_FILES") == "1",
+                                       allow_guest_dev=os.environ.get("RPA_MCP_ALLOW_GUEST_DEV") == "1")
         digest = sha256(self.token.encode()).hexdigest()
         gateway = WindowsDesktopGateway if os.name == "nt" else Gateway
         self.listener = gateway(port, {self.remote_url} if self.remote_url else set(),
