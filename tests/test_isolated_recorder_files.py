@@ -73,7 +73,10 @@ class RecorderFilesTest(unittest.TestCase):
         nav = {**cookie, "Sec-Fetch-Site": "same-origin"}
         self.assertEqual(req("GET", route + "?download=wrong", nav)[0], 403)
         self.assertEqual(req("GET", route + "?download=" + files["csrf"], nav)[2], data)
-        self.assertEqual(req("GET", "/api/files/outside.txt", headers)[0], 403)
+        code, denied_headers, denied_body = req("GET", "/api/files/outside.txt", headers)
+        self.assertEqual(code, 404)
+        self.assertNotIn("Content-Disposition", denied_headers)
+        self.assertNotIn(path.read_bytes(), denied_body)
         write_headers = {**headers, "Origin": f"http://127.0.0.1:{server.port}",
                          "Content-Type": "application/octet-stream", "X-RPA-CSRF": files["csrf"]}
         self.assertEqual(req("POST", "/api/files/local.txt", {**write_headers, "Origin": "https://other.invalid"}, b"no")[0], 403)
