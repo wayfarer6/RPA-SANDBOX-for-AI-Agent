@@ -6,12 +6,16 @@ RPA는 데스크톱에서 했던 클릭과 키 입력을 녹화해 같은 작업
 
 [English](README.md) · [VS Code 빠른 시작](docs/quick-start-vsix.ko.md) · [데스크톱 앱 빠른 시작](docs/quick-start-desktop.ko.md) · [다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases)
 
-![실제 Podman 데스크톱과 제어 버튼이 보이는 VS Code Recorder Studio 화면](docs/media/recorder-studio-focus.jpg)
+**[VS Code 빠른 시작 28초 영상 보기](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)**
+
+VS Code에서 처음 설정하는 과정부터 실제 Podman 데스크톱에 연결해 Recorder Studio에서 직접 조작하는 모습까지 볼 수 있어요.
+
+[![VS Code Recorder Studio에 실제 Podman 데스크톱이 연결된 화면. 클릭하면 영상이 열립니다.](docs/media/vscode-quick-start-demo.jpg)](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)
 
 ## 메모장에 한 줄 쓰기부터
 
 1. **RPA Sandbox를 설치하세요.** [VS Code 확장](https://marketplace.visualstudio.com/items?itemName=wayfarer6.rpa-sandbox)이나 [독립 데스크톱 앱](docs/quick-start-desktop.ko.md)을 사용할 수 있어요. VS Code에서는 본인이 관리하는 로컬 폴더를 열고 RPA Sandbox 모니터 아이콘을 누릅니다. 안 보이면 **…** 메뉴를 보세요.
-2. **연습용 데스크톱을 연결하세요.** **Setup & Diagnostics**에서 Python 환경을 만들고 필수 패키지를 설치합니다. Docker 또는 Podman을 켠 뒤 **Start Workspace Container**로 Ubuntu 데스크톱을 열어요. 이미 VNC 데스크톱이 있다면 **Configure VNC Target**을 쓰고, **Check Environment and VNC**로 연결을 확인합니다.
+2. **연습용 데스크톱을 연결하세요.** VS Code 명령 팔레트에서 **RPA Sandbox: How to Use**를 엽니다. Welcome 안내에서 **Create Python Environment**, **Install Required Python Packages**를 차례대로 누르세요. Docker 또는 Podman을 켠 뒤 **Sandboxes**의 **+**를 눌러 엔진을 고르고 **Create & Start**를 선택합니다. 처음 빌드는 몇 분 걸릴 수 있어요. 이미 VNC 데스크톱이 있다면 **Configure VNC Target**을 사용하세요.
 3. **한 줄을 녹화하고 재생하세요.** **Recorder Studio**에서 **Focus → Take Over**를 누르고, 게스트의 빈 메모장을 엽니다. 한 줄을 입력하며 녹화한 뒤 **Stop & Review → Save Workflow**로 저장하세요. 다시 빈 문서에서 **Test Replay… → Open Replay Console**을 열고 저장한 워크플로를 골라 **Run Workflow**를 누릅니다. 메모장에 문장이 입력됐는지 화면으로 확인하세요. [캡처가 있는 사용법](docs/guide.ko.md#recorder-studio)에서 각 단계를 볼 수 있어요.
 
 ![실제로 연결된 Podman 데스크톱 네 개가 표시된 읽기 전용 Recorder Studio 그리드](docs/media/recorder-studio-grid.jpg)

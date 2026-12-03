@@ -6,12 +6,16 @@ RPA (robotic process automation) records a desktop task as clicks and keystrokes
 
 [한국어](README.ko.md) · [VS Code Quick Start](docs/quick-start-vsix.en.md) · [Desktop Quick Start](docs/quick-start-desktop.en.md) · [Downloads](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases)
 
-![Recorder Studio in VS Code focused on a live Podman desktop, with Take Over controls](docs/media/recorder-studio-focus.jpg)
+**[Watch the 28-second VS Code Quick Start](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)**
+
+See a fresh VS Code setup connect to a real Podman desktop, then take control inside Recorder Studio.
+
+[![Recorder Studio connected to a live Podman desktop in VS Code. Click to watch the demo.](docs/media/vscode-quick-start-demo.jpg)](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)
 
 ## Start with one line of text
 
 1. **Install RPA Sandbox.** Use the [VS Code extension](https://marketplace.visualstudio.com/items?itemName=wayfarer6.rpa-sandbox) or the [standalone desktop app](docs/quick-start-desktop.en.md). In VS Code, open a trusted local folder and click the RPA Sandbox monitor icon. If it is hidden, look under **…**.
-2. **Connect a test desktop.** In **Setup & Diagnostics**, create a Python environment and install the required packages. Start Docker or Podman and choose **Start Workspace Container** to open an Ubuntu desktop. If you already have a VNC desktop, use **Configure VNC Target** instead. Run **Check Environment and VNC** before recording.
+2. **Connect a test desktop.** In VS Code, open the Command Palette and choose **RPA Sandbox: How to Use**. In the Welcome walkthrough, click **Create Python Environment**, then **Install Required Python Packages**. Start Docker or Podman. In **Sandboxes**, click **+**, pick the engine, and choose **Create & Start**. The first build can take several minutes. If you already have a VNC desktop, use **Configure VNC Target** instead.
 3. **Record and replay.** Open **Recorder Studio**, select **Focus → Take Over**, and open a blank text editor inside the guest. Record yourself typing one line and choose **Stop & Review → Save Workflow**. Clear the starting document, open **Test Replay… → Open Replay Console**, choose the saved workflow, and press **Run Workflow**. Check that your line appears in the guest. The [illustrated guide](docs/guide.en.md#recorder-studio) shows each screen.
 
 ![Four live sandbox desktops in the view-only Recorder Studio grid](docs/media/recorder-studio-grid.jpg)
