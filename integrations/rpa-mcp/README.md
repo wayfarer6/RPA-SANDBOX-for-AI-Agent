@@ -13,12 +13,18 @@ Robotic process automation (RPA) saves the clicks and keystrokes you use to do a
 ## Your first recording, from a blank editor
 
 1. Install **RPA Sandbox**, open a trusted local folder, and click the monitor icon in the Activity Bar. If the icon is hidden, look under **…**.
-2. Under **Setup & Diagnostics**, run **Create Python Environment** and **Install Required Python Packages**. If there is no `sample-rpa` folder, use **Choose Recordings Folder**.
+2. Open **RPA Sandbox: How to Use** from the Command Palette. In the Welcome walkthrough, run **Create Python Environment** and **Install Required Python Packages** for this folder, even if the walkthrough already shows checkmarks. The same commands are under **Setup & Diagnostics**. If there is no `sample-rpa` folder, use **Choose Recordings Folder**.
 3. Run **Start Workspace Container** to create an Ubuntu desktop with Docker or Podman and Compose. Already have a test desktop? Use **Configure VNC Target** instead. Run **Check Environment and VNC**.
 4. Search for **RPA Sandbox: Open Recorder Studio** in the Command Palette. On the desktop tile, click **Focus → Take Over**. Open a blank text editor in the guest, click **Start Recording**, and type a line. Use **Stop & Review → Save Workflow** to save it.
 5. Return to a blank editor of the same size. Select **Test Replay… → Open Replay Console**, open the resulting link, choose the saved workflow, and click **Run Workflow**. Check that the line appears, then look under **Run History → Manual Runs**. “Workflow completed” means the recorded inputs finished; verify the result in the guest app.
 
 Recorder Studio requires a trusted local VS Code window with Integrated Browser and the Python environment's noVNC dependencies. If Integrated Browser is unavailable, use **Create Recording** and **Open Web Console / Replay**. For repeatable screen coordinates, start with a **1920 × 1080** guest at **100%** scaling and recorder **Display Scale 1.0**.
+
+## Start a local agent sandbox from the sidebar
+
+On macOS and Linux, open a trusted local workspace, prepare Python with the Welcome walkthrough above, and click **+** in **Sandboxes**. Enter the agent and optional sandbox names, select Docker or Podman, then choose **Create & Start**. The extension creates private local storage if you have not chosen one. First launch can take several minutes while the engine builds or downloads the image.
+
+If startup fails, retry **Start Sandbox** on the same sidebar entry. Once it is running, use **Open Desktop**. If the screen does not open, run **Install Required Python Packages** again; it prepares the workspace dependencies and, on supported local platforms, a separate private viewer environment outside the project. You do not need to rebuild a running container for a Python dependency warning. If the VS Code Python extension independently warns about its interpreter, select the workspace’s `.venv` for that extension or dismiss the notification if it covers the Integrated Browser.
 
 ## See what is running and who ran it
 

@@ -131,7 +131,7 @@ function registerMultiView(context) {
             const folders = vscode.workspace.workspaceFolders || [];
             let catalog = await catalogWithCredentials();
             const { localDesktopCatalog } = require('./isolated_sandboxes');
-            catalog.push(...(await localDesktopCatalog(vscode)).map(item =>
+            catalog.push(...(await localDesktopCatalog(vscode, context)).map(item =>
                 ({ ...item, operator: true, operator_workspace: item.path, recordings: path.join(item.path, 'recordings') })));
             if (!catalog.length) throw new Error('Open a workspace or start a local agent sandbox first.');
             if (disposed) return;
@@ -215,7 +215,7 @@ function registerMultiView(context) {
     }
     async function start(catalog, state, studioOptions) {
         const python = studioOptions ? catalog.find(item => item.id === state.key).python : catalog[0].python;
-        const child = spawn(python, [...(studioOptions ? ['-E'] : []), context.asAbsolutePath('server/multiview.py'), studioOptions ? '--studio-stdin' : '--catalog-stdin'], {
+        const child = spawn(python, [...(studioOptions || catalog[0].host ? ['-E'] : []), context.asAbsolutePath('server/multiview.py'), studioOptions ? '--studio-stdin' : '--catalog-stdin'], {
             stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true,
             env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
         });
@@ -265,9 +265,12 @@ function registerMultiView(context) {
     async function open(workspacePath, pick = false) {
         let catalog = await catalogWithCredentials();
         const privateId = workspacePath?.desktopId;
+        if (privateId && (vscode.env.remoteName || !vscode.workspace.isTrusted)) {
+            throw new Error('Open a trusted local workspace to view a local agent sandbox.');
+        }
         if (pick || privateId) {
             const { localDesktopCatalog } = require('./isolated_sandboxes');
-            catalog.push(...await localDesktopCatalog(vscode));
+            catalog.push(...await localDesktopCatalog(vscode, context));
         }
         if (!catalog.length) {
             await vscode.window.showInformationMessage('Add a workspace or start a local agent sandbox before opening Multi-View.');

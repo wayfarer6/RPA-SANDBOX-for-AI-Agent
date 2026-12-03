@@ -413,6 +413,24 @@ class Isolated:
         return {"sandbox_id": identifier, "sandbox_name": label, "agent_name": agent,
                 "created_at": created, "last_used_at": used}
 
+    def operator_start(self, identifier):
+        # Use exactly the same authenticated, serialized operation as MCP.
+        # The recovered token is internal only: no argument, stdout or log contains it.
+        token = self.operator_show(identifier, include_token=True)["sandbox_token"]
+        response = self.dispatch({
+            "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": {"name": START, "arguments": {
+                "sandbox_id": identifier, "sandbox_token": token, "action": "start",
+            }},
+        })
+        result = response.get("result", {})
+        if result.get("isError") is not False:
+            raise ValueError("Could not start this sandbox. Check the selected container engine and try again.")
+        data = json.loads(result["content"][0]["text"])
+        if data.get("status") != "running":
+            raise ValueError("The sandbox did not reach running state.")
+        return {"sandbox_id": identifier, "status": "running"}
+
     def operator_stop(self, identifier):
         if not UUID.fullmatch(identifier):
             raise ValueError("Use the sandbox's full UUID.")
@@ -515,6 +533,7 @@ def operator_main():
     show = verbs.add_parser("show")
     show.add_argument("uuid")
     show.add_argument("--include-token", action="store_true")
+    verbs.add_parser("start").add_argument("uuid")
     stop = verbs.add_parser("stop")
     stop.add_argument("uuid")
     dispose = verbs.add_parser("dispose")
@@ -538,6 +557,11 @@ def operator_main():
             data = {"sandbox_id": args.identifier, **set_owner(service.workspaces / args.identifier, args.verb == "takeover")}
         elif args.verb == "show":
             data = service.operator_show(args.uuid, args.include_token)
+        elif args.verb == "start":
+            try:
+                data = service.operator_start(args.uuid)
+            finally:
+                service.close()
         elif args.verb == "stop":
             data = service.operator_stop(args.uuid)
         elif args.verb == "dispose":

@@ -7,6 +7,7 @@ const executeFile = promisify(execFile);
 
 const viewId = 'rpaSandbox.isolatedSandboxes';
 const setting = 'isolatedSandboxRoot';
+const startCommand = 'rpaSandbox.startIsolatedDesktop';
 const openDesktopCommand = "rpaSandbox.openIsolatedDesktop";
 const refreshCommand = 'rpaSandbox.refreshIsolatedSandboxes';
 const configureCommand = 'rpaSandbox.configureIsolatedSandboxes';
@@ -121,12 +122,66 @@ async function readLocalDesktop(root, item, uid = process.getuid?.()) {
         { target: { id: item.id, name: item.sandboxName || item.name, path: directory, host: meta.host, port: meta.port } } : {}) };
 }
 
-async function localDesktopCatalog(vscode) {
+const pendingViewerSetup = new Map();
+async function ownerViewerEnvironment(vscode, context, install = false) {
+    if (!context?.globalStorageUri || vscode.env.remoteName || typeof process.getuid !== 'function') return;
+    if (install && !vscode.workspace.isTrusted) throw new Error('Open a trusted local VS Code window to install viewer packages.');
+    const storage = context.globalStorageUri.fsPath;
+    if (install) await fs.mkdir(storage, { recursive: true, mode: 0o700 });
+    const canonical = await fs.realpath(storage).catch(() => undefined);
+    if (!canonical) return;
+    const directory = path.join(canonical, 'owner-viewer-python');
+    const uid = process.getuid();
+    if (install) {
+        try { await fs.mkdir(directory, { mode: 0o700 }); }
+        catch (error) { if (error.code !== 'EEXIST') throw error; }
+    }
+    if (!await privateDirectory(directory, uid).catch(() => false)) {
+        if (install) throw new Error('The local sandbox viewer folder is not private.');
+        return;
+    }
+    const python = path.join(directory, 'bin', 'python');
+    const options = { cwd: directory, timeout: 20000, windowsHide: true };
+    async function usable() {
+        const file = await fs.lstat(python).catch(() => undefined);
+        return file?.isFile() && file.uid === uid && (file.mode & 0o022) === 0
+            && await fs.realpath(python).catch(() => undefined) === python;
+    }
+    if (!install) return (await usable()) ? python : undefined;
+    if (!pendingViewerSetup.has(directory)) {
+        const task = (async () => {
+            const globalPython = vscode.workspace.getConfiguration('rpaSandbox').inspect('python')?.globalValue || 'python3';
+            if (globalPython !== 'python3' && (typeof globalPython !== 'string' || !path.isAbsolute(globalPython)
+                || path.resolve(globalPython) !== globalPython)) throw new Error('Choose a valid user-level Python interpreter.');
+            try {
+                if (!await usable()) {
+                    const existing = await fs.readdir(directory);
+                    if (existing.length) throw new Error('Incomplete viewer environment');
+                    await executeFile(globalPython, ['-I', '-m', 'venv', '--copies', directory], options);
+                    if (!await usable()) throw new Error('Unsafe viewer interpreter');
+                }
+                try { await executeFile(python, ['-I', '-c', 'import novnc, websockify, robot'], options); }
+                catch {
+                    await executeFile(python, ['-I', '-m', 'pip', '--isolated', 'install', '--disable-pip-version-check',
+                        'novnc==1.3.0', 'robotframework==7.5.1'], { ...options, timeout: 240000, maxBuffer: 4 * 1024 * 1024 });
+                    await executeFile(python, ['-I', '-c', 'import novnc, websockify, robot'], options);
+                }
+            } catch {
+                throw new Error('Could not prepare Python for local agent sandbox screens. Check the user Python and package connection.');
+            }
+            return python;
+        })().finally(() => pendingViewerSetup.delete(directory));
+        pendingViewerSetup.set(directory, task);
+    }
+    return pendingViewerSetup.get(directory);
+}
+
+async function localDesktopCatalog(vscode, context) {
     if (vscode.env.remoteName) return [];
     const config = vscode.workspace.getConfiguration('rpaSandbox');
     const root = config.get(setting, '');
     const { items } = await readIsolatedMetadata(root);
-    const python = config.inspect('python')?.globalValue || 'python3';
+    const python = await ownerViewerEnvironment(vscode, context) || config.inspect('python')?.globalValue || 'python3';
     if (python !== 'python3' && (typeof python !== 'string' || !path.isAbsolute(python) || python !== path.resolve(python))) return [];
     return (await Promise.all(items.map(async item => {
         const desktop = await readLocalDesktop(root, item);
@@ -236,7 +291,7 @@ async function isolatedOperatorRequest({ python, script, root, operation, argume
         args.push('--', argument);
     } else if (operation === 'show' && typeof argument === 'string' && UUID.test(argument)) {
         args.push('show', argument, '--include-token');
-    } else if (['stop', 'dispose'].includes(operation) && typeof argument === 'string' && UUID.test(argument)) {
+    } else if (['start', 'stop', 'dispose'].includes(operation) && typeof argument === 'string' && UUID.test(argument)) {
         args.push(operation, argument);
         if (operation === 'dispose') args.push('--confirm');
     } else {
@@ -248,7 +303,7 @@ async function isolatedOperatorRequest({ python, script, root, operation, argume
         // The token is retrieved through the OS-owner CLI, never from a raw vault file.
         // Do not forward stdout/stderr or exceptions into VS Code logs or notifications.
         const { stdout } = await executeFile(python, args, {
-            cwd: path.dirname(script), env, encoding: 'utf8', maxBuffer: 8192, timeout: 15000,
+            cwd: path.dirname(script), env, encoding: 'utf8', maxBuffer: 8192, timeout: operation === 'start' ? 3700000 : 15000,
         });
         const data = JSON.parse(stdout);
         if (!data || typeof data !== 'object') throw new Error();
@@ -258,6 +313,10 @@ async function isolatedOperatorRequest({ python, script, root, operation, argume
             if (!row?.createdAt || row.lastUsedAt !== null || row.name !== argument
                 || (sandboxName !== undefined && row.sandboxName !== sandboxName) || status !== 'not_created') throw new Error();
             return row;
+        }
+        if (operation === 'start') {
+            if (data.sandbox_id !== argument || data.status !== 'running') throw new Error();
+            return { status: data.status };
         }
         if (operation === 'stop') {
             if (!['stopped', 'not_created'].includes(data?.status)) throw new Error();
@@ -287,7 +346,7 @@ function registerIsolatedSandboxes(context, {
     let configurationRevision = 0;
     const rows = {
         loading: 'Reading sandbox names…',
-        unconfigured: 'Choose a local isolated sandbox directory',
+        unconfigured: 'Create your first local sandbox',
         unsupported: 'Connect a sandbox desktop',
         unavailable: 'Cannot read the local private sandbox directory',
         ready: 'No named sandboxes in this directory yet',
@@ -309,6 +368,7 @@ function registerIsolatedSandboxes(context, {
             if (disposed || configurationRevision !== current || config().get(setting, '') !== root) return [];
             const details = { kind: 'details', sandbox: parent };
             const actions = [{ kind: 'desktop', sandbox: parent }, { kind: 'studio', sandbox: parent }, { kind: 'record', sandbox: parent }, { kind: 'replay', sandbox: parent }];
+            if (parent.status !== 'running') actions.unshift({ kind: 'start', sandbox: parent });
             if (history.state !== 'ready') return [...actions, details, { info: 'Cannot read this sandbox’s local run history' }];
             const runs = history.runs.slice(0, 5).map(run => ({ ...run, sandboxId: parent.id }));
             return [...actions, details, { kind: 'runHistory', sandbox: parent },
@@ -321,13 +381,16 @@ function registerIsolatedSandboxes(context, {
                 item.iconPath = new vscode.ThemeIcon('info');
                 if (data.setup === 'unsupported') {
                     item.command = { command: 'rpaSandbox.configureVnc', title: 'Configure VNC Target' };
-                } else if (['unconfigured', 'unavailable'].includes(data.setup)) {
+                } else if (data.setup === 'unconfigured') {
+                    item.command = { command: createCommand, title: 'Create a local sandbox' };
+                } else if (data.setup === 'unavailable') {
                     item.command = { command: configureCommand, title: 'Choose a local directory' };
                 }
                 return item;
             }
-            if (['desktop', 'studio', 'record', 'replay'].includes(data.kind)) {
+            if (['start', 'desktop', 'studio', 'record', 'replay'].includes(data.kind)) {
                 const [title, icon, command] = {
+                    start: ['Start Sandbox', 'play', startCommand],
                     desktop: ['Open Desktop', 'vm', openDesktopCommand],
                     studio: ['Open Recorder Studio', 'record', 'rpaSandbox.openRecorderStudio'],
                     record: ['Start Recording', 'record', 'rpaSandbox.recordIsolatedDesktop'],
@@ -445,11 +508,11 @@ function registerIsolatedSandboxes(context, {
     }
 
     async function createSandbox() {
-        const selected = await selectedRoot();
-        if (!selected) return;
+        if (!supported()) return offerVncTarget();
+        const configured = config().get(setting, '');
         const name = await vscode.window.showInputBox({
             title: 'Create a Local Agent Sandbox',
-            prompt: 'This display name is not a credential. Creates a workspace, not a running desktop.',
+            prompt: 'This name identifies the agent in the sidebar. It does not grant access.',
             placeHolder: 'Agent display name',
             ignoreFocusOut: true,
             validateInput: value => labelValid(value.normalize('NFC').trim())
@@ -469,13 +532,59 @@ function registerIsolatedSandboxes(context, {
         const engine = await vscode.window.showQuickPick([
             { label: 'Docker', value: 'docker' }, { label: 'Podman', value: 'podman' },
         ], { title: 'Choose the local container engine' });
-        if (!engine || config().get(setting, '') !== selected.root) return;
+        if (!engine) return;
+        const choice = await vscode.window.showQuickPick([
+            { label: 'Create & Start', value: 'start' },
+            { label: 'Create Only', value: 'create' },
+        ], { title: 'Finish Sandbox Setup' });
+        if (!choice || config().get(setting, '') !== configured) return;
+        let root = configured;
         try {
-            const result = await localRequest(selected.root, 'create', name.normalize('NFC').trim(), engine.value, sandboxName);
-            await refresh();
-            await vscode.window.showInformationMessage(`Created ${result.name} (${result.id}). Use the sandbox menu to copy its UUID or token.`);
+            if (!root) {
+                const storage = context.globalStorageUri.fsPath;
+                await fs.mkdir(storage, { recursive: true, mode: 0o700 });
+                const canonicalStorage = await fs.realpath(storage);
+                root = path.join(canonicalStorage, 'isolated-sandboxes');
+                try {
+                    await fs.mkdir(root, { mode: 0o700 });
+                } catch (error) {
+                    if (error.code !== 'EEXIST') throw error;
+                }
+                if (!await privateDirectory(root, process.getuid()) || config().get(setting, '') !== configured) {
+                    throw new Error('Private storage unavailable');
+                }
+                await config().update(setting, root, vscode.ConfigurationTarget.Global);
+            }
+            const result = await localRequest(root, 'create', name.normalize('NFC').trim(), engine.value, sandboxName);
+            await refresh(false, true);
+            if (choice.value === 'start') {
+                await startSandbox({ ...result, root }, true);
+            } else {
+                await vscode.window.showInformationMessage('Sandbox created. Select Start Sandbox in the sidebar when ready.');
+            }
         } catch {
             await vscode.window.showErrorMessage('Could not create a local sandbox. Check the private folder, its sandbox limit, and your Python setting.');
+        }
+    }
+
+    const starting = new Set();
+    async function startSandbox(item, open) {
+        if (starting.has(item.id) || config().get(setting, '') !== item.root) return;
+        starting.add(item.id);
+        try {
+            await vscode.window.withProgress({
+                location: vscode.ProgressLocation.Notification,
+                title: 'Starting sandbox (the first launch can take several minutes)',
+            }, () => localRequest(item.root, 'start', item.id));
+        } catch {
+            await vscode.window.showErrorMessage('Sandbox saved, but start did not complete. Check that Docker or Podman is running, then use Start Sandbox.');
+            return;
+        } finally {
+            starting.delete(item.id);
+            await refresh(false, true);
+        }
+        if (open && config().get(setting, '') === item.root) {
+            await vscode.commands.executeCommand(openDesktopCommand, item);
         }
     }
 
@@ -564,6 +673,10 @@ function registerIsolatedSandboxes(context, {
         view.onDidChangeVisibility(refreshWhileVisible),
         vscode.commands.registerCommand(refreshCommand, () => refresh(false, true)),
         vscode.commands.registerCommand(createCommand, createSandbox),
+        vscode.commands.registerCommand(startCommand, async data => {
+            const item = await selectedSandbox(data);
+            if (item) await startSandbox(item, true);
+        }),
         vscode.commands.registerCommand('rpaSandbox.stopIsolatedDesktop', data => lifecycleAction(data, false)),
         vscode.commands.registerCommand('rpaSandbox.removeIsolatedDesktop', data => lifecycleAction(data, true)),
         vscode.commands.registerCommand(openDesktopCommand, async data => {
@@ -571,7 +684,7 @@ function registerIsolatedSandboxes(context, {
             if (!item) return;
             const desktop = await readLocalDesktop(item.root, item);
             if (!desktop?.target) {
-                await vscode.window.showInformationMessage('Start this local sandbox before opening its desktop.');
+                await vscode.window.showInformationMessage('Use Start Sandbox in the sidebar before opening its desktop.');
                 return;
             }
             await vscode.commands.executeCommand('rpaSandbox.openMultiView', { desktopId: item.id });
@@ -609,4 +722,4 @@ function registerIsolatedSandboxes(context, {
     refreshWhileVisible();
 }
 
-module.exports = { readIsolatedMetadata, readIsolatedRuns, readLocalDesktop, localDesktopCatalog, historyActor, isolatedOperatorRequest, registerIsolatedSandboxes };
+module.exports = { readIsolatedMetadata, readIsolatedRuns, readLocalDesktop, localDesktopCatalog, ownerViewerEnvironment, historyActor, isolatedOperatorRequest, registerIsolatedSandboxes };
