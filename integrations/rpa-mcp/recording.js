@@ -1,7 +1,7 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 
-const { readIsolatedMetadata, readIsolatedRuns, localDesktopCatalog } = require("./isolated_sandboxes");
+const { readIsolatedMetadata, readIsolatedRuns, localDesktopCatalog, ownerViewerEnvironment } = require("./isolated_sandboxes");
 const { normalizeRun, registerRunHistory } = require("./run_history");
 const { execFile, spawn } = require("node:child_process");
 const { once } = require("node:events");
@@ -190,7 +190,7 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
         }
         starting = true;
         try {
-            const target = targetId && (await localDesktopCatalog(vscode)).find(item => item.id === targetId);
+            const target = targetId && (await localDesktopCatalog(vscode, context)).find(item => item.id === targetId);
             if (targetId && (!target || path.join(target.path, "recordings") !== directory.fsPath)) {
                 throw new Error("This local sandbox is no longer available. Start it before recording or replaying.");
             }
@@ -649,6 +649,10 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
                     const python = pythonCommand(folder.uri);
                     await ensureViewer(python, output);
                     await ensureRobotFramework(python, output);
+                    await vscode.window.withProgress({
+                        location: vscode.ProgressLocation.Notification,
+                        title: "RPA Sandbox: Preparing local agent sandbox viewer",
+                    }, () => ownerViewerEnvironment(vscode, context, true));
                     void vscode.window.showInformationMessage("Required Python packages are ready.");
                 }
             } catch (error) {
@@ -658,7 +662,7 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
         vscode.commands.registerCommand("rpaSandbox.createRecording", () => createRecording()),
         ...["record", "replay"].map(mode => vscode.commands.registerCommand(
             `rpaSandbox.${mode}IsolatedDesktop`, async item => {
-                const target = (await localDesktopCatalog(vscode)).find(desktop => desktop.id === item?.id);
+                const target = (await localDesktopCatalog(vscode, context)).find(desktop => desktop.id === item?.id);
                 if (!target) return vscode.window.showInformationMessage("Start this local sandbox first.");
                 if (mode === "record") return createRecording(target);
                 if (opening || starting || child) {

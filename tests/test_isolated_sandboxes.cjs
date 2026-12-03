@@ -127,7 +127,7 @@ test('operator actions preserve full UUID and require explicit confirmation befo
                 assert.equal(validateInput('  '), 'Enter a display name of 1–80 visible characters.');
                 return '  -세이지  ';
             },
-            showQuickPick: async choices => choices.find(item => item.value === 'podman'),
+            showQuickPick: async choices => choices.find(item => item.value === 'podman' || item.value === 'create'),
             createInputBox() {
                 input = {
                     onDidTriggerButton(cb) { this.trigger = cb; return noOpDisposable; },
@@ -345,4 +345,53 @@ test('recorder receives exclusively the selected managed workspace, not an inher
     assert(!Object.hasOwn(managed, 'rpa_workspace'));
     assert.equal(managed.VNC_PASSWORD, 'selected-password');
     assert.equal(inherited.RPA_WORKSPACE, '/wrong');
+});
+
+test('first-run wizard creates private storage, then starts the new UUID and opens its desktop',
+    { skip: process.platform === 'win32' }, async t => {
+    const { scratch } = await fixture(t);
+    const storage = path.join(scratch, 'globalStorage');
+    const expected = path.join(storage, 'isolated-sandboxes');
+    const commands = new Map();
+    const operations = [];
+    let root = '';
+    const disposable = { dispose() {} };
+    const vscode = {
+        env: {},
+        ConfigurationTarget: { Global: 1 },
+        ProgressLocation: { Notification: 1 },
+        workspace: {
+            getConfiguration: () => ({
+                get: () => root,
+                inspect: () => ({ globalValue: '/usr/bin/python3' }),
+                update: async (_key, value, target) => { assert.equal(target, 1); root = value; },
+            }),
+            onDidChangeConfiguration: () => disposable,
+        },
+        commands: {
+            registerCommand: (name, action) => { commands.set(name, action); return disposable; },
+            executeCommand: async (command, item) => operations.push([command, item.id]),
+        },
+        EventEmitter: class { dispose() {} fire() {} },
+        window: {
+            createTreeView: () => ({ ...disposable, visible: false, onDidChangeVisibility: () => disposable }),
+            showInputBox: async ({ title }) => title === 'Sandbox Name (Optional)' ? 'Demo' : 'Atlas',
+            showQuickPick: async choices => choices[0],
+            showErrorMessage: async message => operations.push(['error', message]),
+            withProgress: async (_opts, task) => task(),
+        },
+    };
+    const context = { subscriptions: [], globalStorageUri: { fsPath: storage }, asAbsolutePath: x => path.join(scratch, x) };
+    t.after(() => context.subscriptions.forEach(item => item.dispose()));
+    isolated.registerIsolatedSandboxes(context, { vscode, request: async args => {
+        assert.equal(args.root, expected);
+        assert.equal((await fs.stat(expected)).mode & 0o777, 0o700);
+        operations.push([args.operation, args.argument]);
+        return args.operation === 'create' ? { id: ids[1], name: 'Atlas' } : { status: 'running' };
+    } });
+    await commands.get('rpaSandbox.createIsolatedSandbox')();
+    assert.equal(root, expected);
+    assert.deepEqual(operations, [
+        ['create', 'Atlas'], ['start', ids[1]], ['rpaSandbox.openIsolatedDesktop', ids[1]],
+    ]);
 });

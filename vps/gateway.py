@@ -29,6 +29,8 @@ SESSION_ID = re.compile(r"[A-Za-z0-9_-]{43}")
 SANDBOX_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
 SANDBOX_TOKEN = re.compile(r"[A-Za-z0-9_-]{43}")
 ISOLATED_SERVER_NAME = "rpa-sandbox-isolated"
+FILES_TOOL = "rpa_sandbox_files"
+GUEST_DEV_TOOL = "rpa_sandbox_dev_run"
 VNC_HOST = re.compile(r"[A-Za-z0-9:][A-Za-z0-9.:-]{0,252}")
 DISCOVERY_TOOLS = {
     "rpa_workflow_guide", "rpa_list_workflows", "rpa_inspect_workflow",
@@ -123,9 +125,11 @@ class Profile:
     env: dict
     allow_replay: bool
     isolated_root: str | None = None
+    allow_files: bool = False
+    allow_guest_dev: bool = False
 
     @classmethod
-    def isolated(cls, python, server, root, *, engine="docker", limit=8, allow_replay=False, graphics="cpu"):
+    def isolated(cls, python, server, root, *, engine="docker", limit=8, allow_replay=False, graphics="cpu", allow_files=False, allow_guest_dev=False):
         raw = Path(root)
         directory = Path(absolute(str(raw), "workspace"))
         metadata = directory.stat()
@@ -133,19 +137,24 @@ class Profile:
             raise ValueError("isolated_root must be an owner-only, non-symlink directory.")
         if engine not in ("docker", "podman") or type(limit) is not int or not 1 <= limit <= 128:
             raise ValueError("Choose docker or podman and an isolated_limit between 1 and 128.")
-        if type(allow_replay) is not bool:
-            raise ValueError("allow_replay must be a boolean.")
+        if any(type(flag) is not bool for flag in (allow_replay, allow_files, allow_guest_dev)):
+            raise ValueError("allow_replay, allow_files, and allow_guest_dev must be booleans.")
         if graphics not in ("auto", "cpu", "mesa", "nvidia"):
             raise ValueError("isolated_graphics must be auto, cpu, mesa, or nvidia.")
         env = {"RPA_ISOLATED_ROOT": str(directory), "RPA_ISOLATED_ENGINE": engine,
                "RPA_ISOLATED_GRAPHICS": graphics,
                "RPA_ISOLATED_LIMIT": str(limit), "RPA_REPLAY_TIMEOUT": "120"}
-        return cls(str(python), str(server), str(directory), "", env, allow_replay, str(directory))
+        if allow_guest_dev:
+            env["RPA_ISOLATED_GUEST_DEV"] = "1"
+        return cls(str(python), str(server), str(directory), "", env, allow_replay, str(directory),
+                   allow_files, allow_guest_dev)
 
     @property
     def tools(self):
         return (DISCOVERY_TOOLS | (VNC_TOOLS if self.allow_replay else set())
-                | (ISOLATED_LIFECYCLE if self.isolated_root else set()))
+                | (ISOLATED_LIFECYCLE if self.isolated_root else set())
+                | ({FILES_TOOL} if self.isolated_root and self.allow_files else set())
+                | ({GUEST_DEV_TOOL} if self.isolated_root and self.allow_guest_dev else set()))
 
     def accepts(self, name, arguments):
         if not isinstance(name, str) or name not in self.tools or not isinstance(arguments, dict):
@@ -166,6 +175,9 @@ class Profile:
                 or arguments.get("mode", "cpu") not in ("cpu", "mesa", "nvidia")
                 or ("device_id" in arguments and (arguments.get("mode") not in ("mesa", "nvidia")
                     or not isinstance(arguments["device_id"], str) or not 1 <= len(arguments["device_id"]) <= 48))):
+            return False
+        if name == GUEST_DEV_TOOL and (
+                arguments.keys() != credentials | {"action"} or arguments.get("action") != "run_java_source"):
             return False
         if name == "rpa_sandbox_stop" and arguments.keys() != credentials:
             return False
@@ -207,14 +219,16 @@ def load_config(path):
         if not SLUG.fullmatch(name) or not isinstance(value, dict):
             raise ValueError("Invalid environment name or configuration fields.")
         if "isolated_root" in value:
-            if set(value) - {"isolated_root", "isolated_engine", "isolated_limit", "isolated_graphics", "allow_replay"}:
+            if set(value) - {"isolated_root", "isolated_engine", "isolated_limit", "isolated_graphics", "allow_replay", "allow_files", "allow_guest_dev"}:
                 raise ValueError("An isolated profile must not include fixed workspace, recordings, or VNC settings.")
             root = value["isolated_root"]
             if not isinstance(root, str):
                 raise ValueError("isolated_root must be an absolute path.")
             profile = Profile.isolated(python, server, root, engine=value.get("isolated_engine", "docker"),
                                        limit=value.get("isolated_limit", 8), graphics=value.get("isolated_graphics", "cpu"),
-                                       allow_replay=value.get("allow_replay", False))
+                                       allow_replay=value.get("allow_replay", False),
+                                       allow_files=value.get("allow_files", False),
+                                       allow_guest_dev=value.get("allow_guest_dev", False))
             locations = [Path(profile.isolated_root)]
         else:
             if not required <= set(value) <= required | optional:

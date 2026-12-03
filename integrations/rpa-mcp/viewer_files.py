@@ -1,7 +1,10 @@
 """Bounded file exchange with one running sandbox's mounted desktop home."""
-from contextlib import ExitStack, contextmanager
+import base64
+import binascii
+from contextlib import ExitStack, contextmanager, nullcontext
 import errno
 import hmac
+import io
 import json
 import os
 import stat
@@ -16,6 +19,9 @@ from shared_worker import locked
 NAME = "RPA Exchange"
 MAX_FILES = 64
 CHUNK = 65536
+# Keep in-band agent requests and responses small; browser transfers still stream.
+MCP_MAX_FILE_BYTES = 64 * 1024
+MCP_MAX_DATA_CHARS = 4 * ((MCP_MAX_FILE_BYTES + 2) // 3)
 
 
 class Rejected(ValueError):
@@ -104,10 +110,14 @@ def download(workspace, name):
     with exchange(workspace) as directory:
         if directory is None:
             raise Rejected(404, "File not found.")
+        entry = os.stat(name, dir_fd=directory, follow_symlinks=False)
+        if not stat.S_ISREG(entry.st_mode) or entry.st_nlink != 1:
+            raise Rejected(404, "File not found.")
         fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=directory)
         with os.fdopen(fd, "rb") as stream:
             info = os.fstat(stream.fileno())
-            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                    or (info.st_dev, info.st_ino) != (entry.st_dev, entry.st_ino)):
                 raise Rejected(404, "File not found.")
             yield stream, info.st_size
 
@@ -184,6 +194,52 @@ def upload(workspace, name, length, stream, finish, current):
                     os.link(scratch.name, name, dst_dir_fd=directory, follow_symlinks=False)
                 except FileExistsError as exc:
                     raise Rejected(409, "A file with this name already exists.") from exc
+
+
+def mcp_files(workspace, args):
+    """Use the same exchange directory as noVNC without passing URLs or paths."""
+    operation = args.get("action")
+    if operation == "list" and args.keys() == {"action"}:
+        return {"files": list_files(workspace), "max_transfer_bytes": MCP_MAX_FILE_BYTES}
+    if operation not in ("upload", "download"):
+        raise ValueError("Use list, upload, or download with the documented arguments.")
+    required = {"action", "name", "data"} if operation == "upload" else {"action", "name"}
+    if not required <= args.keys() <= required | {"encoding"}:
+        raise ValueError("Arguments do not match the file operation.")
+    name = args.get("name")
+    if not isinstance(name, str) or len(name) > 180:
+        raise ValueError("Invalid file name.")
+    # MCP takes a literal filename; preserve percent signs just as inventory does.
+    name = filename(name.replace("%", "%25"))
+    encoding = args.get("encoding", "utf-8")
+    if encoding not in ("utf-8", "base64"):
+        raise ValueError("Choose utf-8 or base64.")
+    if operation == "upload":
+        data = args["data"]
+        if not isinstance(data, str) or len(data) > MCP_MAX_DATA_CHARS:
+            raise ValueError("Invalid or oversized file data.")
+        try:
+            contents = data.encode("utf-8") if encoding == "utf-8" else base64.b64decode(data, validate=True)
+        except (UnicodeError, binascii.Error):
+            raise ValueError("Invalid file data for this encoding.") from None
+        if len(contents) > MCP_MAX_FILE_BYTES:
+            raise ValueError("MCP file transfers are limited to 64 KiB; use noVNC Files for larger files.")
+        upload(workspace, name, len(contents), io.BytesIO(contents), nullcontext, lambda: None)
+        return {"name": name, "size": len(contents)}
+    try:
+        with download(workspace, name) as (stream, size):
+            if size > MCP_MAX_FILE_BYTES:
+                raise ValueError("MCP file transfers are limited to 64 KiB; use noVNC Files for larger files.")
+            contents = stream.read(MCP_MAX_FILE_BYTES + 1)
+    except OSError:
+        raise ValueError("File is not available in RPA Exchange.") from None
+    if len(contents) != size:
+        raise ValueError("File size changed during download. Retry once the file is ready.")
+    try:
+        data = contents.decode("utf-8") if encoding == "utf-8" else base64.b64encode(contents).decode("ascii")
+    except UnicodeError:
+        raise ValueError("File is not UTF-8. Retry with encoding=base64.") from None
+    return {"name": name, "size": size, "encoding": encoding, "data": data}
 
 
 # Shared by the capability viewer and the authenticated recorder sidebar.

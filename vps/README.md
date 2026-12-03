@@ -110,3 +110,32 @@ Run `rpa-sandbox sandbox dispose YOUR_SANDBOX_UUID --confirm` only when permanen
 CPU is the default. Operators can set `isolated_graphics` to `mesa` or `nvidia` in an isolated environment. Agents can request the enabled mode using `rpa_sandbox_start` with their existing UUID/token. Stop the current container before switching modes. Container home volumes are separate per mode; the workspace UUID and token stay the same. Status `allowed_modes` lists requestable modes, not proof of device acceleration.
 
 On native Linux, Docker selects NVIDIA GPUs via CDI UUID, and Podman uses CDI as well. The engine must be able to resolve the NVIDIA CDI device on its host. Windows and WSL keep Docker's existing GPU device-request path.
+
+## Optional MCP file exchange
+
+In a private managed-sandbox profile under `environments`, set `"allow_files": true`
+and restart the gateway using your normal deployment procedure. Existing profiles
+do not gain the tool automatically. Fixed VNC/replay-only profiles do not expose it.
+Use the same authenticated endpoint with local loopback HTTP or your existing private
+HTTPS proxy; do not expose plain HTTP to a LAN or the internet. In the desktop app,
+`RPA_MCP_ALLOW_FILES=1` is an operator opt-in for the isolated Linux/macOS HTTP profile.
+The VS Code local stdio provider uses its trusted workspace grant instead.
+
+Once `rpa_sandbox_files` appears in the client's tools, send a small test file and
+download it back. The private profile requires both the HTTP Bearer and the selected
+sandbox UUID/token. Transfers are restricted to `Home → RPA Exchange`, do not
+overwrite, and do not execute the file. MCP transfers up to 64 KiB per file; the
+noVNC Files panel is the alternative for large files. Native Windows fixed-target
+HTTP does not provide this managed-volume feature.
+
+### Optional guest Java run
+
+Separate operator permission: set `"allow_guest_dev": true` in the private
+profile (or `RPA_MCP_ALLOW_GUEST_DEV=1` for the isolated desktop gateway).
+For private standalone stdio use `RPA_ISOLATED_GUEST_DEV=1`. This exposes
+only `rpa_sandbox_dev_run` with `action=run_java_source` and the sandbox ID/token,
+not a shell or user-supplied host command. It reads `Hello.java` from that sandbox's
+RPA Exchange; provision a JDK inside the guest separately. Running source gives
+it the guest user's existing filesystem and network permissions. Enable it only
+for approved code and dedicated private sandboxes. Take Over blocks new launches,
+but does not terminate already-started guest processes.

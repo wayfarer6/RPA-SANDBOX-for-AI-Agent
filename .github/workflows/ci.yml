@@ -52,6 +52,13 @@ jobs:
           unzip -p dist/rpa-sandbox.vsix extension/isolated_sandboxes.js | cmp - integrations/rpa-mcp/isolated_sandboxes.js
           unzip -p dist/rpa-sandbox.vsix extension/run_history.js | cmp - integrations/rpa-mcp/run_history.js
           unzip -tq dist/rpa-sandbox.mcpb
+          unzip -p dist/rpa-sandbox.mcpb server/guest_dev_runner.py | cmp - integrations/rpa-mcp/guest_dev_runner.py
+          unzip -p dist/rpa-sandbox.vsix extension/server/guest_dev_runner.py | cmp - integrations/rpa-mcp/guest_dev_runner.py
+          mcp_stage=$(mktemp -d /tmp/rpa-mcp-ci.XXXXXX)
+          trap 'rm -rf -- "$mcp_stage"' EXIT
+          unzip -q dist/rpa-sandbox.vsix 'extension/server/*' -d "$mcp_stage"
+          RPA_TEST_SERVER="$mcp_stage/extension/server/server.py" "$RUNNER_TEMP/source-checks/bin/python" \
+            -m unittest discover -s tests -p 'test_mcp_*.py'
           unzip -p dist/rpa-sandbox.mcpb server/isolated.py | cmp - integrations/rpa-mcp/isolated.py
           unzip -p dist/rpa-sandbox.mcpb server/human_control.py | cmp - integrations/rpa-mcp/human_control.py
           unzip -p dist/rpa-sandbox.vsix extension/server/human_control.py | cmp - integrations/rpa-mcp/human_control.py

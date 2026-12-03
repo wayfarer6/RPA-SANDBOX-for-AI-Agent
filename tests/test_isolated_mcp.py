@@ -39,6 +39,25 @@ class IsolatedIntegration(unittest.TestCase):
         self.addCleanup(client.close)
         return client
 
+    def test_operator_start_uses_authenticated_dispatch_without_returning_token(self):
+        from unittest.mock import Mock, patch
+        with patch.object(sys, "path", [str(self.entrypoint.parent), *sys.path]):
+            from isolated import Isolated, START, tool_result
+        service = object.__new__(Isolated)
+        token = "S" * 43
+        identifier = "40000000-4000-4000-8000-000000000001"
+        service.operator_show = Mock(return_value={"sandbox_token": token})
+        service.dispatch = Mock(return_value=tool_result({"status": "running", "extra": token}))
+        self.assertEqual(service.operator_start(identifier), {"sandbox_id": identifier, "status": "running"})
+        service.operator_show.assert_called_once_with(identifier, include_token=True)
+        params = service.dispatch.call_args.args[0]["params"]
+        self.assertEqual(params, {"name": START, "arguments": {
+            "sandbox_id": identifier, "sandbox_token": token, "action": "start",
+        }})
+        service.dispatch.return_value = tool_result({"error": "USER_TAKEOVER_ACTIVE"}, failed=True)
+        with self.assertRaisesRegex(ValueError, "Could not start"):
+            service.operator_start(identifier)
+
     def test_worker_failure_does_not_replay_and_next_request_recovers(self):
         from unittest.mock import Mock, patch
         root = Path(self.tmp.name).resolve() / "worker-recovery"
@@ -82,9 +101,29 @@ class IsolatedIntegration(unittest.TestCase):
         self.addCleanup(client.close)
         tools = {tool["name"] for tool in client.request("tools/list", {})["result"]["tools"]}
         self.assertIn("rpa_list_workflows", tools)
-        self.assertFalse(any(name.startswith("rpa_sandbox_") for name in tools))
-        self.assertTrue(client.tool("rpa_sandbox_start")["result"]["isError"])
+        if os.name == "posix":
+            self.assertIn("rpa_sandbox_files", tools)
+        else:
+            self.assertNotIn("rpa_sandbox_files", tools)
+        forbidden = {
+            "rpa_sandbox_status": {},
+            "rpa_sandbox_start": {"action": "allocate", "agent_name": "unauthenticated"},
+            "rpa_sandbox_stop": {},
+            "rpa_sandbox_remove": {"confirm": True},
+            "rpa_sandbox_create": {},
+            "rpa_sandbox_dispose": {"confirm": True},
+            "rpa_sandbox_remover": {"confirm": True},
+            "rpa_sandbox_list": {},
+            "rpa_sandbox_show": {"include_token": True},
+            "rpa_sandbox_dev_run": {"command": "true"},
+        }
+        self.assertTrue(tools.isdisjoint(forbidden))
+        for name, arguments in forbidden.items():
+            with self.subTest(tool=name):
+                self.assertTrue(client.tool(name, arguments)["result"]["isError"])
         self.assertFalse((workspace / "sandbox").exists())
+        self.assertFalse((workspace / "sandboxes").exists())
+        self.assertFalse((workspace / "operator-tokens").exists())
 
     def operator(self, root, *args):
         command = [sys.executable, self.entrypoint.with_name("isolated.py"), "--root", str(root), *args]

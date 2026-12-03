@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "rpa-sandbox",
   "display_name": "RPA Sandbox",
-  "version": "0.1.46",
+  "version": "0.1.47",
   "license": "MIT",
   "description": "Inspect and replay recorded RPA workflows through an existing VNC server.",
   "author": {
@@ -39,6 +39,14 @@
     }
   },
   "tools": [
+    {
+      "name": "rpa_sandbox_files",
+      "description": "List, upload or download small files in an authorized running managed sandbox's RPA Exchange folder on macOS or Linux."
+    },
+    {
+      "name": "rpa_sandbox_dev_run",
+      "description": "Optional isolated server profile only: run authorized Hello.java in your own managed guest. Not enabled by installing this bundle."
+    },
     {
       "name": "rpa_list_workflows",
       "description": "List locally recorded workflows."
