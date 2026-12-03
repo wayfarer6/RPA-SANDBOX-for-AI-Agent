@@ -76,6 +76,10 @@ finally:
 class WindowsUpstream:
     """Bounded Streamable HTTP-to-stdio adapter for Windows anonymous pipes."""
 
+    # The shared HTTP request parser calls this deadline helper before opening
+    # an upstream session. Keep the same timeout on Windows anonymous pipes.
+    remaining = staticmethod(module.Upstream.remaining)
+
     def __init__(self, profile, temporary_directory):
         import subprocess
         from queue import Queue
