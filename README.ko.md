@@ -15,7 +15,7 @@ VS Code에서 처음 설정하는 과정부터 실제 Podman 데스크톱에 연
 ## 메모장에 한 줄 쓰기부터
 
 1. **RPA Sandbox를 설치하세요.** [VS Code 확장](https://marketplace.visualstudio.com/items?itemName=wayfarer6.rpa-sandbox)이나 [독립 데스크톱 앱](docs/quick-start-desktop.ko.md)을 사용할 수 있어요. VS Code에서는 본인이 관리하는 로컬 폴더를 열고 RPA Sandbox 모니터 아이콘을 누릅니다. 안 보이면 **…** 메뉴를 보세요.
-2. **연습용 데스크톱을 연결하세요.** VS Code 명령 팔레트에서 **RPA Sandbox: How to Use**를 엽니다. Welcome 안내에서 **Create Python Environment**, **Install Required Python Packages**를 차례대로 누르세요. Docker 또는 Podman을 켠 뒤 **Sandboxes**의 **+**를 눌러 엔진을 고르고 **Create & Start**를 선택합니다. 처음 빌드는 몇 분 걸릴 수 있어요. 이미 VNC 데스크톱이 있다면 **Configure VNC Target**을 사용하세요.
+2. **연습용 데스크톱을 연결하세요.** VS Code 명령 팔레트에서 **RPA Sandbox: How to Use**를 엽니다. Welcome 안내에서 **Create Python Environment**, **Install Required Python Packages**를 차례대로 누르세요. Docker 또는 Podman을 켠 뒤 **Setup & Diagnostics → Start Workspace Container**를 선택하세요. Windows에서는 엔진을 Linux 컨테이너 모드로 실행합니다. 처음 빌드는 몇 분 걸릴 수 있어요. 영상은 macOS의 별도 에이전트용 샌드박스 생성 경로인 **Sandboxes → + → Create & Start**를 보여줍니다. 이미 VNC 데스크톱이 있다면 **Configure VNC Target**을 사용하세요.
 3. **한 줄을 녹화하고 재생하세요.** **Recorder Studio**에서 **Focus → Take Over**를 누르고, 게스트의 빈 메모장을 엽니다. 한 줄을 입력하며 녹화한 뒤 **Stop & Review → Save Workflow**로 저장하세요. 다시 빈 문서에서 **Test Replay… → Open Replay Console**을 열고 저장한 워크플로를 골라 **Run Workflow**를 누릅니다. 메모장에 문장이 입력됐는지 화면으로 확인하세요. [캡처가 있는 사용법](docs/guide.ko.md#recorder-studio)에서 각 단계를 볼 수 있어요.
 
 ![실제로 연결된 Podman 데스크톱 네 개가 표시된 읽기 전용 Recorder Studio 그리드](docs/media/recorder-studio-grid.jpg)
