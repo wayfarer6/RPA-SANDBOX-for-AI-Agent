@@ -4,6 +4,13 @@
 
 Use this personal workspace on Linux or macOS. Install on the machine that runs the OpenBot agent. Python 3.12 and Git are sufficient for the discovery check. For token-based isolation use the [desktop guide](openbot-local.en.md) instead. This launcher runs with your OS permissions and can expose replay, screen and container controls. Only connect trusted agents.
 
+| 목적 · Goal | 방식 · Connection |
+| --- | --- |
+| 직접 시연 · Manual recording | [전용 ACP 에이전트 / Dedicated recorder](../../../integrations/openbot-recorder/README.md) |
+| 로컬 작업 조회 및 재생 · Local workflow tools | MCP over stdio · 아래 설치 절차 / Steps below |
+| 데스크톱 앱 연결 · Desktop app over HTTP | [한국어](openbot-local.ko.md) · [English](openbot-local.en.md) |
+| 에이전트별 격리 · Private sandboxes | [한국어](../../sandbox/isolated-sandboxes.ko.md) · [English](../../sandbox/isolated-sandboxes.en.md) |
+
 ## Install and verify before connecting
 
 From a reviewed checkout, run the following in the repository root.
@@ -38,4 +45,4 @@ python3 -m venv "$HOME/.local/share/rpa-sandbox/web-env"
 
 Set RPA_VNC_HOST and RPA_VNC_PORT on the MCP server to the intended VNC guest (default 127.0.0.1 port 5900). Reconnect the server. Say “내가 만들게” or “I'll demonstrate.” The agent should call `rpa_record_start` with `open_browser=true`. The recorder opens on the host, which may be a different computer from your chat. If a model only describes the tool, invoke it directly with that argument and check the trace. The recording begins when the tool starts. Keep the session alive until you stop. Only interact inside its VNC view. Never enter secrets as plain text, publish the private session link or share a desktop with an untrusted agent.
 
-웹 레코더는 에이전트가 실행되는 컴퓨터에서 열립니다. 위 명령으로 웹 구성 요소를 설치한 뒤 녹화할 VNC 화면을 연결하세요. “내가 만들게”라고 말하면 에이전트가 녹화 창을 엽니다. 그 안에서 클릭과 입력을 보여 주고 완료되면 녹화를 중지하세요. 본인 컴퓨터의 다른 창은 녹화되지 않습니다. 비밀번호는 일반 키 입력으로 남기지 마세요.
+웹 레코더는 에이전트가 실행되는 컴퓨터에서 열립니다. 위 명령으로 웹 구성 요소를 설치한 뒤 녹화할 VNC 화면을 연결하세요. 일반 MCP 대화에서는 모델이 `rpa_record_start`를 `open_browser=true`로 호출했는지 도구 기록을 확인하세요. 모델 판단 없이 “내가 만들께”를 처리하려면 [녹화 전용 에이전트](../../../integrations/openbot-recorder/README.md)를 선택하세요. 그 안에서 클릭과 입력을 보여 주고 완료되면 녹화를 중지하세요. 본인 컴퓨터의 다른 창은 녹화되지 않습니다. 비밀번호는 일반 키 입력으로 남기지 마세요.

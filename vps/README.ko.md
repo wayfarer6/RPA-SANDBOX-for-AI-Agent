@@ -6,6 +6,8 @@
 
 Linux VPS에서 일반 사용자로 실행하세요. 스크립트를 먼저 파일로 저장하고 확인한 뒤 설치합니다.
 
+아래 주소는 VPS 설치 스크립트와 체크섬이 일치하는 버전으로 고정했습니다. VSIX와 MCPB는 [별도 설치 안내](../docs/quickstart.ko.md)를 따르세요.
+
 ```sh
 curl -fsSLo rpa-sandbox-install.sh \
   https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/v0.5.45/vps/quick-install.sh

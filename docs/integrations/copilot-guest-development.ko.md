@@ -1,6 +1,6 @@
 # VS Code Copilot과 RPA Sandbox로 Java 예제 실행하기
 
-VS Code 확장 **0.5.45**로 워크스페이스를 설정하고 로컬 파일을 교환할 수 있습니다. Java 예제는 릴리즈 **v0.5.45**의 별도 사설 MCP 게이트웨이 프로필을 사용합니다. 확장의 자동 로컬 연결에서는 게스트 Java 실행이 활성화되지 않습니다.
+VS Code 확장 **0.5.46**로 워크스페이스를 설정하고 로컬 파일을 교환할 수 있습니다. Java 예제는 [자체 호스팅 안내](../../vps/README.ko.md)에 따라 별도로 구성한 사설 MCP 게이트웨이 프로필을 사용합니다. 확장의 자동 로컬 연결에서는 게스트 Java 실행이 활성화되지 않습니다.
 
 1. VS Code에서 새 폴더를 **File → Open Folder…**로 엽니다. 빈 창에서는 로컬 MCP가 등록되지 않습니다.
 2. 명령 팔레트에서 **RPA Sandbox: How to Use**를 열고, Welcome에서 **Create Python Environment**, **Install Required Python Packages**를 차례대로 누릅니다. [VSIX 빠른 시작](../quick-start-vsix.ko.md)을 참고하세요.

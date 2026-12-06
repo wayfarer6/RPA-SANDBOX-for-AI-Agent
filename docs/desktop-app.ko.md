@@ -8,7 +8,7 @@
 
 ## 설치와 첫 실행
 
-[프로젝트 README](../README.ko.md)에서 데스크톱 릴리스와 운영체제에 맞는 MSI, AppImage, DMG를 선택합니다. Python과 데스크톱 레코더의 Tkinter 설치는 [운영체제별 안내](quickstart.ko.md)에 따르세요. Linux에서는 내려받은 AppImage에 실행 권한을 부여한 뒤 엽니다.
+[Desktop 0.1.19 설치 파일](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.19)에서 macOS용 DMG를 선택하세요. macOS와 구형 앱의 Python 및 Tkinter 준비 과정은 [운영체제별 안내](quickstart.ko.md)를 참고하세요. Windows와 Linux의 현재 설치본은 [Electron 빠른 시작](quick-start-desktop.ko.md)을 따르세요.
 
 1. **Home → Quick Start**에서 **Create an Ubuntu Sandbox** 또는 **Connect an Existing Desktop**을 고릅니다. 두 방식 모두 [첫 녹화 안내](quick-start-desktop.ko.md)에 있습니다.
 2. **Settings & Diagnostics → General**에서 작업 폴더와 녹화 폴더를 선택합니다. 필요하면 **Set Up Environment**로 작업 폴더의 `.venv`에 Python 패키지를 준비합니다. 기존 데스크톱은 **Advanced**에서 VNC 주소를 넣고 **Save and Test**를 누릅니다. 비밀번호는 현재 앱 세션에서만 사용합니다. 점검은 연결 여부를, 화면을 실제로 열 때는 인증도 확인합니다.
