@@ -1,6 +1,6 @@
 # RPA Sandbox
 
-[한국어](README.ko.md) · [Downloads](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases) · [Documentation](docs/README.md) · [Examples](examples/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[한국어](README.ko.md) · [Choose a download](docs/quickstart.en.md) · [All releases](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases) · [Documentation](docs/README.md) · [Examples](examples/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 Show RPA Sandbox how to complete a task by clicking and typing inside a sandbox desktop. Save the steps, review them and replay them later. Your first recording needs no AI account.
 
@@ -10,7 +10,7 @@ Show RPA Sandbox how to complete a task by clicking and typing inside a sandbox 
 | Say “Start recording” in OpenBot | [Install the dedicated recorder agent](integrations/openbot-recorder/README.md) |
 | Give an AI agent access to saved workflows | [Connect OpenBot over MCP](docs/integrations/openbot/README.md) · [Isolated sandboxes](docs/sandbox/isolated-sandboxes.en.md) |
 
-**[Watch the 28-second VS Code Quick Start](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)**
+**[VS Code quick start · 28 seconds · v0.5.45](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)**
 
 See a fresh VS Code setup connect to a real Podman desktop, then take control inside Recorder Studio.
 

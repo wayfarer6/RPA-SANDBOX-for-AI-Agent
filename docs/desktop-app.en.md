@@ -8,7 +8,7 @@ The desktop app works on its own. Use [VS Code Quick Start](quick-start-vsix.en.
 
 ## Install and start
 
-Choose a Desktop release and its MSI, AppImage, or DMG in the [project README](../README.md). Follow the [platform setup](quickstart.en.md) for Python and the desktop recorder’s Tkinter prerequisites. On Linux, make the downloaded AppImage executable before opening it.
+Download the macOS DMG from [Desktop 0.1.19](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.19). See [platform setup](quickstart.en.md) for the Python and Tk requirements of macOS and legacy builds. For current Windows and Linux packages, use the [Electron quick start](quick-start-desktop.en.md).
 
 1. Open **Home → Quick Start** and choose **Create an Ubuntu Sandbox** or **Connect an Existing Desktop**. The [first-recording guide](quick-start-desktop.en.md) walks through both.
 2. Use **Settings & Diagnostics → General** to choose the workspace and recordings folder. Select **Set Up Environment** when needed. The app prepares Python packages under that workspace’s `.venv`. For an existing desktop, enter the VNC details under **Advanced** and choose **Save and Test**. The password is for the current session; the test checks connectivity, and opening the screen checks authentication.

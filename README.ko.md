@@ -1,6 +1,6 @@
 # RPA Sandbox
 
-[English](README.md) · [다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases) · [문서 목차](docs/README.md) · [예제](examples/README.md) · [기여 안내](CONTRIBUTING.md) · [보안 제보](SECURITY.md)
+[English](README.md) · [설치 파일 선택](docs/quickstart.ko.md) · [전체 릴리즈](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases) · [문서 목차](docs/README.md) · [예제](examples/README.md) · [기여 안내](CONTRIBUTING.md) · [보안 제보](SECURITY.md)
 
 샌드박스 안에서 버튼을 누르고 입력하는 과정을 보여 주세요. RPA Sandbox가 순서를 기록하고 다음에 같은 작업을 재생합니다. 첫 녹화에는 AI 계정이 필요 없습니다.
 
@@ -10,7 +10,7 @@
 | OpenBot에서 “내가 만들께”로 녹화 시작하기 | [전용 녹화 에이전트 설치](integrations/openbot-recorder/README.md) |
 | AI에게 저장한 작업 실행을 맡기기 | [OpenBot MCP 연결](docs/integrations/openbot/README.md) · [격리된 샌드박스](docs/sandbox/isolated-sandboxes.ko.md) |
 
-**[VS Code 빠른 시작 28초 영상 보기](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)**
+**[VS Code 빠른 시작 영상 · 28초 · v0.5.45](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)**
 
 VS Code에서 처음 설정하는 과정부터 실제 Podman 데스크톱에 연결해 Recorder Studio에서 직접 조작하는 모습까지 볼 수 있어요.
 

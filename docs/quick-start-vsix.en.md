@@ -6,7 +6,7 @@ Record one line in a blank text editor inside a test desktop, then replay it. No
 
 ## 1. Install and prepare a workspace
 
-1. Install **RPA Sandbox** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=wayfarer6.rpa-sandbox), or download the [VSIX release asset](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest) and select **Extensions → Install from VSIX…**. Open a trusted local folder you control, then click the **RPA Sandbox** monitor icon in the Activity Bar.
+1. Install **RPA Sandbox** from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=wayfarer6.rpa-sandbox), or download the [VSIX 0.5.46](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.46/rpa-sandbox.vsix) and select **Extensions → Install from VSIX…**. Open a trusted local folder you control, then click the **RPA Sandbox** monitor icon in the Activity Bar.
 2. Under **Setup & Diagnostics**, choose **Create Python Environment**, then **Install Required Python Packages** for noVNC and Robot Framework. Windows uses Python 3.13 (64-bit); Linux and macOS use Python 3.10 or newer. On macOS, install the Xcode Command Line Tools for Apple Vision OCR. Setup may download dependencies or models.
 3. Use **Choose Recordings Folder** to select a folder you control if the workspace has no `sample-rpa` folder.
 

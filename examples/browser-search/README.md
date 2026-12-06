@@ -9,7 +9,7 @@ Selenium, Playwright, DOM, 웹 검색 API, HTTP 직접 요청은 사용하지 �
 ## 실행
 
 1. 전용 게스트에 영어 Firefox 또는 Chromium을 최대화하고 VNC 화면을 **1920×1080 / 100%**로 맞춘다. 개인 프로필 대신 빈 테스트 프로필을 쓴다. 첫 실행 팝업은 미리 닫는다.
-2. [RPA Sandbox v0.5.33](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/v0.5.33) MCPB를 풀고 패키지 안내대로 OCR과 VNC를 준비한다. 스크립트를 RPA Sandbox와 같은 Python 환경에서 실행한다. VNC는 로컬에서 접근 가능해야 한다. 포트가 다르면 `--port`를 지정한다. 인증이 필요하면 RPA Sandbox 설정을 사용한다.
+2. [RPA Sandbox v0.5.46](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/v0.5.46) MCPB를 풀고 패키지 안내대로 OCR과 VNC를 준비한다. 스크립트를 RPA Sandbox와 같은 Python 환경에서 실행한다. VNC는 로컬에서 접근 가능해야 한다. 포트가 다르면 `--port`를 지정한다. 인증이 필요하면 RPA Sandbox 설정을 사용한다.
 3. `BUNDLE`을 위에서 풀어 놓은 MCPB의 절대 경로로 바꾼다.
 
 ```sh

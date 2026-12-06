@@ -6,6 +6,8 @@
 
 On a Linux VPS, save and review the script before running it as your normal user:
 
+The URL below pins the VPS installer to its matching checksum set. For the VSIX and MCPB, see the [client installation guide](../docs/quickstart.en.md).
+
 ```sh
 curl -fsSLo rpa-sandbox-install.sh \
   https://raw.githubusercontent.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/v0.5.45/vps/quick-install.sh

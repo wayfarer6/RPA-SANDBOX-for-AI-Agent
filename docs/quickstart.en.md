@@ -1,69 +1,51 @@
-# Quick Start (English)
+# Choose an installation
 
-[Desktop first recording](quick-start-desktop.en.md) · [VS Code first recording](quick-start-vsix.en.md) · [Self-hosted MCP](../vps/README.md)
+[한국어](quickstart.ko.md) · [Documentation](README.md) · [Self-hosting](../vps/README.md)
+
+## Which file do I need?
+
+| Goal | Download | First step |
+| --- | --- | --- |
+| Record and replay in the desktop app | [Desktop 0.1.19](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/desktop-v0.1.19) | [First desktop recording](quick-start-desktop.en.md) |
+| Review recordings inside VS Code | [VSIX 0.5.46](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.46/rpa-sandbox.vsix) | [VS Code setup](quick-start-vsix.en.md) |
+| Say “Start recording” or “내가 만들께” in OpenBot | [RPA Recorder ZIP](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.46/RPA-Recorder-OpenBot.zip) | [Set up the dedicated ACP agent](../integrations/openbot-recorder/README.md) |
+| Let an AI agent find and run workflows | [MCPB 0.1.48](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.46/rpa-sandbox.mcpb) | Install in a compatible host or [connect OpenBot over MCP](integrations/openbot/README.md) |
+
+Choose one path to start. The dedicated recorder handles direct commands. In a general AI chat the model must choose to call the recording tool.
 
 ## Windows
 
-1. Install [Python 3.13 64-bit](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe), including pip. Install Tcl/Tk for the current standalone Desktop or the legacy Recorder GUI; VS Code Recorder Studio does not use it.
-2. Install the [Microsoft Visual C++ x64 Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe). Its installer may request elevation.
-3. Choose a workspace in the product you use.
-
-| Product | Start here |
-|---|---|
-| Desktop | Install MSI → launch → choose Workspace → Set Up Environment |
-| VSIX | Install VSIX → open a folder → RPA Sandbox → Setup & Diagnostics → Create Python Environment |
-| MCP | Set the bundle Python launcher path and absolute Workspace path → connect MCP |
-
-Windows setup discovers Python 3.13 and uses only the workspace `.venv/Scripts/python.exe`. Incompatible environments are backed up before replacement. MCP requires `RPA_WORKSPACE` and writes setup output to `config/python-setup.log`. Desktop setup logs are in `config/setup.log`.
-
-Historical note: desktop-v0.1.3 / VSIX 0.5.23 / MCP 0.1.26 did not include automatic migration. For those versions, close the app, back up the existing `.venv`, run `py -3.13 -m venv .venv` in the workspace, and retry setup.
+- **Desktop** — The x64 MSI includes Python. Open **Sandboxes** to select a desktop. To reuse recordings from the older app, go to **Settings & Diagnostics → Open Recordings Folder…**.
+- **VS Code and personal MCP** — Install 64-bit Python 3.13 with pip. If runtime DLLs are missing, install the [Visual C++ x64 Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe). Give MCP an absolute workspace path. The first launch prepares the workspace Python environment.
+- **OpenBot recorder** — Extract the entire ZIP to a permanent folder. Run `py -3.13 install.py` there. In **Add a custom ACP agent**, copy the two printed paths into Command and Arguments.
 
 ## macOS
 
-Prepare [Homebrew](https://brew.sh/) and install Python. Keep the Python and Tkinter versions matched if you use the standalone Desktop or the legacy Recorder GUI ([Homebrew formula](https://formulae.brew.sh/formula/python-tk@3.13)).
+Copy the desktop app from the DMG to Applications. For a Homebrew installation, use the commands below. Tk is only needed for the macOS desktop app or legacy GUI.
 
 ```sh
 brew install python@3.13
-xcode-select --install
-# Standalone Desktop or legacy Recorder GUI only:
+command -v python3.13
+# macOS desktop app or legacy GUI only
 brew install python-tk@3.13
 python3.13 -c "import tkinter; print(tkinter.TkVersion)"
 ```
 
-Skip reinstalling Xcode Command Line Tools if already installed. OCR uses Apple Vision.
-
-- **Desktop:** Copy the app from the DMG to Applications → launch → choose Workspace → Set Up Environment.
-- **VSIX:** Open a folder → Setup & Diagnostics → Select Python Interpreter (`python3.13`) → Create Python Environment → Install Required Python Packages. Find the interpreter with `command -v python3.13`.
-- **MCP:** Select `.venv/bin/python` with the required packages and the recordings directory. Set `RPA_WORKSPACE` for container management.
-
-If an existing release cannot find Homebrew Python, launch it explicitly:
-
-```sh
-RPA_DESKTOP_PYTHON="$(brew --prefix python@3.13)/bin/python3.13" "/Applications/RPA Sandbox.app/Contents/MacOS/rpa-sandbox"
-```
+For Apple Vision OCR, install Xcode Command Line Tools with `xcode-select --install` if missing. In VS Code, use **Select Python Interpreter** to select the path printed above.
 
 ## Linux
 
-On Ubuntu / Debian / Linux Mint:
+To launch the x86_64 desktop app, run these commands from the download folder. Python and Tk need no separate installation.
 
 ```sh
-sudo apt update
-sudo apt install python3 python3-venv
-# Standalone Desktop or legacy Recorder GUI only:
-sudo apt install python3-tk
-python3 -c "import tkinter; print(tkinter.TkVersion)"
 chmod +x RPA-Sandbox-linux-x86_64.AppImage
 ./RPA-Sandbox-linux-x86_64.AppImage
 ```
 
-- **Desktop:** Launch the AppImage → choose Workspace → Set Up Environment.
-- **VSIX:** Open a folder → Setup & Diagnostics → Create Python Environment → Install Required Python Packages.
-- **MCP:** Select `.venv/bin/python` with PaddleOCR/PaddlePaddle and other required packages, plus the recordings directory. Set `RPA_WORKSPACE` for container management.
+On Ubuntu or Debian, run `sudo apt install python3 python3-venv` for VS Code or Python agents. Only the legacy GUI needs `python3-tk`. Run the app and Compose as your regular user.
 
-After installing OS packages, run the app and Compose as your current user. Use Python 3.10–3.13.
+## Check the connection
 
-## VNC and containers
-
-For an existing VNC target, enter its host, port and password, then check the connection. Example: `127.0.0.1:5901`. localhost refers to the computer running the app/MCP.
-
-For containers, prepare Docker or Podman with Compose, then use desktop Sandbox Setup or the VS Code Welcome Start Workspace Container step. MCP exposes `rpa_sandbox_start`. The container runs Ubuntu GUI; connect to a VNC server or hypervisor VNC to control an external Windows desktop.
+1. Check the host, port and credentials of your VNC target. Loopback (`127.0.0.1`) refers to the machine running the app or agent. If you need a desktop, prepare Docker or Podman with Compose and choose **Start Sandbox…** in Desktop or **Start Workspace Container** in VS Code.
+2. Set the guest to **1920 × 1080** at **100%** and recorder scale **1.0**. Try typing a test sentence into a blank editor. Keep passwords out of recorded keystrokes.
+3. Stop and review the saved steps. For an MCP connection check, call only `rpa_list_workflows`. An empty list is normal for a new library. Get approval before replay.

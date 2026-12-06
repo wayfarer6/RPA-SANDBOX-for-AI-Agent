@@ -22,7 +22,7 @@ You can get started without npm or the Codex CLI. RPA Sandbox manages recordings
 Use this option with **an AI app that can run a local MCP server**. You do not need Tailscale.
 
 1. In RPA Sandbox Welcome, choose **MCP Server → Start Server**.
-2. Choose **Copy MCP Client JSON**. Paste it into the local MCP settings or configuration supported by your AI app. If your client instead supports installing an MCPB file, you can use the [existing MCPB bundle](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/v0.5.34). Pick one method.
+2. Choose **Copy MCP Client JSON**. Paste it into the local MCP settings or configuration supported by your AI app. If your client instead supports installing an MCPB file, you can use the [MCPB 0.1.48 bundle](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/v0.5.46). Pick one method.
 3. If you used the desktop app's connection settings, leave Welcome open and its MCP server running while you test.
 
 The desktop connection uses local **stdio**. No server URL, bearer token, or network port is needed.

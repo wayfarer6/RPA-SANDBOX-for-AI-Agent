@@ -22,7 +22,7 @@ Rakazo API·워커 → 허용된 전용 STDIO 실행 명령 → Unix 소켓 → 
 mkdir -p bundle ipc recordings workspaces/default
 chmod 0755 setup/rpa-mcp-relay
 repo=wayfarer6/RPA-SANDBOX-for-AI-Agent
-tag=v0.5.34
+tag=v0.5.46
 curl -fsSL "https://api.github.com/repos/$repo/releases/tags/$tag" -o release.json
 curl -fsSL "https://github.com/$repo/releases/download/$tag/rpa-sandbox.mcpb" -o rpa-sandbox.mcpb
 sha=$(python3 -c 'import json; print(next(a["digest"] for a in json.load(open("release.json"))["assets"] if a["name"] == "rpa-sandbox.mcpb").removeprefix("sha256:"))')

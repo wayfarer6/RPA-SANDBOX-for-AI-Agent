@@ -1,6 +1,6 @@
 # Use VS Code Copilot to run a Java sample in RPA Sandbox
 
-Use VS Code extension **0.5.45** for workspace setup and local file exchange. For the Java example, use a separate private MCP gateway profile from release **v0.5.45**. The extension's automatic local connection does not enable guest Java.
+Use VS Code extension **0.5.46** for workspace setup and local file exchange. For the Java example, use a separate [private MCP gateway profile](../../vps/README.md). The extension's automatic local connection does not enable guest Java.
 
 ## Prepare the workspace
 

@@ -6,7 +6,7 @@
 
 ## 1. 확장을 설치하고 작업 폴더 준비하기
 
-1. [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=wayfarer6.rpa-sandbox)에서 **RPA Sandbox**를 설치합니다. [릴리스의 VSIX 파일](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/latest)을 내려받았다면 **Extensions → Install from VSIX…**로 설치할 수도 있어요. 본인이 관리하는 신뢰할 수 있는 로컬 폴더를 열고 왼쪽 Activity Bar의 **RPA Sandbox** 모니터 아이콘을 누릅니다.
+1. [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=wayfarer6.rpa-sandbox)에서 **RPA Sandbox**를 설치합니다. [VSIX 0.5.46](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.46/rpa-sandbox.vsix)을 내려받았다면 **Extensions → Install from VSIX…**로 설치할 수도 있어요. 본인이 관리하는 신뢰할 수 있는 로컬 폴더를 열고 왼쪽 Activity Bar의 **RPA Sandbox** 모니터 아이콘을 누릅니다.
 2. **Setup & Diagnostics**에서 **Create Python Environment**를 실행한 다음 **Install Required Python Packages**로 noVNC와 Robot Framework를 준비합니다. Windows는 Python 3.13(64비트), Linux와 macOS는 Python 3.10 이상을 사용합니다. macOS에서 Apple Vision OCR을 사용하려면 Xcode Command Line Tools가 필요해요. 첫 설정에서 패키지나 모델을 내려받을 수 있습니다.
 3. 작업 폴더에 `sample-rpa`가 없다면 **Choose Recordings Folder**에서 본인이 관리하는 녹화 폴더를 선택합니다.
 
