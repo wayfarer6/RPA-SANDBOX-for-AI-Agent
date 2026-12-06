@@ -1,0 +1,26 @@
+# OpenBot with a local RPA Sandbox server
+
+Use this personal workspace on Linux or macOS. Install on the machine that runs the OpenBot agent. Python 3.12 and Git are sufficient for the discovery check. For token-based isolation use the [desktop guide](../../openbot-local.en.md) instead. This launcher runs with your OS permissions and can expose replay, screen and container controls. Only connect trusted agents.
+
+## Install and verify before connecting
+
+From a reviewed checkout, run the following in the repository root.
+
+```sh
+sh integrations/rpa-mcp/install-openbot.sh
+printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"rpa_list_workflows","arguments":{}}}' | ~/.local/bin/rpa-sandbox-mcp
+```
+
+Expect `isError: false` and an empty workflows list for a new installation. No desktop, Docker service or model is required for this check. The installer copies the server into a version-specific directory under ~/.local/share/rpa-sandbox and refuses to replace an existing launcher.
+
+## Connect
+
+1. In OpenBot, open Marketplace → Apps. If RPA Sandbox is listed, connect it. Otherwise add a custom stdio server named `rpa_sandbox`. Use the absolute path printed by the installer as the command. Leave arguments and credentials empty.
+2. Test the connection and restrict access to the intended agent. Ask it to call only `rpa_list_workflows` and report the count. Check the tool trace before trusting the answer.
+3. For existing recordings, set RPA_RECORDINGS_DIR in the server environment to an absolute, trusted recordings directory. The default is ~/.local/share/rpa-sandbox/recordings. Review recorded code and the VNC target before authorizing replay. See the [recorder guide](../../guide.en.md) for setup.
+
+If the command is missing, check the host user, executable bit and Python PATH. To upgrade, disconnect the app, move the old launcher aside, repeat installation and retest. To uninstall, disconnect the app and remove only the installed launcher and the server directory it names. Keep recordings.
+
+## 한국어 빠른 확인
+
+OpenBot 에이전트가 실행되는 컴퓨터에서 위 설치 명령을 실행하세요. 앱 목록에 없으면 사용자 지정 stdio 서버를 추가하고 설치 결과에 나온 절대 경로를 입력하세요. 새 작업 공간에서는 목록이 비어 있으면 정상입니다. 신뢰하는 에이전트에만 권한을 주고 도구 호출 기록에서 목록 조회를 확인하세요. 화면 제어와 재생은 별도 승인이 필요하도록 운영하세요. [UUID와 토큰을 이용한 격리 설정](../../openbot-local.ko.md)도 참고하세요.

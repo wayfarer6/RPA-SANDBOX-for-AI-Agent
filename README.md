@@ -6,6 +6,8 @@ RPA (robotic process automation) records a desktop task as clicks and keystrokes
 
 [한국어](README.ko.md) · [VS Code Quick Start](docs/quick-start-vsix.en.md) · [Desktop Quick Start](docs/quick-start-desktop.en.md) · [Downloads](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases)
 
+[OpenBot local server](docs/integrations/openbot/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 **[Watch the 28-second VS Code Quick Start](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)**
 
 See a fresh VS Code setup connect to a real Podman desktop, then take control inside Recorder Studio.

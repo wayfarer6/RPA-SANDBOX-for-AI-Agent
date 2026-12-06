@@ -6,6 +6,8 @@ RPA는 데스크톱에서 했던 클릭과 키 입력을 녹화해 같은 작업
 
 [English](README.md) · [VS Code 빠른 시작](docs/quick-start-vsix.ko.md) · [데스크톱 앱 빠른 시작](docs/quick-start-desktop.ko.md) · [다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases)
 
+[OpenBot 로컬 서버](docs/integrations/openbot/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 **[VS Code 빠른 시작 28초 영상 보기](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)**
 
 VS Code에서 처음 설정하는 과정부터 실제 Podman 데스크톱에 연결해 Recorder Studio에서 직접 조작하는 모습까지 볼 수 있어요.
