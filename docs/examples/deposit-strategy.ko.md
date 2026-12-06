@@ -2,13 +2,13 @@
 
 [English](deposit-strategy.en.md) · [두 은행 데모](banking-agents.ko.md)
 
-[한국어 설명 영상](media/deposit-strategy/demo.ko.mp4) · [한국어 자막](media/deposit-strategy/demo.ko.srt) · [Multi-View 전체 녹화](media/deposit-strategy/multiview-full.mp4)
+[한국어 설명 영상](../media/deposit-strategy/demo.ko.mp4) · [한국어 자막](../media/deposit-strategy/demo.ko.srt) · [Multi-View 전체 녹화](../media/deposit-strategy/multiview-full.mp4)
 
 은행의 주요 조작부를 가리지 않도록 화면 하단에 작은 설명 자막을 넣었습니다. 편집 영상은 실제 Multi-View 장면과 표시된 증거 스크린샷을 사용하며, 전체 녹화에는 OCR 대기와 화면 보정도 포함됩니다.
 
 에이전트는 화면의 금리표, 계좌 명의와 유동성 조건을 확인하고 계산한 뒤 RPA Sandbox로 가상 은행 거래를 실행합니다. 표시 금리가 높다는 이유만으로 이동하지 않습니다. 중도해지 이자, 포기하는 계약 이자, 수수료, 최소 가입금액, 자금이 필요한 날짜를 함께 비교합니다.
 
-![RPA Sandbox Multi-View에서 확인한 두 개인 은행 화면](media/deposit-strategy/multiview.png)
+![RPA Sandbox Multi-View에서 확인한 두 개인 은행 화면](../media/deposit-strategy/multiview.png)
 
 ## 상황 A: 당일 가입한 예금을 더 유리한 상품으로 이동
 
@@ -18,23 +18,23 @@
 
 진행 순서는 금리와 양쪽 명의 확인 → 기존 예금 준비 → 실제 해지 견적 확인 → 이동 판단 → 한 번만 해지 → 원금 이체 → 입금 확인 → 새 예금 가입 → 계약 및 양쪽 잔액 검증입니다. 새 예금 이자는 만기 예상액이며, 가입 즉시 벌어들인 수익이 아닙니다.
 
-![원금·실시간 이자 계산·예상 만기이자를 확인한 기존 예금 가입 화면](media/deposit-strategy/source-deposit-review.png)
+![원금·실시간 이자 계산·예상 만기이자를 확인한 기존 예금 가입 화면](../media/deposit-strategy/source-deposit-review.png)
 
-![도착 은행 화면에서 확인한 예금 금리와 상품 조건](media/deposit-strategy/destination-rates.png)
+![도착 은행 화면에서 확인한 예금 금리와 상품 조건](../media/deposit-strategy/destination-rates.png)
 
-![실제 중도해지 견적: 지급이자 0원, 예상 지급액 100만 원](media/deposit-strategy/source-early-redemption-quote.png)
+![실제 중도해지 견적: 지급이자 0원, 예상 지급액 100만 원](../media/deposit-strategy/source-early-redemption-quote.png)
 
 이체 영수증 ID는 **ac995d0c-e8b3b27a**입니다. 도착 은행에서도 재예치 전 잔액 **4,250,000원**을 독립적으로 확인했습니다.
 
-![같은 명의 계좌로 이체한 영수증](media/deposit-strategy/transfer-complete.png)
+![같은 명의 계좌로 이체한 영수증](../media/deposit-strategy/transfer-complete.png)
 
-![같은 달력 만기일과 예상 이자 32,000원을 확인한 새 예금 가입 화면](media/deposit-strategy/new-deposit-review.png)
+![같은 달력 만기일과 예상 이자 32,000원을 확인한 새 예금 가입 화면](../media/deposit-strategy/new-deposit-review.png)
 
 새 유지 중인 계약은 **44a91adb-d3f374c9**이며, 원금 100만 원·연 3.2%·실시간 이자 계산·표시 만기일 2027년 11월 30일입니다. 최종 입출금 잔액은 Gildong **4,125,000원**, RPA **3,250,000원**입니다. 새 예금 100만 원을 합하면 원금 총액이 보존됩니다. 예상 개선액 3,000원을 이미 벌었다는 뜻은 아닙니다.
 
-![새 예금 가입 영수증](media/deposit-strategy/new-deposit-opened.png)
+![새 예금 가입 영수증](../media/deposit-strategy/new-deposit-opened.png)
 
-![실제 은행 화면에서 확인한 새 예금 유지 상태](media/deposit-strategy/new-contract.ko.png)
+![실제 은행 화면에서 확인한 새 예금 유지 상태](../media/deposit-strategy/new-contract.ko.png)
 
 ## 상황 B: 오래 보유한 예금은 유지
 
@@ -50,7 +50,7 @@
 
 결론은 **유지(KEEP)**입니다. 계산용 사례이거나 KEEP인 판단 결과로는 실제 거래 드라이버를 실행할 수 없습니다.
 
-![실제 VNC 화면에서 확인한 한·영 판단 설명 페이지](media/deposit-strategy/decision.ko.png)
+![실제 VNC 화면에서 확인한 한·영 판단 설명 페이지](../media/deposit-strategy/decision.ko.png)
 
 ## 에이전트와 자동화의 역할
 
@@ -65,7 +65,7 @@ python3 examples/gildong-bank/strategy/planner.py \
   examples/gildong-bank/strategy/case-hold.json --output /tmp/decision-hold.json
 ```
 
-VM 설정과 Windows 게스트의 별도 라이선스 안내는 [Windows·VirtualBox·VNC 가이드](windows-virtualbox-vnc.ko.md)를 참고하세요.
+VM 설정과 Windows 게스트의 별도 라이선스 안내는 [Windows·VirtualBox·VNC 가이드](../sandbox/windows-virtualbox-vnc.ko.md)를 참고하세요.
 
 양쪽 은행 포트의 `/deposit_strategy.html?lang=ko`에서 읽기 전용 한·영 판단 설명을 볼 수 있습니다. 저장된 사례 파일에서 숫자를 생성하며, 다음 명령으로 다시 만들 수 있습니다.
 

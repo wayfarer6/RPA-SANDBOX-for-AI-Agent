@@ -1,6 +1,6 @@
 # AltoroJ 모의 은행 컬렉션
 
-[English](README.md) · [데스크톱 이체 영상](../../docs/media/altoroj-collection.mp4) · [Robot Framework 설치 영상](../../docs/media/robot-vnc-setup.mp4)
+[English](README.md) · [데스크톱 이체 영상](../../docs/media/altoroj/altoroj-collection.mp4) · [Robot Framework 설치 영상](../../docs/media/sandbox/robot-vnc-setup.mp4)
 
 에이전트가 고객용 화면에서 이체를 준비하고, 승인을 기다렸다가 돈이 어느 계좌로 이동했는지 검증하는 예제입니다. **AltoroJ | Banking**에는 재생 스크립트 4개가 있고, **AltoroJ | Onboarding**은 데모 고객과 두 계좌를 만듭니다. 로그인은 레코더의 VNC 키 입력과 좌표 클릭으로 실행합니다. 계좌 생성·잔액 조회·이체는 WebDriver로 조작하고, 렌더링된 잔액과 완료 문구를 RPA Sandbox OCR로 확인합니다. VNC로 같은 화면을 볼 수 있습니다. AltoroJ 자체에도 REST API가 있지만 이 예제의 고객·이체 작업은 웹 화면에서 수행합니다. [AltoroJ 원본](https://github.com/HCL-TECH-SOFTWARE/AltoroJ)
 
@@ -11,7 +11,7 @@
 | 이체 준비 | 출금·입금 계좌 번호와 현재 잔액, 금액을 확인합니다. 폼에 입력한 채 멈춥니다. |
 | 제출과 대조 | 승인된 폼을 한 번 제출하고 완료 문구, 양쪽 잔액 변화, 새 거래 ID 두 개를 확인합니다. |
 
-![실제 데모 고객의 거래 내역에서 확인한 출금·입금 쌍](../../docs/media/altoroj-history.png)
+![실제 데모 고객의 거래 내역에서 확인한 출금·입금 쌍](../../docs/media/altoroj/altoroj-history.png)
 
 ## macOS에서 실습 환경 시작
 

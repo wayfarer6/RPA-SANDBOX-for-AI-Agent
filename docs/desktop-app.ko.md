@@ -21,13 +21,13 @@
 
 - **Agent Connection → On this computer**는 네트워크 주소를 공개하지 않고 로컬 stdio를 제공합니다. **Start Server**를 누른 뒤 **Copy Codex Configuration** 또는 **Copy MCP Client JSON**을 사용합니다. 앱과 서버를 켜 두고 연결한 클라이언트에서 도구 목록을 확인하세요.
 - **Agent Connection → Connect by URL**은 별도의 인증된 Streamable HTTP 서비스입니다. **Start HTTP**, **Check Locally**, **Copy URL**, **Copy HTTP Token**을 사용합니다. 처음에는 **Allow approved replay and screen access**를 끄고 도구 조회만 확인하세요. 로컬 확인이 성공해도 클라이언트가 있는 컴퓨터에서 접속된다는 뜻은 아닙니다. HTTP를 시작하기 전 로컬 stdio를 중지해야 합니다.
-- 같은 Mac의 loopback HTTP 사용 예는 [OpenBot 연결](openbot-local.ko.md), 데스크톱 앱과 별도의 서버 배포는 [자체 호스팅 VPS 가이드](../vps/README.md), 에이전트별 UUID·토큰은 [격리 샌드박스 안내](isolated-sandboxes.ko.md)를 보세요.
+- 같은 Mac의 loopback HTTP 사용 예는 [OpenBot 연결](integrations/openbot/openbot-local.ko.md), 데스크톱 앱과 별도의 서버 배포는 [자체 호스팅 VPS 가이드](../vps/README.md), 에이전트별 UUID·토큰은 [격리 샌드박스 안내](sandbox/isolated-sandboxes.ko.md)를 보세요.
 
 ## 전체 noVNC 화면과 사이드바
 
 **Open Desktop** 또는 **Settings & Diagnostics → Advanced → Open Web UI**를 누르면 왼쪽에 VNC 게스트 화면, 오른쪽에 **RPA Toolbar**가 보입니다. 아래의 이전 Linux AppImage 캡처에서는 게스트 Firefox가 Juice Shop의 Orange 검색 결과를 보여 주고, 사이드바에는 `Juice Shop | Search Orange` 녹화가 선택돼 있습니다.
 
-![브라우저 전체 창: 왼쪽의 Juice Shop VNC 화면과 오른쪽 RPA Toolbar의 재생 스크립트·입력 변수·메타데이터](media/desktop-novnc-full.png)
+![브라우저 전체 창: 왼쪽의 Juice Shop VNC 화면과 오른쪽 RPA Toolbar의 재생 스크립트·입력 변수·메타데이터](media/desktop/desktop-novnc-full.png)
 
 - **Screen**으로 게스트 화면을 연결합니다. 화면에서 클릭하거나 입력한 동작을 녹화할 수 있습니다.
 - **Saved workflow**에서 녹화를 고르고 **Workflow inputs**를 채운 뒤 **Run Workflow**를 누릅니다. 먼저 녹화 시작 화면으로 돌아가세요. 실행 중에는 Pause·Resume·Stop으로 상태를 제어합니다.

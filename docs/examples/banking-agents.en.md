@@ -2,7 +2,7 @@
 
 [한국어](banking-agents.ko.md)
 
-[Watch the English explainer (3:29)](media/gildong-bank/demo.en.mp4) · [English subtitles](media/gildong-bank/demo.en.srt) · [Full Multi-View capture (18:07)](media/gildong-bank/multiview-full.mp4)
+[Watch the English explainer (3:29)](../media/gildong-bank/demo.en.mp4) · [English subtitles](../media/gildong-bank/demo.en.srt) · [Full Multi-View capture (18:07)](../media/gildong-bank/multiview-full.mp4)
 
 Continue with [the smart deposit strategy](deposit-strategy.en.md): compare net benefit, redeem, transfer and reinvest, or keep the original contract.
 
@@ -12,7 +12,7 @@ The explainer trims setup and OCR waits and labels two genuine receipt screensho
 This example pairs an AI agent's screen interpretation with RPA Sandbox's recorded VNC inputs and OCR checkpoints. Two independent Windows desktops show the customer-facing UI of fictional banks. Both apps share a local SQLite ledger, so a transfer can be checked from the sender and recipient sides.
 
 
-![The actual RPA Sandbox Multi-View showing both independent bank desktops](media/gildong-bank/multiview.png)
+![The actual RPA Sandbox Multi-View showing both independent bank desktops](../media/gildong-bank/multiview.png)
 
 ## Demo topology
 
@@ -22,7 +22,7 @@ This example pairs an AI agent's screen interpretation with RPA Sandbox's record
 | Agent 2 | `127.0.0.1:5900` | Gildong Bank, HTTP 8766 | Compare rates, inspect the incoming payment, and request a demo loan |
 | Observer | RPA Sandbox Multi-View | Both desktops | Watch the actual desktop actions and record the session |
 
-The available recording environment uses Windows guests on KVM/QEMU, whose host gateway is `192.168.122.1`. For Windows hosts with VirtualBox, use the separate [VirtualBox and VNC setup guide](windows-virtualbox-vnc.en.md), including guest licensing requirements. Under default VirtualBox NAT, use `10.0.2.2` in guest bank URLs.
+The available recording environment uses Windows guests on KVM/QEMU, whose host gateway is `192.168.122.1`. For Windows hosts with VirtualBox, use the separate [VirtualBox and VNC setup guide](../sandbox/windows-virtualbox-vnc.en.md), including guest licensing requirements. Under default VirtualBox NAT, use `10.0.2.2` in guest bank URLs.
 
 Start the bank apps from the repository root:
 
@@ -46,31 +46,31 @@ The verified RPA Bank flow signs in as the seeded fictional corporate customer, 
 
 After submission, inspect the sender's transaction history and the recipient's Gildong account. A success banner alone is insufficient to demonstrate both sides of the transfer. Account creation and payments change the demo ledger; rerunning these stages can create additional accounts or payments.
 
-![A new AI Expenses account opened through the actual bank UI](media/gildong-bank/account-opened.png)
+![A new AI Expenses account opened through the actual bank UI](../media/gildong-bank/account-opened.png)
 
 The verified account number is **410-100-000001**, initially funded with **KRW 0**.
 
-![Confirmed KRW 25,000 invoice transfer to the Gildong account](media/gildong-bank/payment-receipt.png)
+![Confirmed KRW 25,000 invoice transfer to the Gildong account](../media/gildong-bank/payment-receipt.png)
 
 The sender receipt records **75623de0-6cd4b048**. Its source balance changed from **KRW 148,520,000** to **KRW 148,495,000**. The recipient independently confirmed the same transaction and a **KRW 5,025,000** balance.
 
-![Recipient-side transaction history verifies the same payment ID and KRW 5,025,000 balance](media/gildong-bank/incoming-payment.png)
+![Recipient-side transaction history verifies the same payment ID and KRW 5,025,000 balance](../media/gildong-bank/incoming-payment.png)
 
 ## Rate comparison and loans
 
-![The English comparison page on the actual Windows VNC desktop, showing term-deposit rates](media/gildong-bank/financial-rates.png)
+![The English comparison page on the actual Windows VNC desktop, showing term-deposit rates](../media/gildong-bank/financial-rates.png)
 
 The agent reads the same comparison table a person sees. This screenshot is captured from the VNC guest, including its browser window.
 
 The comparison page uses illustrative advertised rates for both banks. For example, its annual personal-loan rates are **4.95%** for RPA Bank and **4.15%** for Gildong Bank. At the page's default KRW 10,000,000 principal, that corresponds to illustrative annual interest of KRW 495,000 and KRW 415,000, a KRW 80,000 difference.
 
-![Loan-rate comparison with annual interest and rate gaps for both fictional banks](media/gildong-bank/financial-loan-rates.png)
+![Loan-rate comparison with annual interest and rate gaps for both fictional banks](../media/gildong-bank/financial-loan-rates.png)
 
 **The actual loan form is a different simulation:** its revolving loan has 0% interest and a KRW 10,000,000 limit. The demo requests KRW 100,000 and checks the resulting principal and checking balance. It does not claim to originate a loan at the comparison page's advertised rate. None of these actions involve real money, real credit underwriting, or a real payment network.
 
-![The actual Gildong loan receipt shows KRW 100,000 disbursed and outstanding](media/gildong-bank/loan-receipt.png)
+![The actual Gildong loan receipt shows KRW 100,000 disbursed and outstanding](../media/gildong-bank/loan-receipt.png)
 
-![Outstanding principal after the simulated loan](media/gildong-bank/loan-balance.png)
+![Outstanding principal after the simulated loan](../media/gildong-bank/loan-balance.png)
 
 The verified loan transaction is **ac4b8c99-a43b9fb8**. The recipient checking balance is now **KRW 5,125,000**: KRW 5,000,000 opening balance + KRW 25,000 received + KRW 100,000 borrowed. Outstanding principal is **KRW 100,000**. A read-only ledger check agrees with the visible receipts; no backend write API was used to create these transactions.
 
@@ -96,7 +96,7 @@ Prepare an open browser on each VNC desktop and keep the services running. These
 
 Replace the base addresses with the host reachable from your guests. These scripts use the Python environment's recorder and OCR dependencies. Any required VNC passwords are resolved through the saved RPA Sandbox connection profile; they are not embedded in the examples. Keep the two recordings directories separate when configuring workspace collections.
 
-The combined [Robot suite](../examples/gildong-bank/demo.robot) runs both adaptive recipes sequentially. It records new stages under the Robot output directory. Set `RPA_PYTHON`, `RPA_BANK_URL`, and `GILDONG_BANK_URL` for your environment before running `robot -d results/banking examples/gildong-bank/demo.robot`. The suite has been syntax-checked with Robot dry-run; individual live stages are verified separately in this guide.
+The combined [Robot suite](../../examples/gildong-bank/demo.robot) runs both adaptive recipes sequentially. It records new stages under the Robot output directory. Set `RPA_PYTHON`, `RPA_BANK_URL`, and `GILDONG_BANK_URL` for your environment before running `robot -d results/banking examples/gildong-bank/demo.robot`. The suite has been syntax-checked with Robot dry-run; individual live stages are verified separately in this guide.
 
 ## Capture another Multi-View session
 
@@ -119,7 +119,7 @@ Stop by creating `/tmp/bank-video/stop`; the context then closes and finalizes t
 | `examples/gildong-bank/recordings/rpa-bank` | `rpa-bank-demo` | `a59fc7b9bd1d47b1a068e1f4a9d90001` (open and authenticate) |
 | `examples/gildong-bank/recordings/gildong` | `6f34a891875249eaaa8fc64f99b230b5` | `18a21273444945fe83d99ad32bb5aac7` (comparison, sign-in, reconciliation, loan) |
 
-Select the corresponding folder as a workspace's recordings directory. [RPA verification details](../examples/gildong-bank/recordings/rpa-bank/verified-results.json) and [Gildong verification details](../examples/gildong-bank/recordings/gildong/verified-results.json) list the exact stage IDs, amounts, and OCR results.
+Select the corresponding folder as a workspace's recordings directory. [RPA verification details](../../examples/gildong-bank/recordings/rpa-bank/verified-results.json) and [Gildong verification details](../../examples/gildong-bank/recordings/gildong/verified-results.json) list the exact stage IDs, amounts, and OCR results.
 
 The clean RPA open-login stage and Gildong rates stage were replayed at speed 1.0 and both exited 0. All 11 Robot suites/pipelines passed dry-run; the keypad helper's two contract tests passed. Individual live financial actions and receipts were verified, but the final combined CLI recipe was not rerun end-to-end because that would create another account and repeat the payment/loan.
 

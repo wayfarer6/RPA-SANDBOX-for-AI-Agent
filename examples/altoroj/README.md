@@ -1,6 +1,6 @@
 # AltoroJ banking collection
 
-[한국어](README.ko.md) · [Watch a transfer through the desktop](../../docs/media/altoroj-collection.mp4) · [Robot Framework setup video](../../docs/media/robot-vnc-setup.mp4)
+[한국어](README.ko.md) · [Watch a transfer through the desktop](../../docs/media/altoroj/altoroj-collection.mp4) · [Robot Framework setup video](../../docs/media/sandbox/robot-vnc-setup.mp4)
 
 An agent can prepare a transfer through the same forms a customer sees, stop for review, and verify where the money went. **AltoroJ | Banking** groups four authored replay scripts. A separate onboarding collection creates a demo customer and their two accounts. Login uses the recorder’s VNC keyboard and pointer. The onboarding, balance and transfer scripts operate Chromium through WebDriver, use RPA Sandbox OCR on rendered balance cells and the receipt, and expose the desktop over VNC. AltoroJ also has a REST API; this demo uses its web UI for customer and banking operations. [Upstream AltoroJ](https://github.com/HCL-TECH-SOFTWARE/AltoroJ)
 
@@ -11,7 +11,7 @@ An agent can prepare a transfer through the same forms a customer sees, stop for
 | Prepare transfer | Both account IDs, balances, direction and amount are available for review. The form stays open. |
 | Submit and reconcile | The approved form is submitted once. The receipt, both balance changes and two new transaction IDs are checked. |
 
-![Actual debit and credit pairs on the demo customer's Recent Transactions page](../../docs/media/altoroj-history.png)
+![Actual debit and credit pairs on the demo customer's Recent Transactions page](../../docs/media/altoroj/altoroj-history.png)
 
 ## Start the isolated lab on macOS
 

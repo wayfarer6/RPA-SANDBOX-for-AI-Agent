@@ -9,7 +9,7 @@
 3. Select **Record Managed Desktop** or **Record Desktop…**, then **Start Recording → Stop & Review → Save Workflow**. Select the saved workflow to replay it on the same desktop.
 4. To access older recordings, choose their existing folder under **Settings & Diagnostics → Open Recordings Folder…**. On Windows the two apps install side by side; keep the older app until you've confirmed you can open your recordings.
 
-**Local HTTP MCP:** Start the local listener in **MCP Connection** and leave the optional Tailscale field blank. The app making the MCP requests must run on the same computer as RPA Sandbox. As in the [same-Mac OpenBot example](openbot-local.en.md), use the displayed `http://127.0.0.1:8787/mcp/default` address (or your chosen port) and paste the copied `Bearer …` value into the Authorization field. An agent running in the cloud or on another computer cannot reach this address. For access from another device, configure a separate HTTPS route such as Tailscale Serve.
+**Local HTTP MCP:** Start the local listener in **MCP Connection** and leave the optional Tailscale field blank. The app making the MCP requests must run on the same computer as RPA Sandbox. As in the [same-Mac OpenBot example](integrations/openbot/openbot-local.en.md), use the displayed `http://127.0.0.1:8787/mcp/default` address (or your chosen port) and paste the copied `Bearer …` value into the Authorization field. An agent running in the cloud or on another computer cannot reach this address. For access from another device, configure a separate HTTPS route such as Tailscale Serve.
 
 On Windows the listener shares the chosen recordings folder for discovery. To enable replay and screen tools, explicitly opt in and select a saved VNC desktop or a running managed sandbox. Windows HTTP does not provision per-agent sandboxes. Input-only recordings work without OCR; OCR checkpoints still require a compatible OCR environment. If replacing an earlier build of the same Windows version, uninstall that application first, without deleting your recordings folder.
 
@@ -17,7 +17,7 @@ On Windows the listener shares the chosen recordings folder for discovery. To en
 
 You don't need an AI account, an MCP server, or VS Code to try desktop recording.
 
-![Quick Start in the desktop app](media/desktop-quick-start.png)
+![Quick Start in the desktop app](media/desktop/desktop-quick-start.png)
 
 ## 1. Set up a desktop
 

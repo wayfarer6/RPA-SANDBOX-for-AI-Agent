@@ -2,7 +2,7 @@
 
 [English](isolated-sandboxes.en.md)
 
-> **중요:** OpenBot 공유 Vault에서는 UUID·토큰 두 항목을 모두 담당 에이전트에게만 할당하세요. [Atlas·Sage 예시와 보안 주의사항](openbot-local.ko.md#중요-공유-vault에서는-uuid와-토큰을-에이전트별로-지정하세요).
+> **중요:** OpenBot 공유 Vault에서는 UUID·토큰 두 항목을 모두 담당 에이전트에게만 할당하세요. [Atlas·Sage 예시와 보안 주의사항](../integrations/openbot/openbot-local.ko.md#중요-공유-vault에서는-uuid와-토큰을-에이전트별로-지정하세요).
 
 **격리 STDIO 모드**에서는 신뢰할 수 있는 macOS·Linux MCP 서버 하나로 여러 에이전트를 지원합니다. 각 샌드박스의 UUID, 컨테이너 워크스페이스, 녹화 폴더는 따로 유지하며, 기본 공유 샌드박스는 없습니다. 패키지의 Docker 서비스는 이 모드를 사용합니다. 데스크톱 및 MCPB의 개인 연결은 직접 지정한 전용 VNC와 녹화 폴더를 계속 사용할 수 있습니다.
 
@@ -11,7 +11,7 @@
 - **RPA Sandbox Desktop:** macOS와 Linux에서는 **Agent Connection → Private sandboxes for agents (UUID + token)**가 기본으로 선택됩니다. STDIO는 **On this computer**, 인증이 필요한 로컬 HTTP는 **Connect by URL**을 사용하세요. 일반 프로필에서 로컬 메타데이터 폴더는 `~/.rpa-sandbox/agent-sandboxes`입니다.
 - **MCPB:** 번들을 설치한 뒤 **Isolated sandbox directory (optional, macOS/Linux)**에서 새 비공개 폴더를 선택하세요. 개인 전용 VNC와 녹화 폴더를 직접 지정해 연결할 때만 이 항목을 비워 두세요.
 - **압축을 푼 번들이나 데스크톱 앱 리소스:** `RPA_ISOLATED_ROOT`에 샌드박스 전용 비공개 폴더의 절대 경로를 지정하고, 기존 MCP용 Python으로 `server/server.py`를 실행하세요. 관리자는 시작 전에 `RPA_ISOLATED_ENGINE`을 `docker`(기본값) 또는 `podman`으로 설정할 수 있고, 필요하면 `RPA_ISOLATED_LIMIT`(기본 8개)을 조정할 수 있습니다. 관리자가 엔진과 허용할 그래픽 모드를 선택합니다. 시작 기본값은 CPU입니다. 호스트와 프로필이 지원하면 에이전트는 `mode: "mesa"` 또는 `mode: "nvidia"`와 샌드박스 상태에 표시되는 `device_id`를 요청할 수 있습니다.
-- **Linux 서버·컨테이너:** [Compose 설정](../integrations/rpa-mcp/container/README.ko.md#에이전트마다-샌드박스-만들기)을 사용하세요. 포트를 공개하지 않고 같은 호스트에서 STDIO 릴레이를 MCP 앱에 등록한 뒤 지정한 에이전트에게만 허용하세요. 별도의 인증된 Streamable HTTP 구성은 [VPS 가이드](../vps/README.ko.md)에 있습니다. [선택 SSH 뷰어](openbot-ssh-viewer.ko.md)는 MCP 전송이 아니라 브라우저 화면용입니다.
+- **Linux 서버·컨테이너:** [Compose 설정](../../integrations/rpa-mcp/container/README.ko.md#에이전트마다-샌드박스-만들기)을 사용하세요. 포트를 공개하지 않고 같은 호스트에서 STDIO 릴레이를 MCP 앱에 등록한 뒤 지정한 에이전트에게만 허용하세요. 별도의 인증된 Streamable HTTP 구성은 [VPS 가이드](../../vps/README.ko.md)에 있습니다. [선택 SSH 뷰어](../openbot-ssh-viewer.ko.md)는 MCP 전송이 아니라 브라우저 화면용입니다.
 
 다른 로컬 사용자가 읽을 수 없고 게스트 데스크톱에 마운트되지 않는 새 폴더를 쓰세요. 로컬 STDIO 클라이언트에서 압축을 푼 번들을 실행하는 예시입니다.
 
@@ -42,7 +42,7 @@ UUID는 식별자이며 소유권을 증명하지 않습니다. 맞는 토큰이
 ## 같은 머신의 소유자로 샌드박스 만들고 확인하기
 
 - Mac·Linux용 **RPA Sandbox Desktop**에서 **Sandboxes → Private Agent Sandboxes** 탭을 열면 이름을 지정해 샌드박스를 만들고, 전체 UUID를 복사하고, 필요할 때만 토큰을 표시하거나 복사할 수 있습니다. 만들기만 해서는 데스크톱이 시작되지 않으며 목록에 토큰은 표시하지 않습니다.
-- 자체 운영 VPS에서는 서버를 실행하는 OS 계정에서 `rpa-sandbox sandbox list`, `rpa-sandbox sandbox create Sage`, `rpa-sandbox sandbox show YOUR_SANDBOX_UUID`를 사용하세요. 영구 폐기는 소유자가 `rpa-sandbox sandbox dispose YOUR_SANDBOX_UUID --confirm`으로 처리합니다. 기본 출력에는 토큰이 없습니다. 꼭 필요한 경우에만 비공개 터미널에서 `--include-token`을 지정하세요. 프로필 선택과 예시는 [VPS 가이드](../vps/README.ko.md)에 있습니다.
+- 자체 운영 VPS에서는 서버를 실행하는 OS 계정에서 `rpa-sandbox sandbox list`, `rpa-sandbox sandbox create Sage`, `rpa-sandbox sandbox show YOUR_SANDBOX_UUID`를 사용하세요. 영구 폐기는 소유자가 `rpa-sandbox sandbox dispose YOUR_SANDBOX_UUID --confirm`으로 처리합니다. 기본 출력에는 토큰이 없습니다. 꼭 필요한 경우에만 비공개 터미널에서 `--include-token`을 지정하세요. 프로필 선택과 예시는 [VPS 가이드](../../vps/README.ko.md)에 있습니다.
 
 ## 선택 사항: VS Code에서 로컬 샌드박스 만들고 확인하기
 

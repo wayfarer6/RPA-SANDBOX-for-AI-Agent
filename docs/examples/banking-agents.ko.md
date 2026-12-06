@@ -2,9 +2,9 @@
 
 [English](banking-agents.en.md)
 
-[한국어 상황극 영상 (1분 19초)](media/gildong-bank/roleplay.ko.mp4): 사용자 요청에 따라 RPA Sandbox MCP가 두 가상 은행 화면을 조작하고, 모의 이체를 양쪽에서 확인합니다. 실제 VNC 녹화에 한국어 합성 내레이션을 더했습니다.
+[한국어 상황극 영상 (1분 19초)](../media/gildong-bank/roleplay.ko.mp4): 사용자 요청에 따라 RPA Sandbox MCP가 두 가상 은행 화면을 조작하고, 모의 이체를 양쪽에서 확인합니다. 실제 VNC 녹화에 한국어 합성 내레이션을 더했습니다.
 
-[한국어 설명 영상 보기 (3분 29초)](media/gildong-bank/demo.ko.mp4) · [한국어 자막](media/gildong-bank/demo.ko.srt) · [전체 멀티뷰 녹화 (18분 7초)](media/gildong-bank/multiview-full.mp4)
+[한국어 설명 영상 보기 (3분 29초)](../media/gildong-bank/demo.ko.mp4) · [한국어 자막](../media/gildong-bank/demo.ko.srt) · [전체 멀티뷰 녹화 (18분 7초)](../media/gildong-bank/multiview-full.mp4)
 
 [스마트 예금 이동 시나리오](deposit-strategy.ko.md)에서는 순이익을 비교한 뒤 해지·이체·재예치하거나 기존 예금을 유지합니다.
 
@@ -13,7 +13,7 @@
 
 AI 에이전트의 화면 해석과 RPA Sandbox의 VNC 입력 녹화·OCR 검증을 결합한 예제입니다. 독립된 Windows 데스크톱 두 개에서 가상 은행을 조작합니다. 두 앱은 하나의 SQLite 원장을 공유하므로 송금하는 쪽과 받는 쪽에서 거래 결과를 각각 확인할 수 있습니다.
 
-![두 은행의 독립된 데스크톱을 함께 표시한 실제 RPA Sandbox 멀티뷰](media/gildong-bank/multiview.png)
+![두 은행의 독립된 데스크톱을 함께 표시한 실제 RPA Sandbox 멀티뷰](../media/gildong-bank/multiview.png)
 
 ## 데모 구성
 
@@ -23,7 +23,7 @@ AI 에이전트의 화면 해석과 RPA Sandbox의 VNC 입력 녹화·OCR 검증
 | 에이전트 2 | `127.0.0.1:5900` | Gildong 은행, HTTP 8766 | 금리 비교, 입금 확인, 가상 대출 |
 | 관찰자 | RPA Sandbox Multi-View | 두 데스크톱 | 실제 화면 조작 관찰과 녹화 |
 
-실제 촬영 환경은 KVM/QEMU의 Windows 게스트이며 호스트 게이트웨이는 `192.168.122.1`입니다. Windows 호스트에서 VirtualBox를 사용하려면 [VirtualBox·무료 VNC 설정 안내](windows-virtualbox-vnc.ko.md)를 참고하세요. Windows VM 라이선스 조건도 설명합니다. VirtualBox 기본 NAT의 호스트 주소는 `10.0.2.2`입니다.
+실제 촬영 환경은 KVM/QEMU의 Windows 게스트이며 호스트 게이트웨이는 `192.168.122.1`입니다. Windows 호스트에서 VirtualBox를 사용하려면 [VirtualBox·무료 VNC 설정 안내](../sandbox/windows-virtualbox-vnc.ko.md)를 참고하세요. Windows VM 라이선스 조건도 설명합니다. VirtualBox 기본 NAT의 호스트 주소는 `10.0.2.2`입니다.
 
 저장소 루트에서 은행 서버를 실행합니다.
 
@@ -47,31 +47,31 @@ RPA 은행의 기본 법인 실습 고객으로 로그인하고 **AI Expenses**�
 
 제출 후 송금인의 거래 내역과 수취인의 Gildong 계좌를 확인합니다. 성공 문구만으로 양쪽 원장이 모두 반영되었다고 판단하지 않습니다. 계좌 개설·송금을 다시 실행하면 계좌나 거래가 추가될 수 있습니다.
 
-![실제 은행 UI에서 AI Expenses 계좌를 개설한 결과](media/gildong-bank/account-opened.png)
+![실제 은행 UI에서 AI Expenses 계좌를 개설한 결과](../media/gildong-bank/account-opened.png)
 
 확인된 새 계좌번호는 **410-100-000001**이며 초기 잔액은 **0원**입니다.
 
-![Gildong 계좌로 25,000원 가상 결제를 완료한 영수증](media/gildong-bank/payment-receipt.png)
+![Gildong 계좌로 25,000원 가상 결제를 완료한 영수증](../media/gildong-bank/payment-receipt.png)
 
 송금 영수증의 거래 ID는 **75623de0-6cd4b048**입니다. 출금계좌 잔액은 **148,520,000원 → 148,495,000원**으로 바뀌었습니다. 수취인 화면에서도 같은 거래와 **5,025,000원**의 잔액을 별도로 확인했습니다.
 
-![같은 송금 거래 ID와 5,025,000원 잔액을 확인한 수취인 거래 내역](media/gildong-bank/incoming-payment.png)
+![같은 송금 거래 ID와 5,025,000원 잔액을 확인한 수취인 거래 내역](../media/gildong-bank/incoming-payment.png)
 
 ## 금리 비교와 대출
 
-![실제 Windows VNC 데스크톱에서 확인한 예금금리 비교 화면](media/gildong-bank/financial-rates.png)
+![실제 Windows VNC 데스크톱에서 확인한 예금금리 비교 화면](../media/gildong-bank/financial-rates.png)
 
 에이전트는 사용자가 보는 표를 그대로 읽습니다. 스크린샷은 실제 게스트의 브라우저 화면입니다.
 
 비교 페이지의 금리는 실습용 광고 금리입니다. 예를 들어 신용대출은 RPA Bank **연 4.95%**, Gildong 은행 **연 4.15%**이며, 기본 비교 원금 1,000만원에서 연간 예시 이자는 각각 495,000원과 415,000원으로 80,000원 차이가 납니다.
 
-![두 가상 은행의 대출금리와 연간 이자 차이를 비교한 화면](media/gildong-bank/financial-loan-rates.png)
+![두 가상 은행의 대출금리와 연간 이자 차이를 비교한 화면](../media/gildong-bank/financial-loan-rates.png)
 
 **실제 대출 폼은 별도 모의 기능입니다.** 연 이자 0%, 한도 1,000만원의 실습 대출이며, 데모에서는 100,000원을 신청하고 대출 잔액과 입출금계좌 잔액을 확인합니다. 비교표의 광고 금리로 실제 대출을 실행한 것으로 설명하지 않습니다. 모든 거래는 가상이며 실제 돈·신용 심사·결제망을 사용하지 않습니다.
 
-![100,000원 대출 실행과 남은 원금을 표시한 실제 Gildong 영수증](media/gildong-bank/loan-receipt.png)
+![100,000원 대출 실행과 남은 원금을 표시한 실제 Gildong 영수증](../media/gildong-bank/loan-receipt.png)
 
-![가상 대출 실행 후 남은 대출 원금](media/gildong-bank/loan-balance.png)
+![가상 대출 실행 후 남은 대출 원금](../media/gildong-bank/loan-balance.png)
 
 확인된 대출 거래 ID는 **ac4b8c99-a43b9fb8**입니다. 수취 계좌의 최종 잔액은 **5,125,000원**으로, 최초 5,000,000원 + 수취 25,000원 + 대출 100,000원입니다. 남은 대출 원금은 **100,000원**입니다. 읽기 전용 원장 조회 결과도 화면 영수증과 일치하며, 거래를 생성하는 데 백엔드 쓰기 API를 사용하지 않았습니다.
 
@@ -97,7 +97,7 @@ RPA 은행의 기본 법인 실습 고객으로 로그인하고 **AI Expenses**�
 
 주소는 게스트에서 접근 가능한 호스트 주소로 바꾸세요. Python 환경에 레코더·OCR 의존성이 필요합니다. 필요한 VNC 비밀번호는 저장된 RPA Sandbox 연결 프로필에서 읽으며 예제에 포함하지 않습니다. 은행별 녹화 디렉터리는 별도의 워크스페이스 컬렉션으로 설정합니다.
 
-통합 [Robot 스위트](../examples/gildong-bank/demo.robot)는 두 적응형 드라이버를 순서대로 실행하고 Robot 출력 폴더 아래에 새 녹화를 저장합니다. 환경에 맞게 `RPA_PYTHON`, `RPA_BANK_URL`, `GILDONG_BANK_URL`을 설정한 뒤 `robot -d results/banking examples/gildong-bank/demo.robot`으로 실행합니다. 통합 스위트는 Robot dry-run으로 문법을 확인했으며, 실제 개별 단계의 검증 결과는 별도로 구분합니다.
+통합 [Robot 스위트](../../examples/gildong-bank/demo.robot)는 두 적응형 드라이버를 순서대로 실행하고 Robot 출력 폴더 아래에 새 녹화를 저장합니다. 환경에 맞게 `RPA_PYTHON`, `RPA_BANK_URL`, `GILDONG_BANK_URL`을 설정한 뒤 `robot -d results/banking examples/gildong-bank/demo.robot`으로 실행합니다. 통합 스위트는 Robot dry-run으로 문법을 확인했으며, 실제 개별 단계의 검증 결과는 별도로 구분합니다.
 
 ## 멀티뷰 영상 다시 녹화하기
 
@@ -120,7 +120,7 @@ RPA 은행의 기본 법인 실습 고객으로 로그인하고 **AI Expenses**�
 | `examples/gildong-bank/recordings/rpa-bank` | `rpa-bank-demo` | `a59fc7b9bd1d47b1a068e1f4a9d90001` (로그인 화면 열기와 인증) |
 | `examples/gildong-bank/recordings/gildong` | `6f34a891875249eaaa8fc64f99b230b5` | `18a21273444945fe83d99ad32bb5aac7` (비교·로그인·대조·대출) |
 
-각 워크스페이스의 녹화 디렉터리로 해당 폴더를 선택합니다. [RPA 검증 결과](../examples/gildong-bank/recordings/rpa-bank/verified-results.json)와 [Gildong 검증 결과](../examples/gildong-bank/recordings/gildong/verified-results.json)에 정확한 단계 ID, 금액, OCR 결과가 있습니다.
+각 워크스페이스의 녹화 디렉터리로 해당 폴더를 선택합니다. [RPA 검증 결과](../../examples/gildong-bank/recordings/rpa-bank/verified-results.json)와 [Gildong 검증 결과](../../examples/gildong-bank/recordings/gildong/verified-results.json)에 정확한 단계 ID, 금액, OCR 결과가 있습니다.
 
 정리된 RPA 로그인 화면 열기와 Gildong 금리 비교 녹화는 속도 1.0으로 재생해 모두 종료 코드 0을 확인했습니다. Robot 스위트·파이프라인 11개가 dry-run을 통과했고, 키패드 헬퍼 계약 테스트 두 개도 통과했습니다. 실제 금융 작업과 영수증은 개별 검증했지만 계좌·송금·대출 중복 실행을 피하기 위해 최종 통합 CLI 전체를 다시 실행하지는 않았습니다.
 

@@ -1,6 +1,6 @@
 # Rakazo 서버와 RPA Sandbox를 STDIO로 연결하기
 
-[English](README.md) · [Rakazo 연동 개요](../../docs/rakazo-integration.ko.md)
+[English](README.md) · [Rakazo 연동 개요](../../docs/integrations/rakazo-integration.ko.md)
 
 **이 안내는 Docker Compose로 Rakazo를 자체 호스팅하는 관리자용입니다.** Rakazo 앱이 어느 컴퓨터에서 열려 있든, 실제 STDIO 명령은 **Rakazo 서버의 API와 워커 컨테이너 안에서** 실행됩니다. 따라서 RPA도 같은 Linux 호스트에 올리는 이 예에서는 Mac, Tailscale, HTTPS 주소, Bearer 토큰이 필요 없습니다. Rakazo Cloud에는 아래 설정을 적용할 수 없습니다.
 

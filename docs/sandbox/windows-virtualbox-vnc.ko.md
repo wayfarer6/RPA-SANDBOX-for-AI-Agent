@@ -1,6 +1,6 @@
 # Windows 호스트에서 VirtualBox와 VNC로 데스크톱 두 개 구성하기
 
-[English](windows-virtualbox-vnc.en.md) · [은행 에이전트 데모](banking-agents.ko.md)
+[English](windows-virtualbox-vnc.en.md) · [은행 에이전트 데모](../examples/banking-agents.ko.md)
 
 두 에이전트가 독립적인 브라우저 세션을 사용할 수 있도록 Windows 게스트를 두 개 구성합니다. 호스트의 `127.0.0.1:5901`은 RPA Bank, `127.0.0.1:5900`은 Gildong 은행 데스크톱으로 연결합니다. 은행 데모의 잔액과 거래는 모두 가상입니다.
 

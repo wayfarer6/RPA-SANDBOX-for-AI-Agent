@@ -1,6 +1,6 @@
 # RPA Bank and Gildong Bank bilingual demo
 
-[한국어](README.ko.md) · [Two-agent banking walkthrough](../../docs/banking-agents.en.md) · [Windows / VirtualBox / VNC setup](../../docs/windows-virtualbox-vnc.en.md)
+[한국어](README.ko.md) · [Two-agent banking walkthrough](../../docs/examples/banking-agents.en.md) · [Windows / VirtualBox / VNC setup](../../docs/sandbox/windows-virtualbox-vnc.en.md)
 
 Two fictional banking apps and a financial rate comparison page with Korean/English switching. The banks share one SQLite database, including balances, transaction history, and scheduled transfers. Requires Python 3; no extra packages are needed.
 
@@ -28,6 +28,6 @@ This example supplies the target web apps. Record workflows against these URLs u
 
 ## Smart deposit migration
 
-[English scenario and video](../../docs/deposit-strategy.en.md) · [한국어 시나리오와 영상](../../docs/deposit-strategy.ko.md)
+[English scenario and video](../../docs/examples/deposit-strategy.en.md) · [한국어 시나리오와 영상](../../docs/examples/deposit-strategy.ko.md)
 
 The additional `/deposit_strategy.html` page explains MOVE and KEEP decisions with early-redemption loss and a fixed liquidity deadline. See `strategy/` for the transparent calculator and recorded VNC stages.

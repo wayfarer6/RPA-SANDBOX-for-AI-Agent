@@ -1,6 +1,6 @@
 # Google homepage with Rakazo and RPA Sandbox
 
-[한국어](README.ko.md) · [Rakazo integration guide](../../docs/rakazo-integration.en.md)
+[한국어](README.ko.md) · [Rakazo integration guide](../../docs/integrations/rakazo-integration.en.md)
 
 This demo opens the public Google homepage in a dedicated Linux VNC browser. The workflow uses keyboard input through RPA Sandbox, not Selenium, Playwright, or an HTTP fetch. It does not search, sign in, or dismiss prompts.
 

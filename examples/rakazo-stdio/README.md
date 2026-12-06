@@ -1,6 +1,6 @@
 # Connect a self-hosted Rakazo server to RPA Sandbox over STDIO
 
-[한국어](README.ko.md) · [Rakazo integration overview](../../docs/rakazo-integration.en.md)
+[한국어](README.ko.md) · [Rakazo integration overview](../../docs/integrations/rakazo-integration.en.md)
 
 **For administrators running Rakazo with Docker Compose.** The Rakazo desktop app can run anywhere, but the STDIO command runs inside the **Rakazo API and worker containers**. This example runs RPA Sandbox on the same Linux host. It does not require a Mac, Tailscale, a public URL, or a bearer token. These settings do not apply to Rakazo Cloud.
 

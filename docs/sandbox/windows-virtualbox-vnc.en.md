@@ -1,6 +1,6 @@
 # Windows host: two VirtualBox desktops for RPA Sandbox
 
-[한국어](windows-virtualbox-vnc.ko.md) · [Banking demo](banking-agents.en.md)
+[한국어](windows-virtualbox-vnc.ko.md) · [Banking demo](../examples/banking-agents.en.md)
 
 Use two independent Windows guests when two agents need different browser sessions. This setup gives the host two VNC endpoints: `127.0.0.1:5901` for RPA Bank and `127.0.0.1:5900` for Gildong Bank. The banking demo itself uses fictional balances and transactions.
 

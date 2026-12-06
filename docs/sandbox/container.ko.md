@@ -34,11 +34,11 @@ nc -w 3 127.0.0.1 5903
 
 `RFB` 응답을 확인한 뒤 Ctrl+C로 닫습니다. **Mac에서 실행하는 RPA Sandbox**에 호스트 `127.0.0.1`, 포트 **5903**, 2단계에서 정한 비밀번호를 입력합니다. 컨테이너 안의 서버 포트는 **5901**입니다. 기본 VNC 인증은 비밀번호의 앞 8자를 사용하므로 호스트 바인딩을 루프백으로 유지합니다. 5903이 사용 중이면 포트 매핑의 호스트 포트와 레코더 설정만 함께 바꿉니다. [Docker 포트 게시](https://docs.docker.com/engine/network/port-publishing/) · [Podman run](https://docs.podman.io/en/latest/markdown/podman-run.1.html)
 
-![실행 중인 컨테이너의 Openbox 데스크톱에 열린 xterm과 Firefox](../media/container-desktop.png)
+![실행 중인 컨테이너의 Openbox 데스크톱에 열린 xterm과 Firefox](../media/sandbox/container-desktop.png)
 
 xterm에서 `whoami`, `xrandr --current`, `xset q`를 실행해 현재 해상도와 화면 보호기 시간 제한 0을 확인합니다. 컨테이너는 자체 루프백 주소를 사용합니다. Mac에서 서비스하는 앱을 열 때는 Firefox에서 도달할 수 있는 호스트 주소를 사용하세요. Docker Desktop은 `host.docker.internal`을 제공하고 Podman에서는 일반적으로 `host.containers.internal`을 쓸 수 있습니다. 컨테이너 안에서 접속을 확인합니다.
 
-![Debian 13 컨테이너에서 확인한 sandbox 사용자, 1920 × 1080 해상도와 화면 시간 제한 0](../media/container-check.png)
+![Debian 13 컨테이너에서 확인한 sandbox 사용자, 1920 × 1080 해상도와 화면 시간 제한 0](../media/sandbox/container-check.png)
 
 ### 4. 중지와 재시작
 
@@ -51,7 +51,7 @@ xterm에서 `whoami`, `xrandr --current`, `xset q`를 실행해 현재 해상도
 
 ## 설치부터 첫 Robot 테스트까지 따라 하기
 
-[한국어·영어 자막 영상 · 1분 9초](../media/robot-vnc-setup.mp4)
+[한국어·영어 자막 영상 · 1분 9초](../media/sandbox/robot-vnc-setup.mp4)
 
 macOS 터미널에서 실제로 설치하고 Podman의 Debian 데스크톱에 접속한 영상입니다. 0:00 Python 환경과 Robot Framework 설치 · 0:16 이미지와 VNC 비밀번호 · 0:29 포트 연결 · 0:42 Robot 실행 · 0:55 게스트 화면 · 1:02 HTML 보고서.
 

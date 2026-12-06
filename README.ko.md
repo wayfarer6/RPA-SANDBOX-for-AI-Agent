@@ -1,22 +1,20 @@
-# RPA-SANDBOX for AI Agent
+# RPA Sandbox
 
-**[OpenBot 전용 녹화 에이전트 설치](integrations/openbot-recorder/README.md)** · 개인 VNC 작업 화면을 연결하고 전용 대화에 “내가 만들께”라고 보내면 웹 레코더가 열립니다.
+[English](README.md) · [다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases) · [문서 목차](docs/README.md) · [예제](examples/README.md) · [기여 안내](CONTRIBUTING.md) · [보안 제보](SECURITY.md)
 
-**자동화가 작업하고, 사람이 필요할 때 직접 이어받는 데스크톱 워크스페이스.**
+샌드박스 안에서 버튼을 누르고 입력하는 과정을 보여 주세요. RPA Sandbox가 순서를 기록하고 다음에 같은 작업을 재생합니다. 첫 녹화에는 AI 계정이 필요 없습니다.
 
-RPA는 데스크톱에서 했던 클릭과 키 입력을 녹화해 같은 작업을 다시 실행하는 방식입니다. RPA Sandbox에서는 저장한 동작을 직접 재생하거나, MCP에 연결한 AI 에이전트에게 실행을 맡길 수 있어요. 에이전트가 진행 중이어도 현재 화면을 볼 수 있고, 사람이 판단할 부분에서는 직접 조작할 수 있습니다. 첫 녹화에는 AI 계정이 필요 없어요.
-
-**“내가 직접 만들게”라고 말해 보세요.** [웹 레코더](docs/integrations/openbot/README.md) 안에서 웹페이지나 프로그램의 버튼을 누르고 입력하는 과정을 보여 주세요. RPA가 순서를 저장해 다음에 그대로 따라 합니다. 녹화를 멈춘 뒤 저장한 단계를 먼저 확인하세요.
-
-[English](README.md) · [VS Code 빠른 시작](docs/quick-start-vsix.ko.md) · [데스크톱 앱 빠른 시작](docs/quick-start-desktop.ko.md) · [다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases)
-
-[OpenBot 로컬 서버](docs/integrations/openbot/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+| 하고 싶은 일 | 시작하기 |
+| --- | --- |
+| 직접 녹화하고 재생하기 | [VS Code](docs/quick-start-vsix.ko.md) · [데스크톱 앱](docs/quick-start-desktop.ko.md) |
+| OpenBot에서 “내가 만들께”로 녹화 시작하기 | [전용 녹화 에이전트 설치](integrations/openbot-recorder/README.md) |
+| AI에게 저장한 작업 실행을 맡기기 | [OpenBot MCP 연결](docs/integrations/openbot/README.md) · [격리된 샌드박스](docs/sandbox/isolated-sandboxes.ko.md) |
 
 **[VS Code 빠른 시작 28초 영상 보기](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)**
 
 VS Code에서 처음 설정하는 과정부터 실제 Podman 데스크톱에 연결해 Recorder Studio에서 직접 조작하는 모습까지 볼 수 있어요.
 
-[![VS Code Recorder Studio에 실제 Podman 데스크톱이 연결된 화면. 클릭하면 영상이 열립니다.](docs/media/vscode-quick-start-demo.jpg)](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)
+[![VS Code Recorder Studio에 실제 Podman 데스크톱이 연결된 화면. 클릭하면 영상이 열립니다.](docs/media/vscode/vscode-quick-start-demo.jpg)](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)
 
 ## 메모장에 한 줄 쓰기부터
 
@@ -24,13 +22,13 @@ VS Code에서 처음 설정하는 과정부터 실제 Podman 데스크톱에 연
 2. **연습용 데스크톱을 연결하세요.** VS Code 명령 팔레트에서 **RPA Sandbox: How to Use**를 엽니다. Welcome 안내에서 **Create Python Environment**, **Install Required Python Packages**를 차례대로 누르세요. Docker 또는 Podman을 켠 뒤 **Setup & Diagnostics → Start Workspace Container**를 선택하세요. Windows에서는 엔진을 Linux 컨테이너 모드로 실행합니다. 처음 빌드는 몇 분 걸릴 수 있어요. 영상은 macOS의 별도 에이전트용 샌드박스 생성 경로인 **Sandboxes → + → Create & Start**를 보여줍니다. 이미 VNC 데스크톱이 있다면 **Configure VNC Target**을 사용하세요.
 3. **한 줄을 녹화하고 재생하세요.** **Recorder Studio**에서 **Focus → Take Over**를 누르고, 게스트의 빈 메모장을 엽니다. 한 줄을 입력하며 녹화한 뒤 **Stop & Review → Save Workflow**로 저장하세요. 다시 빈 문서에서 **Test Replay… → Open Replay Console**을 열고 저장한 워크플로를 골라 **Run Workflow**를 누릅니다. 메모장에 문장이 입력됐는지 화면으로 확인하세요. [캡처가 있는 사용법](docs/guide.ko.md#recorder-studio)에서 각 단계를 볼 수 있어요.
 
-![실제로 연결된 Podman 데스크톱 네 개가 표시된 읽기 전용 Recorder Studio 그리드](docs/media/recorder-studio-grid.jpg)
+![실제로 연결된 Podman 데스크톱 네 개가 표시된 읽기 전용 Recorder Studio 그리드](docs/media/recorder/recorder-studio-grid.jpg)
 
 ## 작업 중인 화면을 보고 직접 이어받기
 
 **Focus**는 화면만 확대합니다. **Take Over**를 누르면 게스트의 마우스와 키보드를 직접 조작할 수 있고, 끝나면 **Return Control**로 제어권을 돌려줍니다. 지원되는 관리형 샌드박스에서는 사람이 이어받는 동안 RPA Sandbox를 통해 들어오는 에이전트 입력이 차단됩니다. 외부 VNC 데스크톱의 별도 에이전트까지 멈추는 건 아니며, 중단된 실행도 자동으로 재개되지 않아요. 다시 실행하기 전에 현재 화면을 확인하세요.
 
-[녹화 도구와 파일 교환](docs/toolbar.ko.md) · [워크스페이스 연결](docs/sandbox/workspace.ko.md) · [선택 사항: 셀프 호스팅 MCP](vps/README.ko.md) · [에이전트별 샌드박스 격리](docs/isolated-sandboxes.ko.md)
+[녹화 도구와 파일 교환](docs/toolbar.ko.md) · [워크스페이스 연결](docs/sandbox/workspace.ko.md) · [선택 사항: 셀프 호스팅 MCP](vps/README.ko.md) · [에이전트별 샌드박스 격리](docs/sandbox/isolated-sandboxes.ko.md)
 
 **MCP 디렉터리 등록**
 
@@ -67,7 +65,7 @@ Linux와 Windows의 PaddleOCR PP-OCRv5 모델은 **80개 이상의 인식 언어
 OCR로 확인합니다. 반복 실행에서 화면마다 이미지를 보내고 다음 조작을 판단하는 일이
 줄어들어 경량 모델도 저장된 작업을 실행하는 데 활용할 수 있습니다.
 
-![RPA 테스트 에이전트 3개의 집계 비용이 US$0.00인 OpenCode 화면](docs/media/opencode-rpa-usage.png)
+![RPA 테스트 에이전트 3개의 집계 비용이 US$0.00인 OpenCode 화면](docs/media/integrations/opencode-rpa-usage.png)
 
 OpenCode 화면에서 RPA 테스트 에이전트 3개의 집계 비용은 **US$0.00**입니다. 토큰은
 **캐시 읽기 제외 약 96.48만 개**, **캐시 읽기 포함 약 468.1만 개**입니다. 여러 세션을 합산한
@@ -110,7 +108,7 @@ VNC 비밀번호는 호스트의 보호 설정에 저장해줘.
 
 ## MCP 연결
 
-[자체 호스팅 Rakazo에서 RPA Sandbox로 CUA 호출 줄이기](docs/rakazo-integration.ko.md) · [English](docs/rakazo-integration.en.md)
+[자체 호스팅 Rakazo에서 RPA Sandbox로 CUA 호출 줄이기](docs/integrations/rakazo-integration.ko.md) · [English](docs/integrations/rakazo-integration.en.md)
 
 VS Code 확장의 로컬 stdio MCP 공급자나 MCPB 설치를 지원하는 별도 클라이언트를 사용합니다. 서비스로 운영하려면 [자체 호스팅 MCP 서버 가이드](vps/README.md)를 확인하세요. Python 인터프리터, 녹화 폴더, VNC 대상을 설정하세요. 같은 빌드와 Python 환경을 사용하는 로컬 클라이언트들은 하나의 서버를 공유하며, 연결별 설정과 입력값은 분리됩니다.
 
@@ -118,9 +116,9 @@ VS Code 확장의 로컬 stdio MCP 공급자나 MCPB 설치를 지원하는 별�
 
 [RPA Bank / Gildong 은행 예제](examples/gildong-bank/README.ko.md)는 한영 은행 실습 앱과 금리 비교 페이지를 제공합니다. Python 3로 두 은행을 실행하고 VNC 데스크톱에서 네트워크로 접속할 수 있습니다.
 
-[한국어 은행 데모 영상](docs/media/gildong-bank/demo.ko.mp4) · [English video](docs/media/gildong-bank/demo.en.mp4) · [스크린샷으로 보는 전체 과정](docs/banking-agents.ko.md) · [Windows·VirtualBox 설정](docs/windows-virtualbox-vnc.ko.md)
+[한국어 은행 데모 영상](docs/media/gildong-bank/demo.ko.mp4) · [English video](docs/media/gildong-bank/demo.en.mp4) · [스크린샷으로 보는 전체 과정](docs/examples/banking-agents.ko.md) · [Windows·VirtualBox 설정](docs/sandbox/windows-virtualbox-vnc.ko.md)
 
-금리·해지 손실을 비교하고 유리할 때만 재예치하는 [스마트 예금 이동 시나리오](docs/deposit-strategy.ko.md).
+금리·해지 손실을 비교하고 유리할 때만 재예치하는 [스마트 예금 이동 시나리오](docs/examples/deposit-strategy.ko.md).
 
 
 ![RPA Sandbox 멀티뷰로 관찰한 두 은행 데스크톱](docs/media/gildong-bank/multiview.png)

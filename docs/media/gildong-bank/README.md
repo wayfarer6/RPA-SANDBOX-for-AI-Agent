@@ -21,4 +21,4 @@ From the repository root, rebuild using FFmpeg on PATH or the optional `imageio-
   /tmp/banking-demo.ko.mp4 --language ko
 ```
 
-See the [English walkthrough](../../banking-agents.en.md) or [한국어 안내](../../banking-agents.ko.md) for verified outcomes and replay limitations.
+See the [English walkthrough](../../examples/banking-agents.en.md) or [한국어 안내](../../examples/banking-agents.ko.md) for verified outcomes and replay limitations.

@@ -21,13 +21,13 @@ For setup problems, run **Settings & Diagnostics → Diagnostics → Run Checks*
 
 - **Agent Connection → On this computer** exposes local stdio without publishing a network endpoint. Choose **Start Server**, then **Copy Codex Configuration** or **Copy MCP Client JSON**. Keep the app and server open, and check that the client can list tools.
 - **Agent Connection → Connect by URL** starts a separate authenticated Streamable HTTP service. Use **Start HTTP**, **Check Locally**, **Copy URL**, and **Copy HTTP Token**. Leave **Allow approved replay and screen access** off for a first discovery check. A local check does not prove access from the client’s machine. Stop local stdio before starting HTTP.
-- See [same-Mac OpenBot setup](openbot-local.en.md) for loopback HTTP and the [self-hosted VPS guide](../vps/README.md) for deployment separate from the desktop app. Use [private sandboxes](isolated-sandboxes.en.md) for per-agent UUID/token access.
+- See [same-Mac OpenBot setup](integrations/openbot/openbot-local.en.md) for loopback HTTP and the [self-hosted VPS guide](../vps/README.md) for deployment separate from the desktop app. Use [private sandboxes](sandbox/isolated-sandboxes.en.md) for per-agent UUID/token access.
 
 ## Full noVNC window and sidebar
 
 **Open Desktop** or **Settings & Diagnostics → Advanced → Open Web UI** shows the VNC guest on the left and **RPA Toolbar** on the right. In this earlier Linux AppImage screenshot, Firefox in the guest shows Juice Shop Orange search results while the sidebar has `Juice Shop | Search Orange` selected.
 
-![Full browser window with the Juice Shop VNC screen on the left and replay script, runtime input, and metadata controls in the RPA Toolbar on the right](media/desktop-novnc-full.png)
+![Full browser window with the Juice Shop VNC screen on the left and replay script, runtime input, and metadata controls in the RPA Toolbar on the right](media/desktop/desktop-novnc-full.png)
 
 - **Screen** connects the guest display. You can record pointer and keyboard actions on that display.
 - Under **Saved workflow**, choose a recording, fill **Workflow inputs**, and select **Run Workflow**. Restore the starting screen first. Pause, Resume, and Stop control an active replay.

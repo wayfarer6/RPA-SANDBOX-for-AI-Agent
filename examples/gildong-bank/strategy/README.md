@@ -1,6 +1,6 @@
 # Deposit decision and recorded bank stages
 
-[English walkthrough](../../../docs/deposit-strategy.en.md) · [한국어 설명](../../../docs/deposit-strategy.ko.md)
+[English walkthrough](../../../docs/examples/deposit-strategy.en.md) · [한국어 설명](../../../docs/examples/deposit-strategy.ko.md)
 
 `planner.py` evaluates observed terms without connecting to a bank. `case-hold.json` is a modeled counterexample: it must produce KEEP and must never trigger a transaction. `scenario_kind: live` distinguishes an observed case from a modeled example; it does not replace the driver's screen checks.
 

@@ -4,7 +4,7 @@
 
 VSIX Welcome에서 workspace를 선택하고 Docker 또는 Podman으로 Ubuntu XFCE 데스크톱을 시작합니다. 데스크톱 앱, VSIX, MCP는 같은 workspace의 컨테이너 설정을 사용합니다. 1920×1080 Ubuntu XFCE 화면이 준비되면 VNC 주소가 자동으로 연결됩니다.
 
-![이전 VS Code Welcome 화면에 표시된 Docker 시작 결과](../media/vscode-sandbox-docker.png)
+![이전 VS Code Welcome 화면에 표시된 Docker 시작 결과](../media/vscode/vscode-sandbox-docker.png)
 
 ## 준비
 
@@ -22,7 +22,7 @@ VSIX Welcome에서 workspace를 선택하고 Docker 또는 Podman으로 Ubuntu X
 5. 준비 완료 알림이 나타나면 **Open Web Console / Replay**로 VNC 화면을 엽니다. 녹화 폴더를 선택하고 컬렉션의 작업을 재생할 수 있습니다.
 6. **Workspace Container Status**로 상태를 조회하고, **Stop Workspace Container**로 중지합니다. 다시 시작해도 게스트 홈 파일은 유지됩니다.
 
-![이전 VS Code 화면에 표시된 Docker 컨테이너 실행 상태](../media/vscode-sandbox-status.png)
+![이전 VS Code 화면에 표시된 Docker 컨테이너 실행 상태](../media/vscode/vscode-sandbox-status.png)
 
 ## Workspace에 저장되는 것
 
