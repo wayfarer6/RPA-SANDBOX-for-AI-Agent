@@ -15,7 +15,7 @@
 4. Display number 0 maps to TCP port 5900. If another VM owns that port, use `127.0.0.1:1` and connect to 5901. This example permits connections from local Mac processes without a VNC password. Keep the loopback binding.
 5. In the guest configure [automatic login, screen blanking and sleep](guest.en.md). Set the desktop to **1920 × 1080 at 100%**, and use 100% browser zoom. Keep the Mac awake during the run.
 
-![UTM QEMU custom argument showing -vnc 127.0.0.1:0](../media/utm-qemu-vnc.png)
+![UTM QEMU custom argument showing -vnc 127.0.0.1:0](../media/sandbox/utm-qemu-vnc.png)
 
 ### VirtualBox on macOS
 
@@ -41,6 +41,6 @@
 
 On the Mac run `nc -w 3 127.0.0.1 5900` (5902 for VirtualBox). A VNC server sends a greeting beginning with `RFB`. Press Ctrl+C. In **RPA Sandbox → Setup & Diagnostics → Configure VNC Target**, set the host, TCP port and VNC password for your chosen route. Run **Check Environment and VNC**, open the viewer, and type `aA1!` in a guest text editor to check focus and keyboard layout. Set Recorder **Display Scale** to **1.0**. Open the application URL separately in the guest browser. See the [recorder guide](../guide.en.md).
 
-![Earlier VS Code extension layout showing setup and VNC controls](../media/vscode-sidebar.png)
+![Earlier VS Code extension layout showing setup and VNC controls](../media/vscode/vscode-sidebar.png)
 
-![VNC target and replay controls in the Recorder GUI](../media/recorder-gui.png)
+![VNC target and replay controls in the Recorder GUI](../media/recorder/recorder-gui.png)

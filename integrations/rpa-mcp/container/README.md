@@ -31,7 +31,7 @@ docker compose -p rpa-mcp -f integrations/rpa-mcp/container/compose.yml exec -T 
 
 Only when needed, replace the final arguments with `show UUID --include-token` in a private terminal. Put the UUID and token in the assigned agent's protected credential store. A different sandbox's token is denied. The assigned agent can permanently dispose of its workspace using `rpa_sandbox_remove` with the pair and `confirm: true`. The local owner can also run `dispose UUID --confirm`. Ordinary `rpa_sandbox_stop` never permanently deletes data. Isolated data persist under `$RPA_STDIO_ROOT/workspaces/isolated`. The default limit is 8 sandboxes, configurable with `RPA_ISOLATED_LIMIT`. This deployment does not mount, migrate, or remove old shared workspaces or recordings.
 
-See the [setup, reconnect and disposal guide](../../../docs/isolated-sandboxes.en.md).
+See the [setup, reconnect and disposal guide](../../../docs/sandbox/isolated-sandboxes.en.md).
 
 ## Optional: start a desktop with host Docker
 

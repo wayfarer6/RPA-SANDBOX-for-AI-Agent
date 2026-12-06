@@ -1,22 +1,20 @@
-# RPA-SANDBOX for AI Agent
+# RPA Sandbox
 
-**[Install the OpenBot recorder agent](integrations/openbot-recorder/README.md)** · Connect a personal VNC desktop and say “Start recording” in the dedicated chat. No model key required.
+[한국어](README.ko.md) · [Downloads](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases) · [Documentation](docs/README.md) · [Examples](examples/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-**A desktop workspace you can automate and take over when it needs you.**
+Show RPA Sandbox how to complete a task by clicking and typing inside a sandbox desktop. Save the steps, review them and replay them later. Your first recording needs no AI account.
 
-RPA (robotic process automation) records a desktop task as clicks and keystrokes you can run again. Use RPA Sandbox to run those steps yourself, or connect an AI agent through MCP so it can pick and run saved workflows. You can watch the desktop as it works and step in when a screen needs your judgment. No AI account is needed for your first recording.
-
-**Want to make it yourself?** Tell your agent “I’ll show you.” The [web recorder](docs/integrations/openbot/README.md) captures clicks and typing inside the sandbox. Stop and review the steps before replay.
-
-[한국어](README.ko.md) · [VS Code Quick Start](docs/quick-start-vsix.en.md) · [Desktop Quick Start](docs/quick-start-desktop.en.md) · [Downloads](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases)
-
-[OpenBot local server](docs/integrations/openbot/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+| Goal | Start here |
+| --- | --- |
+| Record and replay a workflow | [VS Code](docs/quick-start-vsix.en.md) · [Desktop app](docs/quick-start-desktop.en.md) |
+| Say “Start recording” in OpenBot | [Install the dedicated recorder agent](integrations/openbot-recorder/README.md) |
+| Give an AI agent access to saved workflows | [Connect OpenBot over MCP](docs/integrations/openbot/README.md) · [Isolated sandboxes](docs/sandbox/isolated-sandboxes.en.md) |
 
 **[Watch the 28-second VS Code Quick Start](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)**
 
 See a fresh VS Code setup connect to a real Podman desktop, then take control inside Recorder Studio.
 
-[![Recorder Studio connected to a live Podman desktop in VS Code. Click to watch the demo.](docs/media/vscode-quick-start-demo.jpg)](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)
+[![Recorder Studio connected to a live Podman desktop in VS Code. Click to watch the demo.](docs/media/vscode/vscode-quick-start-demo.jpg)](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.45/RPA-Sandbox-VSCode-Quick-Start.mp4)
 
 ## Start with one line of text
 
@@ -24,13 +22,13 @@ See a fresh VS Code setup connect to a real Podman desktop, then take control in
 2. **Connect a test desktop.** In VS Code, open the Command Palette and choose **RPA Sandbox: How to Use**. In the Welcome walkthrough, click **Create Python Environment**, then **Install Required Python Packages**. Start Docker or Podman, then use **Setup & Diagnostics → Start Workspace Container**. On Windows, run the engine in Linux containers mode. The first build can take several minutes. The macOS video shows the separate **Sandboxes → + → Create & Start** flow for an agent-owned sandbox. If you already have a VNC desktop, use **Configure VNC Target** instead.
 3. **Record and replay.** Open **Recorder Studio**, select **Focus → Take Over**, and open a blank text editor inside the guest. Record yourself typing one line and choose **Stop & Review → Save Workflow**. Clear the starting document, open **Test Replay… → Open Replay Console**, choose the saved workflow, and press **Run Workflow**. Check that your line appears in the guest. The [illustrated guide](docs/guide.en.md#recorder-studio) shows each screen.
 
-![Four live sandbox desktops in the view-only Recorder Studio grid](docs/media/recorder-studio-grid.jpg)
+![Four live sandbox desktops in the view-only Recorder Studio grid](docs/media/recorder/recorder-studio-grid.jpg)
 
 ## Step in without leaving the workspace
 
 **Focus** enlarges one desktop without sending input. **Take Over** lets you use the guest mouse and keyboard, and **Return Control** releases control again. On supported managed sandboxes, takeover blocks agent inputs routed through RPA Sandbox. It does not pause unrelated agents on an external VNC desktop, and an interrupted run does not restart automatically. Check the current screen before retrying.
 
-[Recorder controls and RPA Exchange](docs/toolbar.en.md) · [Workspace setup and supported runtimes](docs/sandbox/workspace.en.md) · [Optional self-hosted MCP](vps/README.md) · [Agent sandbox isolation](docs/isolated-sandboxes.en.md)
+[Recorder controls and RPA Exchange](docs/toolbar.en.md) · [Workspace setup and supported runtimes](docs/sandbox/workspace.en.md) · [Optional self-hosted MCP](vps/README.md) · [Agent sandbox isolation](docs/sandbox/isolated-sandboxes.en.md)
 
 **MCP directory listings**
 
@@ -68,7 +66,7 @@ and local OCR checks the result. That reduces the need for per-step screen analy
 inputs, and model decisions on repeat runs, making saved workflows practical for lightweight
 agents.
 
-![OpenCode reports US$0.00 across three RPA test agents](docs/media/opencode-rpa-usage.png)
+![OpenCode reports US$0.00 across three RPA test agents](docs/media/integrations/opencode-rpa-usage.png)
 
 The OpenCode screenshot reports **US$0.00** across three RPA test agents. It shows about
 **964,800 tokens excluding cache reads** and **4.68 million including them**. The totals include
@@ -111,7 +109,7 @@ workflows are available. Wait for my request before replaying anything.
 
 ## Use MCP
 
-[Connect a self-hosted Rakazo bot to RPA Sandbox and replay Google Home with fewer CUA decisions](docs/rakazo-integration.en.md) · [한국어](docs/rakazo-integration.ko.md)
+[Connect a self-hosted Rakazo bot to RPA Sandbox and replay Google Home with fewer CUA decisions](docs/integrations/rakazo-integration.en.md) · [한국어](docs/integrations/rakazo-integration.ko.md)
 
 Use the VS Code extension’s local stdio MCP provider or install the MCPB in a compatible client. To expose an authenticated service rather than a local extension provider, follow the [self-hosted MCP server guide](vps/README.md). Configure the Python interpreter, recordings folder, and VNC target. Local clients using the same build and Python environment share a worker. Each connection keeps its own settings and input values.
 
@@ -119,9 +117,9 @@ The [Juice Shop example](examples/juice-shop/README.md) includes a staged login 
 
 The [RPA Bank / Gildong Bank example](examples/gildong-bank/README.md) provides bilingual banking apps and a financial rate comparison page. Run both banks with Python 3 and access them from your VNC desktop over the network.
 
-[Watch the English banking demo](docs/media/gildong-bank/demo.en.mp4) · [한국어 영상](docs/media/gildong-bank/demo.ko.mp4) · [Screenshot walkthrough](docs/banking-agents.en.md) · [Windows / VirtualBox setup](docs/windows-virtualbox-vnc.en.md)
+[Watch the English banking demo](docs/media/gildong-bank/demo.en.mp4) · [한국어 영상](docs/media/gildong-bank/demo.ko.mp4) · [Screenshot walkthrough](docs/examples/banking-agents.en.md) · [Windows / VirtualBox setup](docs/sandbox/windows-virtualbox-vnc.en.md)
 
-Compare net interest, redeem and reinvest: [smart deposit strategy](docs/deposit-strategy.en.md).
+Compare net interest, redeem and reinvest: [smart deposit strategy](docs/examples/deposit-strategy.en.md).
 
 
 ![Two bank desktops observed through RPA Sandbox Multi-View](docs/media/gildong-bank/multiview.png)

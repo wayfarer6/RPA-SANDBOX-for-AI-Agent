@@ -25,7 +25,7 @@ flowchart LR
 3. MCP 정의는 창당 하나입니다. 연결 시 열린 폴더 전체를 등록합니다. 폴더나 연결 설정을 바꾸면 MCP를 다시 연결하세요.
 4. UI에서 선택한 폴더는 설정·컨테이너 버튼의 대상입니다. 이미 연결된 에이전트의 기본 workspace를 변경하지 않습니다.
 
-![이전 VS Code 다중 워크스페이스 화면](media/vscode-multi-workspace.png)
+![이전 VS Code 다중 워크스페이스 화면](../media/vscode/vscode-multi-workspace.png)
 
 ## MCP 에이전트
 
@@ -44,17 +44,17 @@ flowchart LR
 
 **Settings & Diagnostics → General → Workspace folder → Browse…**로 작업 폴더를 등록하고 위쪽 목록에서 전환합니다. 개인 모드에서는 **Agent Connection → On this computer**의 로컬 stdio 서버 하나가 등록된 폴더들을 제공하므로 폴더별 서버 포트를 만들 필요가 없습니다. 서버가 실행 중이어도 workspace를 전환할 수 있으며, 열린 로컬 recorder는 먼저 닫아야 합니다. 새 폴더를 등록한 뒤 에이전트를 다시 연결하면 갱신된 목록을 받습니다.
 
-![이전 데스크톱 워크스페이스 선택 화면](media/desktop-multi-workspace.png)
+![이전 데스크톱 워크스페이스 선택 화면](../media/desktop/desktop-multi-workspace.png)
 
-![이전 데스크톱 공통 MCP 서버 상태](media/desktop-shared-mcp.png)
+![이전 데스크톱 공통 MCP 서버 상태](../media/desktop/desktop-shared-mcp.png)
 
 ## 실행 규칙 및 검증
 
 두 개의 독립 MCP 클라이언트가 같은 서버에 연결하여 서로 다른 컨테이너에서 실제 RPA를 동시에 실행한 화면입니다. 왼쪽은 Apple, 오른쪽은 Orange 검색입니다. 캡처 시 두 재생 프로세스가 동시에 실행 중이었고, 이후 모두 성공했습니다.
 
-![여러 에이전트의 실제 동시 실행](media/multi-agent-running.png)
+![여러 에이전트의 실제 동시 실행](../media/multiview/multi-agent-running.png)
 
-![두 에이전트 실행 성공](media/multi-agent-completed.png)
+![두 에이전트 실행 성공](../media/multiview/multi-agent-completed.png)
 
 
 서로 다른 workspace는 병렬로 재생합니다. 같은 workspace의 요청은 직렬 처리하며, 녹화 소유자가 있는 동안 다른 연결의 재생은 거부합니다. 컨테이너 변경도 workspace별 잠금으로 보호합니다. OCR은 코드/장치 설정이 같은 클라이언트끼리 공유하며, 언어와 장치별 모델을 한 프로세스에 캐시합니다. OCR 추론 자체는 순차 처리합니다.

@@ -31,7 +31,7 @@ docker compose -p rpa-mcp -f integrations/rpa-mcp/container/compose.yml exec -T 
 
 필요한 경우에만 같은 명령의 마지막 부분을 `show UUID --include-token`으로 바꿔 비공개 콘솔에서 토큰을 확인하세요. UUID와 토큰은 해당 에이전트의 보안 저장소에 넣습니다. 다른 샌드박스의 토큰으로는 접근할 수 없습니다. 에이전트는 `rpa_sandbox_remove`에 UUID·토큰과 `confirm: true`를 보내 영구 폐기할 수 있습니다. 소유자는 `dispose UUID --confirm`으로도 처리할 수 있습니다. 일반 `rpa_sandbox_stop`으로는 데이터가 지워지지 않습니다. 데이터는 `$RPA_STDIO_ROOT/workspaces/isolated`에 남으며, 기본 한도 8개를 `RPA_ISOLATED_LIMIT`에서 변경할 수 있습니다. 기존 공유 워크스페이스나 녹화 폴더를 마운트하거나 이전·삭제하지 않습니다.
 
-[설정·재접속·폐기 안내](../../../docs/isolated-sandboxes.ko.md)를 참고하세요.
+[설정·재접속·폐기 안내](../../../docs/sandbox/isolated-sandboxes.ko.md)를 참고하세요.
 
 ## 선택 사항: 호스트 Docker로 데스크톱 실행
 

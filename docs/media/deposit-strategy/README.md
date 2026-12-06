@@ -19,4 +19,4 @@ The storyboard files specify source ranges, speed changes, still images and capt
   /tmp/deposit-demo.ko.mp4 --language ko --compact-captions
 ```
 
-Requires FFmpeg or `imageio-ffmpeg`, and a Korean font such as Noto Sans CJK. See the [English walkthrough](../../deposit-strategy.en.md) or [한국어 설명](../../deposit-strategy.ko.md).
+Requires FFmpeg or `imageio-ffmpeg`, and a Korean font such as Noto Sans CJK. See the [English walkthrough](../../examples/deposit-strategy.en.md) or [한국어 설명](../../examples/deposit-strategy.ko.md).

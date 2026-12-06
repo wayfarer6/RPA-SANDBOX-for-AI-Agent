@@ -15,7 +15,7 @@
 4. 디스플레이 번호 0은 TCP 5900에 대응합니다. 다른 VM이 이미 쓰고 있다면 `127.0.0.1:1`로 지정하고 5901에 연결합니다. 예제 설정에서는 같은 Mac의 로컬 프로세스가 VNC 비밀번호 없이 접속할 수 있으므로 루프백 바인딩을 유지합니다.
 5. 게스트에서 [자동 로그인, 화면 꺼짐 및 절전 설정](guest.ko.md)을 적용합니다. 화면은 **1920 × 1080, 배율 100%**, 브라우저 확대율은 100%로 맞춥니다. 실행 중에는 Mac도 깨어 있어야 합니다.
 
-![UTM QEMU 파라미터에 입력한 -vnc 127.0.0.1:0](../media/utm-qemu-vnc.png)
+![UTM QEMU 파라미터에 입력한 -vnc 127.0.0.1:0](../media/sandbox/utm-qemu-vnc.png)
 
 ### macOS에서 VirtualBox 사용
 
@@ -41,6 +41,6 @@
 
 Mac에서 `nc -w 3 127.0.0.1 5900`을 실행합니다(VirtualBox 예제는 5902). VNC 서버라면 `RFB`로 시작하는 응답이 옵니다. Ctrl+C로 닫습니다. **RPA Sandbox → Setup & Diagnostics → Configure VNC Target**에서 위에서 선택한 호스트, TCP 포트, VNC 비밀번호를 입력합니다. **Check Environment and VNC**를 실행한 뒤 뷰어에서 게스트 텍스트 편집기에 `aA1!`를 입력해 포커스와 자판을 확인합니다. 레코더의 **Display Scale**은 **1.0**으로 둡니다. 자동화할 웹 앱 주소는 게스트 브라우저에서 별도로 엽니다. [레코더 사용 가이드](../guide.ko.md)
 
-![이전 VS Code 확장 화면의 Setup 및 VNC 설정 예시](../media/vscode-sidebar.png)
+![이전 VS Code 확장 화면의 Setup 및 VNC 설정 예시](../media/vscode/vscode-sidebar.png)
 
-![Recorder GUI에서 VNC 대상과 실행 설정 확인](../media/recorder-gui.png)
+![Recorder GUI에서 VNC 대상과 실행 설정 확인](../media/recorder/recorder-gui.png)

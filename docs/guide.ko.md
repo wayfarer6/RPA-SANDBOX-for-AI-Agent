@@ -1,7 +1,7 @@
 # RPA Sandbox 사용 가이드
 
 
-[두 에이전트 은행 데모](banking-agents.ko.md) · [Windows·VirtualBox·무료 VNC 설정과 VM 라이선스](windows-virtualbox-vnc.ko.md)
+[두 에이전트 은행 데모](examples/banking-agents.ko.md) · [Windows·VirtualBox·무료 VNC 설정과 VM 라이선스](sandbox/windows-virtualbox-vnc.ko.md)
 
 Windows 환경 설정은 **Python 3.13 (64비트)**을 자동 검색하고 작업 폴더의 `.venv` 인터프리터를 사용합니다. Desktop 앱에서 **Reuse Ready Environment…**를 선택한 경우에는 지정한 워크스페이스의 준비된 `.venv`를 재사용합니다. 기존 `.venv`가 다른 버전이면 백업 후 다시 만듭니다. [Python 설치 파일(.exe)](https://www.python.org/ftp/python/3.13.16/python-3.13.16-amd64.exe)을 받아 pip와 Tcl/Tk를 포함하여 설치하세요. VS Code에서는 **Setup & Diagnostics → Create Python Environment**를 누릅니다. Windows에서는 전역 Python을 작업 인터프리터로 지정하지 않습니다.
 
@@ -14,7 +14,7 @@ Windows MCP도 절대 경로의 `RPA_WORKSPACE`(번들의 Workspace 설정)가 �
 
 VNC 대상을 준비하고 VS Code 확장이나 **Recorder GUI**로 녹화한 뒤, Robot Framework와 MCP로 검증 가능한 작업을 재생하는 방법입니다.
 
-[한국어·영어 자막 영상 · 1분 9초](media/robot-vnc-setup.mp4)
+[한국어·영어 자막 영상 · 1분 9초](media/sandbox/robot-vnc-setup.mp4)
 
 ## 전체 noVNC 시연
 
@@ -22,15 +22,15 @@ VNC 대상을 준비하고 VS Code 확장이나 **Recorder GUI**로 녹화한 �
 
 | 시나리오 | 전체 영상 | 확인할 내용 |
 | --- | --- | --- |
-| KeePassXC | [▶ 0:25](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-full.mp4) · [MP4](media/passkey-full.mp4) | KeePassXC에서 사이트를 확인하고 저장된 패스키로 인증한 뒤 로그인 성공 화면을 확인합니다. |
-| AltoroJ | [▶ 1:22](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/altoroj-full.mp4) · [MP4](media/altoroj-full.mp4) | 좌표 클릭으로 로그인하고 잔액을 조회합니다. 당좌에서 저축으로 $1.00을 이체한 뒤 영수증과 양쪽 거래 내역을 대조합니다. |
-| Juice Shop | [▶ 0:30](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/juice-shop-full.mp4) · [MP4](media/juice-shop-full.mp4) | 로그인 폼에서 시작해 계정 메뉴의 이메일과 Logout을 확인합니다. |
+| KeePassXC | [▶ 0:25](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-full.mp4) · [MP4](media/passkeys/passkey-full.mp4) | KeePassXC에서 사이트를 확인하고 저장된 패스키로 인증한 뒤 로그인 성공 화면을 확인합니다. |
+| AltoroJ | [▶ 1:22](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/altoroj-full.mp4) · [MP4](media/altoroj/altoroj-full.mp4) | 좌표 클릭으로 로그인하고 잔액을 조회합니다. 당좌에서 저축으로 $1.00을 이체한 뒤 영수증과 양쪽 거래 내역을 대조합니다. |
+| Juice Shop | [▶ 0:30](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/juice-shop-full.mp4) · [MP4](media/juice-shop/juice-shop-full.mp4) | 로그인 폼에서 시작해 계정 메뉴의 이메일과 Logout을 확인합니다. |
 
 ## 1. 대상 데스크톱 준비
 
 처음 설치할 때는 [UTM·VirtualBox VM 만들기](sandbox/vm.ko.md), [자동 로그인과 절전 설정](sandbox/guest.ko.md), [Podman·Docker 데스크톱 만들기](sandbox/container.ko.md)를 참고하세요.
 
-[Juice Shop 데모 영상](media/juice-shop-demo.mp4)은 **Oracle VirtualBox의 Debian 13 게스트**에서 Firefox를 실행한 모습을 담고 있습니다. RPA Sandbox는 VirtualBox의 VNC 접속점으로 게스트를 조작합니다. Juice Shop은 게스트가 접속할 수 있는 로컬 테스트 환경에서 실행했습니다.
+[Juice Shop 데모 영상](media/juice-shop/juice-shop-demo.mp4)은 **Oracle VirtualBox의 Debian 13 게스트**에서 Firefox를 실행한 모습을 담고 있습니다. RPA Sandbox는 VirtualBox의 VNC 접속점으로 게스트를 조작합니다. Juice Shop은 게스트가 접속할 수 있는 로컬 테스트 환경에서 실행했습니다.
 
 - VM과 VNC 서버를 시작합니다. RPA Sandbox 확장이나 MCP가 실행되는 호스트에서 접근할 수 있는 주소와 포트를 사용하세요. VS Code 원격 작업 영역에서는 확장이 다른 호스트에서 실행될 수 있습니다.
 - 게스트 화면을 **1920 × 1080**, 화면 배율을 **100%**로 맞추고, 레코더의 **Display Scale**은 **1.0**으로 설정합니다. 브라우저 줌과 창 위치도 녹화 때와 맞춥니다.
@@ -45,7 +45,7 @@ VNC 대상을 준비하고 VS Code 확장이나 **Recorder GUI**로 녹화한 �
 4. **Choose Recordings Folder**에서 저장 폴더를 지정합니다. 데모 컬렉션을 쓰려면 `examples/juice-shop`을 선택하세요. **Configure VNC Target**에서 호스트와 포트, 비밀번호를 설정합니다. 비밀번호가 없는 서버라면 입력란을 비운 채 Enter를 누릅니다.
 5. **Check Environment and VNC**로 환경을 점검합니다. 확장 안의 설정 안내는 **How to Use**에서 다시 열 수 있습니다.
 
-![VS Code의 RPA Sandbox Setup, Collections, AI Agent 화면](media/vscode-sidebar.png)
+![VS Code의 RPA Sandbox Setup, Collections, AI Agent 화면](media/vscode/vscode-sidebar.png)
 
 **macOS 13 이상**에서는 MCP를 시작하기 전에 Xcode Command Line Tools를 설치하세요. 처음 시작할 때 네이티브 Apple Vision 도구를 빌드하며, Apple Silicon에서는 ARM64로 실행합니다. 지원 언어는 `--ocr-host-info`로 확인하세요.
 
@@ -103,7 +103,7 @@ RPA Sandbox의 Multi-View는 등록된 VNC 데스크톱을 한 페이지에 최�
 
 아래는 이전 VS Code 화면입니다. 메뉴 위치는 현재 버전과 다를 수 있습니다.
 
-![이전 VS Code 사이드바의 Open 2x2 Multi-View 메뉴](media/multiview-vsix-menu.png)
+![이전 VS Code 사이드바의 Open 2x2 Multi-View 메뉴](media/multiview/multiview-vsix-menu.png)
 
 Desktop 앱의 등록 목록과 VS Code에서 연 폴더 목록은 각각의 진입점에서 사용합니다. VS Code에서는 필요한 폴더를 워크스페이스에 추가했는지 확인하세요.
 
@@ -119,15 +119,15 @@ Desktop 앱의 등록 목록과 VS Code에서 연 폴더 목록은 각각의 진
 
 1. **#2 타일의 Focus & control**을 누릅니다. 상태가 **Control enabled**로 바뀌면 가상 데스크톱의 **Home**을 열어 파일 관리자를 조작합니다.
 
-![두 번째 데스크톱을 확대하여 Home 파일 관리자를 연 화면](media/multiview-focus-control.png)
+![두 번째 데스크톱을 확대하여 Home 파일 관리자를 연 화면](media/multiview/multiview-focus-control.png)
 
 2. 오른쪽 위 **Back to 2×2**로 돌아갑니다. 같은 방법으로 #3에서 터미널을 열어 입력하고, #4에서 Firefox를 엽니다. 아래 화면에서는 #1의 Juice Shop, #2의 파일 관리자, #3의 터미널, #4의 Firefox가 각각 다른 상태로 유지됩니다.
 
-![네 데스크톱에 각각 다른 앱을 열어 독립적인 입력을 확인한 화면](media/multiview-independent-input.png)
+![네 데스크톱에 각각 다른 앱을 열어 독립적인 입력을 확인한 화면](media/multiview/multiview-independent-input.png)
 
 3. 아래쪽 **Next**를 눌러 `Page 2 of 2`로 이동합니다. #5가 **Connected**인지 확인하고 **Focus & control**을 누르면 이 화면도 직접 조작할 수 있습니다. 촬영에서는 #5 터미널 입력까지 확인했습니다. 네 화면 보기로 돌아온 뒤 **Previous**를 누르면 첫 페이지로 돌아갑니다.
 
-![두 번째 페이지에서 다섯 번째 데스크톱이 연결된 화면과 Previous 버튼](media/multiview-second-page.png)
+![두 번째 페이지에서 다섯 번째 데스크톱이 연결된 화면과 Previous 버튼](media/multiview/multiview-second-page.png)
 
 페이지를 바꿀 때 화면 밖의 VNC 미리보기 연결은 해제됩니다. 컨테이너나 이미 실행 중인 녹화·재생을 중지하는 동작은 아닙니다.
 
@@ -209,12 +209,12 @@ Juice Shop 데모는 로그인 화면을 열고, OCR로 입력 필드를 확인�
 
 ## Debian 13과 VirtualBox VNC 데모
 
-[![Debian 13 VirtualBox 게스트의 Juice Shop 로그인 데모](media/juice-shop-demo.jpg)](media/juice-shop-demo.mp4)
+[![Debian 13 VirtualBox 게스트의 Juice Shop 로그인 데모](media/juice-shop-demo.jpg)](media/juice-shop/juice-shop-demo.mp4)
 
-[데모 영상 보기(MP4, 2분 38초)](media/juice-shop-demo.mp4) · [한국어 상세 가이드](guide.ko.md) · [English guide](guide.en.md)
+[데모 영상 보기(MP4, 2분 38초)](media/juice-shop/juice-shop-demo.mp4) · [한국어 상세 가이드](guide.ko.md) · [English guide](guide.en.md)
 
 VS Code와 MCP에서 저장된 Juice Shop 작업을 불러와 **VirtualBox VNC**로 연결된 **Debian 13 게스트**의 Firefox에서 재생했습니다. **0:40**쯤에는 입력 후 로그인 폼에 머무르는 기존 제출 문제가 보입니다. **2:00**쯤 게스트 바탕화면에서 다시 재생해 Firefox를 열고, **2:21**쯤 수정된 흐름이 비밀번호 필드에서 제출합니다. **2:30**쯤 **Account → Logout** 메뉴로 로그인 성공을 확인합니다. 공개용 영상에서는 계정 입력을 가리고 채팅 영역과 음성을 제외했습니다.
 
 ## AltoroJ 모의 은행 데모
 
-에이전트가 은행 화면에서 계좌를 조회하고 이체 폼을 작성합니다. 검토를 마친 뒤 제출하면 OCR로 완료 문구를 읽고 출금·입금 거래 ID를 대조합니다. [실행 가이드](../examples/altoroj/README.ko.md) · [이체 영상](media/altoroj-collection.mp4)
+에이전트가 은행 화면에서 계좌를 조회하고 이체 폼을 작성합니다. 검토를 마친 뒤 제출하면 OCR로 완료 문구를 읽고 출금·입금 거래 ID를 대조합니다. [실행 가이드](../examples/altoroj/README.ko.md) · [이체 영상](media/altoroj/altoroj-collection.mp4)

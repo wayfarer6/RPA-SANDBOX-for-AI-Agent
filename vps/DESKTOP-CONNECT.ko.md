@@ -15,7 +15,7 @@ npm이나 Codex CLI 없이 시작할 수 있습니다. RPA Sandbox는 녹화와 
 2. 워크스페이스를 고르고 사용할 샌드박스에 연결합니다. **Workflows**에서 승인된 예제나 기존 녹화를 골라 목록에 표시되는지 먼저 확인하세요.
 3. AI 앱을 아직 연결하지 않았다면 RPA Sandbox의 **Recordings** 또는 **Web UI**에서 직접 확인할 수 있습니다.
 
-![RPA Sandbox 데스크톱의 Welcome과 연결 탭](../docs/media/desktop-welcome.png)
+![RPA Sandbox 데스크톱의 Welcome과 연결 탭](../docs/media/desktop/desktop-welcome.png)
 
 ## 2. 로컬 연결: stdio (기본)
 

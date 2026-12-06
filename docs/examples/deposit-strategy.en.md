@@ -2,13 +2,13 @@
 
 [한국어](deposit-strategy.ko.md) · [Two-bank demo](banking-agents.en.md)
 
-[Watch the English explanation](media/deposit-strategy/demo.en.mp4) · [English subtitles](media/deposit-strategy/demo.en.srt) · [Full Multi-View recording](media/deposit-strategy/multiview-full.mp4)
+[Watch the English explanation](../media/deposit-strategy/demo.en.mp4) · [English subtitles](../media/deposit-strategy/demo.en.srt) · [Full Multi-View recording](../media/deposit-strategy/multiview-full.mp4)
 
 Small bottom captions explain the decisions without covering the main bank controls. The edited video combines actual Multi-View clips with labelled evidence screenshots; the full capture includes OCR waits and calibration.
 
 The agent compares visible offers, checks ownership and liquidity, and uses a transparent calculator before executing a fictional bank transaction through RPA Sandbox. A higher advertised rate alone is insufficient: early-redemption interest, forfeited contract interest, fees, minimum deposits and the date the customer needs the money all affect the decision.
 
-![Both personal bank desktops in RPA Sandbox Multi-View](media/deposit-strategy/multiview.png)
+![Both personal bank desktops in RPA Sandbox Multi-View](../media/deposit-strategy/multiview.png)
 
 ## Scenario A: move a newly opened deposit
 
@@ -18,23 +18,23 @@ With a zero-won early-redemption quote and no simulated fees, keeping the deposi
 
 The stages are: inspect rates and both owners; create the source fixture; inspect the actual redemption quote; calculate the decision; redeem once; transfer the principal; verify the incoming transfer; open the selected deposit once; verify its contract and both balances. New interest is projected at maturity, not earned at the moment of opening.
 
-![The source contract review shows the principal, real-time clock and expected interest](media/deposit-strategy/source-deposit-review.png)
+![The source contract review shows the principal, real-time clock and expected interest](../media/deposit-strategy/source-deposit-review.png)
 
-![RPA deposit offers visible on the destination desktop](media/deposit-strategy/destination-rates.png)
+![RPA deposit offers visible on the destination desktop](../media/deposit-strategy/destination-rates.png)
 
-![The actual early-redemption quote: KRW 0 interest and KRW 1,000,000 payout](media/deposit-strategy/source-early-redemption-quote.png)
+![The actual early-redemption quote: KRW 0 interest and KRW 1,000,000 payout](../media/deposit-strategy/source-early-redemption-quote.png)
 
 The transfer receipt is **ac995d0c-e8b3b27a**. The destination independently verified **KRW 4,250,000** before reinvesting the principal.
 
-![Same-owner transfer receipt](media/deposit-strategy/transfer-complete.png)
+![Same-owner transfer receipt](../media/deposit-strategy/transfer-complete.png)
 
-![Replacement contract review: same calendar maturity and KRW 32,000 projected interest](media/deposit-strategy/new-deposit-review.png)
+![Replacement contract review: same calendar maturity and KRW 32,000 projected interest](../media/deposit-strategy/new-deposit-review.png)
 
 The new active contract is **44a91adb-d3f374c9**: KRW 1,000,000 at 3.2%, real-time interest, displayed maturity November 30, 2027. Final checking balances are **KRW 4,125,000** at Gildong and **KRW 3,250,000** at RPA. Together with the new KRW 1,000,000 deposit, the original principal is conserved. The projected KRW 3,000 improvement has not yet been earned.
 
-![New deposit opening receipt](media/deposit-strategy/new-deposit-opened.png)
+![New deposit opening receipt](../media/deposit-strategy/new-deposit-opened.png)
 
-![Active replacement contract on the actual bank screen](media/deposit-strategy/new-contract.png)
+![Active replacement contract on the actual bank screen](../media/deposit-strategy/new-contract.png)
 
 ## Scenario B: keep an older deposit
 
@@ -50,7 +50,7 @@ This is a modeled counterexample, not another bank transaction. Assume the same 
 
 The result is **KEEP**. A modeled decision or a KEEP result cannot authorize the live transaction drivers.
 
-![The bilingual decision report, read on the actual VNC desktop](media/deposit-strategy/decision.en.png)
+![The bilingual decision report, read on the actual VNC desktop](../media/deposit-strategy/decision.en.png)
 
 ## What this demonstrates
 
@@ -65,7 +65,7 @@ python3 examples/gildong-bank/strategy/planner.py \
   examples/gildong-bank/strategy/case-hold.json --output /tmp/decision-hold.json
 ```
 
-For VM setup and the separate Windows guest license requirement, see [Windows, VirtualBox and VNC](windows-virtualbox-vnc.en.md).
+For VM setup and the separate Windows guest license requirement, see [Windows, VirtualBox and VNC](../sandbox/windows-virtualbox-vnc.en.md).
 
 The read-only bilingual decision page is available at `/deposit_strategy.html?lang=en` on either bank port. Its numbers are generated from the saved case files. Regenerate it with:
 

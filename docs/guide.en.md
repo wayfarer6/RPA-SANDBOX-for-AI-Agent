@@ -12,9 +12,9 @@ Windows MCP also requires an absolute `RPA_WORKSPACE` (the bundle Workspace sett
 
 Use this guide to set up a VNC target, record with the VS Code extension or the **Recorder GUI**, and replay a verified Robot workflow.
 
-For a two-desktop banking scenario, see the [AI agent banking demo](banking-agents.en.md). Windows hosts can use the [VirtualBox and free VNC setup guide](windows-virtualbox-vnc.en.md), which also covers Windows guest licensing.
+For a two-desktop banking scenario, see the [AI agent banking demo](examples/banking-agents.en.md). Windows hosts can use the [VirtualBox and free VNC setup guide](sandbox/windows-virtualbox-vnc.en.md), which also covers Windows guest licensing.
 
-[Watch the walkthrough with Korean and English captions · 1:09](media/robot-vnc-setup.mp4)
+[Watch the walkthrough with Korean and English captions · 1:09](media/sandbox/robot-vnc-setup.mp4)
 
 ## Full noVNC recordings
 
@@ -22,15 +22,15 @@ Each recording shows the full guest pane and RPA Toolbar with Korean and English
 
 | Scenario | Full recording | What to watch for |
 | --- | --- | --- |
-| KeePassXC | [▶ 0:25](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-full.mp4) · [MP4](media/passkey-full.mp4) | Confirm the site in KeePassXC, authenticate with the saved passkey, and verify the signed-in page. |
-| AltoroJ | [▶ 1:22](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/altoroj-full.mp4) · [MP4](media/altoroj-full.mp4) | Sign in with coordinate clicks, check balances, transfer $1.00 from Checking to Savings, and reconcile the receipt and ledger. |
-| Juice Shop | [▶ 0:30](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/juice-shop-full.mp4) · [MP4](media/juice-shop-full.mp4) | Start at the login form and verify the account email and Logout in the account menu. |
+| KeePassXC | [▶ 0:25](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/passkey-full.mp4) · [MP4](media/passkeys/passkey-full.mp4) | Confirm the site in KeePassXC, authenticate with the saved passkey, and verify the signed-in page. |
+| AltoroJ | [▶ 1:22](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/altoroj-full.mp4) · [MP4](media/altoroj/altoroj-full.mp4) | Sign in with coordinate clicks, check balances, transfer $1.00 from Checking to Savings, and reconcile the receipt and ledger. |
+| Juice Shop | [▶ 0:30](https://cdn.jsdelivr.net/gh/wayfarer6/RPA-SANDBOX-for-AI-Agent@7130f3976220e2e5b844069d430dfb38776e0102/docs/media/juice-shop-full.mp4) · [MP4](media/juice-shop/juice-shop-full.mp4) | Start at the login form and verify the account email and Logout in the account menu. |
 
 ## 1. Prepare the target desktop
 
 For a new installation, follow [UTM or VirtualBox setup](sandbox/vm.en.md), [guest auto-login and power settings](sandbox/guest.en.md), or [Podman and Docker desktops](sandbox/container.en.md).
 
-The [Juice Shop demo](media/juice-shop-demo.mp4) uses Firefox in a **Debian 13 guest**, displayed in Oracle VirtualBox. RPA Sandbox connects to that guest through VirtualBox's VNC endpoint. Juice Shop runs in the local lab and is reachable from the guest.
+The [Juice Shop demo](media/juice-shop/juice-shop-demo.mp4) uses Firefox in a **Debian 13 guest**, displayed in Oracle VirtualBox. RPA Sandbox connects to that guest through VirtualBox's VNC endpoint. Juice Shop runs in the local lab and is reachable from the guest.
 
 - Start the VM and its VNC server. Enter the host and port as seen from the machine running the RPA Sandbox extension or MCP. With a remote VS Code workspace, that machine can differ from your desktop.
 - In the guest, set the display to **1920 × 1080** at **100%** scaling. Set the recorder's **Display Scale** to **1.0**. Keep the guest window positions and browser zoom consistent with the recording.
@@ -87,7 +87,7 @@ Check **Connected** on each tile and the different target names and ports. `5 de
 3. In **Sandboxes**, use the grid button (**Choose Desktops for Multi-View**) to pick running targets. Use **Open 2x2 Multi-View** in the Command Palette to open the existing view.
 4. **Open Web UI** on a Workspace Connections card opens the viewer focused on that desktop.
 
-![Earlier VS Code sidebar layout illustrating the Open 2x2 Multi-View command](media/multiview-vsix-menu.png)
+![Earlier VS Code sidebar layout illustrating the Open 2x2 Multi-View command](media/multiview/multiview-vsix-menu.png)
 
 The Desktop app uses its registered folders; the extension uses folders in the VS Code workspace. Add all the folders you want to view in the entry point you use.
 
@@ -97,15 +97,15 @@ The grid previews are view-only. Clicking a tile selects it; that click is not f
 
 1. Click **Focus & control** on tile #2. When **Control enabled** appears, open **Home** in the guest desktop to use the file manager.
 
-![Second desktop focused with its Home file manager open](media/multiview-focus-control.png)
+![Second desktop focused with its Home file manager open](media/multiview/multiview-focus-control.png)
 
 2. Click **Back to 2×2** at the top right. Focus #3 to open and type in a terminal, then focus #4 to open Firefox. Each desktop keeps its own application state: Juice Shop in #1, a file manager in #2, a terminal in #3, and Firefox in #4.
 
-![Four desktops retaining independent applications and input](media/multiview-independent-input.png)
+![Four desktops retaining independent applications and input](media/multiview/multiview-independent-input.png)
 
 3. Click **Next** at the bottom to reach `Page 2 of 2`. Confirm that #5 is **Connected**, then click **Focus & control** to interact with it. Return with **Back to 2×2**, then click **Previous** to revisit the first four desktops. **Refresh** reloads the registered list.
 
-![Fifth desktop connected on the second page with Previous navigation](media/multiview-second-page.png)
+![Fifth desktop connected on the second page with Previous navigation](media/multiview/multiview-second-page.png)
 
 Changing pages disconnects off-page VNC previews. It does not stop containers or active recordings and replays.
 
@@ -159,12 +159,12 @@ For the Juice Shop demo, the pipeline opens the login page, OCR-checks the form,
 
 ## Demo on Debian 13 and VirtualBox VNC
 
-[![Watch the Juice Shop login demo in a Debian 13 VirtualBox guest](media/juice-shop-demo.jpg)](media/juice-shop-demo.mp4)
+[![Watch the Juice Shop login demo in a Debian 13 VirtualBox guest](media/juice-shop-demo.jpg)](media/juice-shop/juice-shop-demo.mp4)
 
-[Watch the demo (MP4, 2:38)](media/juice-shop-demo.mp4) · [Detailed English guide](guide.en.md) · [한국어 상세 가이드](guide.ko.md)
+[Watch the demo (MP4, 2:38)](media/juice-shop/juice-shop-demo.mp4) · [Detailed English guide](guide.en.md) · [한국어 상세 가이드](guide.ko.md)
 
 The demo uses VS Code and MCP to replay a saved Juice Shop workflow against Firefox in a **Debian 13 VirtualBox guest**, connected through **VirtualBox VNC**. Around **0:40**, replay fills the form but leaves it open, demonstrating the original submit issue. Around **2:00**, replay starts from the guest desktop and opens Firefox. Around **2:21**, the updated flow submits from the password field, and around **2:30** the **Account → Logout** menu confirms sign-in. The published clip masks account fields and omits the chat panel and audio.
 
 ## AltoroJ banking demo
 
-An agent reads balances and fills a transfer form in the customer UI. After review, the collection verifies the receipt with OCR and reconciles the debit and credit IDs. [Run the example](../examples/altoroj/README.md) · [Watch the transfer](media/altoroj-collection.mp4)
+An agent reads balances and fills a transfer form in the customer UI. After review, the collection verifies the receipt with OCR and reconciles the debit and credit IDs. [Run the example](../examples/altoroj/README.md) · [Watch the transfer](media/altoroj/altoroj-collection.mp4)

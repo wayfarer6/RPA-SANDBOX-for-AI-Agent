@@ -1,6 +1,6 @@
 # Rakazo와 RPA Sandbox로 Google 홈 열기
 
-[English](README.md) · [Rakazo 연동 방법](../../docs/rakazo-integration.ko.md)
+[English](README.md) · [Rakazo 연동 방법](../../docs/integrations/rakazo-integration.ko.md)
 
 전용 Linux VNC 브라우저에서 공개 Google 홈페이지를 엽니다. Selenium이나 Playwright, HTTP 요청이 아닌 RPA Sandbox의 VNC 키 입력을 사용합니다. 검색어나 로그인 정보를 입력하거나 안내창을 통과하지 않습니다.
 

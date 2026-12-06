@@ -34,11 +34,11 @@ nc -w 3 127.0.0.1 5903
 
 Expect an `RFB` greeting. Press Ctrl+C. Configure RPA Sandbox **on the Mac** with host `127.0.0.1`, port **5903** and the password from step 2. The server inside the container uses **5901**. Classic VNC authentication uses the first eight password characters; keep the published port on loopback. If 5903 is occupied, change only the host port in the publish mapping and recorder. [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/) · [Podman run](https://docs.podman.io/en/latest/markdown/podman-run.1.html)
 
-![Openbox desktop in the running container with xterm and Firefox](../media/container-desktop.png)
+![Openbox desktop in the running container with xterm and Firefox](../media/sandbox/container-desktop.png)
 
 In xterm, run `whoami`, `xrandr --current` and `xset q`. Check the active resolution and a screensaver timeout of zero. A container has its own loopback address. To open an app served by the Mac, use a reachable host address from Firefox; Docker Desktop provides `host.docker.internal`, and Podman commonly provides `host.containers.internal`. Confirm reachability from inside the container.
 
-![Actual Debian 13 container showing the sandbox user, 1920 × 1080 and timeout zero](../media/container-check.png)
+![Actual Debian 13 container showing the sandbox user, 1920 × 1080 and timeout zero](../media/sandbox/container-check.png)
 
 ### 4. Stop and resume
 
@@ -51,7 +51,7 @@ After a restart, reconnect to the same host port and check the new desktop. File
 
 ## Watch the setup and first Robot test
 
-[Watch the walkthrough with Korean and English captions · 1:09](../media/robot-vnc-setup.mp4)
+[Watch the walkthrough with Korean and English captions · 1:09](../media/sandbox/robot-vnc-setup.mp4)
 
 Recorded on macOS against the Podman Debian desktop. 0:00 Python and Robot Framework · 0:16 image and VNC password · 0:29 port mapping · 0:42 Robot execution · 0:55 guest screen · 1:02 HTML report.
 

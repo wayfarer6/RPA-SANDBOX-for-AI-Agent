@@ -1,6 +1,6 @@
 # RPA Bank · Gildong 은행 한영 예제
 
-[English](README.md) · [에이전트 데모 안내](../../docs/banking-agents.ko.md) · [Windows·VirtualBox·VNC 설정](../../docs/windows-virtualbox-vnc.ko.md)
+[English](README.md) · [에이전트 데모 안내](../../docs/examples/banking-agents.ko.md) · [Windows·VirtualBox·VNC 설정](../../docs/sandbox/windows-virtualbox-vnc.ko.md)
 
 [한국어 상황극 영상 (1분 19초)](../../docs/media/gildong-bank/roleplay.ko.mp4): 사용자 요청에 따라 RPA Sandbox MCP가 두 가상 은행 화면을 조작하고, 모의 이체를 양쪽에서 확인합니다. 실제 VNC 녹화에 한국어 합성 내레이션을 더했습니다.
 
@@ -30,6 +30,6 @@ python3 examples/gildong-bank/start_banks.py
 
 ## 스마트 예금 이동
 
-[한국어 시나리오와 영상](../../docs/deposit-strategy.ko.md) · [English scenario and video](../../docs/deposit-strategy.en.md)
+[한국어 시나리오와 영상](../../docs/examples/deposit-strategy.ko.md) · [English scenario and video](../../docs/examples/deposit-strategy.en.md)
 
 추가된 `/deposit_strategy.html` 페이지는 중도해지 손실과 자금 필요일을 반영하여 이동·유지 판단을 설명합니다. 계산기와 실제 VNC 녹화 단계는 `strategy/`에 있습니다.

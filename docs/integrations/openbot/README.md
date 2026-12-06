@@ -2,7 +2,7 @@
 
 **[OpenBot 전용 녹화 에이전트 / Dedicated recorder](../../../integrations/openbot-recorder/README.md)** · For automatic handling of “내가 만들께”, install and select the dedicated ACP agent. For general AI workflows use the MCP setup below. You can use either independently.
 
-Use this personal workspace on Linux or macOS. Install on the machine that runs the OpenBot agent. Python 3.12 and Git are sufficient for the discovery check. For token-based isolation use the [desktop guide](../../openbot-local.en.md) instead. This launcher runs with your OS permissions and can expose replay, screen and container controls. Only connect trusted agents.
+Use this personal workspace on Linux or macOS. Install on the machine that runs the OpenBot agent. Python 3.12 and Git are sufficient for the discovery check. For token-based isolation use the [desktop guide](openbot-local.en.md) instead. This launcher runs with your OS permissions and can expose replay, screen and container controls. Only connect trusted agents.
 
 ## Install and verify before connecting
 
@@ -25,7 +25,7 @@ If the command is missing, check the host user, executable bit and Python PATH. 
 
 ## 한국어 빠른 확인
 
-OpenBot 에이전트가 실행되는 컴퓨터에서 위 설치 명령을 실행하세요. 앱 목록에 없으면 사용자 지정 stdio 서버를 추가하고 설치 결과에 나온 절대 경로를 입력하세요. 새 작업 공간에서는 목록이 비어 있으면 정상입니다. 신뢰하는 에이전트에만 권한을 주고 도구 호출 기록에서 목록 조회를 확인하세요. 화면 제어와 재생은 별도 승인이 필요하도록 운영하세요. [UUID와 토큰을 이용한 격리 설정](../../openbot-local.ko.md)도 참고하세요.
+OpenBot 에이전트가 실행되는 컴퓨터에서 위 설치 명령을 실행하세요. 앱 목록에 없으면 사용자 지정 stdio 서버를 추가하고 설치 결과에 나온 절대 경로를 입력하세요. 새 작업 공간에서는 목록이 비어 있으면 정상입니다. 신뢰하는 에이전트에만 권한을 주고 도구 호출 기록에서 목록 조회를 확인하세요. 화면 제어와 재생은 별도 승인이 필요하도록 운영하세요. [UUID와 토큰을 이용한 격리 설정](openbot-local.ko.md)도 참고하세요.
 
 ## Let the user demonstrate
 

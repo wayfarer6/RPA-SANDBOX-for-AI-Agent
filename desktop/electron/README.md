@@ -8,7 +8,7 @@ The initial example collections are synthetic and may be empty.
 ## Build and smoke test locally
 
 1. Stage the bundled runtime and RPA backend as described in
-   [Embedded Python](../../docs/electron-python-runtime.md).
+   [Embedded Python](../../docs/development/electron-python-runtime.md).
 2. In this directory, run `npm ci` and `npm exec -- install-electron` to fetch
    the pinned Electron binary.
 3. Set `RPA_ELECTRON_RESOURCES` to the absolute directory produced by the

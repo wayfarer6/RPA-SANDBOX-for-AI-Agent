@@ -20,7 +20,7 @@ flowchart LR
 
 Open **Sandboxes → Workspace Connections**, then **Add Workspace Folder**. Each card provides **Select workspace**, **Set up environment**, and **Start container**. There is one MCP definition per VS Code window. Reconnect MCP after changing folders or connection settings. UI selection controls setup and container actions only; it does not change an agent connection's attached workspace.
 
-![Earlier VS Code multi-workspace UI](media/vscode-multi-workspace.png)
+![Earlier VS Code multi-workspace UI](../media/vscode/vscode-multi-workspace.png)
 
 ## MCP agents
 
@@ -40,17 +40,17 @@ Provide credentials and runtime inputs separately in each entry's environment. L
 
 Register folders from **Settings & Diagnostics → General → Workspace folder → Browse…** and switch using the workspace list. In personal mode, one local stdio server under **Agent Connection → On this computer** serves all registered folders. You can switch while the gateway runs; close the local recorder first. Reconnect clients after registering a new folder to receive the updated catalog.
 
-![Earlier desktop workspace selection screen](media/desktop-multi-workspace.png)
+![Earlier desktop workspace selection screen](../media/desktop/desktop-multi-workspace.png)
 
-![Earlier shared desktop MCP server screen](media/desktop-shared-mcp.png)
+![Earlier shared desktop MCP server screen](../media/desktop/desktop-shared-mcp.png)
 
 ## Concurrency and validation
 
 Two independent MCP clients connect to the same broker and run actual RPA in separate containers: Apple search on the left and Orange search on the right. Both replay processes were active when this screenshot was captured, and both subsequently passed.
 
-![Actual concurrent agent execution](media/multi-agent-running.png)
+![Actual concurrent agent execution](../media/multiview/multi-agent-running.png)
 
-![Both agent executions passed](media/multi-agent-completed.png)
+![Both agent executions passed](../media/multiview/multi-agent-completed.png)
 
 
 Different workspaces execute in parallel. Calls to the same workspace are serialized and another connection's replay is rejected during recording. Container mutations also have a workspace lock. OCR clients with the same code/device configuration share a service, with models cached per language/device; inference is serialized.

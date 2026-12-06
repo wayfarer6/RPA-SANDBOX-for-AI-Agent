@@ -1,6 +1,6 @@
 # Connect OpenBot and RPA Sandbox on one Mac (no Tailscale)
 
-[한국어](openbot-local.ko.md) · [Desktop installation](desktop-app.en.md)
+[한국어](openbot-local.ko.md) · [Desktop installation](../../desktop-app.en.md)
 
 Run OpenBot Desktop and RPA Sandbox Desktop **on the same Mac**. You do not need Tailscale, a VPS, or a public URL. In OpenBot, use the server and agent running on this Mac rather than a remote or joined server. Here, `127.0.0.1` means the computer making the MCP request.
 
@@ -15,7 +15,7 @@ In OpenBot's **Saved items → API keys**, create two entries for each sandbox a
 
 Agents must use only their own pair, never shared names or another agent's entries. If either entry is missing or authentication fails, ask the operator rather than allocating a replacement or overwriting entries. OpenBot's Vault warns that agents may run under the same system user. Separate names and assignments prevent accidental crossover but do not guarantee API-key file isolation in that setup. Use separate host instances or system accounts for mutually untrusted agents.
 
-This applies to [UUID/token isolated mode](isolated-sandboxes.en.md), not to the personal workspace discovery example below. Choose the profile before starting the server.
+This applies to [UUID/token isolated mode](../../sandbox/isolated-sandboxes.en.md), not to the personal workspace discovery example below. Choose the profile before starting the server.
 
 ## 1. Start the local RPA Sandbox HTTP server
 
@@ -31,7 +31,7 @@ This applies to [UUID/token isolated mode](isolated-sandboxes.en.md), not to the
 3. Under **Headers**, use `Authorization` as the header name and `Bearer <token>` as the value. For a single-line field, use `Authorization: Bearer <token>`. Replace the entire placeholder with the copied token and leave one space after `Bearer`. Never paste the token into the server URL or the agent chat.
 4. Save, click **Test connection**, and enable the connection for the local agent you want to test.
 
-![Earlier OpenBot Desktop capture showing the enabled local RPA Sandbox MCP server, its loopback URL, and the Test connection button.](media/openbot-local-mcp-macos.png)
+![Earlier OpenBot Desktop capture showing the enabled local RPA Sandbox MCP server, its loopback URL, and the Test connection button.](../../media/integrations/openbot-local-mcp-macos.png)
 
 ## 3. Verify a real tool call in a new chat
 
@@ -49,4 +49,4 @@ A successful connection test is not the same as a successful agent tool call. Ch
 
 **Recorded validation:** The earlier same-Mac setup used OpenBot Desktop 0.81.2 and RPA Sandbox Desktop 0.1.12 on macOS. This guide covers local connectivity and discovery, not remote deployments or workflow replay.
 
-For live viewing in the embedded browser on a self-hosted OpenBot, see [SSH viewer setup](openbot-ssh-viewer.en.md).
+For live viewing in the embedded browser on a self-hosted OpenBot, see [SSH viewer setup](../../openbot-ssh-viewer.en.md).

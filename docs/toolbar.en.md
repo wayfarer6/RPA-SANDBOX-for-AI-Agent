@@ -4,7 +4,7 @@
 
 Work in the guest desktop on the left and use the **RPA Toolbar** on the right to define inputs and checkpoints. Connect the VNC target using the [setup guide](guide.en.md). For coordinate recordings, use a 1920×1080 guest at 100% display scaling and recorder Scale 1.0.
 
-![Recorder toolbar with AltoroJ sign-in selected, showing the screen controls, script picker, runtime input, replay button and metadata.](media/rpa-toolbar.png)
+![Recorder toolbar with AltoroJ sign-in selected, showing the screen controls, script picker, runtime input, replay button and metadata.](media/recorder/rpa-toolbar.png)
 
 ## Record and replay a login
 

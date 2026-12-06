@@ -1,6 +1,6 @@
 # Electron desktop: bundle the Python engine
 
-Electron can replace the Tkinter **desktop shell** without rewriting the Python recorder, replay engine, VNC proxy, collections, and MCP implementation. The desktop build stages a native CPython runtime as an application resource, so users do not have to install Python, pip, Tkinter or Node separately. The standalone Windows and Linux build paths are documented in [Desktop packaging](../desktop/electron/README.md#windows-and-linux-packages). They do not modify existing Tkinter installs or settings.
+Electron can replace the Tkinter **desktop shell** without rewriting the Python recorder, replay engine, VNC proxy, collections, and MCP implementation. The desktop build stages a native CPython runtime as an application resource, so users do not have to install Python, pip, Tkinter or Node separately. The standalone Windows and Linux build paths are documented in [Desktop packaging](../../desktop/electron/README.md#windows-and-linux-packages). They do not modify existing Tkinter installs or settings.
 
 ## Resource contract
 
