@@ -1,5 +1,7 @@
 # RPA-SANDBOX for AI Agent
 
+**[Install the OpenBot recorder agent](integrations/openbot-recorder/README.md)** · Connect a personal VNC desktop and say “Start recording” in the dedicated chat. No model key required.
+
 **A desktop workspace you can automate and take over when it needs you.**
 
 RPA (robotic process automation) records a desktop task as clicks and keystrokes you can run again. Use RPA Sandbox to run those steps yourself, or connect an AI agent through MCP so it can pick and run saved workflows. You can watch the desktop as it works and step in when a screen needs your judgment. No AI account is needed for your first recording.

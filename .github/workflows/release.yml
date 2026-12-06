@@ -71,6 +71,8 @@ jobs:
           unzip -tq dist/rpa-sandbox.vsix
           unzip -tq dist/rpa-sandbox.mcpb
           python3 integrations/rpa-mcp/registry_manifest.py "$RELEASE_TAG"
+          python3 integrations/openbot-recorder/build.py dist
+          unzip -tq dist/RPA-Recorder-OpenBot.zip
       - name: Validate registry metadata
         run: |
           publisher_dir="$RUNNER_TEMP/mcp-publisher"
@@ -86,7 +88,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release create "$RELEASE_TAG" dist/rpa-sandbox.vsix dist/rpa-sandbox.mcpb dist/server.json \
+            gh release create "$RELEASE_TAG" dist/rpa-sandbox.vsix dist/rpa-sandbox.mcpb dist/server.json dist/RPA-Recorder-OpenBot.zip \
               --verify-tag --generate-notes --title "RPA-SANDBOX for AI Agent $RELEASE_TAG"
           fi
       - name: Publish to the official MCP Registry
