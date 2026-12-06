@@ -5,7 +5,7 @@ RPA Sandbox로 LibreOffice Writer에서 문서를 새로 만들고 복사본을 
 ## 준비
 
 1. 전용 Ubuntu XFCE/VNC 테스트 게스트에 LibreOffice Writer/Calc, Python 스크립트 공급자, Evolution을 준비한다. 게스트 디스플레이는 **1920×1080, 100%**, RPA Display Scale은 **1.0**, 앱 언어·파일 선택기는 **영어(en-US)/GTK**, 앱 창은 최대화한다. XFCE에서는 창 제목 표시줄을 더블클릭해 최대화하고, 이미 최대화됐다면 유지한다. Writer/Calc는 시작 마법사와 팁을 닫아 둔다.
-2. [RPA Sandbox v0.5.33](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/v0.5.33) MCPB를 별도 디렉터리에 풀고, RPA Sandbox 빠른 시작 가이드대로 VNC 및 OCR 환경을 설정한다. 같은 Python 환경에 이 예제의 의존성(`pip install -r requirements.txt`)을 추가한다. VNC 인증이 필요하면 RPA 설정 또는 보호된 환경변수를 사용한다.
+2. [RPA Sandbox v0.5.46](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/v0.5.46) MCPB를 별도 디렉터리에 풀고, RPA Sandbox 빠른 시작 가이드대로 VNC 및 OCR 환경을 설정한다. 같은 Python 환경에 이 예제의 의존성(`pip install -r requirements.txt`)을 추가한다. VNC 인증이 필요하면 RPA 설정 또는 보호된 환경변수를 사용한다.
 3. 호스트 전용 작업 폴더를 게스트에도 별도로 연결한다. 예시 게스트 경로는 `/home/rpa/demo`다. 전체 홈이나 개인 폴더를 공유하지 않는다.
 4. 아래 명령에서 호스트 작업 폴더와 풀어 놓은 MCPB 경로를 지정한다. 준비 명령을 실행한 뒤 게스트에서 산출물과 같은 경로가 보이는지 확인한다.
 

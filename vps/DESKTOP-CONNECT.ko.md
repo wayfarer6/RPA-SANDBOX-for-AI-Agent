@@ -22,7 +22,7 @@ npm이나 Codex CLI 없이 시작할 수 있습니다. RPA Sandbox는 녹화와 
 이 방법은 **로컬 MCP 서버를 실행할 수 있는 AI 앱**용입니다. Tailscale은 필요하지 않습니다.
 
 1. RPA Sandbox Welcome의 **MCP Server → Start Server**를 누릅니다.
-2. **Copy MCP Client JSON**으로 연결 설정을 복사하고, 사용하는 AI 앱이 안내하는 로컬 MCP 등록 화면이나 설정에 붙여넣습니다. 앱이 MCPB 설치를 지원한다면 대신 [기존 MCPB 번들](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/v0.5.34)을 설치하는 방법도 있습니다. 둘 다 설정할 필요는 없습니다.
+2. **Copy MCP Client JSON**으로 연결 설정을 복사하고, 사용하는 AI 앱이 안내하는 로컬 MCP 등록 화면이나 설정에 붙여넣습니다. 앱이 MCPB 설치를 지원한다면 대신 [MCPB 0.1.48 번들](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/tag/v0.5.46)을 설치하는 방법도 있습니다. 둘 다 설정할 필요는 없습니다.
 3. 데스크톱 앱의 연결 설정을 복사하는 경로를 택했다면 테스트하는 동안 Welcome과 MCP 서버를 켜 둡니다.
 
 기존 데스크톱 연결은 로컬 **stdio** 경로입니다. 서버 URL이나 토큰이 필요 없고 네트워크에 포트를 열지 않습니다.
