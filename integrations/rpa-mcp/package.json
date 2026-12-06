@@ -2,7 +2,7 @@
   "name": "rpa-sandbox",
   "displayName": "RPA Sandbox",
   "description": "Record and replay desktop workflows in VS Code, take control when needed, and optionally run workflows through MCP.",
-  "version": "0.5.45",
+  "version": "0.5.46",
   "repository": {
     "type": "git",
     "url": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent.git"

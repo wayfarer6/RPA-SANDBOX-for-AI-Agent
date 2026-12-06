@@ -7,7 +7,9 @@ import io
 from pathlib import Path
 import os
 import re
+import socket
 import struct
+import webbrowser
 import sys
 from tempfile import TemporaryDirectory
 import threading
@@ -155,11 +157,36 @@ class Authoring:
         browser = args.get("browser", True)
         if type(browser) is not bool:
             raise ValueError("browser must be a boolean.")
+        manual = args.get("open_browser", False)
+        if type(manual) is not bool or (manual and not browser):
+            raise ValueError("open_browser must be boolean and requires browser=true.")
+        if manual:
+            if os.environ.get("RPA_ISOLATED_WORKER") == "1":
+                raise ValueError("Use the operator Studio for a private sandbox.")
+            target = config(root)
+            try:
+                with socket.create_connection((target["host"], target["port"]), timeout=4) as probe:
+                    if probe.makefile("rb").read(4) != b"RFB ":
+                        raise ValueError("The configured target is not a VNC desktop.")
+            except OSError as exc:
+                raise ValueError("Start the configured VNC desktop before recording.") from exc
         self.session = RecordingSession(dict(config(root), metadata=metadata, browser=browser, collection_id=args.get("collection_id")))
         self.id = uuid4().hex
         self.last_saved = None
         threading.Thread(target=self._watch, args=(self.session,), daemon=True).start()
-        return {"session_id": self.id, "browser_url": self.session.url, "target": f"{self.session.toolbar.host}:{self.session.toolbar.port}"}
+        result = {"session_id": self.id, "browser_url": self.session.url,
+                  "target": f"{self.session.toolbar.host}:{self.session.toolbar.port}"}
+        if manual:
+            try:
+                opened = webbrowser.open(self.session.url, new=2)
+            except (OSError, webbrowser.Error):
+                opened = False
+            result["browser_open_requested"] = bool(opened)
+            if opened:
+                result.pop("browser_url")
+            result["guidance"] = ("Demonstrate clicks and typing inside the recorder. "
+                                  "Use protected input for secrets. Stop and review before replay.")
+        return result
 
     def _frame(self, args, recorder):
         if recorder.active_credential:

@@ -12,7 +12,7 @@ import sqlite3
 import sys
 
 PACKAGED_AS_MCPB = (Path(__file__).parent.parent / "manifest.json").is_file()
-VERSION = "0.1.47" if PACKAGED_AS_MCPB else "0.5.45"
+VERSION = "0.1.48" if PACKAGED_AS_MCPB else "0.5.46"
 
 if __name__ == "__main__":
     try:
@@ -45,6 +45,9 @@ PROMPT_NAME = "rpa_workflow_guide"
 SERVER_INFO = {"name": "rpa-sandbox", "version": VERSION}
 CAPABILITIES = {"tools": {}, "resources": {}, "prompts": {}}
 INSTRUCTIONS = (
+    "When a user volunteers to demonstrate a workflow (내가 만들게, 내가 만들께), "
+    "call rpa_record_start with open_browser=true if offered by the tool schema. "
+    "Let the user control the recorder. Keep the session URL private. "
     "Use rpa_list_workflows to find saved recordings, rpa_inspect_workflow to check their "
     "metadata and required credentials, and rpa_replay_workflow to run the chosen workflow. "
     "Read the RPA Sandbox skill at skill://rpa-sandbox/SKILL.md or call rpa_workflow_guide "
@@ -133,9 +136,9 @@ FRAME = {**SESSION, "frame_id": STRING, "bbox": RECTANGLE}
 SCREEN = {"bbox": RECTANGLE, "ocr": BOOLEAN, "include_image": BOOLEAN,
           "languages": {"type": "array", "items": STRING}}
 AUTHORING_TOOLS = [
-    tool("rpa_record_start", "Start a recording on the configured VNC target. Return its session ID and optional browser URL.",
+    tool("rpa_record_start", "When the user wants to demonstrate or create a workflow themselves (내가 만들게), call this with open_browser=true to open the web recorder on the configured host. Let the user control it. Otherwise return the session ID and optional browser URL.",
          {**dict.fromkeys(("title", "description", "target_app", "tags", "preconditions"), STRING),
-          "browser": BOOLEAN, "collection_id": STRING}, read_only=False),
+          "browser": BOOLEAN, "open_browser": BOOLEAN, "collection_id": STRING}, read_only=False),
     tool("rpa_record_screen", "Capture the recording's current screen. OCR text is returned by default; request an image only when needed.",
          {**SESSION, **SCREEN}, ("session_id",)),
     tool("rpa_read_screen", "Read the configured VNC screen even outside a recording. Returns OCR text, confidence and boxes; images are opt-in. If opted in and OCR is unavailable, returns the image with ocr_status=unavailable (not verified).",

@@ -1,10 +1,18 @@
 ---
 name: rpa-sandbox
 description: >-
-  Replay a GUI workflow that was already recorded with RPA-Sandbox instead of driving the screen step by step, and recover when the replay stops. Use when the target is a desktop or web app reached over VNC and a timestamped folder under sample-rpa holds a recorded Python macro: run it headlessly, read the exit code, and on exit 3 continue from the failed OCR check with computer use, or pause for a human on a virtual keyboard or captcha.
+  Open the web recorder for a manual demonstration, or replay a GUI workflow that was already recorded with RPA-Sandbox instead of driving the screen step by step, and recover when the replay stops. Use when the target is a desktop or web app reached over VNC and a timestamped folder under sample-rpa holds a recorded Python macro: run it headlessly, read the exit code, and on exit 3 continue from the failed OCR check with computer use, or pause for a human on a virtual keyboard or captcha.
 ---
 
 # RPA Sandbox: replay a saved macro first
+
+## When the user wants to demonstrate a workflow
+
+“I’ll make it myself”, “내가 만들게”, “내가 만들께” or “직접 보여줄게” means open the recorder now in an RPA conversation. Do not ask the user to find the menu or write a script. Explain briefly in their language. “웹 레코더 안에서 웹페이지나 프로그램의 버튼을 누르고 입력하는 과정을 보여 주세요. RPA가 순서를 저장해 다음에 그대로 따라 합니다. 비밀번호는 일반 입력으로 녹화하지 마세요.”
+
+On the selected personal desktop, call `rpa_record_start` with `{"open_browser":true}` once. Keep the session alive. The browser opens on the MCP host. If launch fails, open the returned private URL on that host with an authorized browser tool. Never paste its session token in chat or logs. If the desktop is offline, help start the selected workspace first. For private sandboxes use the operator Studio with Take Control and Start Recording. Never bypass ownership. Leave input to the human. On “done”, stop the same session if still active, inspect the saved steps and ask before replay.
+
+
 
 A recorded macro reproduces a fixed GUI workflow step by step over VNC. Replaying it costs no
 vision or reasoning tokens and finishes in seconds; driving the same flow by looking at the screen

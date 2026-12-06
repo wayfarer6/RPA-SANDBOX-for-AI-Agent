@@ -5,6 +5,14 @@ description: Find, inspect, and replay a saved RPA Sandbox workflow on the confi
 
 # Run a saved RPA workflow
 
+## When the user wants to demonstrate a workflow
+
+“I’ll make it myself”, “내가 만들게”, “내가 만들께” or “직접 보여줄게” means open the recorder now in an RPA conversation. Do not ask the user to find the menu or write a script. Explain briefly in their language. “웹 레코더 안에서 웹페이지나 프로그램의 버튼을 누르고 입력하는 과정을 보여 주세요. RPA가 순서를 저장해 다음에 그대로 따라 합니다. 비밀번호는 일반 입력으로 녹화하지 마세요.”
+
+On the selected personal desktop, call `rpa_record_start` with `{"open_browser":true}` once. Keep the session alive. The browser opens on the MCP host. If launch fails, open the returned private URL on that host with an authorized browser tool. Never paste its session token in chat or logs. If the desktop is offline, help start the selected workspace first. For private sandboxes use the operator Studio with Take Control and Start Recording. Never bypass ownership. Leave input to the human. On “done”, stop the same session if still active, inspect the saved steps and ask before replay.
+
+
+
 **Choose the workflow by the outcome the user requested.**
 
 - **Complete an end-to-end task.** Call `rpa_list_pipelines` first. Match the labels against the requested outcome. Use the returned `id` as `pipeline_id` in `rpa_run_pipeline`. If no pipeline matches, check `rpa_list_workflows` for a single recording that covers the whole outcome.
