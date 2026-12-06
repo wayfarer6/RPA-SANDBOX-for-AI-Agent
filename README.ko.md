@@ -4,6 +4,8 @@
 
 RPA는 데스크톱에서 했던 클릭과 키 입력을 녹화해 같은 작업을 다시 실행하는 방식입니다. RPA Sandbox에서는 저장한 동작을 직접 재생하거나, MCP에 연결한 AI 에이전트에게 실행을 맡길 수 있어요. 에이전트가 진행 중이어도 현재 화면을 볼 수 있고, 사람이 판단할 부분에서는 직접 조작할 수 있습니다. 첫 녹화에는 AI 계정이 필요 없어요.
 
+**“내가 직접 만들게”라고 말해 보세요.** [웹 레코더](docs/integrations/openbot/README.md) 안에서 웹페이지나 프로그램의 버튼을 누르고 입력하는 과정을 보여 주세요. RPA가 순서를 저장해 다음에 그대로 따라 합니다. 녹화를 멈춘 뒤 저장한 단계를 먼저 확인하세요.
+
 [English](README.md) · [VS Code 빠른 시작](docs/quick-start-vsix.ko.md) · [데스크톱 앱 빠른 시작](docs/quick-start-desktop.ko.md) · [다운로드](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases)
 
 [OpenBot 로컬 서버](docs/integrations/openbot/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

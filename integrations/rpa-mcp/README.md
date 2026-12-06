@@ -48,3 +48,7 @@ The recording, save, replay, focused control, and **Manual Runs** flow was exerc
 | Use an older standalone recorder | See the [Tkinter recorder instructions](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/blob/main/docs/recorder-gui.en.md). |
 
 Recorded clicks and keystrokes replay locally without invoking a model. An optional agent may use a model to choose a workflow, supply inputs, or interpret the result.
+
+## Demonstrate a workflow
+
+Say “I'll make it myself” or “내가 만들게” to a connected MCP agent. On a personal workspace the agent can call `rpa_record_start` with `open_browser=true` to open a recording tab on the host. Show the clicks and typing inside the VNC view, protect secrets and stop to save. Check the steps before replay. Private sandboxes use Take Control in Recorder Studio.

@@ -83,6 +83,8 @@ def definitions(viewer_port=None, *, allow_guest_dev=False):
             continue
         if name == "rpa_record_start":
             schema["properties"].pop("browser", None)
+            schema["properties"].pop("open_browser", None)
+            entry["description"] = "Start agent recording in the assigned sandbox. For manual recording use the operator Studio with Take Control."
         if name == "rpa_sandbox_status" and viewer_port:
             schema["properties"]["open_viewer"] = {"type": "boolean", "description":
                 "Explicitly request a short-lived interactive noVNC link for your sandbox. Do not put it in chat or logs."}

@@ -4,6 +4,8 @@
 
 RPA (robotic process automation) records a desktop task as clicks and keystrokes you can run again. Use RPA Sandbox to run those steps yourself, or connect an AI agent through MCP so it can pick and run saved workflows. You can watch the desktop as it works and step in when a screen needs your judgment. No AI account is needed for your first recording.
 
+**Want to make it yourself?** Tell your agent “I’ll show you.” The [web recorder](docs/integrations/openbot/README.md) captures clicks and typing inside the sandbox. Stop and review the steps before replay.
+
 [한국어](README.ko.md) · [VS Code Quick Start](docs/quick-start-vsix.en.md) · [Desktop Quick Start](docs/quick-start-desktop.en.md) · [Downloads](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases)
 
 [OpenBot local server](docs/integrations/openbot/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

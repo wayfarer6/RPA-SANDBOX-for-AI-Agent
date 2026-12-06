@@ -21,7 +21,11 @@ cat > "$bin" <<SCRIPT
 #!/bin/sh
 set -eu
 export RPA_RECORDINGS_DIR="\${RPA_RECORDINGS_DIR:-\$HOME/.local/share/rpa-sandbox/recordings}"
-exec python3 "\$HOME/.local/share/rpa-sandbox/$(basename "$bundle")/server/server.py"
+python=python3
+if [ -x "\$HOME/.local/share/rpa-sandbox/web-env/bin/python" ]; then
+  python="\$HOME/.local/share/rpa-sandbox/web-env/bin/python"
+fi
+exec "\$python" "\$HOME/.local/share/rpa-sandbox/$(basename "$bundle")/server/server.py"
 SCRIPT
 chmod 700 "$bin"
 printf 'Installed %s\n' "$bin"
