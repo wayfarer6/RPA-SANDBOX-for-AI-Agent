@@ -1,5 +1,7 @@
 # OpenBot with a local RPA Sandbox server
 
+**[OpenBot 전용 녹화 에이전트 / Dedicated recorder](../../../integrations/openbot-recorder/README.md)** · For automatic handling of “내가 만들께”, install and select the dedicated ACP agent. For general AI workflows use the MCP setup below. You can use either independently.
+
 Use this personal workspace on Linux or macOS. Install on the machine that runs the OpenBot agent. Python 3.12 and Git are sufficient for the discovery check. For token-based isolation use the [desktop guide](../../openbot-local.en.md) instead. This launcher runs with your OS permissions and can expose replay, screen and container controls. Only connect trusted agents.
 
 ## Install and verify before connecting
