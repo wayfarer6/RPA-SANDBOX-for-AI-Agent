@@ -13,6 +13,12 @@ Windows, macOS, Linux Mint에서 설치부터 첫 녹화와 재생까지 따라 
 
 [X에서 한국어 시리즈 보기](https://x.com/SeongHunSe41571/status/2130523051678896465) · [Play the English series on X](https://x.com/SeongHunSe41571/status/2130523701544398861)
 
+### VRAM 4GB GPU에서 테스트했습니다
+
+RTX 3050 Laptop GPU(VRAM 4GB)에서 LM Studio로 Qwen 3.5 4B를 실행했습니다. Debian 13 데모에서는 Qwen Code가 RPA Sandbox MCP로 저장된 워크플로를 재생해 종료 코드 0을 반환했습니다.
+
+프론티어 모델이 RPA 스크립트를 먼저 만들고 검증해 두면, 작은 로컬 모델이 실행 시점에 워크플로 목록을 확인하고 현재 작업과 화면에 맞는 스크립트를 골라 필요한 입력값으로 실행할 수 있습니다. 화면 검증이 실패하면 바뀐 화면을 확인한 뒤 다음 동작을 결정합니다.
+
 샌드박스 안에서 버튼을 누르고 입력하는 과정을 보여 주세요. RPA Sandbox가 순서를 기록하고 다음에 같은 작업을 재생합니다. 첫 녹화에는 AI 계정이 필요 없습니다.
 
 | 하고 싶은 일 | 시작하기 |
