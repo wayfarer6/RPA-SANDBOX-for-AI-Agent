@@ -2,6 +2,17 @@
 
 [English](README.md) · [설치 파일 선택](docs/quickstart.ko.md) · [전체 릴리즈](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases) · [문서 목차](docs/README.md) · [예제](examples/README.md) · [기여 안내](CONTRIBUTING.md) · [보안 제보](SECURITY.md)
 
+## 왕초보 설치 영상
+
+Windows, macOS, Linux Mint에서 설치부터 첫 녹화와 재생까지 따라 할 수 있습니다. VSCodium과 VS Code의 설치 절차는 같습니다.
+
+| 설치 방법 | 한국어 MP4 | English MP4 |
+| --- | --- | --- |
+| VSCodium / VS Code | [보기 · 2:16](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-code-ko-FHD.mp4) | [Watch · 2:16](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-code-en-FHD.mp4) |
+| RPA Desktop | [보기 · 2:14](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-desktop-ko-FHD.mp4) | [Watch · 2:14](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-desktop-en-FHD.mp4) |
+
+[X에서 한국어 시리즈 보기](https://x.com/SeongHunSe41571/status/2130523051678896465) · [Play the English series on X](https://x.com/SeongHunSe41571/status/2130523701544398861)
+
 샌드박스 안에서 버튼을 누르고 입력하는 과정을 보여 주세요. RPA Sandbox가 순서를 기록하고 다음에 같은 작업을 재생합니다. 첫 녹화에는 AI 계정이 필요 없습니다.
 
 | 하고 싶은 일 | 시작하기 |
