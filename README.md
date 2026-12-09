@@ -2,6 +2,17 @@
 
 [한국어](README.ko.md) · [Choose a download](docs/quickstart.en.md) · [All releases](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases) · [Documentation](docs/README.md) · [Examples](examples/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
+## Beginner installation videos
+
+Watch the setup and your first recording on Windows, macOS, or Linux Mint. Follow the same editor steps in VSCodium and VS Code.
+
+| Installation path | English MP4 | 한국어 MP4 |
+| --- | --- | --- |
+| VSCodium / VS Code | [Watch · 2:16](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-code-en-FHD.mp4) | [보기 · 2:16](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-code-ko-FHD.mp4) |
+| RPA Desktop | [Watch · 2:14](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-desktop-en-FHD.mp4) | [보기 · 2:14](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-desktop-ko-FHD.mp4) |
+
+[Play the English series on X](https://x.com/SeongHunSe41571/status/2130523701544398861) · [X에서 한국어 시리즈 보기](https://x.com/SeongHunSe41571/status/2130523051678896465)
+
 Show RPA Sandbox how to complete a task by clicking and typing inside a sandbox desktop. Save the steps, review them and replay them later. Your first recording needs no AI account.
 
 | Goal | Start here |
