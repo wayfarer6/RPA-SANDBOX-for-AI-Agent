@@ -13,6 +13,12 @@ Watch the setup and your first recording on Windows, macOS, or Linux Mint. Follo
 
 [Play the English series on X](https://x.com/SeongHunSe41571/status/2130523701544398861) · [X에서 한국어 시리즈 보기](https://x.com/SeongHunSe41571/status/2130523051678896465)
 
+### Tested with a 4 GB VRAM GPU
+
+Local Qwen 3.5 4B ran through LM Studio on an RTX 3050 Laptop GPU with 4 GB of VRAM. In the Debian 13 demo, Qwen Code used RPA Sandbox MCP to replay a saved workflow and returned exit code 0.
+
+A frontier model can author and verify RPA scripts first. At run time, the smaller local model can inspect the workflow library, choose a script that matches the current task and screen state, and supply the inputs for that run. If a visual checkpoint fails, inspect the changed screen before choosing the next action.
+
 Show RPA Sandbox how to complete a task by clicking and typing inside a sandbox desktop. Save the steps, review them and replay them later. Your first recording needs no AI account.
 
 | Goal | Start here |
