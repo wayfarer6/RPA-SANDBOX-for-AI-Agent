@@ -1,5 +1,5 @@
 const fs = require('node:fs/promises');
-const { constants } = require('node:fs');
+const { constants, watch } = require('node:fs');
 const path = require('node:path');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
@@ -12,6 +12,7 @@ const openDesktopCommand = "rpaSandbox.openIsolatedDesktop";
 const refreshCommand = 'rpaSandbox.refreshIsolatedSandboxes';
 const configureCommand = 'rpaSandbox.configureIsolatedSandboxes';
 const createCommand = 'rpaSandbox.createIsolatedSandbox';
+const addVncCommand = 'rpaSandbox.addAssignedVncDesktop';
 const copyUuidCommand = 'rpaSandbox.copyIsolatedSandboxUuid';
 const copyTokenCommand = 'rpaSandbox.copyIsolatedSandboxToken';
 const revealTokenCommand = 'rpaSandbox.revealIsolatedSandboxToken';
@@ -112,8 +113,16 @@ async function readLocalDesktop(root, item, uid = process.getuid?.()) {
     const config = path.join(directory, 'config');
     const recordings = path.join(directory, 'recordings');
     if (!await privateDirectory(directory, uid).catch(() => false)
-        || !await privateDirectory(config, uid).catch(() => false)
         || !await privateDirectory(recordings, uid).catch(() => false)) return;
+    const external = await readPrivateJson(directory, path.join(directory, 'external-vnc.json'), uid, MAX_METADATA);
+    if (external && typeof external.enabled === 'boolean' && Number.isInteger(external.port)
+        && external.port >= 1 && external.port <= 65535) {
+        if (!external.enabled) return { status: 'stopped', external: true };
+        return { status: 'running', external: true, target: {
+            id: item.id, name: item.sandboxName || item.name, path: directory, host: '127.0.0.1', port: external.port,
+        } };
+    }
+    if (!await privateDirectory(config, uid).catch(() => false)) return;
     const meta = await readPrivateJson(config, path.join(config, 'sandbox.json'), uid, MAX_METADATA);
     if (!meta || !['running', 'stopped'].includes(meta.status)) return;
     return { status: meta.status, ...((meta.status === 'running'
@@ -269,7 +278,7 @@ async function readIsolatedMetadata(root, uid = process.getuid?.()) {
     }
 }
 
-async function isolatedOperatorRequest({ python, script, root, operation, argument, engine, sandboxName }) {
+async function isolatedOperatorRequest({ python, script, root, operation, argument, engine, sandboxName, vnc }) {
     // Only an operator's user-level absolute executable setting (or python3 from PATH)
     // is accepted; never take a Python launcher from repository/workspace settings.
     if (python !== 'python3' && (typeof python !== 'string' || !path.isAbsolute(python) || python !== path.resolve(python))) {
@@ -281,6 +290,7 @@ async function isolatedOperatorRequest({ python, script, root, operation, argume
     const args = ['-E', script, '--root', root];
     if (operation === 'create' && labelValid(argument) && ['docker', 'podman'].includes(engine)) {
         args.push('--engine', engine, 'create');
+        if (vnc) args.push('--vnc-stdin');
         if (sandboxName !== undefined) {
             if (!labelValid(sandboxName) || sandboxName !== sandboxName.normalize('NFC').trim()) {
                 throw new Error('Invalid sandbox name');
@@ -302,16 +312,22 @@ async function isolatedOperatorRequest({ python, script, root, operation, argume
     try {
         // The token is retrieved through the OS-owner CLI, never from a raw vault file.
         // Do not forward stdout/stderr or exceptions into VS Code logs or notifications.
-        const { stdout } = await executeFile(python, args, {
+        const command = executeFile(python, args, {
             cwd: path.dirname(script), env, encoding: 'utf8', maxBuffer: 8192, timeout: operation === 'start' ? 3700000 : 15000,
         });
+        if (vnc) {
+            command.child.stdin.on('error', () => {});
+            command.child.stdin.end(JSON.stringify(vnc));
+        }
+        const { stdout } = await command;
         const data = JSON.parse(stdout);
         if (!data || typeof data !== 'object') throw new Error();
         if (operation === 'create') {
             const { status, ...identity } = data;
             const row = identityMetadata(identity, identity.sandbox_id);
             if (!row?.createdAt || row.lastUsedAt !== null || row.name !== argument
-                || (sandboxName !== undefined && row.sandboxName !== sandboxName) || status !== 'not_created') throw new Error();
+                || (sandboxName !== undefined && row.sandboxName !== sandboxName)
+                || status !== (vnc ? 'running' : 'not_created')) throw new Error();
             return row;
         }
         if (operation === 'start') {
@@ -367,7 +383,8 @@ function registerIsolatedSandboxes(context, {
             const history = await readIsolatedRuns(root, parent.id);
             if (disposed || configurationRevision !== current || config().get(setting, '') !== root) return [];
             const details = { kind: 'details', sandbox: parent };
-            const actions = [{ kind: 'desktop', sandbox: parent }, { kind: 'studio', sandbox: parent }, { kind: 'record', sandbox: parent }, { kind: 'replay', sandbox: parent }];
+            const actions = [{ kind: 'desktop', sandbox: parent }, { kind: 'studio', sandbox: parent },
+                { kind: 'record', sandbox: parent }, { kind: 'replay', sandbox: parent }, { kind: 'addVnc', sandbox: parent }];
             if (parent.status !== 'running') actions.unshift({ kind: 'start', sandbox: parent });
             if (history.state !== 'ready') return [...actions, details, { info: 'Cannot read this sandbox’s local run history' }];
             const runs = history.runs.slice(0, 5).map(run => ({ ...run, sandboxId: parent.id }));
@@ -388,13 +405,14 @@ function registerIsolatedSandboxes(context, {
                 }
                 return item;
             }
-            if (['start', 'desktop', 'studio', 'record', 'replay'].includes(data.kind)) {
+            if (['start', 'desktop', 'studio', 'record', 'replay', 'addVnc'].includes(data.kind)) {
                 const [title, icon, command] = {
                     start: ['Start Sandbox', 'play', startCommand],
                     desktop: ['Open Desktop', 'vm', openDesktopCommand],
                     studio: ['Open Recorder Studio', 'record', 'rpaSandbox.openRecorderStudio'],
                     record: ['Start Recording', 'record', 'rpaSandbox.recordIsolatedDesktop'],
                     replay: ['Open Replay Console', 'play', 'rpaSandbox.replayIsolatedDesktop'],
+                    addVnc: ['Assign Another VNC Desktop', 'add', addVncCommand],
                 }[data.kind];
                 const item = new vscode.TreeItem(title);
                 item.iconPath = new vscode.ThemeIcon(icon);
@@ -437,11 +455,12 @@ function registerIsolatedSandboxes(context, {
                 item.iconPath = new vscode.ThemeIcon(icon);
                 return item;
             }
-            const item = new vscode.TreeItem(data.name, vscode.TreeItemCollapsibleState.Collapsed);
+            const item = new vscode.TreeItem(data.external ? data.sandboxName : data.name,
+                vscode.TreeItemCollapsibleState.Collapsed);
             item.id = data.id;
             item.contextValue = 'rpaIsolatedSandbox';
             item.description = [data.status === 'running' ? 'Running (last known)' : data.status === 'stopped' ? 'Stopped' : 'Not started',
-                data.sandboxName || data.id.slice(0, 8)].filter(Boolean).join(' · ');
+                data.external ? data.name : data.sandboxName || data.id.slice(0, 8)].filter(Boolean).join(' · ');
             item.tooltip = sandboxDetails(data).map(detail => `${detail.title}: ${detail.value}`).join('\n')
                 + '\nDisplay names do not grant access.';
             item.iconPath = new vscode.ThemeIcon('vm');
@@ -462,9 +481,10 @@ function registerIsolatedSandboxes(context, {
             : await readIsolatedMetadata(config().get(setting, ''));
         if (next.state === 'ready') {
             const root = config().get(setting, '');
-            next.items = await Promise.all(next.items.map(async item => ({
-                ...item, status: (await readLocalDesktop(root, item))?.status,
-            })));
+            next.items = await Promise.all(next.items.map(async item => {
+                const desktop = await readLocalDesktop(root, item);
+                return { ...item, status: desktop?.status, external: desktop?.external };
+            }));
         }
         if (disposed || current !== revision || (!force && JSON.stringify(next) === JSON.stringify(snapshot))) return;
         snapshot = next;
@@ -501,10 +521,11 @@ function registerIsolatedSandboxes(context, {
         return { root, items: data.items };
     }
 
-    function localRequest(root, operation, argument, engine, sandboxName) {
+    function localRequest(root, operation, argument, engine, sandboxName, vnc) {
         const python = config().inspect('python')?.globalValue || 'python3';
         return request({ python, script: context.asAbsolutePath('server/isolated.py'),
-            root, operation, argument, engine, ...(sandboxName === undefined ? {} : { sandboxName }) });
+            root, operation, argument, engine, ...(sandboxName === undefined ? {} : { sandboxName }),
+            ...(vnc ? { vnc } : {}) });
     }
 
     async function createSandbox() {
@@ -601,6 +622,34 @@ function registerIsolatedSandboxes(context, {
         return { ...item, root: selected.root };
     }
 
+    async function assignVnc(data) {
+        if (!vscode.workspace.isTrusted) return;
+        const item = await selectedSandbox(data);
+        if (!item) {
+            await vscode.window.showInformationMessage('Expand the agent’s entry and choose Assign Another VNC Desktop.');
+            return;
+        }
+        const name = await vscode.window.showInputBox({ title: 'VNC Desktop Name', ignoreFocusOut: true,
+            validateInput: value => labelValid(value.normalize('NFC').trim()) ? undefined : 'Enter a desktop name.' });
+        if (name === undefined) return;
+        const port = await vscode.window.showInputBox({ title: 'Local VNC Port on 127.0.0.1',
+            prompt: 'For another host, enter the local port of its VNC tunnel.', value: '5900', ignoreFocusOut: true,
+            validateInput: value => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 65535
+                ? undefined : 'Enter a port between 1 and 65535.' });
+        if (port === undefined) return;
+        const password = await vscode.window.showInputBox({ title: 'VNC Password (Optional)', password: true, ignoreFocusOut: true });
+        if (password === undefined || config().get(setting, '') !== item.root) return;
+        try {
+            const assigned = await localRequest(item.root, 'create', item.name, 'docker',
+                name.normalize('NFC').trim(), { port: Number(port), password });
+            await refresh(false, true);
+            await vscode.window.showInformationMessage(
+                `Assigned ${assigned.sandboxName} to ${item.name}. Use the new entry’s UUID and token in that agent’s protected settings.`);
+        } catch {
+            await vscode.window.showErrorMessage('Could not assign the VNC desktop. Check the local port, existing assignments and sandbox limit.');
+        }
+    }
+
     async function lifecycleAction(data, remove) {
         const item = await selectedSandbox(data);
         if (!item) return;
@@ -673,6 +722,7 @@ function registerIsolatedSandboxes(context, {
         view.onDidChangeVisibility(refreshWhileVisible),
         vscode.commands.registerCommand(refreshCommand, () => refresh(false, true)),
         vscode.commands.registerCommand(createCommand, createSandbox),
+        vscode.commands.registerCommand(addVncCommand, assignVnc),
         vscode.commands.registerCommand(startCommand, async data => {
             const item = await selectedSandbox(data);
             if (item) await startSandbox(item, true);
@@ -687,7 +737,7 @@ function registerIsolatedSandboxes(context, {
                 await vscode.window.showInformationMessage('Use Start Sandbox in the sidebar before opening its desktop.');
                 return;
             }
-            await vscode.commands.executeCommand('rpaSandbox.openMultiView', { desktopId: item.id });
+            await vscode.commands.executeCommand('rpaSandbox.replayIsolatedDesktop', item);
         }),
         vscode.commands.registerCommand(copyUuidCommand, async data => {
             const item = await selectedSandbox(data);
@@ -719,6 +769,48 @@ function registerIsolatedSandboxes(context, {
         }),
         { dispose() { disposed = true; clearInterval(timer); } },
     );
+    let requestWatcher;
+    let requestWatchVersion = 0;
+    async function watchRecorderRequests() {
+        const version = ++requestWatchVersion;
+        requestWatcher?.close();
+        requestWatcher = undefined;
+        if (disposed || !supported() || !vscode.workspace.isTrusted) return;
+        const root = config().get(setting, '');
+        if (typeof root !== 'string' || !path.isAbsolute(root) || path.resolve(root) !== root) return;
+        const directory = path.join(root, 'locks');
+        const uid = process.getuid();
+        if (!await privateDirectory(root, uid).catch(() => false)
+            || !await privateDirectory(directory, uid).catch(() => false)
+            || disposed || version !== requestWatchVersion) return;
+        const handle = async name => {
+            if (!/^editor-view-[a-f0-9]{32}\.json$/.test(name || '')
+                || config().get(setting, '') !== root) return;
+            const filename = path.join(directory, name);
+            const request = await readPrivateJson(directory, filename, uid, MAX_METADATA);
+            if (!request || !Number.isFinite(request.expires) || request.expires < Date.now()
+                || request.expires > Date.now() + 60000) return;
+            const data = await readIsolatedMetadata(root);
+            const item = data.items.find(row => row.id === request.sandbox_id);
+            if (!item || disposed || config().get(setting, '') !== root) return;
+            try { await fs.unlink(filename); } catch { return; }
+            await vscode.commands.executeCommand(`${viewId}.focus`);
+            await vscode.commands.executeCommand(openDesktopCommand, item);
+        };
+        try {
+            const watcher = watch(directory, (_event, name) => void handle(name).catch(() => {}));
+            requestWatcher = watcher;
+            watcher.on('error', () => watcher.close());
+            for (const name of await fs.readdir(directory)) void handle(name).catch(() => {});
+        } catch { requestWatcher?.close(); }
+    }
+    context.subscriptions.push(
+        vscode.workspace.onDidChangeConfiguration(event => {
+            if (event.affectsConfiguration(`rpaSandbox.${setting}`)) void watchRecorderRequests();
+        }),
+        { dispose() { requestWatchVersion++; requestWatcher?.close(); } },
+    );
+    void watchRecorderRequests();
     refreshWhileVisible();
 }
 

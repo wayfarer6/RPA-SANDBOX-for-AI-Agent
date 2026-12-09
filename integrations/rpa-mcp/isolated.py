@@ -20,7 +20,8 @@ from uuid import uuid4
 import server as api
 from broker import WorkspaceConnection, WorkspaceTransportError
 from isolated_viewer import configured_port, Grants, TICKET_TTL
-from sandbox_runtime import GPU_ID, GRAPHICS_MODES, graphics_platform_error, manage, write_json
+from sandbox_runtime import (GPU_ID, GRAPHICS_MODES, external_vnc, graphics_platform_error,
+                             manage, probe_external_vnc, write_json)
 from shared_worker import MAX_LINE, locked, request_environment
 
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
@@ -57,7 +58,7 @@ AUTH = {
 from human_control import HumanControl, MUTATING, SCREEN, status as control_status, result as control_result, set_owner
 
 
-def definitions(viewer_port=None, *, allow_guest_dev=False):
+def definitions(viewer_port=None, *, allow_guest_dev=False, allow_editor_recorder=False):
     entries = deepcopy([t for t in api.TOOLS if t["name"] != "rpa_record_credential"])
     for entry in entries:
         name = entry["name"]
@@ -85,9 +86,11 @@ def definitions(viewer_port=None, *, allow_guest_dev=False):
             schema["properties"].pop("browser", None)
             schema["properties"].pop("open_browser", None)
             entry["description"] = "Start agent recording in the assigned sandbox. For manual recording use the operator Studio with Take Control."
-        if name == "rpa_sandbox_status" and viewer_port:
+        if name == "rpa_sandbox_status" and (viewer_port or allow_editor_recorder):
             schema["properties"]["open_viewer"] = {"type": "boolean", "description":
-                "Explicitly request a short-lived interactive noVNC link for your sandbox. Do not put it in chat or logs."}
+                ("Open the existing noVNC recorder sidebar in the local editor."
+                 if allow_editor_recorder else
+                 "Explicitly request a short-lived interactive noVNC link for your sandbox. Do not put it in chat or logs.")}
         schema["properties"].update(AUTH)
         schema["required"].extend(AUTH)
     remove = api.tool(REMOVE, "Permanently delete this sandbox, desktop and recordings; revoke its token.",
@@ -171,7 +174,9 @@ class Isolated:
                            if key in ("DOCKER_HOST", "CONTAINER_HOST", "XDG_RUNTIME_DIR")}
         self.viewer_port = configured_port(env)
         self.grants = Grants(self.root) if self.viewer_port else None
-        self.defs = definitions(self.viewer_port, allow_guest_dev=env.get("RPA_ISOLATED_GUEST_DEV") == "1")
+        self.editor_recorder = env.get("RPA_EDITOR_RECORDER", "").lower() in ("true", "1")
+        self.defs = definitions(self.viewer_port, allow_guest_dev=env.get("RPA_ISOLATED_GUEST_DEV") == "1",
+                                allow_editor_recorder=self.editor_recorder)
         self.clients = {}
         self.dispatch_lock = threading.Lock()
         self.workspace_python = {}
@@ -181,12 +186,23 @@ class Isolated:
                 if (mode == "cpu" or self.graphics_mode in ("auto", mode))
                 and not graphics_platform_error(engine, mode)]
 
-    def create(self, name, sandbox_name=None):
+    def create(self, name, sandbox_name=None, *, vnc=None):
         name = visible_name(name, "agent_name")
         label = visible_name(sandbox_name, "sandbox_name") if sandbox_name is not None else name[:72].rstrip() + " Sandbox"
         with locked(self.locks / "allocate"):
             if sum(1 for path in self.workspaces.iterdir() if UUID.fullmatch(path.name)) >= self.limit:
                 raise ValueError("Sandbox capacity reached. Dispose an unused sandbox or contact the operator.")
+            if vnc is not None:
+                if (not isinstance(vnc, dict) or vnc.keys() != {"port", "password"}
+                        or type(vnc["port"]) is not int or not 1 <= vnc["port"] <= 65535
+                        or not isinstance(vnc["password"], str) or len(vnc["password"]) > 256
+                        or "\x00" in vnc["password"]):
+                    raise ValueError("Enter a valid local VNC port and optional password.")
+                for existing in self.workspaces.iterdir():
+                    if UUID.fullmatch(existing.name) and (assignment := external_vnc(existing)) and assignment["port"] == vnc["port"]:
+                        raise ValueError("This VNC port is already assigned.")
+                if not probe_external_vnc(vnc["port"]):
+                    raise ValueError("No VNC server responded on this local port.")
             identifier, token = str(uuid4()), secrets.token_urlsafe(32)
             root = self.workspaces / identifier
             staging = private_dir(self.workspaces / (".alloc-" + identifier))
@@ -196,6 +212,8 @@ class Isolated:
                 identity = {"sandbox_id": identifier, "sandbox_name": label, "agent_name": name,
                             "created_at": timestamp(), "last_used_at": None}
                 write_json(staging / "identity.json", identity)
+                if vnc is not None:
+                    write_json(staging / "external-vnc.json", {**vnc, "enabled": True})
                 escrow = self.vault / (identifier + ".json")
                 write_json(escrow, {"sandbox_token": token})
                 try:
@@ -206,7 +224,8 @@ class Isolated:
             finally:
                 if staging.exists():
                     shutil.rmtree(staging)
-            return tool_result({**identity, "sandbox_token": token, "status": "not_created"})
+            return tool_result({**identity, "sandbox_token": token,
+                                "status": "running" if vnc is not None else "not_created"})
 
     def authenticate(self, root, token):
         try:
@@ -314,12 +333,17 @@ class Isolated:
                 # Bounded number of persistent lock files; serializes same-UUID work and disposal.
                 with locked(self.locks / identifier[:3]):
                     engine = self.authenticate(root, token)
+                    external = external_vnc(root) is not None
                     if (name in MUTATING or name in SCREEN) and control_status(root)["human_control"]:
                         response = tool_result(control_result(), failed=True)
                     elif name == "rpa_sandbox_files":
+                        if external:
+                            raise ValueError("File exchange is available only for managed containers.")
                         from viewer_files import mcp_files
                         response = tool_result(mcp_files(root, values))
                     elif name == GUEST_DEV:
+                        if external:
+                            raise ValueError("Guest development is available only for managed containers.")
                         if values != {"action": "run_java_source"}:
                             raise ValueError("Use action=run_java_source.")
                         from guest_dev_runner import run_java_source
@@ -356,15 +380,20 @@ class Isolated:
                         if name == "rpa_sandbox_status" and response.get("result", {}).get("isError") is False:
                             status = json.loads(response["result"]["content"][0]["text"])
                             status.update(control_status(root))
-                            status["allowed_modes"] = self.allowed_modes(engine)
+                            status["allowed_modes"] = [] if external else self.allowed_modes(engine)
                             if "available_gpu_devices" in status:
                                 status["available_gpu_devices"] = [
                                     device for device in status["available_gpu_devices"]
                                     if device["mode"] in status["allowed_modes"]]
-                            status["viewer_available"] = bool(self.grants) and status["status"] == "running" and not status["human_control"]
+                            status["viewer_available"] = bool(self.grants or self.editor_recorder) and status["status"] == "running" and not status["human_control"]
                             if open_viewer and status["human_control"]:
                                 status.update(control_result())
                                 response = tool_result(status, failed=True)
+                            elif open_viewer and self.editor_recorder:
+                                if not status["viewer_available"]:
+                                    raise ValueError("Start the sandbox before opening its recorder.")
+                                from editor_recorder import request_editor_recorder
+                                status["editor_recorder"] = request_editor_recorder(root, identifier)
                             elif open_viewer:
                                 if not status["viewer_available"]:
                                     raise ValueError("Start the sandbox before opening its viewer.")
@@ -532,6 +561,7 @@ def operator_main():
     create.add_argument("name")
     create.add_argument("--sandbox-name")
     create.add_argument("--include-token", action="store_true")
+    create.add_argument("--vnc-stdin", action="store_true", help="Read a local VNC assignment as JSON from standard input.")
     show = verbs.add_parser("show")
     show.add_argument("uuid")
     show.add_argument("--include-token", action="store_true")
@@ -551,7 +581,10 @@ def operator_main():
     try:
         service = Isolated(env, api.VERSION)
         if args.verb == "create":
-            data = json.loads(service.create(args.name, args.sandbox_name)["result"]["content"][0]["text"])
+            vnc = json.loads(sys.stdin.read(4097)) if args.vnc_stdin else None
+            if args.vnc_stdin and vnc is None:
+                raise ValueError("Provide the local VNC assignment as JSON.")
+            data = json.loads(service.create(args.name, args.sandbox_name, vnc=vnc)["result"]["content"][0]["text"])
             if not args.include_token:
                 data.pop("sandbox_token")
         elif args.verb in ("takeover", "release-control"):

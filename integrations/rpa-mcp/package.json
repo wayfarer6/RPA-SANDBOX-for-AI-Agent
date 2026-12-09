@@ -2,7 +2,7 @@
   "name": "rpa-sandbox",
   "displayName": "RPA Sandbox",
   "description": "Record and replay desktop workflows in VS Code, take control when needed, and optionally run workflows through MCP.",
-  "version": "0.5.46",
+  "version": "0.5.47",
   "repository": {
     "type": "git",
     "url": "https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent.git"
@@ -53,7 +53,7 @@
     "isolated_sandboxes.js"
   ],
   "main": "./extension.js",
-  "activationEvents": [],
+  "activationEvents": ["onStartupFinished"],
   "extensionKind": [
     "workspace"
   ],
@@ -310,6 +310,11 @@
         "title": "Create Local Agent Sandbox",
         "category": "RPA Sandbox",
         "icon": "$(add)"
+      },
+      {
+        "command": "rpaSandbox.addAssignedVncDesktop",
+        "title": "Assign Another VNC Desktop",
+        "category": "RPA Sandbox"
       },
       {
         "command": "rpaSandbox.copyIsolatedSandboxUuid",

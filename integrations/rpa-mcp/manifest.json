@@ -3,7 +3,7 @@
   "name": "rpa-sandbox",
   "icon": "icon.png",
   "display_name": "RPA Sandbox",
-  "version": "0.1.48",
+  "version": "0.1.49",
   "license": "MIT",
   "description": "Inspect and replay recorded RPA workflows through an existing VNC server.",
   "author": {
@@ -30,7 +30,8 @@
         "RPA_VNC_PORT": "${user_config.vnc_port}",
         "VNC_PASSWORD": "${user_config.vnc_password}",
         "RPA_WORKSPACE": "${user_config.workspace}",
-        "RPA_ISOLATED_ROOT": "${user_config.isolated_root}"
+        "RPA_ISOLATED_ROOT": "${user_config.isolated_root}",
+        "RPA_EDITOR_RECORDER": "${user_config.editor_recorder}"
       }
     }
   },
@@ -146,7 +147,7 @@
     },
     {
       "name": "rpa_sandbox_status",
-      "description": "Private mode: check your sandbox using its UUID and token."
+      "description": "Private mode: check your sandbox using its UUID and token, and optionally open its recorder in the local editor when enabled."
     },
     {
       "name": "rpa_workspace_list",
@@ -211,6 +212,13 @@
       "title": "Isolated sandbox directory (optional, macOS/Linux)",
       "description": "For a trusted shared MCP host only: select a new private absolute directory for UUID and token scoped sandboxes. Leave unset to keep the existing personal workspace connection.",
       "default": "",
+      "required": false
+    },
+    "editor_recorder": {
+      "type": "boolean",
+      "title": "Open the local editor recorder",
+      "description": "Enable only on a trusted local host with the RPA Sandbox extension connected to this private sandbox directory.",
+      "default": false,
       "required": false
     },
     "workspace": {

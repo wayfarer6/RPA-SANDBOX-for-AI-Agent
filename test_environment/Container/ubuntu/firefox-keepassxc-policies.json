@@ -1,0 +1,19 @@
+{
+  "policies": {
+    "PasswordManagerEnabled": false,
+    "ExtensionSettings": {
+      "keepassxc-browser@keepassxc.org": {
+        "installation_mode": "force_installed",
+        "install_url": "file:///usr/share/rpa-sandbox/keepassxc-browser.xpi"
+      }
+    },
+    "3rdparty": {
+      "Extensions": {
+        "keepassxc-browser@keepassxc.org": {
+          "passkeys": true,
+          "passkeysFallback": true
+        }
+      }
+    }
+  }
+}

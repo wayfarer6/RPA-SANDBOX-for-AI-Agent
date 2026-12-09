@@ -270,7 +270,8 @@ function registerMultiView(context) {
         }
         if (pick || privateId) {
             const { localDesktopCatalog } = require('./isolated_sandboxes');
-            catalog.push(...await localDesktopCatalog(vscode, context));
+            catalog.push(...(await localDesktopCatalog(vscode, context)).map(item =>
+                ({ ...item, editor_recorder: true })));
         }
         if (!catalog.length) {
             await vscode.window.showInformationMessage('Add a workspace or start a local agent sandbox before opening Multi-View.');

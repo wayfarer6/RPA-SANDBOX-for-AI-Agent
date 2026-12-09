@@ -271,6 +271,26 @@
             await api.copyLocalMcp();
             $('error').textContent = 'Local MCP setup copied. Paste it into a trusted client, then check its tool list there.';
         },'primary')] : [];
+        if (ws.localMcp) controls.push(action('Assign VNC Desktop…', async () => {
+            const [agentLabel, agent] = field('Agent name', '');
+            const [nameLabel, name] = field('Desktop name', '');
+            const [portLabel, port] = field('Local VNC port on 127.0.0.1', '5900');
+            const [passwordLabel, password] = field('VNC password (optional)', '');
+            agent.required = name.required = port.required = true;
+            port.type = 'number';
+            port.min = '1';
+            port.max = '65535';
+            password.type = 'password';
+            password.autocomplete = 'off';
+            const input = await popup('Assign a VNC Desktop', [agentLabel, nameLabel, portLabel, passwordLabel],
+                'Assign and Copy Credentials', () => ({
+                    agent: agent.value.trim(), name: name.value.trim(), port: Number(port.value), password: password.value,
+                }));
+            if (input) {
+                await api.assignAgentVnc(input);
+                $('error').textContent = 'VNC assigned. Paste the UUID and token into the agent’s protected settings. The clipboard clears after 30 seconds.';
+            }
+        }));
         return layout([
             ...(ws.localMcp ? [feature('automation','On this computer',
                 ws.localMcp ? 'Copy a private, local stdio setup for an MCP client. The client still needs to be configured; sandbox startup requires Docker.'

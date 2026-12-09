@@ -20,6 +20,7 @@ from urllib.parse import parse_qs, urlparse
 import webbrowser
 import urllib.request
 
+from editor_recorder import request_editor_recorder
 from multiview_ui import HTML, CSS, JS
 
 
@@ -49,8 +50,10 @@ def normalize_entries(entries):
             "state": str(item.get("state") or "Ready"), "web_url": str(item.get("web_url") or ""),
             "number": item.get("number"), "control_url": str(item.get("control_url") or ""),
             "operator": item.get("operator") is True,
+            "editor_recorder": item.get("editor_recorder") is True,
         }
     return targets
+
 
 
 class MultiViewServer:
@@ -208,7 +211,7 @@ class MultiViewServer:
                     return
                 if parsed.path == "/api/desktops":
                     try:
-                        rows = [{key: target[key] for key in ("id", "name", "host", "port", "state", "web_url", "number")}
+                        rows = [{key: target[key] for key in ("id", "name", "host", "port", "state", "web_url", "number", "editor_recorder")}
                                 for target in owner.targets().values()]
                         if owner.studio:
                             for row in rows:
@@ -292,7 +295,7 @@ class MultiViewServer:
                     except Exception:
                         self.send_body(503, {"error": "Recorder operation failed. Review the draft or try again."})
                     return
-                if route != "/api/control":
+                if route not in ("/api/control", "/api/editor-recorder"):
                     self.send_error(404)
                     return
                 try:
@@ -300,6 +303,13 @@ class MultiViewServer:
                     if not 0 < length <= 4096:
                         raise ValueError("Invalid request size.")
                     data = json.loads(self.rfile.read(length))
+                    if route == "/api/editor-recorder":
+                        target = owner.target(str(data.get("id", "")))
+                        if not target["editor_recorder"]:
+                            raise ValueError("This desktop has no local editor recorder.")
+                        request_editor_recorder(Path(target["path"]), target["id"])
+                        self.send_body(200, {"ok": True})
+                        return
                     action = data.get("action")
                     if action not in ("pause", "resume", "abort"):
                         raise ValueError("Unknown replay action.")

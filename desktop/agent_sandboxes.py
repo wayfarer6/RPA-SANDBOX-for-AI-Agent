@@ -7,7 +7,7 @@ import re
 import subprocess
 from threading import Thread
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import messagebox, simpledialog, ttk
 import unicodedata
 from uuid import UUID
 
@@ -33,11 +33,12 @@ def label_valid(label):
                                               or unicodedata.category(ch) in ("Zl", "Zp") for ch in label)
 
 
-def operator(interpreter, script, root, engine, *args):
+def operator(interpreter, script, root, engine, *args, vnc=None):
     """Only call the local operator command; never echo its response or stderr."""
     try:
         result = subprocess.run(
             [str(interpreter), str(script), "--root", str(root), "--engine", engine, *args],
+            input=json.dumps(vnc).encode("utf-8") if vnc is not None else None,
             capture_output=True, timeout=180 if args[0] == "dispose" else 5, check=False,
         )
         if result.returncode:
@@ -86,6 +87,8 @@ class AgentSandboxes:
         self.refresh_button.pack(side="left", padx=(0, 4))
         self.dispose_button = ttk.Button(allocate, text="Dispose…", command=self.dispose)
         self.dispose_button.pack(side="left")
+        self.assign_button = ttk.Button(allocate, text="Assign VNC…", command=self.assign_vnc)
+        self.assign_button.pack(side="left", padx=4)
 
         table = ttk.Frame(parent)
         table.pack(fill="both", expand=True, pady=(9, 8))
@@ -125,6 +128,30 @@ class AgentSandboxes:
     def selected(self):
         row = self.tree.selection()
         return row[0] if row else None
+
+    def assign_vnc(self):
+        identifier = self.selected()
+        if not identifier or not self.available() or self.disposing:
+            return
+        name = simpledialog.askstring("Assign VNC desktop", "Desktop name", parent=self.window)
+        if name is None:
+            return
+        port = simpledialog.askinteger("Assign VNC desktop", "Local VNC port on 127.0.0.1", initialvalue=5900,
+                                       minvalue=1, maxvalue=65535, parent=self.window)
+        if port is None:
+            return
+        password = simpledialog.askstring("Assign VNC desktop", "VNC password (optional)", show="•", parent=self.window)
+        if password is None:
+            return
+        try:
+            result = self.prepare_command("create", "--sandbox-name=" + name.strip(), "--vnc-stdin",
+                                          "--", self.metadata[identifier]["agent"],
+                                          vnc={"port": port, "password": password})()
+        except ValueError as exc:
+            self.status.set(str(exc))
+            return
+        self.refresh(result["sandbox_id"])
+        self.status.set("VNC assigned. Use this entry’s UUID and token in the agent’s protected settings.")
 
     def refresh(self, selected=None):
         if os.name != "posix" or not self.available() or self.disposing:
@@ -241,6 +268,7 @@ class AgentSandboxes:
         self.reveal_button.configure(state=state)
         self.copy_button.configure(state=state)
         self.dispose_button.configure(state=state)
+        self.assign_button.configure(state=state)
         for control in (self.name, self.sandbox_name, self.refresh_button, self.allocate_button):
             control.configure(state="normal" if available else "disabled")
 

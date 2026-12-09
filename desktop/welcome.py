@@ -717,10 +717,10 @@ class Welcome:
         scroll.pack(side="right", fill="y")
         popup.bind("<Escape>", lambda _event: popup.destroy())
 
-    def prepare_agent_sandbox_command(self, *args):
+    def prepare_agent_sandbox_command(self, *args, vnc=None):
         interpreter = python(self.workspace) if self.ready() else sys.executable
         return partial(sandbox_operator, interpreter, SERVER / "isolated.py", isolated_root(),
-                       isolated_engine(self.engine.get()), *args)
+                       isolated_engine(self.engine.get()), *args, vnc=vnc)
 
     def agent_sandbox_command(self, *args):
         return self.prepare_agent_sandbox_command(*args)()

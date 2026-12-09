@@ -143,6 +143,7 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
     let recorderGui;
     let openingRecorderGui = false;
     let browserUrl;
+    let consoleTarget;
     let saved;
     let opening = false;
     let starting = false;
@@ -231,6 +232,7 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
                 env,
             });
             child = session;
+            consoleTarget = mode === "console" ? targetId : undefined;
             let finished = false;
             const lines = readline.createInterface({ input: session.stdout });
             lines.on("line", line => {
@@ -273,6 +275,7 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
             session.once("close", () => {
                 child = undefined;
                 browserUrl = undefined;
+                consoleTarget = undefined;
                 if (!finished) {
                     const message = "Session stopped unexpectedly. See the RPA Sandbox Recording output.";
                     send({ event: "error", message });
@@ -665,6 +668,9 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
                 const target = (await localDesktopCatalog(vscode, context)).find(desktop => desktop.id === item?.id);
                 if (!target) return vscode.window.showInformationMessage("Start this local sandbox first.");
                 if (mode === "record") return createRecording(target);
+                if (browserUrl && consoleTarget === target.id) {
+                    return openBrowser().catch(showError);
+                }
                 if (opening || starting || child) {
                     return vscode.window.showInformationMessage("Close the current RPA web session before switching sandboxes.");
                 }

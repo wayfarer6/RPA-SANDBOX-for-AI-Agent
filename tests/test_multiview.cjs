@@ -144,7 +144,7 @@ test('chooses only the requested desktops and opens the Integrated Browser edito
     await h.registered.get('rpaSandbox.selectMultiView')();
     assert.equal(h.children.length, 2);
     assert.deepEqual(h.children[0].child.writes[0].map(item => item.name), ['one', 'two']);
-    assert.deepEqual(h.children[1].child.writes[0], [privateDesktop]);
+    assert.deepEqual(h.children[1].child.writes[0], [{ ...privateDesktop, editor_recorder: true }]);
     assert.equal(h.opened.length, 0);
     assert.deepEqual(h.integratedCalls, [
         ['workbench.action.browser.open', 'http://127.0.0.1:12345/session/first'],

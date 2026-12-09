@@ -5,7 +5,7 @@ HTML = r"""<!doctype html>
 <body><header class="top"><div><h1>RPA Sandbox <span>Multi-View</span></h1><p id="hint">Select a desktop to focus and control it. Grid previews are view-only.</p></div><nav><span id="count">Loading desktops</span><button id="refresh">Refresh</button><button id="back" hidden>Back to 2×2</button></nav></header>
 <main id="grid" aria-label="Desktop previews"></main><p id="message" role="status"></p>
 <footer><button id="previous" disabled>Previous</button><span id="page" aria-live="polite">Page 1 of 1</span><button id="next" disabled>Next</button></footer>
-<template id="tile"><article class="tile"><header><h2></h2><div class="actions"><span class="status">Connecting</span><span class="activity" hidden></span><button class="pause" hidden>Pause</button><button class="resume" hidden>Resume</button><button class="abort" hidden>Stop replay</button><a class="toolbar" target="_blank" rel="noopener noreferrer" hidden>Open toolbar</a><button class="focus">Focus &amp; control</button></div></header><div class="screen"><div class="viewport"></div><button class="preview" aria-label="Focus desktop"></button><div class="notice" hidden><p></p><label hidden>VNC password <input type="password" autocomplete="off"></label><button class="connect">Reconnect</button></div></div></article></template>
+<template id="tile"><article class="tile"><header><h2></h2><div class="actions"><span class="status">Connecting</span><span class="activity" hidden></span><button class="pause" hidden>Pause</button><button class="resume" hidden>Resume</button><button class="abort" hidden>Stop replay</button><a class="toolbar" target="_blank" rel="noopener noreferrer" hidden>Open toolbar</a><button class="editor-recorder" hidden>Open recorder sidebar</button><button class="focus">Focus &amp; control</button></div></header><div class="screen"><div class="viewport"></div><button class="preview" aria-label="Focus desktop"></button><div class="notice" hidden><p></p><label hidden>VNC password <input type="password" autocomplete="off"></label><button class="connect">Reconnect</button></div></div></article></template>
 <script type="module" src="/multiview.js"></script></body></html>
 """
 
@@ -104,6 +104,8 @@ function focusDesktop(id) {
         view.tile.hidden = Boolean(id && key !== id);
         view.tile.classList.toggle('focused', key === id);
         view.focusButton.hidden = key === id;
+        const recorder = view.tile.querySelector('.editor-recorder');
+        if (recorder) recorder.hidden = key !== id || !view.desktop.editor_recorder;
         if (view.rfb) view.rfb.viewOnly = !canSendInput(view);
         updateActivity(view);
         if (view.status.classList.contains('connected')) state(view, canSendInput(view) ? 'Control enabled' : 'Connected', 'connected');
@@ -162,6 +164,21 @@ function render() {
         tile.querySelector('h2').textContent = `#${desktop.number || page * PAGE_SIZE + offset + 1} ${desktop.name} · ${desktop.host}:${desktop.port}`;
         const view = {desktop, tile, viewport: tile.querySelector('.viewport'), status: tile.querySelector('.status'), notice: tile.querySelector('.notice'), focusButton: tile.querySelector('.focus'), rfb: null, disposed: false};
         for (const action of ['pause', 'resume', 'abort']) tile.querySelector(`.${action}`).addEventListener('click', () => control(view, action));
+        const recorder = tile.querySelector('.editor-recorder');
+        recorder?.addEventListener('click', async () => {
+            recorder.disabled = true;
+            try {
+                const response = await fetch('/api/editor-recorder', {
+                    method: 'POST', headers: {'Content-Type': 'application/json', 'X-RPA-Viewer': '1'},
+                    body: JSON.stringify({id: desktop.id}),
+                });
+                if (!response.ok) throw new Error('Could not open the RPA recorder sidebar in VSCodium.');
+            } catch (error) {
+                $('message').textContent = error.message;
+            } finally {
+                recorder.disabled = false;
+            }
+        });
         const toolbar = tile.querySelector('.toolbar');
         if (desktop.web_url) {
             try {

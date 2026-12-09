@@ -3,9 +3,11 @@ import json
 import os
 from pathlib import Path
 import shutil
+from socketserver import BaseRequestHandler, TCPServer
 import subprocess
 import sys
 import tempfile
+from threading import Thread
 import unittest
 from uuid import UUID
 
@@ -125,9 +127,43 @@ class IsolatedIntegration(unittest.TestCase):
         self.assertFalse((workspace / "sandboxes").exists())
         self.assertFalse((workspace / "operator-tokens").exists())
 
-    def operator(self, root, *args):
+    def operator(self, root, *args, payload=None):
         command = [sys.executable, self.entrypoint.with_name("isolated.py"), "--root", str(root), *args]
-        return subprocess.run(command, capture_output=True, text=True, timeout=10)
+        return subprocess.run(command, input=payload, capture_output=True, text=True, timeout=10)
+
+    def test_external_vnc_only_grants_the_assigned_desktop(self):
+        class Greeting(BaseRequestHandler):
+            def handle(self):
+                self.request.sendall(b"RFB 003.008\n")
+
+        root = Path(self.tmp.name).resolve() / "external"
+        with TCPServer(("127.0.0.1", 0), Greeting) as vnc:
+            thread = Thread(target=vnc.serve_forever, daemon=True)
+            thread.start()
+            try:
+                payload = json.dumps({"port": vnc.server_address[1], "password": "test-vnc-password"})
+                cmd = ("create", "Qwen", "--sandbox-name", "Debian", "--vnc-stdin")
+                created = self.operator(root, *cmd, payload=payload)
+                self.assertEqual(created.returncode, 0, created.stderr)
+                self.assertNotIn("password", created.stdout)
+                key = json.loads(created.stdout)["sandbox_id"]
+                duplicate = self.operator(root, *cmd, payload=payload)
+                self.assertNotEqual(duplicate.returncode, 0)
+                self.assertIn("already assigned", duplicate.stderr)
+                pair = {"sandbox_id": key, "sandbox_token": json.loads(
+                    self.operator(root, "show", key, "--include-token").stdout)["sandbox_token"]}
+                client = self.run_client(root)
+                status = tool_data(client.tool("rpa_sandbox_status", pair))
+                self.assertEqual((status["status"], status["backend"]), ("running", "external_vnc"))
+                self.assertNotIn("password", status)
+                self.assertTrue(client.tool("rpa_sandbox_files", {**pair, "action": "list"})["result"]["isError"])
+                self.assertEqual(tool_data(client.tool("rpa_sandbox_stop", pair))["status"], "stopped")
+                self.assertEqual(tool_data(client.tool("rpa_sandbox_start", pair))["status"], "running")
+                self.assertEqual(tool_data(client.tool("rpa_sandbox_remove", {**pair, "confirm": True}))["status"], "disposed")
+                self.assertTrue(client.tool("rpa_sandbox_status", pair)["result"]["isError"])
+            finally:
+                vnc.shutdown()
+                thread.join()
 
     def test_owner_admin_is_not_an_mcp_tool(self):
         root = Path(self.tmp.name).resolve() / "operator"

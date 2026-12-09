@@ -160,7 +160,8 @@ def compose(workspace, mode="cpu", stop=False, *, engine="docker", status=False,
     recipe = folder / "recipe"
     if not (status or stop or credentials or live or dispose):
         recipe.mkdir(parents=True, exist_ok=True)
-        for file in ("Containerfile", "Containerfile.macos", "start-desktop.sh", "workstation-wallpaper.svg", "rpa-glycin-bwrap"):
+        for file in ("Containerfile", "Containerfile.macos", "start-desktop.sh", "workstation-wallpaper.svg", "rpa-glycin-bwrap",
+                     "browser-integration.sh", "firefox-keepassxc-policies.json"):
             (recipe / file).write_bytes((SOURCE / file).read_bytes().replace(b"\r\n", b"\n"))
         template = (SOURCE / "compose.yml").read_text(encoding="utf-8")
         (folder / "compose.yml").write_text(compose_recipe(template, docker=engine == "docker", mode=mode),
@@ -336,7 +337,39 @@ def _vnc_binding(run, engine_command, project, service, docker, env, logpath):
     return host, port
 
 
+def external_vnc(workspace):
+    path = Path(workspace) / "external-vnc.json"
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return None
+    from isolated import read_private_json
+    state = read_private_json(path)
+    if (not isinstance(state, dict) or set(state) != {"port", "password", "enabled"}
+            or type(state["port"]) is not int or not 1 <= state["port"] <= 65535
+            or not isinstance(state["password"], str) or type(state["enabled"]) is not bool):
+        raise ValueError("Invalid operator VNC assignment.")
+    return state
+
+
+def probe_external_vnc(port):
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=2) as client:
+            with client.makefile("rb") as stream:
+                return re.fullmatch(rb"RFB [0-9]{3}\.[0-9]{3}\n", stream.read(12)) is not None
+    except OSError:
+        return False
+
+
+def external_connection(state):
+    if not state["enabled"]:
+        raise ValueError("The assigned VNC desktop is stopped.")
+    return {"host": "127.0.0.1", "port": state["port"], "password": state["password"]}
+
+
 def connection_info(workspace):
+    if (external := external_vnc(workspace)) is not None:
+        return external_connection(external)
     state = json.loads((Path(workspace) / "config/sandbox.json").read_text())
     if state.get("status") != "running":
         raise ValueError("The workspace sandbox is stopped.")
@@ -345,6 +378,8 @@ def connection_info(workspace):
 
 
 def live_connection_info(workspace):
+    if (external := external_vnc(workspace)) is not None:
+        return external_connection(external)
     path = Path(workspace) / "config/sandbox.json"
     if not path.is_file():
         raise ValueError("Start this sandbox before using desktop tools.")
@@ -382,6 +417,20 @@ def _manage(workspace, action, engine="docker", mode="cpu", *, connection=False,
     if action not in ("start", "stop", "status", "dispose"):
         raise ValueError("Choose start, stop, status, or dispose.")
     workspace = Path(workspace).resolve()
+    if (external := external_vnc(workspace)) is not None:
+        if action == "dispose":
+            return None
+        if action == "start":
+            if mode != "cpu" or device_id is not None:
+                raise ValueError("Graphics are managed by the assigned VNC desktop.")
+            if not probe_external_vnc(external["port"]):
+                raise ValueError("Start the assigned VNC desktop or its tunnel first.")
+        if action in ("start", "stop"):
+            external["enabled"] = action == "start"
+            write_json(workspace / "external-vnc.json", external)
+            return {"status": "running" if action == "start" else "stopped", "backend": "external_vnc"}
+        status = ("running" if probe_external_vnc(external["port"]) else "unreachable") if external["enabled"] else "stopped"
+        return {"status": status, "backend": "external_vnc"}
     state_file = workspace / "config/sandbox.json"
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
     if engine not in ("docker", "podman"):

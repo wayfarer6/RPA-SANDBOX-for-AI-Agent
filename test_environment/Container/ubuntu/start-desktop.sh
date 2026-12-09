@@ -253,23 +253,18 @@ user_pref("browser.formfill.enable", false);
 // Keep a constant content origin while typing URLs or moving the pointer.
 user_pref("browser.fullscreen.autohide", false);
 PREFERENCES
-# Chromium is the default for new profiles; keep personal associations on upgrades.
+# Firefox is the default for new profiles; keep personal associations on upgrades.
 if [ ! -e "$config_root/mimeapps.list" ]; then
     cat > "$config_root/mimeapps.list" <<'MIME'
 [Default Applications]
-text/html=chromium.desktop;
-application/xhtml+xml=chromium.desktop;
-x-scheme-handler/http=chromium.desktop;
-x-scheme-handler/https=chromium.desktop;
+text/html=firefox.desktop;
+application/xhtml+xml=firefox.desktop;
+x-scheme-handler/http=firefox.desktop;
+x-scheme-handler/https=firefox.desktop;
 MIME
 fi
-mkdir -p "$config_root/chromium/NativeMessagingHosts" "$config_root/keepassxc"
-manifest="$config_root/chromium/NativeMessagingHosts/org.keepassxc.keepassxc_browser.json"
-if [ ! -e "$manifest" ]; then
-    cat > "$manifest" <<'NATIVE'
-{"name":"org.keepassxc.keepassxc_browser","description":"KeePassXC browser integration","path":"/usr/bin/keepassxc-proxy","type":"stdio","allowed_origins":["chrome-extension://oboonakemofpalcgghocfoadofidjkkk/"]}
-NATIVE
-fi
+sh /usr/local/libexec/rpa-browser-integration
+mkdir -p "$config_root/keepassxc"
 if [ ! -e "$config_root/keepassxc/keepassxc.ini" ]; then
     cat > "$config_root/keepassxc/keepassxc.ini" <<'KEEPASS'
 [Browser]
@@ -283,7 +278,10 @@ cat > "$managed_browser/bin/rpa-password-vault" <<'VAULT'
 set -eu
 umask 077
 base="$HOME/.local/share/rpa-sandbox/vault"
-vault="$base/RPA-Sandbox.kdbx"
+vault="$base/password.kdbx"
+if [ ! -e "$vault" ] && [ -f "$base/RPA-Sandbox.kdbx" ]; then
+    vault="$base/RPA-Sandbox.kdbx"
+fi
 mkdir -p "$base"
 if [ ! -e "$vault" ]; then
     if [ "${1:-}" != "--create" ]; then
@@ -292,9 +290,9 @@ if [ ! -e "$vault" ]; then
     echo "Choose a new master password for this sandbox. No default password is stored."
     scratch=$(mktemp -d "$base/.new-vault.XXXXXX")
     trap 'rm -rf -- "$scratch"' EXIT
-    keepassxc-cli db-create --set-password "$scratch/RPA-Sandbox.kdbx"
-    chmod 600 "$scratch/RPA-Sandbox.kdbx"
-    ln -- "$scratch/RPA-Sandbox.kdbx" "$vault"
+    keepassxc-cli db-create --set-password "$scratch/password.kdbx"
+    chmod 600 "$scratch/password.kdbx"
+    ln -- "$scratch/password.kdbx" "$vault"
     rm -rf -- "$scratch"
     trap - EXIT
 fi

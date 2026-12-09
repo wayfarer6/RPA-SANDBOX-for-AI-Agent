@@ -14,9 +14,9 @@ cp "$source_dir/package.json" "$source_dir/extension.js" "$source_dir/setup.js" 
 cp -R "$source_dir/media" "$source_dir/skills" "$stage/extension/"
 
 for dest in "$stage/bundle/server" "$stage/extension/server"; do
-    cp "$source_dir/sandbox_runtime.py" "$source_dir/human_control.py" "$source_dir/isolated.py" "$source_dir/isolated_viewer.py" "$source_dir/viewer_files.py" "$source_dir/guest_dev_runner.py" "$source_dir/python_environment.py" "$source_dir/broker.py" "$source_dir/ocr_service.py" "$source_dir/multiview.py" "$source_dir/multiview_ui.py" "$root/requirements.txt" "$dest/"
+    cp "$source_dir/sandbox_runtime.py" "$source_dir/human_control.py" "$source_dir/isolated.py" "$source_dir/isolated_viewer.py" "$source_dir/viewer_files.py" "$source_dir/guest_dev_runner.py" "$source_dir/python_environment.py" "$source_dir/broker.py" "$source_dir/ocr_service.py" "$source_dir/multiview.py" "$source_dir/multiview_ui.py" "$source_dir/editor_recorder.py" "$root/requirements.txt" "$dest/"
     mkdir -p "$dest/sandbox"
-    cp "$root/test_environment/Container/ubuntu/"{Containerfile,Containerfile.macos,compose.yml,start-desktop.sh,workstation-wallpaper.svg,rpa-glycin-bwrap} "$dest/sandbox/"
+    cp "$root/test_environment/Container/ubuntu/"{Containerfile,Containerfile.macos,compose.yml,start-desktop.sh,workstation-wallpaper.svg,rpa-glycin-bwrap,browser-integration.sh,firefox-keepassxc-policies.json} "$dest/sandbox/"
 done
 cp "$source_dir/recorder_studio.py" "$source_dir/recorder_studio_ui.py" "$stage/extension/server/"
 cp "$source_dir/sandbox.js" "$source_dir/workspaces.js" "$source_dir/isolated_sandboxes.js" "$stage/extension/"

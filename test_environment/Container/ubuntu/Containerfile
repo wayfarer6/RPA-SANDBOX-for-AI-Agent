@@ -50,6 +50,12 @@ COPY workstation-wallpaper.svg /usr/share/backgrounds/rpa-workstation.svg
 RUN rsvg-convert /usr/share/backgrounds/rpa-workstation.svg -o /usr/share/backgrounds/rpa-workstation.png && rm /usr/share/backgrounds/rpa-workstation.svg && install -d /usr/share/xfce4/backdrops && ln -sf /usr/share/backgrounds/rpa-workstation.png /usr/share/xfce4/backdrops/xubuntu-wallpaper.png
 COPY rpa-glycin-bwrap /usr/local/libexec/rpa-glycin/bwrap
 RUN chmod 755 /usr/local/libexec/rpa-glycin/bwrap
+# Signed Mozilla Add-ons distribution of the official KeePassXC extension.
+RUN install -d /usr/share/rpa-sandbox \
+    && curl --retry 3 -fsSL https://addons.mozilla.org/firefox/downloads/file/5078406/keepassxc_browser-1.10.4.1.xpi -o /usr/share/rpa-sandbox/keepassxc-browser.xpi \
+    && printf '%s\n' 'ae41157a3f017b0773abba2097d5b0056241631d0a38ad36d68d0b24b1a409c1  /usr/share/rpa-sandbox/keepassxc-browser.xpi' | sha256sum --check -
+COPY firefox-keepassxc-policies.json /usr/lib/firefox/distribution/policies.json
+COPY browser-integration.sh /usr/local/libexec/rpa-browser-integration
 COPY start-desktop.sh /usr/local/bin/start-desktop
 RUN chmod 755 /usr/local/bin/start-desktop
 ENV DISPLAY=:99 HOME=/home/ubuntu LANG=C.UTF-8

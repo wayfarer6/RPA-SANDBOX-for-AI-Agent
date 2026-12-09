@@ -5,6 +5,7 @@ const { existsSync } = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { pathToFileURL } = require('node:url');
+const { promisify } = require('node:util');
 const { target, probeVnc, profile } = require('./workspace.cjs');
 const { manager } = require('./viewer.cjs');
 const { managedCall, childService } = require('./services.cjs');
@@ -269,6 +270,28 @@ app.whenReady().then(async () => {
             env: { RPA_ISOLATED_ROOT: isolatedRoot, RPA_ISOLATED_ENGINE: 'docker', PYTHONDONTWRITEBYTECODE: '1' },
         } } }, null, 2));
         return true;
+    });
+    ipcMain.handle('rpa:assign-agent-vnc', async (event, input) => {
+        senderIsApp(event);
+        if (process.platform === 'win32' || !input || typeof input.agent !== 'string'
+            || typeof input.name !== 'string' || !Number.isInteger(input.port)
+            || typeof input.password !== 'string') throw Error('Enter an agent, desktop name and local VNC port.');
+        const isolatedRoot = await privateAgentRoot();
+        const command = promisify(execFile)(interpreter, ['-E', '-B', path.join(engine, 'isolated.py'),
+            '--root', isolatedRoot, 'create', '--sandbox-name=' + input.name, '--vnc-stdin', '--include-token',
+            '--', input.agent], { timeout: 10000, maxBuffer: 8192, windowsHide: true });
+        command.child.stdin.on('error', () => {});
+        command.child.stdin.end(JSON.stringify({ port: input.port, password: input.password }));
+        try {
+            const { stdout } = await command;
+            const { sandbox_id, sandbox_token } = JSON.parse(stdout);
+            const credential = JSON.stringify({ sandbox_id, sandbox_token });
+            clipboard.writeText(credential);
+            setTimeout(() => { if (clipboard.readText() === credential) clipboard.clear(); }, 30000).unref();
+            return sandbox_id;
+        } catch {
+            throw Error('Could not assign the VNC desktop. Check the local port, existing assignments and sandbox limit.');
+        }
     });
     ipcMain.handle('rpa:http', async (event, command, input) => {
         senderIsApp(event);

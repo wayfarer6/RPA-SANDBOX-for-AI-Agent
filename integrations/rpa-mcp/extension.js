@@ -1,10 +1,11 @@
 const vscode = require("vscode");
+const path = require("node:path");
 const { passwordKey, registerSetup, workflowInputs, workflowInputPrefix, vncPassword, workspaceVncConfig } = require("./setup");
 const { registerRecording } = require("./recording");
 
 const { registerSandbox } = require("./sandbox");
 const { workspaceCatalog, registerWorkspaces, registerMultiView } = require("./workspaces");
-const { registerIsolatedSandboxes } = require("./isolated_sandboxes");
+const { readIsolatedMetadata, registerIsolatedSandboxes } = require("./isolated_sandboxes");
 let stopRecording;
 
 async function recordingDirectories() {
@@ -41,9 +42,8 @@ function activate(context) {
         onDidChangeMcpServerDefinitions: changes.event,
         async provideMcpServerDefinitions() {
             const catalog = await workspaceCatalog();
-            if (!catalog.length) return [];
             const first = catalog[0];
-            return [new vscode.McpStdioServerDefinition(
+            const definitions = first ? [new vscode.McpStdioServerDefinition(
                 "rpa-sandbox", first.python, [context.asAbsolutePath("server/server.py")],
                 {
                     RPA_RECORDINGS_DIR: first.recordings,
@@ -51,9 +51,23 @@ function activate(context) {
                     RPA_WORKSPACES: JSON.stringify(catalog),
                     RPA_SHARED_OCR: "1",
                 }, context.extension.packageJSON.version
-            )];
+            )] : [];
+            if (!vscode.env.remoteName && vscode.workspace.isTrusted) {
+                const config = vscode.workspace.getConfiguration("rpaSandbox");
+                const root = config.get("isolatedSandboxRoot", "");
+                const python = config.inspect("python")?.globalValue || "python3";
+                if ((python === "python3" || (path.isAbsolute(python) && path.resolve(python) === python))
+                    && (await readIsolatedMetadata(root)).state === "ready") {
+                    definitions.push(new vscode.McpStdioServerDefinition(
+                        "rpa-sandbox-isolated", python, [context.asAbsolutePath("server/server.py")],
+                        { RPA_ISOLATED_ROOT: root, RPA_EDITOR_RECORDER: "1" }, context.extension.packageJSON.version
+                    ));
+                }
+            }
+            return definitions;
         },
         async resolveMcpServerDefinition(definition) {
+            if (definition.env.RPA_ISOLATED_ROOT) return definition;
             const catalog = JSON.parse(definition.env.RPA_WORKSPACES);
             for (const item of catalog) {
                 const folder = vscode.Uri.file(item.path);

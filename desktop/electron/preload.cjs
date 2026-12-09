@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('rpaLibrary', Object.freeze({
     probeDesktop: () => ipcRenderer.invoke('rpa:probe-desktop'),
     openDesktop: (mode, password) => ipcRenderer.invoke('rpa:open-desktop', mode, password),
     copyLocalMcp: () => ipcRenderer.invoke('rpa:copy-local-mcp'),
+    assignAgentVnc: input => ipcRenderer.invoke('rpa:assign-agent-vnc', input),
     onViewerFinished: callback => {
         if (typeof callback === 'function') ipcRenderer.on('rpa:viewer-finished', (_event, result) => callback(result));
     },
