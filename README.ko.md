@@ -2,6 +2,23 @@
 
 [English](README.md) · [설치 파일 선택](docs/quickstart.ko.md) · [전체 릴리즈](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases) · [문서 목차](docs/README.md) · [예제](examples/README.md) · [기여 안내](CONTRIBUTING.md) · [보안 제보](SECURITY.md)
 
+## 왕초보 설치 영상
+
+Windows, macOS, Linux Mint에서 설치부터 첫 녹화와 재생까지 따라 할 수 있습니다. VSCodium과 VS Code의 설치 절차는 같습니다.
+
+| 설치 방법 | 한국어 MP4 | English MP4 |
+| --- | --- | --- |
+| VSCodium / VS Code | [보기 · 2:16](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-code-ko-FHD.mp4) | [Watch · 2:16](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-code-en-FHD.mp4) |
+| RPA Desktop | [보기 · 2:14](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-desktop-ko-FHD.mp4) | [Watch · 2:14](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-desktop-en-FHD.mp4) |
+
+[X에서 한국어 시리즈 보기](https://x.com/SeongHunSe41571/status/2130523051678896465) · [Play the English series on X](https://x.com/SeongHunSe41571/status/2130523701544398861)
+
+### VRAM 4GB GPU에서 테스트했습니다
+
+RTX 3050 Laptop GPU(VRAM 4GB)에서 LM Studio로 Qwen 3.5 4B를 실행했습니다. Debian 13 데모에서는 Qwen Code가 RPA Sandbox MCP로 저장된 워크플로를 재생해 종료 코드 0을 반환했습니다.
+
+프론티어 모델이 RPA 스크립트를 먼저 만들고 검증해 두면, 작은 로컬 모델이 실행 시점에 워크플로 목록을 확인하고 현재 작업과 화면에 맞는 스크립트를 골라 필요한 입력값으로 실행할 수 있습니다. 화면 검증이 실패하면 바뀐 화면을 확인한 뒤 다음 동작을 결정합니다.
+
 샌드박스 안에서 버튼을 누르고 입력하는 과정을 보여 주세요. RPA Sandbox가 순서를 기록하고 다음에 같은 작업을 재생합니다. 첫 녹화에는 AI 계정이 필요 없습니다.
 
 | 하고 싶은 일 | 시작하기 |

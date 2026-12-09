@@ -11,7 +11,7 @@ const workspacePath = name => path.resolve('/workspace', name);
 const interpreterPath = name => path.join(workspacePath(name), '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const workspaceId = name => createHash('sha256').update(workspacePath(name)).digest('hex').slice(0, 16);
 
-function harness(responses = [], { privateDesktops = [], choose, integrated = false, trusted = true } = {}) {
+function harness(responses = [], { privateDesktops = [], choose, integrated = false, trusted = true, hiddenWorkspace } = {}) {
     const registered = new Map();
     const children = [];
     const opened = [];
@@ -21,7 +21,8 @@ function harness(responses = [], { privateDesktops = [], choose, integrated = fa
         workspace: {
             isTrusted: trusted,
             workspaceFolders: ['one', 'two'].map(name => ({ name, uri: { fsPath: workspacePath(name) } })),
-            getConfiguration: () => ({ get: () => undefined }),
+            getConfiguration: (_, uri) => ({ get: key => key === 'showWorkspaceVnc'
+                && hiddenWorkspace && uri.fsPath === workspacePath(hiddenWorkspace) ? false : undefined }),
         },
         commands: { getCommands: async () => integrated ? ["workbench.action.browser.open"] : [],
             executeCommand: async (...args) => integratedCalls.push(args),
@@ -80,6 +81,14 @@ test('multi-view passes scoped credentials only over stdin and reuses its servic
     assert.deepEqual(h.errors, []);
     for (const item of h.context.subscriptions) item.dispose();
     assert.equal(launched.child.killed, true);
+});
+
+test('hiding a workspace VNC target keeps it out of the viewer catalog', async () => {
+    const h = harness([], { hiddenWorkspace: 'one' });
+    await h.registered.get('rpaSandbox.openMultiView')();
+    assert.deepEqual(Array.from(h.children[0].child.writes[0], item => item.name), ['two']);
+    assert.equal((await h.workspaceCatalog()).length, 2);
+    for (const item of h.context.subscriptions) item.dispose();
 });
 
 test('startup URLs cannot send users or credentials to another host', async () => {

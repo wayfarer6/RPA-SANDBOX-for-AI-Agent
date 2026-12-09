@@ -18,10 +18,6 @@ const commands = {
     sandboxStop: ["Stop Workspace Container", "debug-stop"],
     sandboxStatus: ["Workspace Container Status", "pulse"],
     howToUse: ["How to Use", "book"],
-    createRecording: ["Create Recording", "record"],
-    openRecorderGui: ["Open Recorder GUI", "window"],
-    openConsole: ["Open Web Console / Replay", "browser"],
-    closeConsole: ["Close Web Session", "debug-stop"],
     recordingLogs: ["Show Recording & Replay Log", "terminal"],
     replaySettings: ["Replay Speed, Scale & OCR Retries", "settings-gear"],
     openRecordings: ["Open Recordings Folder", "folder"],
@@ -35,6 +31,13 @@ const commands = {
     setWorkflowInput: ["Set Workflow Input", "key"],
     setPassword: ["Set or Clear VNC Password", "lock"],
     checkSetup: ["Check Environment and VNC", "pulse"],
+};
+const recorderCommands = {
+    openRecorderStudio: ["Open Recorder Studio", "record"],
+    createRecording: ["Create Recording", "circle-filled"],
+    openRecorderGui: ["Open Recorder GUI", "window"],
+    openConsole: ["Open Web Console / Replay", "browser"],
+    closeConsole: ["Close Web Session", "debug-stop"],
 };
 
 function settings(resource) {
@@ -449,16 +452,17 @@ function registerSetup(context, recordingDirectories) {
             if (port === undefined) {
                 return;
             }
-            const password = await vscode.window.showInputBox({
-                title: "VNC Target Password",
-                prompt: "Enter the VNC password, or press Enter with this field blank if none is required.",
-                password: true,
-                ignoreFocusOut: true,
-            });
-            if (password === undefined) {
-                return;
-            }
-            const target = { get: key => key === "vncHost" ? host.trim() : Number(port) };
+            const hostname = host.trim();
+            const target = { get: key => key === "vncHost" ? hostname : Number(port) };
+            const password = ["localhost", "127.0.0.1", "::1"].includes(hostname.toLowerCase())
+                ? (await vncPassword(context, pythonCommand(folder.uri), target, folder.uri)) ?? "password"
+                : await vscode.window.showInputBox({
+                    title: "VNC Target Password",
+                    prompt: "Enter the remote VNC password, or leave it blank if none is required.",
+                    password: true,
+                    ignoreFocusOut: true,
+                });
+            if (password === undefined) return;
             await saveVncPassword(context, target, password, folder.uri);
             await current.update("vncHost", host.trim(), vscode.ConfigurationTarget.WorkspaceFolder);
             await current.update("vncPort", Number(port), vscode.ConfigurationTarget.WorkspaceFolder);
@@ -593,11 +597,11 @@ function registerSetup(context, recordingDirectories) {
         },
     };
 
-    const provider = {
+    const provider = items => ({
         onDidChangeTreeData: changes.event,
-        getChildren: () => Object.keys(commands),
+        getChildren: () => Object.keys(items),
         getTreeItem(action) {
-            const [label, icon] = commands[action];
+            const [label, icon] = items[action];
             const item = new vscode.TreeItem(label);
             item.id = action;
             item.iconPath = new vscode.ThemeIcon(icon);
@@ -611,10 +615,11 @@ function registerSetup(context, recordingDirectories) {
             }
             return item;
         },
-    };
+    });
     context.subscriptions.push(
         output, changes,
-        vscode.window.registerTreeDataProvider("rpaSandbox.setup", provider),
+        vscode.window.registerTreeDataProvider("rpaSandbox.setup", provider(commands)),
+        vscode.window.registerTreeDataProvider("rpaSandbox.recorder", provider(recorderCommands)),
         vscode.workspace.onDidChangeConfiguration(event => {
             if (event.affectsConfiguration("rpaSandbox")) {
                 changes.fire();

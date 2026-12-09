@@ -13,7 +13,7 @@ elif [ "${RPA_GPU:-cpu}" = mesa ]; then
         echo 'No hardware Vulkan GPU available.' >&2; exit 1;
     }
 fi
-head -c 6 /dev/urandom | base64 > "$XDG_RUNTIME_DIR/vnc-password"
+printf '%s\n' 'password' > "$XDG_RUNTIME_DIR/vnc-password"
 Xvfb "$DISPLAY" -screen 0 1920x1080x24 -dpi 96 -extension RANDR -nolisten tcp &
 xpid=$!
 until xdpyinfo >/dev/null 2>&1; do kill -0 "$xpid"; sleep 0.1; done

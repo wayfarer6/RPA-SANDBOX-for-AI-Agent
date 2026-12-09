@@ -150,6 +150,21 @@ class IsolatedIntegration(unittest.TestCase):
                 duplicate = self.operator(root, *cmd, payload=payload)
                 self.assertNotEqual(duplicate.returncode, 0)
                 self.assertIn("already assigned", duplicate.stderr)
+                with TCPServer(("127.0.0.1", 0), Greeting) as other:
+                    listener = Thread(target=other.serve_forever, daemon=True)
+                    listener.start()
+                    other_port = other.server_address[1]
+                    try:
+                        edited = self.operator(root, "edit-vnc", key, str(other_port))
+                        self.assertEqual(edited.returncode, 0, edited.stderr)
+                        self.assertEqual(json.loads(edited.stdout), {"sandbox_id": key, "port": other_port})
+                        saved = json.loads((root / "sandboxes" / key / "external-vnc.json").read_text())
+                        self.assertEqual(saved, {"port": other_port, "password": "test-vnc-password", "enabled": True})
+                        edited = self.operator(root, "edit-vnc", key, str(vnc.server_address[1]))
+                        self.assertEqual(edited.returncode, 0, edited.stderr)
+                    finally:
+                        other.shutdown()
+                        listener.join()
                 pair = {"sandbox_id": key, "sandbox_token": json.loads(
                     self.operator(root, "show", key, "--include-token").stdout)["sandbox_token"]}
                 client = self.run_client(root)

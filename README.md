@@ -2,6 +2,23 @@
 
 [한국어](README.ko.md) · [Choose a download](docs/quickstart.en.md) · [All releases](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases) · [Documentation](docs/README.md) · [Examples](examples/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
+## Beginner installation videos
+
+Watch the setup and your first recording on Windows, macOS, or Linux Mint. Follow the same editor steps in VSCodium and VS Code.
+
+| Installation path | English MP4 | 한국어 MP4 |
+| --- | --- | --- |
+| VSCodium / VS Code | [Watch · 2:16](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-code-en-FHD.mp4) | [보기 · 2:16](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-code-ko-FHD.mp4) |
+| RPA Desktop | [Watch · 2:14](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-desktop-en-FHD.mp4) | [보기 · 2:14](https://github.com/wayfarer6/RPA-SANDBOX-for-AI-Agent/releases/download/v0.5.47/RPA-Sandbox-desktop-ko-FHD.mp4) |
+
+[Play the English series on X](https://x.com/SeongHunSe41571/status/2130523701544398861) · [X에서 한국어 시리즈 보기](https://x.com/SeongHunSe41571/status/2130523051678896465)
+
+### Tested with a 4 GB VRAM GPU
+
+Local Qwen 3.5 4B ran through LM Studio on an RTX 3050 Laptop GPU with 4 GB of VRAM. In the Debian 13 demo, Qwen Code used RPA Sandbox MCP to replay a saved workflow and returned exit code 0.
+
+A frontier model can author and verify RPA scripts first. At run time, the smaller local model can inspect the workflow library, choose a script that matches the current task and screen state, and supply the inputs for that run. If a visual checkpoint fails, inspect the changed screen before choosing the next action.
+
 Show RPA Sandbox how to complete a task by clicking and typing inside a sandbox desktop. Save the steps, review them and replay them later. Your first recording needs no AI account.
 
 | Goal | Start here |

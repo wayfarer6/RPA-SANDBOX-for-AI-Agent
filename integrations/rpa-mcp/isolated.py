@@ -186,6 +186,29 @@ class Isolated:
                 if (mode == "cpu" or self.graphics_mode in ("auto", mode))
                 and not graphics_platform_error(engine, mode)]
 
+    def check_vnc_port(self, port, *, exclude=None):
+        if type(port) is not int or not 1 <= port <= 65535:
+            raise ValueError("Enter a port between 1 and 65535.")
+        for existing in self.workspaces.iterdir():
+            if (existing.name != exclude and UUID.fullmatch(existing.name)
+                    and (assignment := external_vnc(existing)) and assignment["port"] == port):
+                raise ValueError("This VNC port is already assigned.")
+        if not probe_external_vnc(port):
+            raise ValueError("No VNC server responded on this local port.")
+
+    def operator_edit_vnc(self, identifier, port):
+        if not UUID.fullmatch(identifier):
+            raise ValueError("Use the sandbox's full UUID.")
+        with locked(self.locks / identifier[:3]), locked(self.locks / "allocate"):
+            self.identity(identifier)
+            root = self.workspaces / identifier
+            assignment = external_vnc(root)
+            if assignment is None:
+                raise ValueError("This sandbox has no assigned VNC desktop.")
+            self.check_vnc_port(port, exclude=identifier)
+            write_json(root / "external-vnc.json", {**assignment, "port": port})
+        return {"sandbox_id": identifier, "port": port}
+
     def create(self, name, sandbox_name=None, *, vnc=None):
         name = visible_name(name, "agent_name")
         label = visible_name(sandbox_name, "sandbox_name") if sandbox_name is not None else name[:72].rstrip() + " Sandbox"
@@ -198,11 +221,7 @@ class Isolated:
                         or not isinstance(vnc["password"], str) or len(vnc["password"]) > 256
                         or "\x00" in vnc["password"]):
                     raise ValueError("Enter a valid local VNC port and optional password.")
-                for existing in self.workspaces.iterdir():
-                    if UUID.fullmatch(existing.name) and (assignment := external_vnc(existing)) and assignment["port"] == vnc["port"]:
-                        raise ValueError("This VNC port is already assigned.")
-                if not probe_external_vnc(vnc["port"]):
-                    raise ValueError("No VNC server responded on this local port.")
+                self.check_vnc_port(vnc["port"])
             identifier, token = str(uuid4()), secrets.token_urlsafe(32)
             root = self.workspaces / identifier
             staging = private_dir(self.workspaces / (".alloc-" + identifier))
@@ -562,6 +581,9 @@ def operator_main():
     create.add_argument("--sandbox-name")
     create.add_argument("--include-token", action="store_true")
     create.add_argument("--vnc-stdin", action="store_true", help="Read a local VNC assignment as JSON from standard input.")
+    edit = verbs.add_parser("edit-vnc")
+    edit.add_argument("uuid")
+    edit.add_argument("port", type=int)
     show = verbs.add_parser("show")
     show.add_argument("uuid")
     show.add_argument("--include-token", action="store_true")
@@ -590,6 +612,8 @@ def operator_main():
         elif args.verb in ("takeover", "release-control"):
             service.identity(args.identifier)
             data = {"sandbox_id": args.identifier, **set_owner(service.workspaces / args.identifier, args.verb == "takeover")}
+        elif args.verb == "edit-vnc":
+            data = service.operator_edit_vnc(args.uuid, args.port)
         elif args.verb == "show":
             data = service.operator_show(args.uuid, args.include_token)
         elif args.verb == "start":

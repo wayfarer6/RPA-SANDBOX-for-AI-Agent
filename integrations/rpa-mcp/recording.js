@@ -154,10 +154,20 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
         }
     }
 
+    async function closeSession() {
+        const session = child;
+        if (session) {
+            const closed = once(session, "close");
+            stopRecording();
+            await closed;
+        }
+    }
+
     async function openBrowser() {
-        if (browserUrl) {
-            const uri = await vscode.env.asExternalUri(vscode.Uri.parse(browserUrl));
-            if (!await vscode.env.openExternal(uri)) {
+        const url = browserUrl;
+        if (url) {
+            const uri = await vscode.env.asExternalUri(vscode.Uri.parse(url));
+            if (browserUrl === url && !await vscode.env.openExternal(uri)) {
                 throw new Error("Could not open the browser. Use Open Web Console / Replay to retry.");
             }
         }
@@ -232,7 +242,7 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
                 env,
             });
             child = session;
-            consoleTarget = mode === "console" ? targetId : undefined;
+            consoleTarget = mode === "console" ? (targetId ?? null) : undefined;
             let finished = false;
             const lines = readline.createInterface({ input: session.stdout });
             lines.on("line", line => {
@@ -299,12 +309,13 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
             else await vscode.window.showInformationMessage("Close the current recording editor before switching sandboxes.");
             return;
         }
-        if (opening || starting || child) {
-            void vscode.window.showInformationMessage("Close the current RPA web session before starting another recording.");
+        if (opening || starting || (child && consoleTarget === undefined)) {
+            void vscode.window.showInformationMessage("A recording is already opening or running.");
             return;
         }
         opening = true;
         try {
+            await closeSession();
             const directory = target ? vscode.Uri.file(path.join(target.path, "recordings")) : await chooseDirectory();
             if (!directory) {
                 return;
@@ -332,7 +343,7 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
             };
             editor.webview.onDidReceiveMessage(async message => {
                 try {
-                    if (message?.action === "start") {
+                    if (message?.action === "start" && !opening) {
                         const metadata = Object.fromEntries(fields.map(field => [
                             field, typeof message.metadata?.[field] === "string" ? message.metadata[field].trim().slice(0, 4000) : "",
                         ]));
@@ -668,14 +679,23 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
                 const target = (await localDesktopCatalog(vscode, context)).find(desktop => desktop.id === item?.id);
                 if (!target) return vscode.window.showInformationMessage("Start this local sandbox first.");
                 if (mode === "record") return createRecording(target);
+                if (opening || starting) return;
                 if (browserUrl && consoleTarget === target.id) {
                     return openBrowser().catch(showError);
                 }
-                if (opening || starting || child) {
-                    return vscode.window.showInformationMessage("Close the current RPA web session before switching sandboxes.");
+                if (child && consoleTarget === undefined) {
+                    return vscode.window.showInformationMessage("Stop the current recording before switching sandboxes.");
                 }
-                return startSession(vscode.Uri.file(path.join(target.path, "recordings")), "console", {}, () => {},
-                    () => true, "", target.id);
+                opening = true;
+                try {
+                    await closeSession();
+                    await startSession(vscode.Uri.file(path.join(target.path, "recordings")), "console", {}, () => {},
+                        () => true, "", target.id);
+                } catch (error) {
+                    showError(error);
+                } finally {
+                    opening = false;
+                }
             })),
         vscode.commands.registerCommand("rpaSandbox.openRecorderGui", openRecorderGui),
         vscode.commands.registerCommand("rpaSandbox.openConsole", async () => {
@@ -703,13 +723,7 @@ function registerRecording(context, recordingDirectories, ensureOcr) {
 
     refreshRunWatchers();
 
-    return async () => {
-        const session = child;
-        if (session) {
-            stopRecording();
-            await once(session, "close");
-        }
-    };
+    return closeSession;
 }
 
 module.exports = { registerRecording, recorderEnvironment };

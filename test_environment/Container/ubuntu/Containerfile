@@ -57,7 +57,7 @@ RUN install -d /usr/share/rpa-sandbox \
 COPY firefox-keepassxc-policies.json /usr/lib/firefox/distribution/policies.json
 COPY browser-integration.sh /usr/local/libexec/rpa-browser-integration
 COPY start-desktop.sh /usr/local/bin/start-desktop
-RUN chmod 755 /usr/local/bin/start-desktop
+RUN chmod 755 /usr/local/bin/start-desktop && chmod 644 /usr/local/libexec/rpa-browser-integration /usr/lib/firefox/distribution/policies.json
 ENV DISPLAY=:99 HOME=/home/ubuntu LANG=C.UTF-8
 ARG DESKTOP_UID=1000
 RUN if [ "$(id -u ubuntu)" != "$DESKTOP_UID" ]; then usermod -o -u "$DESKTOP_UID" ubuntu; fi

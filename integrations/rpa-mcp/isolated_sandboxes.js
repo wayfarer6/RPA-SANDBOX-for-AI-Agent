@@ -13,6 +13,8 @@ const refreshCommand = 'rpaSandbox.refreshIsolatedSandboxes';
 const configureCommand = 'rpaSandbox.configureIsolatedSandboxes';
 const createCommand = 'rpaSandbox.createIsolatedSandbox';
 const addVncCommand = 'rpaSandbox.addAssignedVncDesktop';
+const editVncCommand = 'rpaSandbox.editAssignedVncDesktop';
+const removeVncCommand = 'rpaSandbox.removeAssignedVncDesktop';
 const copyUuidCommand = 'rpaSandbox.copyIsolatedSandboxUuid';
 const copyTokenCommand = 'rpaSandbox.copyIsolatedSandboxToken';
 const revealTokenCommand = 'rpaSandbox.revealIsolatedSandboxToken';
@@ -117,8 +119,8 @@ async function readLocalDesktop(root, item, uid = process.getuid?.()) {
     const external = await readPrivateJson(directory, path.join(directory, 'external-vnc.json'), uid, MAX_METADATA);
     if (external && typeof external.enabled === 'boolean' && Number.isInteger(external.port)
         && external.port >= 1 && external.port <= 65535) {
-        if (!external.enabled) return { status: 'stopped', external: true };
-        return { status: 'running', external: true, target: {
+        if (!external.enabled) return { status: 'stopped', external: true, port: external.port };
+        return { status: 'running', external: true, port: external.port, target: {
             id: item.id, name: item.sandboxName || item.name, path: directory, host: '127.0.0.1', port: external.port,
         } };
     }
@@ -299,6 +301,9 @@ async function isolatedOperatorRequest({ python, script, root, operation, argume
             else args.push('--sandbox-name', sandboxName);
         }
         args.push('--', argument);
+    } else if (operation === 'edit-vnc' && typeof argument === 'string' && UUID.test(argument)
+        && Number.isInteger(vnc?.port) && vnc.port >= 1 && vnc.port <= 65535) {
+        args.push(operation, argument, String(vnc.port));
     } else if (operation === 'show' && typeof argument === 'string' && UUID.test(argument)) {
         args.push('show', argument, '--include-token');
     } else if (['start', 'stop', 'dispose'].includes(operation) && typeof argument === 'string' && UUID.test(argument)) {
@@ -315,7 +320,7 @@ async function isolatedOperatorRequest({ python, script, root, operation, argume
         const command = executeFile(python, args, {
             cwd: path.dirname(script), env, encoding: 'utf8', maxBuffer: 8192, timeout: operation === 'start' ? 3700000 : 15000,
         });
-        if (vnc) {
+        if (operation === 'create' && vnc) {
             command.child.stdin.on('error', () => {});
             command.child.stdin.end(JSON.stringify(vnc));
         }
@@ -329,6 +334,10 @@ async function isolatedOperatorRequest({ python, script, root, operation, argume
                 || (sandboxName !== undefined && row.sandboxName !== sandboxName)
                 || status !== (vnc ? 'running' : 'not_created')) throw new Error();
             return row;
+        }
+        if (operation === 'edit-vnc') {
+            if (data.sandbox_id !== argument || data.port !== vnc.port) throw new Error();
+            return { port: data.port };
         }
         if (operation === 'start') {
             if (data.sandbox_id !== argument || data.status !== 'running') throw new Error();
@@ -385,6 +394,7 @@ function registerIsolatedSandboxes(context, {
             const details = { kind: 'details', sandbox: parent };
             const actions = [{ kind: 'desktop', sandbox: parent }, { kind: 'studio', sandbox: parent },
                 { kind: 'record', sandbox: parent }, { kind: 'replay', sandbox: parent }, { kind: 'addVnc', sandbox: parent }];
+            if (parent.external) actions.push({ kind: 'editVnc', sandbox: parent }, { kind: 'removeVnc', sandbox: parent });
             if (parent.status !== 'running') actions.unshift({ kind: 'start', sandbox: parent });
             if (history.state !== 'ready') return [...actions, details, { info: 'Cannot read this sandbox’s local run history' }];
             const runs = history.runs.slice(0, 5).map(run => ({ ...run, sandboxId: parent.id }));
@@ -405,7 +415,7 @@ function registerIsolatedSandboxes(context, {
                 }
                 return item;
             }
-            if (['start', 'desktop', 'studio', 'record', 'replay', 'addVnc'].includes(data.kind)) {
+            if (['start', 'desktop', 'studio', 'record', 'replay', 'addVnc', 'editVnc', 'removeVnc'].includes(data.kind)) {
                 const [title, icon, command] = {
                     start: ['Start Sandbox', 'play', startCommand],
                     desktop: ['Open Desktop', 'vm', openDesktopCommand],
@@ -413,6 +423,8 @@ function registerIsolatedSandboxes(context, {
                     record: ['Start Recording', 'record', 'rpaSandbox.recordIsolatedDesktop'],
                     replay: ['Open Replay Console', 'play', 'rpaSandbox.replayIsolatedDesktop'],
                     addVnc: ['Assign Another VNC Desktop', 'add', addVncCommand],
+                    editVnc: [`Edit VNC Port (${data.sandbox.port})`, 'edit', editVncCommand],
+                    removeVnc: ['Remove VNC Assignment…', 'trash', removeVncCommand],
                 }[data.kind];
                 const item = new vscode.TreeItem(title);
                 item.iconPath = new vscode.ThemeIcon(icon);
@@ -483,7 +495,7 @@ function registerIsolatedSandboxes(context, {
             const root = config().get(setting, '');
             next.items = await Promise.all(next.items.map(async item => {
                 const desktop = await readLocalDesktop(root, item);
-                return { ...item, status: desktop?.status, external: desktop?.external };
+                return { ...item, status: desktop?.status, external: desktop?.external, port: desktop?.port };
             }));
         }
         if (disposed || current !== revision || (!force && JSON.stringify(next) === JSON.stringify(snapshot))) return;
@@ -622,6 +634,13 @@ function registerIsolatedSandboxes(context, {
         return { ...item, root: selected.root };
     }
 
+    function askVncPort(current) {
+        return vscode.window.showInputBox({ title: 'Local VNC Port on 127.0.0.1',
+            prompt: 'For another host, enter the local port of its VNC tunnel.', value: String(current), ignoreFocusOut: true,
+            validateInput: value => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 65535
+                ? undefined : 'Enter a port between 1 and 65535.' });
+    }
+
     async function assignVnc(data) {
         if (!vscode.workspace.isTrusted) return;
         const item = await selectedSandbox(data);
@@ -632,21 +651,34 @@ function registerIsolatedSandboxes(context, {
         const name = await vscode.window.showInputBox({ title: 'VNC Desktop Name', ignoreFocusOut: true,
             validateInput: value => labelValid(value.normalize('NFC').trim()) ? undefined : 'Enter a desktop name.' });
         if (name === undefined) return;
-        const port = await vscode.window.showInputBox({ title: 'Local VNC Port on 127.0.0.1',
-            prompt: 'For another host, enter the local port of its VNC tunnel.', value: '5900', ignoreFocusOut: true,
-            validateInput: value => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 65535
-                ? undefined : 'Enter a port between 1 and 65535.' });
+        const port = await askVncPort(5900);
         if (port === undefined) return;
-        const password = await vscode.window.showInputBox({ title: 'VNC Password (Optional)', password: true, ignoreFocusOut: true });
-        if (password === undefined || config().get(setting, '') !== item.root) return;
+        if (config().get(setting, '') !== item.root) return;
         try {
             const assigned = await localRequest(item.root, 'create', item.name, 'docker',
-                name.normalize('NFC').trim(), { port: Number(port), password });
+                name.normalize('NFC').trim(), { port: Number(port), password: 'password' });
             await refresh(false, true);
             await vscode.window.showInformationMessage(
                 `Assigned ${assigned.sandboxName} to ${item.name}. Use the new entry’s UUID and token in that agent’s protected settings.`);
         } catch {
             await vscode.window.showErrorMessage('Could not assign the VNC desktop. Check the local port, existing assignments and sandbox limit.');
+        }
+    }
+
+    async function editVnc(data) {
+        if (!vscode.workspace.isTrusted) return;
+        const item = await selectedSandbox(data);
+        if (!item) return;
+        const desktop = await readLocalDesktop(item.root, item);
+        if (!desktop?.external) return;
+        const port = await askVncPort(desktop.port);
+        if (port === undefined || Number(port) === desktop.port || config().get(setting, '') !== item.root) return;
+        try {
+            await localRequest(item.root, 'edit-vnc', item.id, undefined, undefined, { port: Number(port) });
+            await refresh(false, true);
+            await vscode.window.showInformationMessage('VNC port updated. Close and reopen Recorder Studio if it is using this desktop.');
+        } catch {
+            await vscode.window.showErrorMessage('Could not update the VNC port. Check that it is free to assign and the desktop is reachable.');
         }
     }
 
@@ -723,6 +755,12 @@ function registerIsolatedSandboxes(context, {
         vscode.commands.registerCommand(refreshCommand, () => refresh(false, true)),
         vscode.commands.registerCommand(createCommand, createSandbox),
         vscode.commands.registerCommand(addVncCommand, assignVnc),
+        vscode.commands.registerCommand(editVncCommand, editVnc),
+        vscode.commands.registerCommand(removeVncCommand, async data => {
+            if (!vscode.workspace.isTrusted) return;
+            const item = await selectedSandbox(data);
+            if (item && (await readLocalDesktop(item.root, item))?.external) await lifecycleAction(data, true);
+        }),
         vscode.commands.registerCommand(startCommand, async data => {
             const item = await selectedSandbox(data);
             if (item) await startSandbox(item, true);

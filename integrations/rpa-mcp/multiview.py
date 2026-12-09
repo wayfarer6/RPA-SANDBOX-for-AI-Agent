@@ -101,11 +101,16 @@ class MultiViewServer:
         target = self.target(identifier)
         if target["password"] is not None:
             return str(target["password"])
-        if not target["path"] or not (Path(target["path"]) / "config/sandbox.json").exists():
+        if not target["path"]:
+            return ""
+        workspace = Path(target["path"])
+        external = workspace / "external-vnc.json"
+        metadata = external if external.exists() else workspace / "config/sandbox.json"
+        if not metadata.exists():
             return ""
         with self._credential_lock:
             key = (identifier, target["host"], target["port"],
-                   (Path(target["path"]) / "config/sandbox.json").stat().st_mtime_ns)
+                   metadata.stat().st_mtime_ns)
             if key not in self._credentials:
                 from sandbox_runtime import connection_info
                 connection = connection_info(target["path"])

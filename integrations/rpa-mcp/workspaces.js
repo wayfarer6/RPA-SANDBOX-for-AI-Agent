@@ -17,6 +17,7 @@ async function workspaceCatalog() {
         return {
             id: createHash('sha256').update(canonicalRoot).digest('hex').slice(0, 16),
             name: folder.name || path.basename(root),
+            viewerEnabled: config.get('showWorkspaceVnc') !== false,
             path: root,
             recordings: config.get('recordingsDirectory') || path.join(root, 'sample-rpa'),
             python: pythonCommand(folder.uri),
@@ -51,7 +52,9 @@ function registerWorkspaces(context) {
             return `<article><header><h2>#${index + 1} ${escape(item.name)}</h2><span>${escape(state)}</span></header>
                 <dl><dt>Workspace</dt><dd>${escape(item.path)}</dd><dt>Python interpreter</dt><dd>${escape(item.python)}</dd>
                 <dt>Recordings</dt><dd>${escape(item.recordings)}</dd><dt>VNC target</dt><dd>${escape(item.env.RPA_VNC_HOST)}:${escape(item.env.RPA_VNC_PORT)}</dd></dl>
-                <nav><a href="${commandLink('rpaSandbox.openMultiView', [item.path])}">Open Web UI</a>
+                <nav>${item.viewerEnabled ? `<a href="${commandLink('rpaSandbox.openMultiView', [item.path])}">Open Web UI</a>` : ''}
+                <a href="${commandLink('rpaSandbox.workspaceAction', [item.path, 'edit-vnc'])}">Edit VNC target</a>
+                <a href="${commandLink('rpaSandbox.workspaceAction', [item.path, 'toggle-vnc'])}">${item.viewerEnabled ? 'Remove VNC from viewer' : 'Show VNC in viewer'}</a>
                 <a href="${commandLink('rpaSandbox.workspaceAction', [item.path, 'select'])}">Select workspace</a>
                 <a href="${commandLink('rpaSandbox.workspaceAction', [item.path, 'setup'])}">Set up environment</a>
                 <a href="${commandLink('rpaSandbox.workspaceAction', [item.path, 'start'])}">Start container</a></nav></article>`;
@@ -94,9 +97,15 @@ function registerWorkspaces(context) {
         await vscode.commands.executeCommand('rpaSandbox.workspaceConnections');
     }));
     context.subscriptions.push(vscode.commands.registerCommand('rpaSandbox.workspaceAction', async (root, action) => {
-        if (typeof root !== 'string' || !['select', 'setup', 'start'].includes(action)) return;
+        if (typeof root !== 'string' || !['select', 'setup', 'start', 'edit-vnc', 'toggle-vnc'].includes(action)) return;
         const folder = selectWorkspace(vscode.Uri.file(root));
         if (action === 'setup') await vscode.commands.executeCommand('rpaSandbox.createEnvironment');
+        else if (action === 'edit-vnc') await vscode.commands.executeCommand('rpaSandbox.configureVnc');
+        else if (action === 'toggle-vnc') {
+            const config = vscode.workspace.getConfiguration('rpaSandbox', folder.uri);
+            await config.update('showWorkspaceVnc', !config.get('showWorkspaceVnc', true), vscode.ConfigurationTarget.WorkspaceFolder);
+            vscode.window.showInformationMessage('Close Recorder Studio and reopen it to apply the updated VNC list.');
+        }
         else if (action === 'start') await vscode.commands.executeCommand('rpaSandbox.sandboxStart');
         else vscode.window.showInformationMessage(`Setup and container controls now use ${folder.name || folder.uri.fsPath}.`);
         await render();
@@ -195,7 +204,7 @@ function registerMultiView(context) {
     }
     let disposed = false;
     async function catalogWithCredentials() {
-        const catalog = await workspaceCatalog();
+        const catalog = (await workspaceCatalog()).filter(item => item.viewerEnabled);
         for (const item of catalog) {
             const folder = vscode.Uri.file(item.path);
             const config = await workspaceVncConfig(folder);
