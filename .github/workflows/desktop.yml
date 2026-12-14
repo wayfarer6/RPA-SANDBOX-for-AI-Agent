@@ -45,6 +45,7 @@ jobs:
           name: desktop-macOS
           path: dist/desktop/*.dmg
           if-no-files-found: error
+          retention-days: 7
 
   release:
     needs: [electron, macos]
