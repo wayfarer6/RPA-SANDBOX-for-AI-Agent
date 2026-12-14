@@ -92,3 +92,4 @@ jobs:
           name: electron-desktop-${{ runner.os }}-x64
           path: dist/electron/*
           if-no-files-found: error
+          retention-days: 7
